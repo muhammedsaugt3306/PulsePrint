@@ -4,36 +4,44 @@
 
 PulsePrint is an iPhone creative experience that turns live camera-derived human signals into a unique visual artifact.
 
-The camera is the sensor, not the output: PulsePrint is designed to use signals such as pulse, breathing and blink timing to shape a piece in real time, then let the user keep and replay the result.
+The camera is the sensor, not the output. PulsePrint is being designed to use signals such as pulse, breathing and blink timing to shape a piece in real time, then let the user keep and replay the result.
 
 ## Status
 
-Early product development.
-
-The current focus is proving the signal-to-output experience before expanding the interface.
+Early product definition and technical planning. PulsePrint is not yet a functional app or release. The current work is validating the output experience, SmartSpectra integration path, privacy behaviour and screen architecture before implementation.
 
 ## Principles
 
-- Product-first, not dashboard-first
-- Explicit camera consent
-- No medical diagnosis or treatment claims
-- No raw camera recording by PulsePrint
-- Quiet, production-quality iOS UI
-- Real signal-driven output that is easy to verify
-- No API keys or signing secrets in the repository
+- Product-first, not contest-first.
+- The output is the product; PulsePrint is not a vitals dashboard.
+- Explicit camera consent.
+- No medical diagnosis or treatment claims.
+- No raw camera recording by PulsePrint.
+- Quiet, production-quality native iOS UI.
+- Real signal-driven output that can be demonstrated and verified.
+- No API keys, OAuth configuration, signing credentials or personal data in the repository.
 
-## Technology
+## Technology direction
 
-- Swift
-- SwiftUI
-- iOS 17+
-- Presage SmartSpectra SDK
-- CircleCI for iOS CI/builds
+- Swift and SwiftUI.
+- iOS 17+.
+- Presage SmartSpectra Swift SDK.
+- CircleCI for iOS CI/builds.
 
-## Project memory
+The exact SDK release and authentication mode will be pinned and verified before implementation. A physical iPhone is required to prove live camera signals.
 
-Durable product, design, SDK, privacy, and delivery decisions live under:
+## Project documentation
 
-`skills/pulseprint/`
+The durable product and engineering decisions live under `skills/pulseprint/`.
 
-Agents and contributors should read `AGENTS.md` before making changes.
+- [Project skill and operating rules](skills/pulseprint/SKILL.md)
+- [Current project status](skills/pulseprint/references/PROJECT-STATUS.md)
+- [Product and output strategy](skills/pulseprint/references/PRODUCT.md)
+- [Draft screen architecture](skills/pulseprint/references/SCREEN-ARCHITECTURE.md)
+- [Design direction](skills/pulseprint/references/DESIGN.md)
+- [SmartSpectra iOS integration and privacy](skills/pulseprint/references/SMARTSPECTRA-IOS.md)
+- [Challenge requirements and compliance](skills/pulseprint/references/CHALLENGE.md)
+- [Delivery and testing plan](skills/pulseprint/references/DELIVERY.md)
+- [TWXstars mobile engineering reference](skills/pulseprint/references/TWXSTARS-ENGINEERING-REFERENCE.md)
+
+See `AGENTS.md` before contributing. Do not treat draft architecture or proposed mappings as implemented functionality.
