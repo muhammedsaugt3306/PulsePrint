@@ -137,6 +137,14 @@ For a public production distribution, reconsider OAuth instead of an embedded AP
 
 Before designing navigation, screen states, performance budgets or testing, read `references/TWXSTARS-ENGINEERING-REFERENCE.md`. It records transferable patterns and pitfalls from the user's mature Flutter/iOS media app in `rahmon-tech/twxstars`. Reuse engineering lessons, not Flutter widgets or unrelated media-app services.
 
+## Backend boundary
+
+No PulsePrint-owned backend is planned for V1: no user login, cloud sync, remote gallery or server-side processing is in scope. SmartSpectra still uses Presage's authenticated service/network. API-key mode embeds a key in the app and is only a controlled development shortcut; a compiled key is extractable. Evaluate Presage OAuth + App Attest for production and confirm the physical-device signing path. Add a first-party backend only if a concrete product requirement appears. See `references/SMARTSPECTRA-IOS.md`.
+
+## Submission discipline
+
+Do not publish the official DEV contest entry until the functional app, live Presage signal, public setup instructions, demo video and code-verified Consent and Data Handling disclosure are ready. Round Two allows one entry; only the first is considered. See `references/CHALLENGE.md` and `references/PROJECT-STATUS.md`.
+
 ## Build/test strategy
 
 - Swift + SwiftUI.
