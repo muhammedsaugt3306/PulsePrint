@@ -15,6 +15,10 @@ description: Durable project memory and operating rules for building PulsePrint,
 
 PulsePrint must stand on its own as a product. It is not named or designed around the competition that motivated its first release.
 
+## Output direction decision brief
+
+Read `references/OUTPUT-DIRECTION-OPTIONS.md` before changing the product output. It compares three concepts and recommends Loop Lab (a body-rhythm music-making game) as a proposal pending the user's approval. Do not treat it as a locked decision until explicitly approved.
+
 ## Product thesis
 
 The camera is the sensor, not the output.
