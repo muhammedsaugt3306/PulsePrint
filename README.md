@@ -37,6 +37,7 @@ The durable product and engineering decisions live under `skills/pulseprint/`.
 - [Project skill and operating rules](skills/pulseprint/SKILL.md)
 - [Current project status](skills/pulseprint/references/PROJECT-STATUS.md)
 - [Product and output strategy](skills/pulseprint/references/PRODUCT.md)
+- [Output direction comparison and recommendation](skills/pulseprint/references/OUTPUT-DIRECTION-OPTIONS.md) — proposal pending approval.
 - [Draft screen architecture](skills/pulseprint/references/SCREEN-ARCHITECTURE.md)
 - [Design direction](skills/pulseprint/references/DESIGN.md)
 - [SmartSpectra iOS integration and privacy](skills/pulseprint/references/SMARTSPECTRA-IOS.md)
