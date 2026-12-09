@@ -1,166 +1,153 @@
 # SmartSpectra iOS integration notes
 
-Last verified against the official SmartSpectra docs: 2026-12-09.
+Last checked against the official SmartSpectra Swift documentation on 2026-12-10. The documentation currently identifies SmartSpectra SDK v3.5.0 as the latest stable release. Re-check the actual Swift package release list and migration notes before implementation.
 
-Always re-check the live docs before implementation because SDK APIs can change.
-
-## Platform
+## Platform and package
 
 - Swift SDK supports iOS 17+.
-- Live camera testing requires a physical iPhone.
+- Live camera measurement requires a supported physical iPhone; do not treat Simulator output as live camera proof.
 - SwiftUI is supported.
-- SDK can own the camera or accept custom AVFoundation/CVPixelBuffer/CMSampleBuffer input.
-- V1 should use SDK-owned front camera capture unless a product requirement forces custom input.
+- Official Swift package: `https://github.com/Presage-Security/SmartSpectra-Swift/`
+- Pin an exact released package version and commit `Package.resolved`.
+- V1 should start with SDK-owned front-camera capture unless a demonstrated product requirement forces custom AVFoundation input.
 
-## Package
+## Minimal signal request
 
-Official Swift package:
-`https://github.com/Presage-Security/SmartSpectra-Swift/`
+Do not request every metric simply because the SDK offers it. Request only signals that have a clear role in the artwork and can be verified in the demo.
 
-Pin an exact released SDK version for repeatable CI builds. The SmartSpectra site currently advertises stable 3.5.0; verify the Swift package release tag before pinning.
+Current candidate request:
+- `SmartSpectraConfig.breathingMetrics` for chest/abdomen traces and breathing rate.
+- `.pulseRate` for pulse rhythm.
+- `.blinking` for deliberate interaction marks, if the event semantics and reliability are confirmed on-device.
 
-## Core API shape
+The Swift docs list:
+- `breathingMetrics`: chest breathing, abdomen breathing, breathing rate.
+- `cardioMetrics`: pulse rate, arterial-pressure trace, HRV.
+- `faceMetrics`: face landmarks, blinking, talking, expressions.
 
-Current documented pattern:
+HRV is not required for V1; its longer analysis window makes it a poor dependency for the core creative loop. Do not request documented unavailable metrics such as breathing amplitude, apnea, respiratory line length, baseline or inhale/exhale ratio.
+
+## Current documented API shape
+
+The SDK quickstarts use this general pattern:
 
 ```swift
 import SmartSpectra
 
 let sdk = SmartSpectraSDK.shared
-sdk.config.apiKey = "..."
 sdk.config.enableTelemetry = false
 sdk.config.requestedMetrics =
-    SmartSpectraConfig.breathingMetrics +
-    SmartSpectraConfig.cardioMetrics +
-    SmartSpectraConfig.faceMetrics
+    SmartSpectraConfig.breathingMetrics + [
+        .pulseRate,
+        .blinking
+    ]
 
 try sdk.useCamera(.front)
 try await sdk.start()
 
-// Latest observable payload:
 let metrics = sdk.metrics
+let validation = sdk.validationStatus
 
 try await sdk.stop()
 ```
 
-Exact enum spelling/signatures must be confirmed against the pinned release.
+Confirm exact type names and method signatures against the exact pinned package tag. The snippet is an integration reference, not a completed implementation.
 
-## Metrics we care about
+## Metric update semantics
 
-Breathing bundle:
-- chest breathing waveform
-- abdomen breathing waveform
-- breathing rate
+Important current SDK behaviour:
+- `sdk.metrics` exposes the latest payload of samples that became available since the previous update.
+- A payload is not guaranteed to contain every requested field.
+- Rate arrays may be empty between valid updates while capture is active.
+- Retain the latest valid value/sample and use its timestamp and confidence to judge freshness.
+- Do not interpret one empty array as a lost signal or overwrite a good displayed value with nil.
+- Clear retained samples at a real session boundary or when the requested metric set changes.
+- Frame-driven face/blink and waveform metrics update more continuously when enabled and the signal is valid.
 
-Cardio bundle:
-- pulse rate
-- relative arterial pressure trace
-- HRV
+The signal adapter should convert SDK payloads into app-owned, timestamped domain events. The renderer must not depend directly on generated protobuf types.
 
-Face bundle:
-- face landmarks
-- blinking
-- talking
-- expressions
+## Timing and confidence
 
-Avoid requesting documented unavailable metrics:
-- breathing amplitude
-- apnea
-- respiratory line length
-- baseline
-- inhale/exhale ratio
+Existing planning estimates:
+- Pulse-rate analysis takes roughly 12 seconds to stabilize.
+- Breathing-rate and breathing-waveform confidence can take roughly 30 seconds.
+- HRV may require roughly 60 seconds.
+- Blink/face events are frame-driven and can be available earlier.
 
-Requesting unavailable metrics can make `start()` fail with configuration failure.
-
-## Timing / confidence realities
-
-- Pulse rate uses about a 12-second analysis window.
-- Breathing rate and breathing-waveform confidence require about 30 seconds.
-- HRV requires about 60 seconds.
-- Face/blink/expression data is frame-driven and can update much sooner.
+Treat these as planning estimates, not guaranteed timers. Validate actual latency and confidence on the physical iPhone. Never display a fabricated zero or imply a metric is ready before the SDK provides a valid result.
 
 Product implication:
-- the experience should give immediate interaction via face/blink,
-- then layer in pulse,
-- then breathing,
-- while never pretending an early zero-confidence reading is valid.
+- provide immediate interaction only from a verified event such as blink;
+- introduce pulse and breathing effects as valid samples arrive;
+- do not make the entire creative experience depend on HRV.
 
-## Capture conditions
+## Capture conditions and validation
 
-For breathing:
-- phone/camera should be stationary
-- face and upper chest need to be visible
-- subject should remain still
-- avoid talking
-- avoid very dark clothing and tight high-contrast stripes
+For combined pulse/breathing capture:
+- keep the iPhone camera stable;
+- frame the face and upper chest;
+- ask the user to remain reasonably still and avoid talking during the measurement;
+- avoid poor lighting and visually disruptive clothing patterns;
+- monitor the SDK's real `validationStatus` and surface concise human-readable guidance;
+- debounce flickering guidance without hiding meaningful changes;
+- handle low frame rate, motion, face framing, lighting, and camera interruptions as explicit states.
 
-Pulse/HRV tolerate a relatively stable handheld camera better than breathing, but our combined experience should coach the user to place the phone on a stable surface.
+Do not invent camera-quality heuristics when the SDK provides validation feedback.
 
-Target ~30 fps; sustained low frame rate can stop measurement.
+## Authentication and backend decision
 
-## ValidationStatus
+The official Swift guide provides two routes:
 
-Use the SDK's live validation state instead of inventing our own camera-quality guesses.
+### API-key mode
+- Fastest for a controlled development proof.
+- The official quickstart explicitly places the API key in app code.
+- A key compiled into an IPA can be extracted. Injecting it from CircleCI protects the repository and build logs, but does not make the distributed binary secret.
+- Never commit the key, print it in logs, include it in screenshots/demo footage, or publish it in a sample config.
+- Use only as a limited development route until the production authentication choice is settled.
 
-Current documented codes include:
-- OK
-- NO_FACE_FOUND
-- MULTIPLE_FACES_FOUND
-- FACE_NOT_CENTERED
-- TOO_DARK
-- TOO_BRIGHT
-- CHEST_NOT_VISIBLE
-- CAMERA_TUNING
-- FRAME_RATE_TOO_LOW
-- EXCESSIVE_MOTION
-- FACE_TOO_CLOSE
-- FACE_TOO_FAR
-- FACE_TOO_HIGH
-- FACE_TOO_LOW
-- FACE_NOT_FORWARD
+### Presage OAuth
+- Officially recommended for production because it avoids hard-coding an API key.
+- Requires registering the app's exact Bundle ID and Apple Team ID in Presage, obtaining `PresageService-Info.plist`, adding App Attest capability, and verifying App Attest support on a physical device.
+- The configuration plist must be available to the app target; do not commit private/configuration files without a deliberate review.
+- Verify the current Apple signing/account requirements and the user's sideload workflow before locking OAuth.
 
-Surface the SDK-provided human-readable hint, but debounce repeated/flickering states.
+### Do we need our own backend?
+Not for the current V1 product scope. Presage already operates the authenticated SmartSpectra service. PulsePrint currently has no login, cloud sync, server-side gallery, remote processing or multi-device account feature. Use Presage's supported authentication route; do not invent a PulsePrint backend without a real need.
 
-## Authentication
+A first-party backend may become necessary only if product requirements change (for example, accounts, cloud synchronization, remote sharing, multi-device library or a secure credential broker). This is a scoped decision, not a claim that the SDK works offline.
 
-Two supported iOS paths:
-- API key: fastest manual setup
-- OAuth: better for production because it avoids embedding an API key
+## SDK telemetry and privacy — important correction
 
-For our initial CircleCI + sideload workflow:
-- use API-key mode,
-- inject the key from CI secret/environment configuration,
-- never commit it,
-- never print it into build logs.
+Telemetry is enabled by default.
 
-For a public production distribution, migrate to OAuth/App Attest if appropriate.
-
-## Telemetry and privacy
-
-SmartSpectra telemetry defaults to enabled.
+When enabled, current official documentation says the SDK can send:
+- aggregate measurement-session summaries (SDK build, platform/OS/device context, session shape, throughput/performance, counts of validation states, coarse failure code and timestamp);
+- full device-readiness diagnostic reports, including device/OS/SDK context, requested metrics, input dimensions/frame rate/camera selection, performance checks, validation states and diagnostic messages. Free-text diagnostics may include technical context such as paths or platform error details.
+- authenticated requests may be associated with a Presage account. Do not describe enabled telemetry as anonymous or categorically unlinked to identity.
+- telemetry does not include raw video/image frames or measured physiological values.
 
 PulsePrint decision:
 ```swift
 sdk.config.enableTelemetry = false
 ```
 
-Official docs say disabling it prevents SDK session telemetry. When telemetry is enabled, aggregate session diagnostics do not include raw video or measured vital values. Device-readiness reporting has its own documented diagnostic behavior, so keep telemetry off before any readiness check/session if we want no SDK telemetry reports.
+Set this before any readiness check or measurement session. The current official documentation states that when disabled, the SDK starts no telemetry session and transmits nothing through telemetry, including readiness telemetry.
 
-Even with telemetry off, authentication/subscription validation requires network access. Do not describe PulsePrint as fully offline unless we later verify a supported offline deployment.
+This does **not** disable SmartSpectra authentication or all network requests. Do not describe PulsePrint or SmartSpectra as fully offline. Do not make a broad “no data ever leaves the phone” claim without separately auditing all SDK/network behaviour.
+
+The DEV Consent and Data Handling section must disclose the actual implemented setting and distinguish SDK telemetry from required authentication/service traffic. The app's own camera-frame, metric, artwork and metadata storage must be verified in code before making retention/deletion claims.
 
 ## LLM Insights
 
-Do not use for V1.
-
-It would add off-device metric transmission and additional disclosure/UX complexity without improving the core creative output enough to justify it.
+Do not use LLM Insights for V1. It introduces off-device AI processing and additional data disclosure without being necessary for the core creative output. If this decision changes, update consent and submission disclosures before enabling it.
 
 ## Official references
 
-- https://smartspectra.presagetech.com/docs/
+- https://presagetech.com/docs/smartspectra-sdk
 - https://smartspectra.presagetech.com/docs/swift/
-- https://smartspectra.presagetech.com/docs/data-types/
+- https://smartspectra.presagetech.com/docs/swift/option-1-api-key/
+- https://smartspectra.presagetech.com/docs/swift/option-2-oauth/
+- https://smartspectra.presagetech.com/docs/swift/metrics/
 - https://smartspectra.presagetech.com/docs/measurement-quality/
-- https://smartspectra.presagetech.com/docs/telemetry-and-privacy/
-- https://github.com/Presage-Security/SmartSpectra
-- https://smartspectra.presagetech.com/docs/agent-skill/
-- https://smartspectra.presagetech.com/docs/mcp-server/
+- https://presagetech.com/docs/smartspectra-sdk/telemetry-and-privacy
+- https://github.com/Presage-Security/SmartSpectra-Swift/
