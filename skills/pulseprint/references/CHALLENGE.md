@@ -44,6 +44,17 @@ One participant may submit one entry. A single entry can qualify for overall and
 - Login credentials/testing instructions are required only if the app needs login.
 - An agent-session transcript is optional but encouraged; sanitize keys/secrets before making it public.
 
+Current template sections to prepare for:
+1. What I Built
+2. Demo
+3. Code
+4. How It Responds to Human Signals
+5. Prize Categories
+6. Consent and Data Handling
+7. Agent Session (optional)
+
+The Consent and Data Handling section is mandatory for a complete submission.
+
 ## Product strategy
 
 Primary positioning: **interactive experience**.
