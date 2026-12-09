@@ -133,6 +133,10 @@ Current integration assumptions to verify against live docs before coding:
 
 For a public production distribution, reconsider OAuth instead of an embedded API key.
 
+## Existing mobile engineering reference
+
+Before designing navigation, screen states, performance budgets or testing, read `references/TWXSTARS-ENGINEERING-REFERENCE.md`. It records transferable patterns and pitfalls from the user's mature Flutter/iOS media app in `rahmon-tech/twxstars`. Reuse engineering lessons, not Flutter widgets or unrelated media-app services.
+
 ## Build/test strategy
 
 - Swift + SwiftUI.
