@@ -8,7 +8,7 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-Product direction is approved. Milestone 01 (core music grammar and signal interpreter) is complete; Milestone 02 (native iOS foundation and app architecture) is next; implementation has not started yet.
+Product direction is approved. Milestone 01 (core music grammar and signal interpreter) is complete. Milestone 02 (native iOS foundation and app architecture) is active; the first SwiftUI app-shell slice has been scaffolded on branch codex/m02-native-ios-foundation-20261210. Xcode generation, macOS build and Simulator tests are still pending.
 
 The platform-independent Swift package at LoopLabCore/ is committed and has 14 authored unit tests. The first GitHub Actions run failed during toolchain setup on Ubuntu 26.04; the workflow was pinned to Ubuntu 24.04. The follow-up run completed successfully: 14 tests executed, 0 failures. [View CI run](https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253). This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
 
@@ -81,3 +81,10 @@ No secrets, API keys, OAuth configuration, signing credentials or personal data 
 The current six-screen grayscale shell and page-by-page acceptance gates are documented in [M02-UI-SHELL-PLAN.md](skills/looplab/references/M02-UI-SHELL-PLAN.md). Each page must work and pass focused tests, state/navigation checks and accessibility review before the next page is started. Final styling remains user-led and awaits the admired interface reference.
 
 - [Home / My Loops screen specification](skills/looplab/references/SCREEN-01-HOME.md) — first page to build and verify.
+
+
+## Native iOS app foundation
+
+The first M02 app-shell implementation is in [LoopLabApp](LoopLabApp/README.md). It uses a reviewable XcodeGen manifest, imports LoopLabCore as a local package, and starts with Home / My Loops. The generated Xcode project is created with XcodeGen and is not committed.
+
+The CircleCI macOS workflow is defined in [.circleci/config.yml](.circleci/config.yml). It has not run yet; the repository must first be connected to the user's CircleCI project. Do not treat the scaffold as an iOS build or device verification.
