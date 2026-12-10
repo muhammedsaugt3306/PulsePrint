@@ -54,10 +54,9 @@ struct LiveJamView: View {
 
             Text("Your kit is selected.")
                 .font(.body)
-                .foregroundStyle(.primary)
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("liveJam.kitSelected")
-
 
         }
     }
@@ -68,6 +67,7 @@ struct LiveJamView: View {
 
             Text(selectedKit.rawValue)
                 .font(.headline)
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .accessibilityIdentifier("liveJam.selectedKit")
         }
     }
@@ -81,7 +81,6 @@ struct LiveJamView: View {
             Divider()
             statusRow(title: "Camera sensing", value: "Not connected", identifier: "liveJam.cameraStatus")
 
-
         }
     }
 
@@ -93,11 +92,12 @@ struct LiveJamView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.headline)
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(value)
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(identifier)
         }
@@ -109,7 +109,7 @@ struct LiveJamView: View {
         Text(text)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
-            .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -117,11 +117,12 @@ struct LiveJamView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("This jam is no longer available.")
                 .font(.title2.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .accessibilityAddTraits(.isHeader)
 
             Text("Return to Home and start a new jam.")
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
 
             Spacer(minLength: 0)
         }
