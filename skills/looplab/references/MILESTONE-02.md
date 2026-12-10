@@ -185,3 +185,13 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [ ] Confirm the compact simulator destination exists on the Xcode 27.2 stack and all 31 tests pass there.
 - [ ] Review compact-width screenshots and confirm no clipping or hidden primary actions.
 - [ ] Physical-iPhone and actual VoiceOver review remain mandatory.
+
+
+### Build #35 — compact-width test diagnosis
+
+- [x] LoopLabCore 14/14 and standard iPhone 13 suite 17/17 (12 unit + 5 UI) passed.
+- [x] Compact iPhone 13 mini created successfully on iOS 27.2.
+- [x] Compact app unit tests 12/12 and first three Home UI tests passed.
+- [ ] Compact populated saved-loop UI test: no result before the Xcode Test step stopped producing output; no failure assertion captured. Build aborted; 0 credits.
+- [x] Removed eager accessibility-tree dumps from all Home UI-test failure messages.
+- [ ] Next: isolate the populated saved-loop UI test on iPhone 13 mini; restore full compact suite after it is understood.

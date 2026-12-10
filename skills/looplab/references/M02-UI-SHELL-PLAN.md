@@ -319,3 +319,8 @@ Build #33 is the latest full successful verification. All 31 tests pass and scre
 ### Narrow-width verification extension
 
 The M02 Bitrise workflow now includes a second Xcode Test pass targeting iPhone 13 mini at 375 pt logical width, in addition to the standard iPhone 13 run. This is intended to catch narrow layout failures before Screen 01 closure. Build verification is pending; a simulator pass does not replace physical-iPhone review.
+
+
+### Build #35 compact simulator diagnosis
+
+The standard iPhone 13 suite passed all 31 tests. On iPhone 13 mini, all 12 app unit tests and the first three Home UI tests passed, but the run stopped emitting output before the populated saved-loop UI test completed. No assertion failure was captured; Build #35 was aborted at 0 credits. Eager accessibility-tree dump interpolation was removed from all Home UI test failure messages. The next run isolates the populated saved-loop UI test on the compact simulator; the full compact suite will be restored once this is understood.

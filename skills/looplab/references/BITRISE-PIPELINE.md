@@ -176,3 +176,11 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - [x] Added second Xcode Test step for iPhone 13 mini (375 pt logical width).
 - [ ] Confirm destination availability and run all 31 tests on the compact simulator.
 - [ ] Publish compact screenshots and review clipping/wrapping/hit targets.
+
+
+### Build #35 — compact simulator result and follow-up
+
+- Standard iPhone 13: core 14/14, app unit 12/12, Home UI 5/5; all 31 tests passed.
+- iPhone 13 mini: app unit 12/12 and first 3 Home UI tests passed; no result was emitted for the next populated saved-loop UI test. The run was aborted without a captured assertion failure; 0 credits.
+- Removed eager app.debugDescription from all Home UI-test assertion messages.
+- Next compact step is filtered to the populated saved-loop test only. Re-enable the full compact Home suite after isolated verification.

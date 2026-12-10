@@ -127,3 +127,13 @@ The current page must build, work, pass focused tests and accessibility/layout r
 ### Compact-width CI extension
 
 The Bitrise workflow now runs the same iOS test suite on both the standard iPhone 13 simulator and a compact iPhone 13 mini simulator. This adds automated coverage for 375 pt logical width. Build verification is pending; physical-iPhone and actual VoiceOver review remain manual.
+
+
+### Build #35 — compact-width investigation
+
+- LoopLabCore: 14/14 passed.
+- Standard iPhone 13: 12/12 app unit tests and 5/5 Home UI tests passed (31/31 including core).
+- iPhone 13 mini: 12/12 app unit tests and first 3/5 Home UI tests passed. The compact run stopped emitting logs before the populated saved-loop test result; no assertion failure was captured.
+- Build #35 was aborted to avoid wasting time/credits; cost 0 credits.
+- Removed eager app.debugDescription interpolation from all Home UI-test failure messages. Next build isolates the populated saved-loop test on iPhone 13 mini; full compact suite is restored after diagnosis.
+- Home remains open for compact-width, screenshot, actual VoiceOver and physical-iPhone review.

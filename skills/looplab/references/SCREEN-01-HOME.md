@@ -308,3 +308,14 @@ All links require membership in the Bitrise project. The assistant cannot retrie
 ## Compact-width simulator verification — queued
 
 The next CI workflow now runs the same 31-test Home suite twice: first on the standard Bitrise iPhone 13 simulator, then on the narrower iPhone 13 mini (375 pt logical width). The compact run is intended to catch wrapping, clipping, hidden actions and hit-target issues that AX3 alone cannot prove. The compact run must pass before the narrow-layout portion of Screen 01 can be closed. Physical-iPhone and actual VoiceOver review remain separate gates.
+
+
+## Build #35 — compact iPhone 13 mini investigation (2026-12-10)
+
+- Standard iPhone 13 Xcode Test step passed: 12/12 app unit tests and 5/5 Home UI tests. The LoopLabCore script step passed 14/14 tests. The standard simulator suite therefore passed 31/31.
+- The iPhone 13 mini simulator was successfully created on iOS 27.2 (375 pt logical width). Its compact run passed 12/12 app unit tests and the first three Home UI tests: empty/New Jam, AX3 Dynamic Type, and Retry recovery.
+- The compact run stopped emitting output before the populated saved-loop UI test reported a result. No assertion failure was captured. The step was manually aborted; Build #35 cost 0 credits. This is an incomplete compact run, not a test pass or confirmed app failure.
+- The populated-row and retry assertions previously interpolated app.debugDescription eagerly. That can trigger a full accessibility-tree dump even on a passing assertion. The diagnostic dump has been removed from all three Home UI test failure messages to avoid unnecessary hierarchy inspection.
+- Next diagnostic run filters the compact step to only testPopulatedLibraryOpensTheSelectedSavedLoop. If it passes, restore the full five-test compact Home suite. If it stalls again, investigate launch/fixture/navigation lifecycle on the compact simulator before changing production UI code.
+
+The compact-width gate remains open. No Sound Kit implementation or final visual styling starts until Home review is complete.

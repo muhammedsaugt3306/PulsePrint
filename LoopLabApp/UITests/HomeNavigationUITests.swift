@@ -34,7 +34,7 @@ final class HomeNavigationUITests: XCTestCase {
         let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
         XCTAssertTrue(
             loopRow.waitForExistence(timeout: 10),
-            "Expected the populated fixture row to be exposed as a native Button. Accessibility tree:\n\(app.debugDescription)"
+            "Expected the populated fixture row to be exposed as a native Button. "
         )
         XCTAssertTrue(loopRow.isHittable, "The saved-loop row should be visible and tappable.")
         XCTAssertTrue(loopRow.label.hasPrefix("First Loop, Afro Groove, 0:20"))
@@ -60,7 +60,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(
             app.staticTexts["Your loops couldn't be loaded. Try again."]
                 .waitForExistence(timeout: 5),
-            "Expected the retry fixture error state. Home accessibility tree:\n\(app.debugDescription)"
+            "Expected the retry fixture error state. "
         )
         captureScreenshot(of: app, named: "Home-library-error")
 
@@ -73,7 +73,7 @@ final class HomeNavigationUITests: XCTestCase {
         let recoveredLoop = app.buttons["home.loop.\(fixtureLoopID)"]
         XCTAssertTrue(
             recoveredLoop.waitForExistence(timeout: 10),
-            "Retry should reveal the recovered saved-loop row as a native Button. Accessibility tree:\n\(app.debugDescription)"
+            "Retry should reveal the recovered saved-loop row as a native Button. "
         )
         XCTAssertTrue(recoveredLoop.isHittable, "The recovered saved-loop row should be visible and tappable.")
         assertMinimumHitTarget(recoveredLoop)
