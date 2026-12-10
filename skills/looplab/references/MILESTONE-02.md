@@ -225,3 +225,12 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [x] Existing app unit tests and non-audit Home UI tests passed on the standard simulator.
 - [ ] Build #40: collect issue.detailedDescription, audit type, element label, identifier and frame from the XCTest issue handler.
 - [ ] Fix contrast findings and pass both audits on standard and compact simulators; do not ignore issues without a documented reason.
+
+
+### Build #39 — native accessibility audit
+
+- [x] Apple audit API compiled and executed.
+- [x] 14 core and 12 app unit tests passed.
+- [x] Existing navigation, Dynamic Type and retry tests passed on standard simulator.
+- [ ] Eight contrast findings remain (2 empty Home, 6 populated Home states); do not suppress.
+- [ ] Add per-issue diagnostics, identify exact elements, correct contrast and rerun both standard and compact simulator suites.

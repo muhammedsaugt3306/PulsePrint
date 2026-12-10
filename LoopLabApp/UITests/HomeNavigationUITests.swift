@@ -196,6 +196,27 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    private func auditHomeAccessibility(
+        _ app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) throws {
+        try app.performAccessibilityAudit { issue in
+            let element = issue.element
+            print(
+                "LOOPLAB_ACCESSIBILITY_AUDIT " +
+                "type=\(issue.auditType) " +
+                "description=\(issue.compactDescription) " +
+                "details=\(issue.detailedDescription) " +
+                "label=\(element?.label ?? "<no label>") " +
+                "identifier=\(element?.identifier ?? "<no identifier>") " +
+                "element=\(element?.debugDescription ?? "<no element>")"
+            )
+            return false
+        }
+    }
+
+    @MainActor
     private func launchFresh(
         _ app: XCUIApplication,
         fixtureMode: String? = nil,

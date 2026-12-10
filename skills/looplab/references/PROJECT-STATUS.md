@@ -165,3 +165,12 @@ The Bitrise workflow runs the same iOS test suite on standard iPhone 13 and comp
 - Apple audit reported 2 contrast-nearly-passed issues on empty Home and 6 across populated Home initial/scrolled views. No element details were captured by the default handler.
 - Compact step was skipped after standard audit failure; Build #39 cost 0 credits.
 - Build #40 will collect full issue details, including element label, identifier and frame. Do not suppress the contrast findings; correct the underlying visual contrast while preserving hierarchy.
+
+
+### Build #39 — accessibility audit findings
+
+- LoopLabCore: 14/14 passed; app unit tests: 12/12 passed.
+- Existing Home navigation, Dynamic Type and retry UI tests passed on the standard iPhone 13.
+- New Apple accessibility audits reported eight contrast findings (two empty-state, six populated/scrolled). No audit issue is being ignored.
+- Compact step skipped after standard Xcode Test failed. Build #39 ended with error; 0 credits.
+- Next: capture detailed issue descriptions and exact affected element labels/identifiers, then fix source styling and rerun both simulator sizes.

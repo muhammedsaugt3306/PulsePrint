@@ -211,3 +211,8 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - Normal Home UI tests passed; new audit tests found 2 empty-state and 6 populated-state contrast-nearly-passed issues.
 - Compact Xcode Test was skipped because standard test step failed. Artifact export and deployment succeeded; 0 credits.
 - Build #40 captures detailed issue metadata (type, element label, identifier, frame and detailedDescription) to identify the exact color tokens needing correction.
+
+
+### Build #39 — accessibility audit diagnostics pending
+
+The built-in Apple audits ran successfully as test code but detected eight contrast issues on standard iPhone 13: two empty Home and six populated Home initial/scrolled states. Existing navigation, Dynamic Type and recovery UI tests plus all unit tests passed. The compact step was skipped after the standard Xcode Test step failed. The next test commit adds issue-level logs (audit category, compact/detailed description, element label, identifier and element debug description) so fixes target actual UI elements rather than guessing. No issues are ignored.
