@@ -89,7 +89,9 @@ final class HomeNavigationUITests: XCTestCase {
         _ app: XCUIApplication,
         fixtureMode: String? = nil
     ) {
-        if app.state != .notRunning {
+        if app.state == .runningForeground
+            || app.state == .runningBackground
+            || app.state == .runningBackgroundSuspended {
             app.terminate()
         }
 
@@ -111,8 +113,13 @@ final class HomeNavigationUITests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        let brand = app.staticTexts["home.brand"]
-        XCTAssertTrue(brand.waitForExistence(timeout: 5), "Home brand marker missing", file: file, line: line)
+        let brand = app.descendants(matching: .any)
+            .matching(identifier: "home.brand")
+            .firstMatch
+        guard brand.waitForExistence(timeout: 5) else {
+            XCTFail("Home brand marker missing; the DEBUG fixture marker may not be in the app accessibility tree.", file: file, line: line)
+            return
+        }
         XCTAssertEqual(
             brand.value as? String,
             "Fixture mode: \(expected)",
