@@ -13,7 +13,11 @@ set -euo pipefail
 
 test_atoms="${1:?Pass the discovered Swift test files}"
 junit_dir="${2:?Pass the JUnit output directory}"
-read -r -a test_files <<< "$test_atoms"
+# Smarter Testing may pass multiple discovered atoms separated by newlines.
+# Source paths in this repository contain no spaces, so normalise both spaces
+# and newlines before building the Bash array.
+normalised_atoms="$(printf '%s' "$test_atoms" | tr ' ' '\\n' | sed '/^$/d')"
+mapfile -t test_files <<< "$normalised_atoms"
 
 if [[ ${#test_files[@]} -eq 0 ]]; then
   echo "No Swift test files were selected." >&2
