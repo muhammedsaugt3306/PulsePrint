@@ -37,6 +37,7 @@ struct LiveJamView: View {
             .padding(.top, 20)
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(AccessibleSemanticColors.background(for: colorScheme))
         }
         .background(AccessibleSemanticColors.background(for: colorScheme))
         .scrollIndicators(.hidden)
