@@ -1,6 +1,6 @@
 # Screen 02 — Sound Kit
 
-Status: **Automated simulator gate passed in Bitrise Build #53; screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Build #61 passed the full M02 regression suite on standard iPhone 13 and compact iPhone 13 mini. Sound Kit selection, selected-state propagation, Continue/Back continuity, AX3 Dynamic Type, touch-target checks and Apple accessibility audits passed on both. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -123,3 +123,14 @@ The user explicitly instructed the project to proceed to Sound Kit after Build #
 - Selected, restored and AX3 screenshots were exported for both simulator sizes and deployed with the test results.
 - No camera or audio resource was introduced by Screen 02.
 - Manual screenshot approval, actual VoiceOver spoken-navigation review and physical-iPhone review remain open.
+
+## Build #61 — Sound Kit regression passed
+
+- [x] Sound Kit selected/restored navigation and same-session kit state passed on both simulators.
+- [x] Continue/Back behaviour and selection semantics passed.
+- [x] AX3 Dynamic Type and minimum touch-target checks passed.
+- [x] Apple accessibility audit passed.
+- [x] Selected, restored and AX3 screenshots were exported with the full test artifacts.
+- [ ] User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).

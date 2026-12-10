@@ -52,30 +52,32 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Not completed
 
-- Home / My Loops page acceptance gate and screenshot review.
-- Sound Kit and remaining page-by-page M02 shell gates.
-- Physical-device SmartSpectra proof.
-- Audio renderer and original/licensed sound assets.
+- M02 manual review: user approval of the Build #61 grayscale screenshots for Home, Sound Kit, Readiness and Live Jam.
+- M02 actual VoiceOver spoken-navigation and focus-order review on an iPhone.
+- M02 physical-iPhone smoke review and observations.
+- Any remaining M02 page gate not yet implemented/accepted, including Your Loop / Arrange.
+- M03 physical-device SmartSpectra proof and production camera/consent lifecycle.
+- M04 audio renderer, AVAudioEngine lifecycle and original/licensed sound assets.
 - Real signal-to-audio mapping and expression reliability.
-- Final screen-by-screen visual design.
+- Final screen-by-screen visual design (blocked on the user's admired interface reference and approval).
 - Local audio export, persistent library, remix and sharing.
 - Code-verified privacy disclosure.
 - Demo video and DEV submission.
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. Screen 04 Live Jam shell is implemented. Build #58 passed 14 core + 21 app unit tests and 13/14 standard iPhone UI tests; one Live Jam AX3 contrast issue remains. A direct semantic UIColor.label correction is committed for the next standard + compact rerun. Manual screenshot, actual VoiceOver and physical-iPhone review remain open.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. Screens 01–04 are implemented as truthful grayscale shells. Build #61 passed 84 automated test executions across standard iPhone 13 and compact iPhone 13 mini, including all four screens' Apple accessibility audits; screenshot export and artifact publishing succeeded at 0 credits. Manual screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open. Remaining M02 page gates must be closed before M03.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
 
-1. User reviews the five Build #37 compact Home screenshots and standard-simulator attachments in the Bitrise test report.
-2. Check actual VoiceOver navigation and focus order on an iPhone.
-3. Complete physical-iPhone review and record observations.
-4. Close the Home visual/accessibility gate with the user's approval.
-5. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
-7. Keep physical-iPhone SmartSpectra work for M03; Home must not request camera access.
+1. User reviews the Build #61 screenshots in the Bitrise report and confirms the grayscale structure for Home, Sound Kit, Readiness and Live Jam. Final visual styling remains blocked until the admired interface reference is supplied and approved.
+2. Record actual VoiceOver spoken-navigation, labels, grouping and focus order on an iPhone.
+3. Complete the physical-iPhone M02 smoke review and record the device/build and observations. Do not imply that simulator tests prove physical-device behaviour.
+4. Close any remaining M02 page gate, including Your Loop / Arrange, and reconcile the manual acceptance record.
+5. Only after M02 acceptance is genuinely closed, begin M03: verify the current official SmartSpectra iOS API, then implement explicit camera consent and one capture-session owner.
+6. Keep AVAudioEngine playback and sound rendering in M04; do not introduce fake playback into the M02 shell.
 
 ## Backend decision
 
@@ -274,3 +276,22 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - Live Jam AX3 contrast audit again flagged the long integration-pending paragraph despite explicit dynamic UIColor.label; remaining cases were aborted to conserve CI time and compact did not run.
 - Reworked the introduction into two shorter independent text nodes with explicit semantic label colour and test identifiers.
 - Next: rerun full standard and compact simulator suites, including Readiness AX3.
+
+### Build #61 — complete automated M02 cross-screen verification (2026-12-10)
+
+- [x] Bitrise full workflow: **SUCCESS**, 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).
+- [x] LoopLabCore: 14/14 tests passed.
+- [x] Standard iPhone 13: 21/21 native app unit tests and 14/14 UI tests passed.
+- [x] Compact iPhone 13 mini (375 pt): 21/21 native app unit tests and 14/14 UI tests passed.
+- [x] Total: **84 successful test executions** (14 core + 42 app unit + 28 UI), with no failed tests.
+- [x] Home empty/populated/error/recovery and saved-loop navigation; Settings and Control Guide navigation passed.
+- [x] Sound Kit selection, selected-state propagation, Continue/Back continuity, Dynamic Type and minimum touch-target checks passed.
+- [x] Readiness production-pending state, DEBUG-only route fixture and AX3 accessibility audit passed; no camera permission or capture session was started.
+- [x] Live Jam same-session kit continuity, truthful disconnected audio/camera state, no fake transport controls and AX3 accessibility audit passed.
+- [x] Apple accessibility audits passed for the implemented Home, Sound Kit, Readiness and Live Jam states on both simulator sizes.
+- [x] Screenshot export, screenshot manifest, Xcode result bundle, test log and artifact deployment succeeded.
+- [ ] User review/approval of the grayscale screenshots remains open.
+- [ ] Actual VoiceOver spoken-navigation/focus-order review on an iPhone remains open.
+- [ ] Physical-iPhone M02 smoke review remains open; simulator results do not substitute for device evidence.
+
+Build #61 verifies the current M02 code. It does not prove real SmartSpectra sensing, camera permission/lifecycle, AVAudioEngine playback or physical-device behaviour. Keep production readiness and audio states disconnected until M03/M04 implement their real owners.

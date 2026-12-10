@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Build #37 passed the complete workflow on both standard iPhone 13 and compact iPhone 13 mini simulators: 14 core tests plus 12 app unit and 5 Home UI tests on each simulator (48 successful test executions). AX3, 44-point targets, explicit accessibility labels, navigation and compact-width UI all passed. Screenshot approval, actual VoiceOver and physical-iPhone review remain open. Not final visual design.**
+Status: **Build #61 passed the full M02 regression suite on standard iPhone 13 and compact iPhone 13 mini: all 14 UI tests passed on each simulator, alongside 14 core tests and 21 app unit tests per simulator. Home empty/populated/error/recovery, saved-loop navigation, retry and Apple accessibility audits passed. Screenshot approval, actual VoiceOver and physical-iPhone review remain open. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -417,3 +417,13 @@ Compact-device screenshot links:
 - Error state (iPhone 13 mini): https://app.bitrise.io/artifact/45247d2cf5102260/download
 - Recovered library (iPhone 13 mini): https://app.bitrise.io/artifact/5bbfbb68bef23ce2/download
 - Accessibility XXXL (iPhone 13 mini): https://app.bitrise.io/artifact/c67cac9f16009307/download
+
+### Build #61 — Home regression passed
+
+- [x] Empty Home, populated Home, error/retry and recovered-library UI cases passed on iPhone 13 and iPhone 13 mini.
+- [x] Home Apple accessibility audits passed on both simulators.
+- [x] Saved-loop selection/navigation, retry recovery, Settings and Control Guide navigation passed in the complete 14-case UI suite.
+- [x] Build #61 screenshot export and artifact deployment succeeded.
+- [ ] User review/approval of the screenshots, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).

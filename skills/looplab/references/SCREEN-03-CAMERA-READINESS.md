@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Automated simulator gate passed in Bitrise Build #54; screenshot approval, actual VoiceOver and physical-iPhone review remain open.**  
+Status: **Build #61 passed the Readiness production-state, DEBUG-fixture navigation, AX3 Dynamic Type and Apple accessibility audit checks on standard iPhone 13 and compact iPhone 13 mini. Production remains truthfully integration-pending with camera access not started and Continue disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.  
 Milestone: M02 — Native iOS foundation.
 
@@ -164,3 +164,14 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] The explicit semantic label colour on Readiness section headings remains unverified in this build; the next complete standard + compact run must cover it.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/f412d79a-d9e1-4d06-bb51-d0bd9b53bbda.
+
+## Build #61 — Readiness regression passed
+
+- [x] Production remains integration-pending; no camera permission, AVFoundation session or SmartSpectra initialization occurs in M02.
+- [x] Production Continue remains disabled; only the visibly labelled DEBUG fixture exercises the route.
+- [x] Same-session kit continuity and Live Jam route guards passed.
+- [x] Readiness AX3 audit and Dynamic Type checks passed on both simulator sizes.
+- [x] Production-pending, fixture and AX3 screenshots were exported.
+- [ ] User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).

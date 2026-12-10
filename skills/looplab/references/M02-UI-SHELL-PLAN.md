@@ -313,7 +313,7 @@ The user has not yet supplied an admired app reference. That does not block the 
 
 ## Latest Home gate status — 2026-12-10
 
-Build #33 is the latest full successful verification. All 31 tests pass and screenshot publishing succeeds. Home is not yet complete: user visual review, compact-width layout, actual VoiceOver spoken-navigation and physical-iPhone review remain mandatory before Sound Kit implementation. The assistant cannot access private Bitrise screenshot bytes under the current workspace plan; links are recorded in SCREEN-01-HOME.md.
+At that stage, Build #33 was the latest full successful verification. Build #61 is now the latest cross-screen verification; see the record below. Home's automated gate is closed, while user screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain manual acceptance items.
 
 
 ### Narrow-width verification extension
@@ -330,7 +330,7 @@ The standard iPhone 13 suite passed all 31 tests. On iPhone 13 mini, all 12 app 
 
 Build #37 passed the full Bitrise workflow on both standard iPhone 13 and compact iPhone 13 mini (375 pt logical width). LoopLabCore passed 14/14; each simulator passed 12 app unit tests and all 5 Home UI tests. Total: 48 successful test executions, 0 failures, 0 credits. AX3, 44 pt hit targets, retry recovery, populated saved-loop navigation, Settings/Control Guide navigation and return-to-Home all pass on both devices. Five compact screenshots and the XCUITest result bundle/test log were published as private artifacts.
 
-The automated compact-width gate is closed. Home is not yet complete: the user must review the screenshots, and actual VoiceOver spoken-navigation plus physical-iPhone review must be recorded before Sound Kit implementation. Do not invent final colour, typography, texture, icon style or motion before the user approves an admired interface reference.
+The automated compact-width gate is closed. The user later explicitly authorised continuation to Screen 02 while retaining screenshot, actual VoiceOver and physical-iPhone review debt. Do not invent final colour, typography, texture, icon style or motion before the user approves an admired interface reference.
 
 Build #35 was aborted before the normal compact UI-suite duration elapsed; Build #37 reran the full suite successfully. No product defect was identified.
 
@@ -368,4 +368,32 @@ Build #40 diagnostics pinpointed low-contrast .secondary text in the Home subtit
 - Home UI tests: 7/7 passed on iPhone 13 and 7/7 on iPhone 13 mini.
 - Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
 - XCUITest screenshot export, test reports and artifact deployment succeeded.
-- The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.
+- The automated Home gate is green. The user later explicitly authorised continuation through subsequent M02 shell pages; this does not waive screenshot approval, actual VoiceOver or physical-iPhone review, and M02 must not be marked complete until those items are recorded.
+
+## Build #61 — full M02 cross-screen automated verification
+
+
+- [x] Bitrise full workflow: **SUCCESS**, 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).
+- [x] LoopLabCore: 14/14 tests passed.
+- [x] Standard iPhone 13: 21/21 native app unit tests and 14/14 UI tests passed.
+- [x] Compact iPhone 13 mini (375 pt): 21/21 native app unit tests and 14/14 UI tests passed.
+- [x] Total: **84 successful test executions** (14 core + 42 app unit + 28 UI), with no failed tests.
+- [x] Home empty/populated/error/recovery and saved-loop navigation; Settings and Control Guide navigation passed.
+- [x] Sound Kit selection, selected-state propagation, Continue/Back continuity, Dynamic Type and minimum touch-target checks passed.
+- [x] Readiness production-pending state, DEBUG-only route fixture and AX3 accessibility audit passed; no camera permission or capture session was started.
+- [x] Live Jam same-session kit continuity, truthful disconnected audio/camera state, no fake transport controls and AX3 accessibility audit passed.
+- [x] Apple accessibility audits passed for the implemented Home, Sound Kit, Readiness and Live Jam states on both simulator sizes.
+- [x] Screenshot export, screenshot manifest, Xcode result bundle, test log and artifact deployment succeeded.
+- [ ] User review/approval of the grayscale screenshots remains open.
+- [ ] Actual VoiceOver spoken-navigation/focus-order review on an iPhone remains open.
+- [ ] Physical-iPhone M02 smoke review remains open; simulator results do not substitute for device evidence.
+
+Build #61 verifies the current M02 code. It does not prove real SmartSpectra sensing, camera permission/lifecycle, AVAudioEngine playback or physical-device behaviour. Keep production readiness and audio states disconnected until M03/M04 implement their real owners.
+
+### Reference preflight recorded for this continuation
+
+- Loop Lab instructions and contracts: `AGENTS.md`, `CONTRIBUTING.md`, `skills/looplab/SKILL.md`, `MILESTONES.md`, `MILESTONE-02.md`, `M02-UI-SHELL-PLAN.md`, `UI-DESIGN-STANDARD.md`, `SCREEN-ARCHITECTURE.md`, `UI-UX-QUALITY-GATE.md`, `TWXSTARS-ENGINEERING-REFERENCE.md` and `TWXSTARS-UIUX-RULES.md`.
+- TWXstars source inspected from `rahmon-tech/twxstars`: `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `video_controller_cache.dart`, `for_you_navigation_test.dart`, and the phase 1–4 UI/UX documents.
+- TWXstars lessons applied as engineering references only: preserve tab/route state, avoid accidental refresh when returning to an active destination, invalidate stale asynchronous work on every input/disposal, keep loading/error/retry states explicit, centralize hardware-resource ownership and dispose native resources deterministically. Flutter source and TWXstars visual styling are not copied into Loop Lab.
+- Apple HIG reviewed: [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), [Layout](https://developer.apple.com/design/human-interface-guidelines/layout), [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover). These reinforce semantic system colours, adaptable layouts, Dynamic Type, adequate touch areas, explicit VoiceOver labels/grouping and manual assistive-technology review.
+- Manual VoiceOver and physical-iPhone evidence remain explicit acceptance items; automated `performAccessibilityAudit()` passes do not replace them.

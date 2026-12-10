@@ -1,6 +1,6 @@
 # Screen 04 — Live Jam
 
-Status: **Grayscale functional shell implemented; automated gate pending. Builds #58 and #60 show that the long AX3 integration-pending paragraph can fail Apple's contrast audit despite explicit semantic label colour. The copy is now split into two shorter, separately identified paragraphs and the UI tests assert both.**
+Status: **Build #61 passed the complete Live Jam automated gate on standard iPhone 13 and compact iPhone 13 mini. Session/kit continuity, truthful disconnected audio/camera states, absence of fake transport controls, Dynamic Type and Apple's AX3 accessibility audit all passed. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -162,3 +162,14 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] Rerun the standard and compact simulator suites; do not relax Apple's audit.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/f412d79a-d9e1-4d06-bb51-d0bd9b53bbda.
+
+## Build #61 — Live Jam automated gate passed
+
+- [x] Live Jam's split explanatory copy passed Apple's AX3 contrast audit on both simulators.
+- [x] The same JamSession and selected Afro Groove kit are retained through the DEBUG-only Readiness fixture route.
+- [x] Audio engine and camera sensing remain truthfully Not connected; no Play, Pause or Finish controls are exposed.
+- [x] Dynamic Type and the complete accessibility audit passed on iPhone 13 and iPhone 13 mini.
+- [x] AX3 and selected-session screenshots were exported.
+- [ ] User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).

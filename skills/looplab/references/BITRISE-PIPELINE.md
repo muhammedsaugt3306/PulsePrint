@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active; Build #37 passed 48 test executions across standard iPhone 13 and compact iPhone 13 mini. Both 17-test simulator suites and the 14 core tests passed. Five compact screenshots, .xcresult, test log and manifest were published.**
+Status: **Active; Bitrise Build #61 passed 84 test executions across standard iPhone 13 and compact iPhone 13 mini. Both 21-test app-unit + 14-test UI suites and all 14 LoopLabCore tests passed. Screenshots, manifest, Xcode result bundle and test log were published; 0 credits. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -67,14 +67,15 @@ The workspace plan does not expose Bitrise's separate Test Reports API (403). Th
 
 ## Remaining verification
 
-- [x] Build #26 passes the complete expanded test suite (30/30).
-- [x] Overall workflow status green after diagnostics-export script repair.
-- [ ] Home empty, populated and error/retry screenshots inspected.
-- [ ] Narrow iPhone and Dynamic Type review.
-- [ ] VoiceOver and touch-target review.
-- [ ] Physical iPhone launch recorded separately.
+- [x] Build #61 complete workflow passed: 14 core tests + 21 app unit and 14 UI tests on each simulator (84 successful executions; 0 credits).
+- [x] Home, Sound Kit, Readiness and Live Jam Apple accessibility audits passed on both simulator sizes.
+- [x] Compact iPhone 13 mini (375 pt) and AX3 Dynamic Type checks passed.
+- [x] Screenshot export, screenshot manifest, Xcode result bundle, test log and artifact deployment succeeded.
+- [ ] User inspects and approves the grayscale screenshots for all implemented M02 screens.
+- [ ] Actual VoiceOver spoken-navigation and focus-order review on an iPhone.
+- [ ] Physical-iPhone M02 launch/smoke review and observations.
 
-Do not mark M02 or Screen 01 complete until the relevant build, test and review evidence exists. A green Simulator run does not prove SmartSpectra camera functionality; M03 still requires a physical iPhone.
+Do not mark M02 complete until the manual screenshot, VoiceOver and physical-iPhone reviews and any remaining page gates are recorded. A green Simulator run does not prove SmartSpectra camera functionality; M03 still requires a physical iPhone.
 
 
 ### Build #23 — fixture diagnosis and accessibility follow-up
@@ -239,3 +240,22 @@ Build #40's detailed Apple audit output identified the Home subtitle, empty-libr
 - Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
 - XCUITest screenshot export, test reports and artifact deployment succeeded.
 - The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.
+
+### Build #61 — complete automated M02 cross-screen verification (2026-12-10)
+
+- [x] Bitrise full workflow: **SUCCESS**, 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).
+- [x] LoopLabCore: 14/14 tests passed.
+- [x] Standard iPhone 13: 21/21 native app unit tests and 14/14 UI tests passed.
+- [x] Compact iPhone 13 mini (375 pt): 21/21 native app unit tests and 14/14 UI tests passed.
+- [x] Total: **84 successful test executions** (14 core + 42 app unit + 28 UI), with no failed tests.
+- [x] Home empty/populated/error/recovery and saved-loop navigation; Settings and Control Guide navigation passed.
+- [x] Sound Kit selection, selected-state propagation, Continue/Back continuity, Dynamic Type and minimum touch-target checks passed.
+- [x] Readiness production-pending state, DEBUG-only route fixture and AX3 accessibility audit passed; no camera permission or capture session was started.
+- [x] Live Jam same-session kit continuity, truthful disconnected audio/camera state, no fake transport controls and AX3 accessibility audit passed.
+- [x] Apple accessibility audits passed for the implemented Home, Sound Kit, Readiness and Live Jam states on both simulator sizes.
+- [x] Screenshot export, screenshot manifest, Xcode result bundle, test log and artifact deployment succeeded.
+- [ ] User review/approval of the grayscale screenshots remains open.
+- [ ] Actual VoiceOver spoken-navigation/focus-order review on an iPhone remains open.
+- [ ] Physical-iPhone M02 smoke review remains open; simulator results do not substitute for device evidence.
+
+Build #61 verifies the current M02 code. It does not prove real SmartSpectra sensing, camera permission/lifecycle, AVAudioEngine playback or physical-device behaviour. Keep production readiness and audio states disconnected until M03/M04 implement their real owners.

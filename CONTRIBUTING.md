@@ -24,7 +24,10 @@ Code must be easy for another developer to read and maintain. Use meaningful fol
 
 ## CI
 
-CircleCI is the planned primary CI for app builds and tests. The user will add the project when ready. A normal Linux VPS runner can build/test Android but cannot run Xcode or build iOS; iOS jobs require a managed macOS executor or supported self-hosted macOS runner. Verify the actual executor, OS, RAM, disk and toolchains before configuring jobs. Do not sign, publish or deploy automatically.
+- **Bitrise is the current primary provider for native iOS builds and simulator tests.** The active workflow is defined by the repository-root `bitrise.yml`; see `skills/looplab/references/BITRISE-PIPELINE.md`.
+- CircleCI is retired for this project. `CIRCLECI-PIPELINE.md` is a historical note; do not reactivate another provider without the user's approval.
+- The current Bitrise workflow is simulator-only. It does not create a release IPA, use release signing credentials, upload to TestFlight or deploy to the App Store.
+- A normal Linux VPS can build/test Android but cannot run Xcode or build iOS. iOS tests require a managed macOS executor or supported self-hosted macOS runner.
 
 ## Development discipline
 

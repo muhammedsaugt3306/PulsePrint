@@ -19,7 +19,8 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 
 ## Engineering and delivery
 - CODE-ORGANIZATION-STANDARD.md — clean code, meaningful folders, modular responsibilities and developer documentation.
-- CIRCLECI-PIPELINE.md — approved CircleCI strategy, platform runner requirements and CI gates.
+- BITRISE-PIPELINE.md — active Bitrise iOS build/test workflow, macOS/Xcode runner and CI gates.
+- CIRCLECI-PIPELINE.md — retired historical note; do not reactivate without explicit user approval.
 - SMARTSPECTRA-IOS.md — SDK integration notes.
 - CHALLENGE.md — contest compliance and submission requirements.
 
@@ -29,7 +30,7 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 3. For every UI change, complete the visual-reference/TWXstars/Apple HIG preflight.
 4. Do not invent final aesthetics before the user supplies and approves the admired interface reference.
 5. Keep code clean and understandable to another developer; every folder has a purpose.
-6. CircleCI is primary for app builds. iOS requires macOS/Xcode; Linux runners cannot build iOS.
+6. Bitrise is the current primary provider for iOS builds/tests; CircleCI is retired and retained only as history. iOS requires macOS/Xcode; Linux runners cannot build iOS.
 7. Never claim a test, physical-device run or live SmartSpectra proof that did not happen.
 
 - M02-UI-SHELL-PLAN.md — six-screen grayscale shell, shared state/navigation contract and page-by-page implementation/test gates.

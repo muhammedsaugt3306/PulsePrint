@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Screen 04 Live Jam shell is implemented. Build #59 passed 21/21 app unit tests and the Live Jam AX3 audit on standard iPhone 13. The same run then exposed a repeated AX3 contrast issue on Readiness's “WHY THE CAMERA” heading; both screens now use explicit dynamic UIColor.label colours. Full standard + compact rerun pending. Production camera, SmartSpectra and audio remain intentionally disconnected until their later milestones. Manual screenshot, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Bitrise Build #61 passed the full automated cross-screen suite on standard iPhone 13 and compact iPhone 13 mini: 14 LoopLabCore tests, 21 app unit tests per simulator and 14 UI tests per simulator (84 successful test executions; 0 credits). Apple accessibility audits, Dynamic Type and touch-target checks passed. User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -29,14 +29,16 @@ Home / My Loops → New Jam → Sound Kit → Consent → Position & Readiness �
 
 ## Acceptance criteria
 - [x] Xcode project generates and builds for iOS 17+ on Bitrise/Xcode 27.2.
-- [ ] LoopLabCore is imported as a package dependency.
-- [x] Bitrise build #24 ran LoopLabCore and the full native iOS unit/UI suite: 30/30 tests passed. [ ] Repair the post-test artifact-export step so the overall workflow status is green.
+- [x] LoopLabCore is imported as a local Swift package dependency and exercised in the Bitrise workflow.
+- [x] Build #61 full workflow passed: 14 core tests, 21 app unit tests and 14 UI tests on each simulator (84 successful executions); screenshot/result/log artifact publishing also succeeded.
 - [x] App launches to a native Home shell in iOS Simulator.
-- [ ] Navigation between the planned stages works.
-- [ ] Camera and audio services have one owner each.
-- [ ] Unit tests cover session generation, cancellation and stale-event rejection.
-- [ ] No secrets are committed.
-- [x] Simulator build is verified; physical-device launch is recorded separately.
+- [x] Home → Sound Kit → Readiness → DEBUG-only Live Jam route, same-session kit continuity and Back navigation are tested; Your Loop / Arrange remains a separate M02 page gate.
+- [ ] Production camera and audio service owners are implemented and lifecycle-tested (intentionally deferred to M03/M04; M02 creates no camera/audio hardware resources).
+- [x] Unit tests cover session generation and stale-event rejection.
+- [ ] Cancellation/idempotent resource teardown tests remain for M03/M04, when real camera/audio owners exist.
+- [ ] A repository secret-scan/no-secret audit has not yet been recorded.
+- [x] Standard iPhone 13 and compact iPhone 13 mini simulator builds are verified.
+- [ ] Physical-iPhone launch and manual review remain open.
 
 ## Out of scope
 SmartSpectra live measurement proof (M03), production audio playback (M04), full visual design (M06), cloud/backend and account features.
@@ -363,3 +365,30 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] Rerun full standard iPhone 13 and compact iPhone 13 mini suites. Keep the Apple audit strict.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/f412d79a-d9e1-4d06-bb51-d0bd9b53bbda.
+
+### Build #61 — complete automated M02 cross-screen verification (2026-12-10)
+
+- [x] Bitrise full workflow: **SUCCESS**, 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).
+- [x] LoopLabCore: 14/14 tests passed.
+- [x] Standard iPhone 13: 21/21 native app unit tests and 14/14 UI tests passed.
+- [x] Compact iPhone 13 mini (375 pt): 21/21 native app unit tests and 14/14 UI tests passed.
+- [x] Total: **84 successful test executions** (14 core + 42 app unit + 28 UI), with no failed tests.
+- [x] Home empty/populated/error/recovery and saved-loop navigation; Settings and Control Guide navigation passed.
+- [x] Sound Kit selection, selected-state propagation, Continue/Back continuity, Dynamic Type and minimum touch-target checks passed.
+- [x] Readiness production-pending state, DEBUG-only route fixture and AX3 accessibility audit passed; no camera permission or capture session was started.
+- [x] Live Jam same-session kit continuity, truthful disconnected audio/camera state, no fake transport controls and AX3 accessibility audit passed.
+- [x] Apple accessibility audits passed for the implemented Home, Sound Kit, Readiness and Live Jam states on both simulator sizes.
+- [x] Screenshot export, screenshot manifest, Xcode result bundle, test log and artifact deployment succeeded.
+- [ ] User review/approval of the grayscale screenshots remains open.
+- [ ] Actual VoiceOver spoken-navigation/focus-order review on an iPhone remains open.
+- [ ] Physical-iPhone M02 smoke review remains open; simulator results do not substitute for device evidence.
+
+Build #61 verifies the current M02 code. It does not prove real SmartSpectra sensing, camera permission/lifecycle, AVAudioEngine playback or physical-device behaviour. Keep production readiness and audio states disconnected until M03/M04 implement their real owners.
+
+### Reference preflight recorded for this continuation
+
+- Loop Lab instructions and contracts: `AGENTS.md`, `CONTRIBUTING.md`, `skills/looplab/SKILL.md`, `MILESTONES.md`, `MILESTONE-02.md`, `M02-UI-SHELL-PLAN.md`, `UI-DESIGN-STANDARD.md`, `SCREEN-ARCHITECTURE.md`, `UI-UX-QUALITY-GATE.md`, `TWXSTARS-ENGINEERING-REFERENCE.md` and `TWXSTARS-UIUX-RULES.md`.
+- TWXstars source inspected from `rahmon-tech/twxstars`: `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `video_controller_cache.dart`, `for_you_navigation_test.dart`, and the phase 1–4 UI/UX documents.
+- TWXstars lessons applied as engineering references only: preserve tab/route state, avoid accidental refresh when returning to an active destination, invalidate stale asynchronous work on every input/disposal, keep loading/error/retry states explicit, centralize hardware-resource ownership and dispose native resources deterministically. Flutter source and TWXstars visual styling are not copied into Loop Lab.
+- Apple HIG reviewed: [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), [Layout](https://developer.apple.com/design/human-interface-guidelines/layout), [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover). These reinforce semantic system colours, adaptable layouts, Dynamic Type, adequate touch areas, explicit VoiceOver labels/grouping and manual assistive-technology review.
+- Manual VoiceOver and physical-iPhone evidence remain explicit acceptance items; automated `performAccessibilityAudit()` passes do not replace them.

@@ -18,7 +18,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 |---|---|---|---|
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
-| M02 | Native iOS foundation and app architecture | Active — Home automated gate passed on iPhone 13 and iPhone 13 mini; screenshot, VoiceOver and physical-iPhone review open | M01 |
+| M02 | Native iOS foundation and app architecture | Active — Screens 01–04 automated gates passed in Build #61 (84 executions across iPhone 13 and 13 mini); screenshot, VoiceOver and physical-iPhone review open | M01 |
 | M03 | SmartSpectra live integration and signal proof | Planned | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
@@ -40,7 +40,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 Detailed plan: [MILESTONE-01.md](MILESTONE-01.md).
 
 ### M02 — Native app foundation
-**Active — automated Home gate passed; manual review remains.** The native SwiftUI app-shell, navigation/session ownership, Home library boundary, tests and Bitrise workflow are implemented. Build #44 passed on iPhone 13 and iPhone 13 mini with 52 successful test executions and 0 Bitrise credits. Next: review the published screenshots, complete real VoiceOver and physical-iPhone checks, approve Home, then begin Sound Kit.
+**Active — Screens 01–04 automated gates passed; manual review and remaining page gates remain.** The native SwiftUI shell, navigation/session ownership, Home library boundary, Sound Kit, Readiness and Live Jam shells, tests and Bitrise workflow are implemented. Build #61 passed 84 successful test executions across standard iPhone 13 and compact iPhone 13 mini, with successful screenshot/result/log artifact publishing and 0 credits. Next: user screenshot approval, actual VoiceOver and physical-iPhone review, then close any remaining M02 page gate before M03.
 
 Detailed plan: [MILESTONE-02.md](MILESTONE-02.md).
 
@@ -122,4 +122,23 @@ The detailed six-screen grayscale shell and page-by-page acceptance gates are in
 - Home UI tests: 7/7 passed on iPhone 13 and 7/7 on iPhone 13 mini.
 - Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
 - XCUITest screenshot export, test reports and artifact deployment succeeded.
-- The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.
+- The automated Home gate was green. The user later explicitly authorised continuation through subsequent M02 shell pages; this did not waive screenshot approval, actual VoiceOver or physical-iPhone review. M02 must not be marked complete until those manual items and remaining page gates are recorded.
+
+### Build #61 — complete automated M02 cross-screen verification (2026-12-10)
+
+- [x] Bitrise full workflow: **SUCCESS**, 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).
+- [x] LoopLabCore: 14/14 tests passed.
+- [x] Standard iPhone 13: 21/21 native app unit tests and 14/14 UI tests passed.
+- [x] Compact iPhone 13 mini (375 pt): 21/21 native app unit tests and 14/14 UI tests passed.
+- [x] Total: **84 successful test executions** (14 core + 42 app unit + 28 UI), with no failed tests.
+- [x] Home empty/populated/error/recovery and saved-loop navigation; Settings and Control Guide navigation passed.
+- [x] Sound Kit selection, selected-state propagation, Continue/Back continuity, Dynamic Type and minimum touch-target checks passed.
+- [x] Readiness production-pending state, DEBUG-only route fixture and AX3 accessibility audit passed; no camera permission or capture session was started.
+- [x] Live Jam same-session kit continuity, truthful disconnected audio/camera state, no fake transport controls and AX3 accessibility audit passed.
+- [x] Apple accessibility audits passed for the implemented Home, Sound Kit, Readiness and Live Jam states on both simulator sizes.
+- [x] Screenshot export, screenshot manifest, Xcode result bundle, test log and artifact deployment succeeded.
+- [ ] User review/approval of the grayscale screenshots remains open.
+- [ ] Actual VoiceOver spoken-navigation/focus-order review on an iPhone remains open.
+- [ ] Physical-iPhone M02 smoke review remains open; simulator results do not substitute for device evidence.
+
+Build #61 verifies the current M02 code. It does not prove real SmartSpectra sensing, camera permission/lifecycle, AVAudioEngine playback or physical-device behaviour. Keep production readiness and audio states disconnected until M03/M04 implement their real owners.
