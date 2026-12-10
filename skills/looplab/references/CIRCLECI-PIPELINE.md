@@ -80,3 +80,47 @@ Do not start an Android port or add a second platform architecture without an ex
 - [ ] Run a harmless first pipeline and inspect logs/artifacts.
 - [ ] Verify all required checks are green before making them branch-protection gates.
 - [ ] Decide whether the interim GitHub Actions core-test workflow should be retired.
+
+## Starter pipeline implemented on `circleci-project-setup`
+
+The initial CircleCI starter configuration and Swift test suite have been committed to the `circleci-project-setup` branch. The main branch is unchanged.
+
+### Repository discovery
+
+Only one project currently qualifies as a separate CI project: `LoopLabCore/`, because the existing GitHub Actions workflow explicitly builds and tests that Swift package. The native iOS application target does not exist yet, so it is not a separate CI project at this stage.
+
+- Language: Swift.
+- Package manager: Swift Package Manager.
+- Toolchain: Swift 6.2.1, matching `.github/workflows/looplab-core.yml`.
+- Manifest: `LoopLabCore/Package.swift`, tools version 6.0.
+- External dependencies: none.
+- Lockfile: no `Package.resolved` because there are no external package dependencies.
+- Install step: not needed.
+- Build: `swift build --package-path LoopLabCore`.
+- Test: `cd LoopLabCore && circleci testsuite run "LoopLabCore tests"`.
+- Lint: no linter or lint command is configured; no artificial lint job was added.
+
+### Image and function choice
+
+The live published CircleCI function catalogue contained no Swift setup function, and CircleCI's convenience-image catalogue does not list a Swift language image. Therefore the starter uses the official `swift:6.2.1` Docker image instead of inventing a `cimg/swift` tag or trying to install Swift with apt. This is the smallest reliable Linux environment for the existing cross-platform Swift package. A future iOS app/Xcode job still needs a macOS executor.
+
+No CircleCI functions or orbs are used. The job needs no Docker, AWS CLI, GitHub CLI, browser, database or other service setup. There are no secrets or environment variables to configure.
+
+### Smarter Testing
+
+The current tests are XCTest tests in `LoopLabCore/Tests/LoopLabCoreTests/LoopLabCoreTests.swift`. The CircleCI Smarter Testing runner catalogue does not include a native Swift runner, so the repository defines one custom suite. Its `discover` command lists Swift test files. The small `.circleci/run-swift-tests.sh` adapter runs each discovered file's XCTestCase classes with SwiftPM, requests xUnit output, and adds the source-file attribute required by Smarter Testing.
+
+The suite intentionally has no `options` block. The job uses the documented alternative `store_test_results` step, pointing at `LoopLabCore/test-results`. Test impact analysis, dynamic splitting, dynamic parallelism and automatic reruns remain disabled.
+
+### Local validation evidence
+
+Validated on the user's Ubuntu 24.04 VPS with CircleCI CLI 1.22.0 and the official Swift 6.2.1 image:
+
+- `circleci config validate .circleci/config.yml`: passed.
+- `circleci testsuite doctor "LoopLabCore tests"`: all required checks passed; the file-mapper and analysis checks were skipped because paid test-impact analysis is disabled; no action items remained.
+- `circleci testsuite run "LoopLabCore tests" --local`: passed, 1 test-file atom and 14 XCTest cases.
+- JUnit output was generated with the required `file`, `name` and `classname` testcase attributes.
+- `swift build --package-path LoopLabCore`: passed.
+- No lint command exists and none was invented.
+
+The local CLI on the VPS has no CircleCI API token, so project connection, cloud pipeline creation and the first hosted CircleCI run are not yet verified. The starter branch must be connected/enabled in CircleCI before hosted execution can be confirmed. This config currently validates and tests LoopLabCore only; it does not claim to build an iOS app or run Xcode/Simulator tests.
