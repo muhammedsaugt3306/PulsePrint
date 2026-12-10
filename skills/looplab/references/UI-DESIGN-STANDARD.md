@@ -125,3 +125,8 @@ A screen is rejected if:
 - it looks polished only in a static mockup but feels awkward on-device.
 
 A screen is accepted only after the user reviews a real build/screenshot and the behaviour passes its tests.
+
+
+## 10. Mandatory TWXstars reference gate
+
+Before every screen, form, sheet, component, navigation or interaction change, follow references/TWXSTARS-UIUX-RULES.md and complete references/UI-UX-QUALITY-GATE.md. Also inspect references/TWXSTARS-ENGINEERING-REFERENCE.md and the relevant TWXstars source/tests. This is compulsory, not optional inspiration. Transfer continuity, state, lifecycle, accessibility, performance and testing discipline into SwiftUI; do not copy TWXstars styling or Flutter code.
