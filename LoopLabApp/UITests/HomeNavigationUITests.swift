@@ -211,7 +211,11 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertEqual(selectedKit.label, "Afro Groove")
         XCTAssertEqual(app.staticTexts["liveJam.audioStatus"].label, "Not connected")
         XCTAssertEqual(app.staticTexts["liveJam.cameraStatus"].label, "Not connected")
-        XCTAssertTrue(app.staticTexts["liveJam.integrationPending"].exists)
+        XCTAssertEqual(app.staticTexts["liveJam.kitSelected"].label, "Your kit is selected.")
+        XCTAssertEqual(
+            app.staticTexts["liveJam.integrationPending"].label,
+            "Live audio and camera sensing are not connected in this M02 build."
+        )
         XCTAssertFalse(app.buttons["liveJam.play"].exists)
         XCTAssertFalse(app.buttons["liveJam.pause"].exists)
         XCTAssertFalse(app.buttons["liveJam.finish"].exists)
@@ -243,6 +247,7 @@ final class HomeNavigationUITests: XCTestCase {
 
         let scrollView = app.scrollViews["liveJam.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["liveJam.kitSelected"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["liveJam.integrationPending"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["liveJam.selectedKit"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)

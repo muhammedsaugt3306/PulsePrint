@@ -351,3 +351,15 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] Rerun full standard iPhone 13 and compact iPhone 13 mini suites.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/9ba545cd-dc90-46b3-a131-761fd153c0f6.
+
+
+### Build #60 — Live Jam paragraph restructuring
+
+- [x] 14/14 LoopLabCore and 21/21 native app unit tests passed.
+- [x] The first four standard Home UI tests passed.
+- [ ] Live Jam AX3 audit again flagged the long explanatory paragraph despite explicit UIColor.label.
+- [x] Aborted remaining UI tests after the known failure; compact suite did not run.
+- [x] Split the explanatory copy into two shorter text nodes with separate accessibility identifiers and exact UI assertions.
+- [ ] Rerun full standard iPhone 13 and compact iPhone 13 mini suites. Keep the Apple audit strict.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/f412d79a-d9e1-4d06-bb51-d0bd9b53bbda.

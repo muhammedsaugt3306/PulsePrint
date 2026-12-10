@@ -1,6 +1,6 @@
 # Screen 04 — Live Jam
 
-Status: **Grayscale functional shell implemented; automated gate pending. Build #58 found one remaining AX3 contrast issue in the integration-pending explanation; a direct semantic UIColor.label treatment is committed for the next rerun.**
+Status: **Grayscale functional shell implemented; automated gate pending. Builds #58 and #60 show that the long AX3 integration-pending paragraph can fail Apple's contrast audit despite explicit semantic label colour. The copy is now split into two shorter, separately identified paragraphs and the UI tests assert both.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -149,3 +149,16 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] The combined standard + compact gate remains pending until Readiness uses the same explicit semantic label colour and both simulators pass.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/9ba545cd-dc90-46b3-a131-761fd153c0f6.
+
+
+## Build #60 — contrast/layout investigation
+
+- [x] Native app compiled and all 21 app unit tests passed.
+- [x] The first four standard Home UI tests passed.
+- [ ] Live Jam AX3 audit again flagged the long integration-pending paragraph despite explicit dynamic Color(uiColor: .label).
+- [x] Aborted remaining tests after the known failure to conserve CI time; compact run did not start.
+- [x] Restructured the intro into two shorter text nodes: “Your kit is selected.” and “Live audio and camera sensing are not connected in this M02 build.”
+- [x] Both paragraphs now use explicit UIColor.label foreground colour, independent accessibility identifiers and exact UI assertions.
+- [ ] Rerun the standard and compact simulator suites; do not relax Apple's audit.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/f412d79a-d9e1-4d06-bb51-d0bd9b53bbda.

@@ -57,9 +57,15 @@ struct LiveJamView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
-            Text("Your kit is selected, but this M02 build does not connect live audio or camera sensing yet.")
+            Text("Your kit is selected.")
                 .font(.body)
-                .foregroundStyle(Color(uiColor: .label))
+                .foregroundColor(Color(uiColor: .label))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("liveJam.kitSelected")
+
+            Text("Live audio and camera sensing are not connected in this M02 build.")
+                .font(.body)
+                .foregroundColor(Color(uiColor: .label))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("liveJam.integrationPending")
         }

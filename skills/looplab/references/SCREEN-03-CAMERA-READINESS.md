@@ -155,3 +155,12 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] Full standard and compact verification pending.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/9ba545cd-dc90-46b3-a131-761fd153c0f6.
+
+
+## Build #60 — Readiness verification status
+
+- [x] All 21 native app unit tests passed.
+- [x] The standard run was stopped at the earlier Live Jam AX3 failure, before the Readiness AX3 case ran.
+- [ ] The explicit semantic label colour on Readiness section headings remains unverified in this build; the next complete standard + compact run must cover it.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/f412d79a-d9e1-4d06-bb51-d0bd9b53bbda.
