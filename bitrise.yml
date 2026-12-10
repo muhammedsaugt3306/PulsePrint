@@ -58,21 +58,12 @@ workflows:
             - content: |-
                 set -euo pipefail
                 mkdir -p "$BITRISE_DEPLOY_DIR/ui-screenshots" "$BITRISE_DEPLOY_DIR/test-diagnostics"
-                xcresult_path="${BITRISE_XCRESULT_PATH:-}"
-                if [ -z "$xcresult_path" ] || [ ! -d "$xcresult_path" ]; then
-                  xcresult_path="$(find /var/folders -type d -name 'Test-LoopLab.xcresult' -print -quit 2>/dev/null || true)"
-                fi
-                if [ -n "$xcresult_path" ] && [ -d "$xcresult_path" ]; then
-                  echo "Exporting attachments from: $xcresult_path"
-                  xcrun xcresulttool export attachments --path "$xcresult_path" --output-path "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments"
-                  find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -name 'Complete Issue Description*.txt' -print -exec cat {} \;
-                  find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -name 'Debug description for*home.loop*' -print -exec head -n 120 {} \;
-                  find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -name '*.png' -exec cp {} "$BITRISE_DEPLOY_DIR/ui-screenshots/" \;
-                  echo "Exported screenshot files:"
-                  find "$BITRISE_DEPLOY_DIR/ui-screenshots" -maxdepth 1 -type f -print
-                else
-                  echo "No Test-LoopLab.xcresult bundle found for attachment export."
-                fi
+                echo "Collecting XCUITest issue descriptions and accessibility trees..."
+                find /var/folders -type f -name 'Complete Issue Description*.txt' -print -exec cat {} \\; 2>/dev/null || true
+                find /var/folders -type f -name 'Debug description for*home.loop*' -print -exec head -n 120 {} \\; 2>/dev/null || true
+                find /var/folders -type f -name 'Home-*.png' -exec cp {} "$BITRISE_DEPLOY_DIR/ui-screenshots/" \\; 2>/dev/null || true
+                echo "Exported screenshots:"
+                find "$BITRISE_DEPLOY_DIR/ui-screenshots" -maxdepth 1 -type f -print
       - deploy-to-bitrise-io@3.0.0:
           is_always_run: true
           inputs:

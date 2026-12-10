@@ -39,7 +39,9 @@ struct HomeView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("home.brand")
                 #if DEBUG
-                .accessibilityValue("Fixture mode: \(UITestDependencies.currentMode)")
+                .accessibilityValue(
+                    "fixture=\(UITestDependencies.currentMode); repository=\(viewModel.debugRepositoryType); loading=\(viewModel.isLoading); loops=\(viewModel.loops.count); error=\(viewModel.errorMessage ?? "none")"
+                )
                 #endif
             Spacer()
             Button(action: onOpenSettings) {

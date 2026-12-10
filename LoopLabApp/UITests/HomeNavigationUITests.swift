@@ -27,9 +27,12 @@ final class HomeNavigationUITests: XCTestCase {
         assertFixtureMode(app, expected: "populated")
 
         let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
+        let homeBrand = app.descendants(matching: .any)
+            .matching(identifier: "home.brand")
+            .firstMatch
         XCTAssertTrue(
             loopRow.waitForExistence(timeout: 10),
-            "Expected the populated fixture row. Home accessibility tree:\n\(app.debugDescription)"
+            "Expected the populated fixture row. Home state: \(homeBrand.value ?? "missing"); accessibility tree:\n\(app.debugDescription)"
         )
         captureScreenshot(of: app, named: "Home-populated-library")
 
@@ -62,7 +65,14 @@ final class HomeNavigationUITests: XCTestCase {
         retryButton.tap()
 
         let recoveredLoop = app.buttons["home.loop.\(fixtureLoopID)"]
-        XCTAssertTrue(recoveredLoop.waitForExistence(timeout: 5))
+        let homeBrand = app.descendants(matching: .any)
+            .matching(identifier: "home.brand")
+            .firstMatch
+        XCTAssertTrue(
+            recoveredLoop.waitForExistence(timeout: 5),
+            "The retry button was tapped but the saved loop did not appear. Home state: \(homeBrand.value ?? "missing"); accessibility tree:\n\(app.debugDescription)"
+        )
+        captureScreenshot(of: app, named: "Home-library-recovered")
     }
 
     @MainActor
