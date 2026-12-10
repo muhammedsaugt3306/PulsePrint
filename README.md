@@ -10,7 +10,7 @@ The music is composed locally from authored musical patterns and original/licens
 
 Product direction is approved. Milestone 01 — Live Jam feasibility and interaction contract — is in progress.
 
-The platform-independent Swift package at LoopLabCore/ is committed and has 14 authored unit tests. A GitHub Actions run is queued; do not treat the suite as passing until the run reports success. This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
+The platform-independent Swift package at LoopLabCore/ is committed and has 14 authored unit tests. The first GitHub Actions run failed during toolchain setup on Ubuntu 26.04; the workflow is now pinned to Ubuntu 24.04 and a follow-up test run is in progress. Do not treat the suite as passing until that run reports success. This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
 
 The GitHub repository may still be named PulsePrint until the owner manually renames it. The product name is Loop Lab.
 
@@ -66,6 +66,7 @@ The durable skill and references live in skills/looplab/:
 - [TWXstars engineering reference](skills/looplab/references/TWXSTARS-ENGINEERING-REFERENCE.md)
 - [TWXstars UI/UX rules](skills/looplab/references/TWXSTARS-UIUX-RULES.md)
 - [UI/UX quality gate](skills/looplab/references/UI-UX-QUALITY-GATE.md)
+- [Full milestone roadmap](skills/looplab/references/MILESTONES.md)
 - [Project status](skills/looplab/references/PROJECT-STATUS.md)
 
 ## Design and engineering rules
