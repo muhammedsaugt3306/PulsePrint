@@ -1,0 +1,54 @@
+# Milestone 06 — Product UI/UX design and native SwiftUI screens
+
+Status: Planned; grayscale structure may be explored earlier, but final implementation follows proven core behaviour.
+
+## Objective
+Deliver a distinctive, carefully crafted native iOS experience that feels like a real musical instrument, not a generic AI-generated interface.
+
+## Mandatory preflight before every screen or UI change
+Read:
+1. Repository AGENTS.md.
+2. skills/looplab/SKILL.md.
+3. references/UI-DESIGN-STANDARD.md.
+4. references/SCREEN-ARCHITECTURE.md.
+5. references/TWXSTARS-ENGINEERING-REFERENCE.md.
+6. references/TWXSTARS-UIUX-RULES.md.
+7. The current screen's spec, implementation and relevant TWXstars source/tests.
+8. Apple's Human Interface Guidelines relevant to the screen.
+
+Do not begin screen code until this review is done. Record the applicable TWXstars lessons and any behaviour that must be preserved in the screen's implementation/review notes.
+
+## Screens and supporting surfaces
+- Home / My Loops.
+- New Jam / sound-kit selection and sound preview.
+- Camera consent and privacy explanation.
+- Position & Readiness.
+- Live Jam instrument view: three track lanes, playhead, kit/pattern, meaningful live state and essential transport.
+- Your Loop / Arrange: replay and a small set of musical edits.
+- Local library and saved-loop detail.
+- Control Guide / Learn LIFT and SPARK.
+- Settings & Privacy.
+- Permission, error, interruption, empty, loading and recovery states.
+
+## Design process
+- Start with grayscale wireframes and user tasks, not colour effects.
+- Use a restrained visual identity; decide typography, spacing, colour and motion only after hierarchy and control grouping are sound.
+- Use native SwiftUI conventions for navigation, sheets, buttons, safe areas and accessibility unless a custom control has a clear musical purpose.
+- Use MPC as a musical interaction reference only, not a visual or asset template.
+- Review real screenshots and actual interaction on a physical iPhone.
+- Refine in multiple passes; never accept a glossy static mockup as proof of a usable screen.
+- Every control must do something real, be accessible and have a tested state.
+
+## Explicit exclusions
+No gratuitous neon gradients, repeated glass cards, floating orbs/particles, fake waveforms, decorative signal charts, generic dashboard patterns, excessive rounded cards, oversized marketing text or meaningless badges. Do not copy TWXstars styling; transfer its engineering and UX discipline.
+
+## Acceptance criteria
+- [ ] Every planned screen has a written goal, wireframe, states, navigation and acceptance test.
+- [ ] TWXstars preflight is completed for every screen implementation.
+- [ ] All controls have real actions and accessible labels/values/hints.
+- [ ] Dynamic Type, VoiceOver, Reduce Motion, contrast and safe areas are checked.
+- [ ] Loading, empty, offline, permission-denied, SDK-error and interruption states are designed.
+- [ ] No high-frequency SDK update causes broad SwiftUI redraws.
+- [ ] No expensive work occurs in View bodies or on the main actor unnecessarily.
+- [ ] Layout is reviewed on multiple iPhone sizes and actual device screenshots.
+- [ ] The user reviews and approves the real implementation, not just mockups.
