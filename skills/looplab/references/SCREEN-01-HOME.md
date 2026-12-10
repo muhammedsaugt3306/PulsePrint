@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Build #26 passed the baseline suite. Build #27 added AX3 Dynamic Type and hit-target assertions, and exposed a real 34.3-point Retry button. The shared Retry control now enforces a 44-point minimum; Build #29 must verify it. Visual, VoiceOver and physical-device review remain pending. Not final visual design.**
+Status: **Build #29 passed the full workflow and all 31 automated tests, including AX3 Dynamic Type and minimum 44-point hit-target checks. The Retry control now meets the target. Visual screenshot review, VoiceOver, narrow-layout and physical-device review remain pending. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -177,7 +177,7 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 
 ### Current gate
 
-XcodeGen generation, iOS Simulator compilation, all 14 core tests, 12 app unit tests and all 4 baseline Home UI tests are verified on Bitrise build #26. The populated fixture opens its exact LoopID and retry recovery passes. Build #27 adds automated AX3 Dynamic Type and 44-point hit-target checks. The visual/accessibility gate remains open: inspect screenshots, check narrow-layout/VoiceOver and record a physical-device review. Do not mark Screen 01 complete or begin Sound Kit until these checks pass.
+XcodeGen generation, iOS Simulator compilation, all 14 core tests, 12 app unit tests and all 4 baseline Home UI tests are verified on Bitrise build #26. The populated fixture opens its exact LoopID and retry recovery passes. Build #29 passed automated AX3 Dynamic Type and 44-point hit-target checks. The visual/accessibility gate remains open: inspect screenshots, check a narrow iPhone layout and VoiceOver, and record a physical-device review. Do not mark Screen 01 complete or begin Sound Kit until these checks pass.
 
 
 ## Build #23 diagnosis — Bitrise (2026-12-10)
@@ -246,3 +246,24 @@ The Home visual gate remains open until screenshots are reviewed, VoiceOver is c
 - The test was kept intact. Both empty-state and populated-library refresh Retry actions now use one shared SwiftUI helper that sets a minimum 44 pt height and a rectangular content hit shape, while preserving regular/compact control sizing.
 - Build #28 was an intentionally aborted duplicate run of the same failing commit; it did not execute Xcode tests and cost 0 credits.
 - Next: Build #29 must pass the AX3 test and every Retry/Settings/New Jam/loop-row/Control Guide hit-target assertion. The screen gate stays open until screenshot, VoiceOver, narrow-device and physical-iPhone review are complete.
+
+
+## Build #29 — AX3 and touch-target checks passed (2026-12-10)
+
+- Complete Bitrise workflow: success; 0 credits.
+- LoopLabCore: 14 tests; native app unit tests: 12; Home UI tests: 5 (31 total).
+- The new AX3 Dynamic Type UI test passed. It verified the enlarged Home heading remains within the window, Settings and New Jam remain hittable, the saved-loop row and Control Guide remain reachable after scrolling, and tested controls retain at least 44 × 44 pt hit regions.
+- Build #27 had found the empty-library Retry button at 34.3 pt high. Both Retry variants now use a shared helper with a 44 pt minimum height and rectangular content hit shape. The original assertion was retained and passed in Build #29.
+- Five screenshot attachments were exported and published as standalone private artifacts: empty Home, populated Home, library error, recovered library and AX3 Home.
+- Screenshot files are private to the Bitrise workspace. The assistant cannot fetch the private image bytes through the workspace's current plan, so visual approval still requires the user to open the artifacts or provide the screenshots in chat.
+- Build #28 was aborted before Xcode tests as a duplicate run of the same failing commit; no credits used.
+
+### Build #29 screenshot artifacts
+
+- [Home — empty library](https://app.bitrise.io/artifact/cd82bbe195d1013b/download)
+- [Home — populated library](https://app.bitrise.io/artifact/dae5c9e794043b78/download)
+- [Home — library error](https://app.bitrise.io/artifact/a57adf84a0c5d2e8/download)
+- [Home — recovered library](https://app.bitrise.io/artifact/30aa936c993da93b/download)
+- [Home — AX3 accessibility text size](https://app.bitrise.io/artifact/8878ec984242b04c/download)
+
+The remaining Home gate is visual review, narrow-device layout, actual VoiceOver navigation and physical-iPhone review. Sound Kit implementation remains blocked until the user reviews the real Home screen and this gate is closed.

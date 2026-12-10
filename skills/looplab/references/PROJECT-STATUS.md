@@ -64,16 +64,16 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. Build #26 passed all 30 baseline tests. Build #27 found a 34.3 pt Retry hit target; a shared 44 pt fix is committed for Build #29 verification. Screen 01 still needs visual, VoiceOver, narrow-layout and physical-device review before Sound Kit begins.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. Build #29 passed all 31 tests, including AX3 and 44-point hit-target checks. Screen 01 still needs visual, VoiceOver, narrow-layout and physical-device review before Sound Kit begins.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
 
-1. Run Build #29 to verify AX3 Dynamic Type and the shared 44-point Retry target fix.
-2. Inspect the Home empty, error, recovered, populated and AX3 screenshots.
-3. Check narrow iPhone layout and VoiceOver on an actual device.
-4. Record remaining defects and complete the Home visual/accessibility gate.
+1. Review the five Build #29 Home screenshots (empty, error, recovered, populated and AX3).
+2. Add and run a compact-iPhone Simulator test to verify narrow-width layout.
+3. Check VoiceOver navigation and focus order on an actual iPhone.
+4. Record remaining defects and close the Home visual/accessibility gate with the user's approval.
 5. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
 7. Keep physical-iPhone SmartSpectra work for M03; Home must not request camera access.
 
@@ -96,3 +96,11 @@ The current page must build, work, pass focused tests and accessibility/layout r
 - Both Retry variants now share a helper with `frame(minHeight: 44)` and `contentShape(Rectangle())`.
 - Build #28 repeated the same commit and was aborted before Xcode tests to avoid duplicating the known failure; 0 credits used.
 - Build #29 is the next verification run.
+
+
+### Build #29 — accessibility gate update
+
+- 14 core + 12 app unit + 5 Home UI tests passed (31/31); complete Bitrise workflow success; 0 credits.
+- AX3 Dynamic Type and all tested 44 × 44 pt hit targets pass, including the corrected Retry button.
+- Five standalone private screenshot artifacts are published. The Test Reports API remains unavailable on this workspace plan, and the assistant cannot fetch private PNG bytes directly; the user can open the team-only links in SCREEN-01-HOME.md.
+- Remaining: user screenshot review, compact-width simulator review, actual VoiceOver focus review and physical-iPhone review. Sound Kit remains gated.

@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Bitrise build #26 passed the 30-test baseline. Build #27 found a 34.3 pt Retry hit target; the shared 44 pt fix is committed for Build #29 verification. Screen 01 remains open for Dynamic Type, VoiceOver, visual and physical-device review.**
+Status: **Active — Bitrise build #29 passed all 31 tests, including AX3 Dynamic Type and 44 pt touch targets. Screen 01 remains open for screenshot, narrow-layout, VoiceOver and physical-device review.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -75,7 +75,7 @@ M02 screens must not pretend later features already work: no fake camera preview
 - [x] XcodeGen project generation verified.
 - [x] Xcode build for iOS Simulator verified.
 - [x] Build #26: 14 core + 12 app unit + 4 baseline Home UI tests passed (30/30); all workflow steps and screenshot publishing succeeded.
-- [ ] Build #29: verify AX3 Dynamic Type and minimum 44 pt hit regions after fixing Retry.
+- [x] Build #29: AX3 Dynamic Type and minimum 44 pt hit regions passed after fixing Retry.
 - [x] Xcode log and .xcresult uploaded; Test Reports API is not included in the workspace plan.
 - [ ] Expanded Home UI suite passes with all new fixture paths.
 - [ ] Home screenshot reviewed at narrow and standard iPhone sizes.
@@ -144,3 +144,16 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - Fixed both Retry variants through a shared helper with a 44 pt minimum height and rectangular content hit shape. The UI test remains unchanged.
 - Build #28 was aborted before the Xcode test phase because it duplicated the same failing commit. No credits used.
 - Build #29 must confirm the fix and the AX3 test before Screen 01 can progress.
+
+
+### Build #29 — AX3 and touch-target acceptance
+
+- [x] LoopLabCore: 14/14.
+- [x] Native app unit tests: 12/12.
+- [x] Home UI tests: 5/5, including AX3 Dynamic Type.
+- [x] Retry, Settings, New Jam, saved-loop row and Control Guide hit targets meet the 44 pt minimum in the tested simulator states.
+- [x] Retry helper applies the 44 pt minimum to both empty-state and populated-library refresh Retry variants.
+- [x] Five standalone private screenshot artifacts published, including AX3 Home.
+- [x] Complete Bitrise workflow green; 0 credits.
+- [ ] Review actual screenshots with the user; assistant cannot access private PNG bytes via the current workspace plan.
+- [ ] Verify compact-width layout, actual VoiceOver focus and physical-iPhone behaviour before closing Screen 01.
