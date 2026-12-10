@@ -19,11 +19,8 @@ struct AppRootView: View {
                         title: "Sound Kit",
                         message: "Choose the sound palette for your next jam."
                     )
-                case .savedLoop:
-                    PlaceholderDestinationView(
-                        title: "Your Loop",
-                        message: "Saved-loop playback and editing will be implemented in a later milestone."
-                    )
+                case .savedLoop(let loopID):
+                    SavedLoopDestinationView(loopID: loopID)
                 case .controlGuide:
                     PlaceholderDestinationView(
                         title: "Control Guide",
