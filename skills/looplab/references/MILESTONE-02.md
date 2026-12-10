@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **In progress — next active milestone after M01 core logic passed CI.**
+Status: **Active — next milestone after M01 passed CI; implementation not yet started.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
