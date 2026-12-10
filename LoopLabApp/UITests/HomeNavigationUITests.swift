@@ -137,11 +137,24 @@ final class HomeNavigationUITests: XCTestCase {
         captureScreenshot(of: app, named: "SoundKit-accessibility-xxxl")
 
         kitOption.tap()
-        XCTAssertEqual(kitOption.value as? String, "Selected")
+
+        let selectedKitOption = app.buttons["soundKit.option.afroGroove"]
+        XCTAssertTrue(
+            waitForAccessibilityValue(
+                "Selected",
+                on: selectedKitOption,
+                timeout: 3
+            ),
+            "Afro Groove should become selected after the tap."
+        )
+
         let continueButton = app.buttons["soundKit.continue"]
+        XCTAssertTrue(
+            waitForEnabledState(on: continueButton, timeout: 3),
+            "Continue should enable after the selected-kit state reaches the UI process."
+        )
         XCTAssertTrue(continueButton.isHittable)
         assertMinimumHitTarget(continueButton)
-        XCTAssertTrue(continueButton.isEnabled)
     }
 
     @MainActor
@@ -256,6 +269,42 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
         XCTAssertTrue(guideButton.isHittable)
         assertMinimumHitTarget(guideButton)
+    }
+
+    @MainActor
+    private func waitForAccessibilityValue(
+        _ expectedValue: String,
+        on element: XCUIElement,
+        timeout: TimeInterval
+    ) -> Bool {
+        let predicate = NSPredicate { object, _ in
+            guard let element = object as? XCUIElement else {
+                return false
+            }
+            return element.value as? String == expectedValue
+        }
+
+        let expectation = XCTNSPredicateExpectation(
+            predicate: predicate,
+            object: element
+        )
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    @MainActor
+    private func waitForEnabledState(
+        on element: XCUIElement,
+        timeout: TimeInterval
+    ) -> Bool {
+        let predicate = NSPredicate { object, _ in
+            (object as? XCUIElement)?.isEnabled == true
+        }
+
+        let expectation = XCTNSPredicateExpectation(
+            predicate: predicate,
+            object: element
+        )
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 
     @MainActor
