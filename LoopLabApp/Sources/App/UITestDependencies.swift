@@ -41,6 +41,19 @@ enum UITestDependencies {
             ?? "empty"
     }
 
+    static func makeReadinessState(
+        arguments: [String],
+        environment: [String: String]
+    ) -> ReadinessPresentationState {
+        switch selectedMode(arguments: arguments, environment: environment) {
+        case "readiness-ready":
+            print("[LoopLab UI Test] Readiness fixture mode: ready")
+            return .uiTestReady
+        default:
+            return .integrationPending
+        }
+    }
+
     static func makeLoopLibraryRepository(
         arguments: [String],
         environment: [String: String]

@@ -45,4 +45,26 @@ final class UITestDependenciesTests: XCTestCase {
         XCTAssertEqual(loops.count, 1)
         XCTAssertEqual(loops.first?.id, UITestDependencies.populatedLoopID)
     }
+
+    func testReadinessReadyModeInjectsOnlyTheExplicitReadyFixture() {
+        let state = UITestDependencies.makeReadinessState(
+            arguments: [],
+            environment: ["LOOPLAB_UI_TEST_MODE": "readiness-ready"]
+        )
+
+        XCTAssertEqual(state, .uiTestReady)
+        XCTAssertTrue(state.canContinue)
+        XCTAssertTrue(state.usesUITestFixture)
+    }
+
+    func testNormalModeKeepsReadinessIntegrationPending() {
+        let state = UITestDependencies.makeReadinessState(
+            arguments: [],
+            environment: [:]
+        )
+
+        XCTAssertEqual(state, .integrationPending)
+        XCTAssertFalse(state.canContinue)
+        XCTAssertFalse(state.usesUITestFixture)
+    }
 }

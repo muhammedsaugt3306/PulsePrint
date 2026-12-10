@@ -93,6 +93,47 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertNil(coordinator.sessionStore.currentSession?.selectedKit)
     }
 
+    func testProductionReadinessCannotContinueWithoutRealIntegration() {
+        let coordinator = AppCoordinator()
+        coordinator.beginNewJam()
+        guard let sessionID = coordinator.sessionStore.currentSession?.id else {
+            XCTFail("New Jam should create a session.")
+            return
+        }
+
+        XCTAssertTrue(coordinator.sessionStore.selectKit(.afroGroove, for: sessionID))
+        XCTAssertTrue(coordinator.continueToReadiness(sessionID: sessionID))
+        XCTAssertEqual(coordinator.readinessStore.state, .integrationPending)
+
+        XCTAssertFalse(coordinator.continueToLiveJam(sessionID: sessionID))
+        XCTAssertEqual(
+            coordinator.path,
+            [.soundKit(sessionID: sessionID), .readiness(sessionID: sessionID)]
+        )
+    }
+
+    func testUITestReadinessFixtureCanContinueOnlyOnceForCurrentSession() {
+        let coordinator = AppCoordinator(readinessState: .uiTestReady)
+        coordinator.beginNewJam()
+        guard let sessionID = coordinator.sessionStore.currentSession?.id else {
+            XCTFail("New Jam should create a session.")
+            return
+        }
+
+        XCTAssertTrue(coordinator.sessionStore.selectKit(.afroGroove, for: sessionID))
+        XCTAssertTrue(coordinator.continueToReadiness(sessionID: sessionID))
+        XCTAssertTrue(coordinator.continueToLiveJam(sessionID: sessionID))
+        XCTAssertFalse(coordinator.continueToLiveJam(sessionID: sessionID))
+        XCTAssertEqual(
+            coordinator.path,
+            [
+                .soundKit(sessionID: sessionID),
+                .readiness(sessionID: sessionID),
+                .liveJam(sessionID: sessionID)
+            ]
+        )
+    }
+
     func testOpeningSavedLoopDoesNotCreateAJamSession() {
         let coordinator = AppCoordinator()
         let loopID = UUID()

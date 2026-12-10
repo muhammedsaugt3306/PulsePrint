@@ -23,9 +23,18 @@ struct AppRootView: View {
                         }
                     )
                 case .readiness(let sessionID):
-                    ReadinessPlaceholderView(
+                    ReadinessView(
                         sessionStore: coordinator.sessionStore,
-                        sessionID: sessionID
+                        readinessStore: coordinator.readinessStore,
+                        sessionID: sessionID,
+                        onContinue: {
+                            _ = coordinator.continueToLiveJam(sessionID: sessionID)
+                        }
+                    )
+                case .liveJam(_):
+                    PlaceholderDestinationView(
+                        title: "Live Jam",
+                        message: "Live sensing and audio are not connected in this M02 shell."
                     )
                 case .savedLoop(let loopID):
                     SavedLoopDestinationView(loopID: loopID)

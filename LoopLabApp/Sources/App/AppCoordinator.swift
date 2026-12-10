@@ -4,6 +4,7 @@ import Observation
 enum AppRoute: Hashable {
     case soundKit(sessionID: UUID)
     case readiness(sessionID: UUID)
+    case liveJam(sessionID: UUID)
     case savedLoop(loopID: UUID)
     case controlGuide
     case settings
@@ -16,11 +17,16 @@ final class AppCoordinator {
 
     let homeViewModel: HomeViewModel
     let sessionStore: JamSessionStore
+    let readinessStore: ReadinessStore
 
-    init(repository: (any LoopLibraryRepository)? = nil) {
+    init(
+        repository: (any LoopLibraryRepository)? = nil,
+        readinessState: ReadinessPresentationState = .integrationPending
+    ) {
         let libraryRepository = repository ?? EmptyLoopLibraryRepository()
         homeViewModel = HomeViewModel(repository: libraryRepository)
         sessionStore = JamSessionStore()
+        readinessStore = ReadinessStore(initialState: readinessState)
     }
 
     func beginNewJam() {
@@ -43,6 +49,20 @@ final class AppCoordinator {
         }
 
         path.append(.readiness(sessionID: sessionID))
+        return true
+    }
+
+    @discardableResult
+    func continueToLiveJam(sessionID: UUID) -> Bool {
+        guard let session = sessionStore.currentSession,
+              session.id == sessionID,
+              session.selectedKit != nil,
+              path.last == .readiness(sessionID: sessionID),
+              readinessStore.state.canContinue else {
+            return false
+        }
+
+        path.append(.liveJam(sessionID: sessionID))
         return true
     }
 

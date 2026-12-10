@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Bitrise Build #37 passed 48 test executions: 14 core plus 12 app unit and 5 Home UI tests on both iPhone 13 and iPhone 13 mini (375 pt). Automated compact-width, AX3, hit-target, navigation and recovery checks are green. Screen 01 remains open for screenshot approval, actual VoiceOver and physical-device review.**
+Status: **Active — Build #53 passed the Screen 02 Sound Kit automated gate on iPhone 13 and iPhone 13 mini. Screen 03 Consent / Position & Readiness is now active, with production camera and SmartSpectra state intentionally disconnected until M03. Manual screenshot, real VoiceOver and physical-iPhone review remain open.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -262,3 +262,19 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
 - XCUITest screenshot export, test reports and artifact deployment succeeded.
 - The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.
+
+
+### Build #53 — Sound Kit automated acceptance
+
+- [x] LoopLabCore: 14/14.
+- [x] Standard iPhone 13: 16 app unit + 10 UI tests passed.
+- [x] Compact iPhone 13 mini: 16 app unit + 10 UI tests passed.
+- [x] Apple accessibility audits passed for Sound Kit before/after selection and its scrolled instrument content.
+- [x] AX3 Dynamic Type, 44 pt minimum targets, selected-state propagation, fixed Continue footer and Back-state restoration passed.
+- [x] Screenshot export and Bitrise artifact deployment succeeded.
+- [ ] User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain manual gates.
+- [x] User instructed continuation to the next page; Screen 03 begins with the manual review debt explicitly retained.
+
+### Screen 03 implementation rule
+
+The M02 Consent / Position & Readiness page is a truthful shell only. Production must not request camera permission, create an AVFoundation session, initialize SmartSpectra, render a fake preview or claim sensing is ready. The production readiness state stays integration-pending and its Continue action stays disabled. DEBUG XCUITest builds may inject a visibly labeled ready fixture only to verify route/state mechanics. Real permission, camera ownership, SDK authentication/validation and physical-device proof belong to M03.

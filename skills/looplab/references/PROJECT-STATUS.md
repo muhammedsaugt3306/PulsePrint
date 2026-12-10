@@ -202,3 +202,22 @@ The Bitrise workflow runs the same iOS test suite on standard iPhone 13 and comp
 - Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
 - XCUITest screenshot export, test reports and artifact deployment succeeded.
 - The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.
+
+
+### Build #53 — Sound Kit automated gate passed
+
+- Full Bitrise workflow succeeded on standard iPhone 13 and compact iPhone 13 mini.
+- LoopLabCore: 14/14.
+- Standard simulator: 16/16 app unit tests + 10/10 UI tests.
+- Compact simulator: 16/16 app unit tests + 10/10 UI tests.
+- AX3 selection, fixed-footer interaction, minimum hit targets, accessibility audits, Continue/Back navigation and selected-kit state preservation are green.
+- Sound Kit screenshots were exported and deployed for selected, restored and AX3 states on both simulator sizes.
+- Manual screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+- The user explicitly continued the page-by-page implementation, so Screen 03 begins while those manual review items stay recorded rather than being falsely marked complete.
+
+### Screen 03 — current implementation boundary
+
+- Production M02 state must show camera access **not started** and sensing **not connected**.
+- M02 must not request iOS camera permission, start AVFoundation, initialize SmartSpectra, show a fake preview or claim real readiness.
+- A DEBUG-only XCUITest fixture may inject a clearly labeled ready state solely to verify navigation into the Live Jam shell.
+- Release builds remain locked to the integration-pending readiness state until M03 introduces the verified camera/SmartSpectra owner.

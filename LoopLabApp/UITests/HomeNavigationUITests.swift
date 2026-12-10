@@ -171,6 +171,74 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testReadinessProductionShellIsTruthfulAndBlocked() {
+        let app = XCUIApplication()
+        launchFresh(app)
+        openReadiness(in: app)
+
+        XCTAssertTrue(
+            app.staticTexts["Before camera sensing starts"].waitForExistence(timeout: 5)
+        )
+        XCTAssertTrue(app.staticTexts["Camera access has not started."].exists)
+        XCTAssertTrue(app.staticTexts["readiness.integrationPending"].exists)
+        XCTAssertFalse(app.staticTexts["readiness.fixtureNotice"].exists)
+
+        let continueButton = app.buttons["readiness.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        XCTAssertFalse(continueButton.isEnabled)
+        assertMinimumHitTarget(continueButton)
+        captureScreenshot(of: app, named: "Readiness-integration-pending")
+    }
+
+    @MainActor
+    func testReadinessReadyFixtureCanContinueThroughTestOnlyNavigation() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "readiness-ready")
+        openReadiness(in: app)
+
+        let fixtureNotice = app.staticTexts["readiness.fixtureNotice"]
+        XCTAssertTrue(fixtureNotice.waitForExistence(timeout: 5))
+
+        let continueButton = app.buttons["readiness.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(continueButton.isEnabled)
+        assertMinimumHitTarget(continueButton)
+        continueButton.tap()
+
+        XCTAssertTrue(app.navigationBars["Live Jam"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.staticTexts["Live sensing and audio are not connected in this M02 shell."]
+                .waitForExistence(timeout: 5)
+        )
+    }
+
+    @MainActor
+    func testReadinessPassesAccessibilityAuditAtAX3() throws {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+        openReadiness(in: app)
+
+        let scrollView = app.scrollViews["readiness.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+
+        let continueButton = app.buttons["readiness.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(continueButton)
+        captureScreenshot(of: app, named: "Readiness-accessibility-xxxl")
+
+        try assertAccessibilityAudit(app)
+        scrollView.swipeUp()
+        XCTAssertTrue(app.staticTexts["CURRENT STATUS"].waitForExistence(timeout: 5))
+        try assertAccessibilityAudit(app)
+    }
+
+    @MainActor
     func testEmptyHomePassesAppleAccessibilityAudit() throws {
         let app = XCUIApplication()
         launchFresh(app)
@@ -282,6 +350,46 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
         XCTAssertTrue(guideButton.isHittable)
         assertMinimumHitTarget(guideButton)
+    }
+
+    @MainActor
+    private func openReadiness(in app: XCUIApplication) {
+        let newJamButton = app.buttons["home.newJam"]
+        XCTAssertTrue(newJamButton.waitForExistence(timeout: 5))
+        newJamButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
+        let kitOption = app.buttons["soundKit.option.afroGroove"]
+        let soundKitScroll = app.scrollViews["soundKit.scroll"]
+        let soundKitContinue = app.buttons["soundKit.continue"]
+
+        XCTAssertTrue(kitOption.waitForExistence(timeout: 5))
+        XCTAssertTrue(soundKitScroll.waitForExistence(timeout: 5))
+        XCTAssertTrue(soundKitContinue.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                kitOption,
+                in: soundKitScroll,
+                above: soundKitContinue,
+                attempts: 4
+            )
+        )
+
+        kitOption.tap()
+        XCTAssertTrue(
+            waitForAccessibilityValue(
+                "Selected",
+                on: app.buttons["soundKit.option.afroGroove"],
+                timeout: 3
+            )
+        )
+        XCTAssertTrue(waitForEnabledState(on: soundKitContinue, timeout: 3))
+        soundKitContinue.tap()
+
+        XCTAssertTrue(
+            app.navigationBars["Camera Consent & Positioning"]
+                .waitForExistence(timeout: 5)
+        )
     }
 
     @MainActor
