@@ -374,3 +374,12 @@ Two additional UI tests now run Apple's built-in XCUIApplication.performAccessib
 - The two new Apple accessibility audits failed with eight contrast findings: two on empty Home and six across populated Home's initial and scrolled states. No other audit category has been reported as failing so far.
 - The compact simulator step was skipped because the standard Xcode Test step failed. Build #39 ended with error; Bitrise cost 0 credits.
 - Do not suppress or ignore the contrast findings. The next diagnostic commit logs each audit issue's category, compact and detailed descriptions, affected element label, identifier and element debug description. Use that evidence to fix the actual low-contrast UI elements before rerunning both simulators.
+
+
+## Build #40 — detailed audit handler compiled, findings still generic
+
+- Core tests 14/14 and app unit tests 12/12 passed.
+- All five non-audit Home UI tests passed, including New Jam, AX3, retry, populated saved-loop and Settings/Control Guide navigation.
+- The two Apple audit tests failed with three contrast issues total: one in empty Home and two in populated Home (initial and scrolled audit calls). XCTest reported audit type raw value 1 (contrast), but xcbeautify reduced the assertion message to the first line despite collecting detailed descriptions.
+- The compact simulator step was skipped after the standard audit failures. Build #40 cost 0 credits.
+- Build #41 adds a single-line stdout diagnostic for every issue: audit type, compact description, detailed description, element label, identifier and frame. No visual color change is guessed before these element details are available.

@@ -234,3 +234,11 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [x] Existing navigation, Dynamic Type and retry tests passed on standard simulator.
 - [ ] Eight contrast findings remain (2 empty Home, 6 populated Home states); do not suppress.
 - [ ] Add per-issue diagnostics, identify exact elements, correct contrast and rerun both standard and compact simulator suites.
+
+
+### Apple audit diagnostics — Build #40 / Build #41
+
+- [x] Detailed issue handler compiles and collects the full issue descriptions.
+- [ ] Build #40 log output did not expose the multiline payload through xcbeautify; three contrast findings remain unidentified (empty Home once; populated Home initial and scrolled states).
+- [ ] Build #41 prints each issue as one line with audit type, compact/detailed descriptions, element label, identifier and frame.
+- [ ] Correct the specific affected text styles, then pass both audit tests on standard and compact simulators.

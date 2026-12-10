@@ -174,3 +174,12 @@ The Bitrise workflow runs the same iOS test suite on standard iPhone 13 and comp
 - New Apple accessibility audits reported eight contrast findings (two empty-state, six populated/scrolled). No audit issue is being ignored.
 - Compact step skipped after standard Xcode Test failed. Build #39 ended with error; 0 credits.
 - Next: capture detailed issue descriptions and exact affected element labels/identifiers, then fix source styling and rerun both simulator sizes.
+
+
+### Build #40 — audit issue details not yet visible
+
+- Core 14/14 and app unit 12/12 passed.
+- All five non-audit Home UI tests passed.
+- Empty audit failed once and populated audit failed on both initial and scrolled passes (three contrast failures; audit type raw value 1).
+- xcbeautify truncated the multiline assertion payload, so affected elements are still unknown. Compact run skipped; 0 credits.
+- Build #41 prints each issue's full details and element metadata on one line before asserting. No contrast token will be changed by guesswork.

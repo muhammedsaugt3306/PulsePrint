@@ -178,12 +178,9 @@ final class HomeNavigationUITests: XCTestCase {
                 "label=\($0.label), identifier=\($0.identifier), frame=\($0.frame)"
             } ?? "no associated element"
 
-            issues.append("""
-                Type: \(String(describing: issue.auditType))
-                Summary: \(issue.compactDescription)
-                Details: \(issue.detailedDescription)
-                Element: \(elementSummary)
-                """)
+            let detailLine = "ACCESSIBILITY_AUDIT_DETAIL|type=\(String(describing: issue.auditType))|summary=\(issue.compactDescription)|details=\(issue.detailedDescription.replacingOccurrences(of: "\\n", with: " | "))|label=\(issue.element?.label ?? "<none>")|identifier=\(issue.element?.identifier ?? "<none>")|frame=\(elementSummary)"
+            print(detailLine)
+            issues.append(detailLine)
             return true
         }
 

@@ -216,3 +216,10 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 ### Build #39 — accessibility audit diagnostics pending
 
 The built-in Apple audits ran successfully as test code but detected eight contrast issues on standard iPhone 13: two empty Home and six populated Home initial/scrolled states. Existing navigation, Dynamic Type and recovery UI tests plus all unit tests passed. The compact step was skipped after the standard Xcode Test step failed. The next test commit adds issue-level logs (audit category, compact/detailed description, element label, identifier and element debug description) so fixes target actual UI elements rather than guessing. No issues are ignored.
+
+
+### Build #40 — audit output investigation
+
+- 14 core + 12 app unit passed; all five non-audit Home UI tests passed.
+- Apple audit failed on three contrast findings (empty Home once; populated Home initial and scrolled). Multiline assertion detail was truncated by xcbeautify; compact step skipped; 0 credits.
+- Build #41 emits single-line issue diagnostics with full descriptions and element metadata to stdout.

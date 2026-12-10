@@ -348,3 +348,8 @@ Apple's audit reports two near-threshold contrast issues on empty Home and six a
 ### Build #39 audit failure and next diagnostic
 
 Apple's native accessibility audit identified eight contrast findings in the Home screen (two in empty state, six in populated initial/scrolled state). Existing Home behavior tests and all unit tests passed. The compact step did not run because standard tests failed. Next, emit detailed audit issue metadata and the affected XCUIElement label/identifier/debug description. Fix only identified source colors; keep audit strict and rerun both simulator sizes.
+
+
+### Build #40 audit logging follow-up
+
+The audit handler collects all issue metadata, but xcbeautify only surfaced the first line of the XCTest assertion, hiding the detailed payload. Build #41 prints each audit issue on a single line with audit type, summary, detailed description, element label, identifier and frame. Use those diagnostics to adjust only the specific text styles, then rerun both simulators.
