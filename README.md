@@ -1,48 +1,50 @@
-# PulsePrint
+# Loop Lab
 
-**Your body, drawn in light.**
+**Make music with your live rhythm, expressive play and simple touch controls.**
 
-PulsePrint is an iPhone creative experience that turns live camera-derived human signals into a unique visual artifact.
+Loop Lab is a native iPhone music-making game. It turns live SmartSpectra signals into meaningful musical changes, gives users optional facial-expression commands to learn and play, and lets them shape the result with simple touch controls.
 
-The camera is the sensor, not the output. PulsePrint is being designed to use signals such as pulse, breathing and blink timing to shape a piece in real time, then let the user keep and replay the result.
+The music is composed locally from authored musical patterns and original/licensed sound assets. It is not a random track generator or a medical app.
 
-## Status
+## Current status
 
-Early product definition and technical planning. PulsePrint is not yet a functional app or release. The current work is validating the output experience, SmartSpectra integration path, privacy behaviour and screen architecture before implementation.
+Product direction is approved. Milestone 01 — Live Jam feasibility and interaction contract — has started. The repository currently contains durable product/engineering documentation; a working iOS app, live SDK proof and audio renderer are not yet complete.
 
-## Principles
+The GitHub repository may still be named PulsePrint until the owner manually renames it. The product name is Loop Lab.
 
-- Product-first, not contest-first.
-- The output is the product; PulsePrint is not a vitals dashboard.
-- Explicit camera consent.
-- No medical diagnosis or treatment claims.
-- No raw camera recording by PulsePrint.
-- Quiet, production-quality native iOS UI.
-- Real signal-driven output that can be demonstrated and verified.
-- No API keys, OAuth configuration, signing credentials or personal data in the repository.
+## Product decisions
 
-## Technology direction
+- Live Jam is the core experience: the music starts immediately and valid signals shape it.
+- First palette: Afro Groove.
+- First instrument roles: percussion, bass, keys/melody.
+- Facial-expression controls are optional and experimental: LIFT and SPARK.
+- Touch gestures are app controls, not SmartSpectra output.
+- Constrained local composition, not random music.
+- Swift + SwiftUI + AVAudioEngine.
+- No external music-generation API or Loop Lab-owned backend in V1.
 
-- Swift and SwiftUI.
-- iOS 17+.
-- Presage SmartSpectra Swift SDK.
-- CircleCI for iOS CI/builds.
+## Project memory
 
-The exact SDK release and authentication mode will be pinned and verified before implementation. A physical iPhone is required to prove live camera signals.
+Read [AGENTS.md](AGENTS.md) before contributing.
 
-## Project documentation
+The durable skill and references live in [skills/looplab](skills/looplab/):
 
-The durable product and engineering decisions live under `skills/pulseprint/`.
+- [Loop Lab project skill](skills/looplab/SKILL.md)
+- [Product definition](skills/looplab/references/PRODUCT.md)
+- [Approved output direction](skills/looplab/references/OUTPUT-DIRECTION.md)
+- [Live Jam interaction contract](skills/looplab/references/LIVE-JAM-INTERACTION.md)
+- [Music engine specification](skills/looplab/references/MUSIC-ENGINE.md)
+- [UI/UX craft standard](skills/looplab/references/UI-DESIGN-STANDARD.md)
+- [Screen architecture](skills/looplab/references/SCREEN-ARCHITECTURE.md)
+- [Milestone 01](skills/looplab/references/MILESTONE-01.md)
+- [Milestone plan](skills/looplab/references/MILESTONES.md)
+- [SmartSpectra iOS notes](skills/looplab/references/SMARTSPECTRA-IOS.md)
+- [Contest compliance](skills/looplab/references/CHALLENGE.md)
+- [TWXstars engineering reference](skills/looplab/references/TWXSTARS-ENGINEERING-REFERENCE.md)
+- [Project status](skills/looplab/references/PROJECT-STATUS.md)
 
-- [Project skill and operating rules](skills/pulseprint/SKILL.md)
-- [Current project status](skills/pulseprint/references/PROJECT-STATUS.md)
-- [Product and output strategy](skills/pulseprint/references/PRODUCT.md)
-- [Output direction comparison and recommendation](skills/pulseprint/references/OUTPUT-DIRECTION-OPTIONS.md) — proposal pending approval.
-- [Draft screen architecture](skills/pulseprint/references/SCREEN-ARCHITECTURE.md)
-- [Design direction](skills/pulseprint/references/DESIGN.md)
-- [SmartSpectra iOS integration and privacy](skills/pulseprint/references/SMARTSPECTRA-IOS.md)
-- [Challenge requirements and compliance](skills/pulseprint/references/CHALLENGE.md)
-- [Delivery and testing plan](skills/pulseprint/references/DELIVERY.md)
-- [TWXstars mobile engineering reference](skills/pulseprint/references/TWXSTARS-ENGINEERING-REFERENCE.md)
+## Design and engineering rules
 
-See `AGENTS.md` before contributing. Do not treat draft architecture or proposed mappings as implemented functionality.
+The UI must look intentionally designed and native to iOS, not like a generic AI-generated mockup. Use Apple Human Interface Guidelines, grayscale wireframes, real-device review, clear musical controls and repeated user feedback. Do not copy the Akai MPC's proprietary UI or assets.
+
+No secrets, API keys, OAuth configuration, signing credentials or personal data belong in this repository.
