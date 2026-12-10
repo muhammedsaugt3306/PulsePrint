@@ -4,6 +4,19 @@ As of: 2026-12-10.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
+## Latest verified checkpoint — Build #97 (2026-12-10)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started.
+- Tested commit: 6cb3d335 on codex/m02-native-ios-foundation-20261210; PR #1 remains open, draft and unmerged.
+- LoopLabCore: 14/14. Native app unit tests: 27/27 on both simulator sizes.
+- Standard iPhone 13 UI suite: 22/22 passed.
+- Compact iPhone 13 mini UI suite: 19/22 passed.
+- Home, Sound Kit and Readiness checks passed on both simulator sizes. Readiness AX3 passed in light/dark on both.
+- Compact Live Jam AX3: the visible SELECTED KIT heading failed contrast in light and dark. Compact Your Loop AX3: the visible ARRANGEMENT heading failed contrast in light; the dark appearance passed.
+- XCUITest screenshots, result bundles and failure diagnostics were successfully published. Bitrise cost: 0 credits.
+- Next: apply explicit matching semantic system-background surfaces to Live Jam and Your Loop section headings, add stable accessibility identifiers, and audit each section while it is visible. Do not lower Apple's audit threshold or filter visible findings.
+- M02 remains open. Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain outstanding. Do not start M03 yet.
+
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.
