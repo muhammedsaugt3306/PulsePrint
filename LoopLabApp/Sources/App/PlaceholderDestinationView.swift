@@ -20,5 +20,6 @@ struct PlaceholderDestinationView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
     }
 }
