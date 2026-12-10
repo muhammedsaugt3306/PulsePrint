@@ -266,7 +266,7 @@ M02 delivers a functioning native app foundation and honest navigable shell. Rea
 - references/UI-UX-QUALITY-GATE.md
 - references/VISUAL-REFERENCE-PROTOCOL.md
 - references/CODE-ORGANIZATION-STANDARD.md
-- references/CIRCLECI-PIPELINE.md
+- references/BITRISE-PIPELINE.md
 - Current repository tree and LoopLabCore sources/tests. No native SwiftUI screen or Xcode app target exists yet, so there was no current Loop Lab screen to inspect.
 
 ### TWXstars source and tests inspected
@@ -295,9 +295,7 @@ Repository: rahmon-tech/twxstars, main commit b4e6ba74b953cc1c3c055119319d570af5
 
 ## CI and verification constraint
 
-CircleCI is the planned primary CI. The project connection has not been verified yet. Do not claim an iOS build has passed until a macOS/Xcode executor runs it. A normal Linux VPS runner cannot build an iOS app. The existing GitHub Actions run validates only the platform-independent LoopLabCore package.
-
-No CircleCI configuration or Xcode project should be marked complete until the repository is connected, the actual macOS executor/toolchain is confirmed, and the first app build/test run succeeds.
+Bitrise is the configured primary CI for iOS. The existing app is connected to GitHub and the repository-root bitrise.yml has passed Bitrise validation. The first macOS/Xcode build has not yet run. Do not claim an iOS build has passed until the workflow generates the project, compiles the app and runs the Simulator tests. A normal Linux VPS runner cannot build an iOS app. The existing GitHub Actions run validates only the platform-independent LoopLabCore package.
 
 ## First detailed page specification
 
