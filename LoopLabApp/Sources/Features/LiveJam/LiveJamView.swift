@@ -59,7 +59,7 @@ struct LiveJamView: View {
 
             Text("Your kit is selected, but this M02 build does not connect live audio or camera sensing yet.")
                 .font(.body)
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color(uiColor: .label))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("liveJam.integrationPending")
         }

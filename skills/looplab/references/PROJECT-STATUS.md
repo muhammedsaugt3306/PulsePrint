@@ -64,7 +64,7 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. Build #54 passed Screen 03's automated gate on standard iPhone 13 and compact iPhone 13 mini: 20 app unit and 13 UI tests on each simulator, including AX3 accessibility audit. Screen 04 Live Jam shell is now being implemented. Home, Sound Kit and Readiness still carry manual screenshot, actual VoiceOver and physical-iPhone review debt.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. Screen 04 Live Jam shell is implemented. Build #58 passed 14 core + 21 app unit tests and 13/14 standard iPhone UI tests; one Live Jam AX3 contrast issue remains. A direct semantic UIColor.label correction is committed for the next standard + compact rerun. Manual screenshot, actual VoiceOver and physical-iPhone review remain open.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
@@ -239,3 +239,16 @@ Build #55 compiled LiveJamView and passed all 21 app unit tests. The standard si
 ### AX3 follow-up — 2026-12-10
 
 Build #57 confirms the Live Jam explanatory text now passes its AX3 audit. The same standard-device run caught a separate Readiness section-heading contrast issue at “WHY THE CAMERA”. Section labels have been switched to semantic primary colour and explicit vertical sizing; a full standard + compact rerun is pending.
+
+
+### Build #58 — Live Jam AX3 verification
+
+- LoopLabCore: 14/14 passed.
+- Native app unit: 21/21 passed.
+- Standard iPhone 13 UI: 13/14 passed. Home, Sound Kit, Readiness, saved-loop, Settings and Control Guide tests passed. Live Jam's AX3 audit still flags the main integration-pending explanatory paragraph, despite the SwiftUI .primary style.
+- Compact iPhone 13 mini step was skipped after the standard suite failed.
+- Readiness section-heading correction passed the standard AX3 audit.
+- Screenshot export and failure diagnostics deployed successfully.
+- Next correction: use explicit dynamic Color(uiColor: .label) on the Live Jam explanatory paragraph; keep the accessibility audit enabled and rerun both simulators.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/477fdc9e-f5de-4015-9a11-5cb5fb0ccfc7.

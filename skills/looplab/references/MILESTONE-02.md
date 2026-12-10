@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #54 passed the Screen 03 Consent / Position & Readiness automated gate on iPhone 13 and iPhone 13 mini. Screen 04 Live Jam shell is now active. Production camera, SmartSpectra and audio remain intentionally disconnected until their later milestones. Manual screenshot, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Active — Screen 04 Live Jam shell is implemented. Build #58 passed 21/21 app unit tests and 13/14 standard iPhone UI tests; its remaining failure is an AX3 contrast issue on the Live Jam integration-pending explanation. A direct semantic-label colour correction is committed; standard + compact rerun pending. Production camera, SmartSpectra and audio remain intentionally disconnected until their later milestones. Manual screenshot, actual VoiceOver and physical-iPhone review remain open.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -323,3 +323,17 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] Rerun full standard and compact suites. Compact was skipped after the standard failure.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/72f93284-88c3-4d6a-8928-b1143502eef8.
+
+
+### Build #58 — Live Jam AX3 follow-up
+
+- [x] 14/14 LoopLabCore tests passed.
+- [x] 21/21 native app unit tests passed.
+- [x] 13/14 standard iPhone 13 UI tests passed.
+- [x] Home, Sound Kit, Readiness, saved-loop, Settings and Control Guide tests passed.
+- [x] Readiness AX3 audit passed on the standard simulator.
+- [ ] Live Jam AX3 contrast audit still fails for the explanatory paragraph despite SwiftUI .primary.
+- [x] Replaced .primary with explicit Color(uiColor: .label); audit remains strict.
+- [ ] Rerun on standard iPhone 13 and compact iPhone 13 mini.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/477fdc9e-f5de-4015-9a11-5cb5fb0ccfc7.

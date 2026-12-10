@@ -1,6 +1,6 @@
 # Screen 04 — Live Jam
 
-Status: **Grayscale functional shell implemented; first AX3 audit exposed one contrast defect, now corrected and awaiting rerun.**
+Status: **Grayscale functional shell implemented; automated gate pending. Build #58 found one remaining AX3 contrast issue in the integration-pending explanation; a direct semantic UIColor.label treatment is committed for the next rerun.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -122,3 +122,20 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] The Readiness heading fix must pass both standard and compact suites before Screen 04's automated gate is accepted.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/72f93284-88c3-4d6a-8928-b1143502eef8.
+
+
+## Build #58 — full standard simulator run
+
+- [x] Native SwiftUI app compiled.
+- [x] LoopLabCore: 14/14 tests passed.
+- [x] Native app unit tests: 21/21 passed.
+- [x] 13/14 standard iPhone 13 UI tests passed.
+- [x] Readiness AX3 audit passed after the section-heading contrast correction.
+- [x] Home, Sound Kit, route continuity, saved-loop, Settings and Control Guide tests passed on the standard simulator.
+- [ ] Live Jam AX3 audit still reports contrast failure on the integration-pending explanatory paragraph, even with SwiftUI .primary.
+- [x] No audit was suppressed; the compact iPhone 13 mini step was correctly skipped after the standard UI suite failed.
+- [x] Screenshot and failure diagnostics were exported; artifact deployment succeeded.
+- [x] Replaced the paragraph's hierarchical .primary style with explicit dynamic Color(uiColor: .label) to use the same semantic UIKit label colour proven on Home.
+- [ ] Rerun standard and compact simulator suites on the new commit.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/477fdc9e-f5de-4015-9a11-5cb5fb0ccfc7.
