@@ -60,7 +60,7 @@ M02 screens must not pretend later features already work: no fake camera preview
 - JamSessionStore with one current session.
 - LoopLibraryRepository protocol and an honest empty production implementation.
 - HomeViewModel and HomeView with loading, empty, populated, error and retry states.
-- Unit tests for session creation, route identity, Home state continuity, library sorting and failed-refresh preservation.
+- Unit tests for session creation, route identity, Home state continuity, library sorting, failed-refresh preservation and stale-response rejection.
 - UI tests for the Home empty state and New Jam, Settings and Control Guide navigation.
 - CircleCI macOS Xcode workflow in .circleci/config.yml.
 
