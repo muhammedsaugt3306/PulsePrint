@@ -36,36 +36,36 @@ A platform-independent Swift package exists at LoopLabCore/:
 - breathing modulation abstraction;
 - stable facial-expression command gate for LIFT/SPARK;
 - deterministic, authored Afro Groove composition model;
-- 14 unit tests passing in GitHub Actions.
+- 14 original unit tests passed in GitHub Actions; 3 workspace/session tests have now been added and await the next CI run.
 - GitHub Actions workflow added. The first run failed because ubuntu-latest resolved to Ubuntu 26.04, unsupported by swift-actions/setup-swift@v2. Runner was pinned to ubuntu-24.04; follow-up run 48440278253 passed: 14 tests executed, 0 failures. Evidence: https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253.
 
 This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectra integration or physical-device proof.
 
 ## Not completed
-- Native SwiftUI app and Xcode project.
+- Verify the new native SwiftUI app and Xcode project on CircleCI macOS/Xcode and in Simulator.
 - Pinned SmartSpectra dependency in app.
 - Physical-device SmartSpectra proof.
 - Audio renderer and original sound assets.
 - Real signal-to-audio mapping.
 - Expression command reliability/coexistence tests.
 - Final screen-by-screen visual design.
-- CircleCI macOS workflow and iOS build/test evidence.
+- First successful CircleCI macOS/Xcode build and Home UI test evidence.
 - Audio export, local library and remix.
 - Code-verified privacy disclosure.
 - Demo video and DEV submission.
 
 ## Current milestone
-**Milestone 02 — Native iOS foundation and app architecture. Next active milestone; implementation not yet started. M01 core logic is complete and its 14-test GitHub Actions run is green.**
+**Milestone 02 — Native iOS foundation and app architecture. Active; Xcode project, app composition, Home screen and UI tests have been authored on m02-native-ios-foundation; hosted macOS/Xcode verification is pending.**
 
 See MILESTONE-02.md.
 
 ## Immediate next work
-1. Create the native Xcode project and SwiftUI app target for iOS 17+.
-2. Add LoopLabCore as a local Swift package dependency.
-3. Define app/service boundaries, navigation state, camera/audio ownership and session-generation protection.
-4. Connect CircleCI and verify the `circleci-project-setup` LoopLabCore starter pipeline; add a macOS/Xcode app job once the native iOS target exists.
-5. Build the grayscale app shell and verify navigation in Simulator.
-6. Record the physical-iPhone handoff for the later SmartSpectra milestone.
+1. Run the new CircleCI macOS/Xcode job and fix all Xcode project/compiler failures.
+2. Run all Home XCUITests and LoopLabCore tests; inspect JUnit and xcresult artifacts.
+3. Fix and rerun any navigation, retry, state-continuity or accessibility failures until green.
+4. Review the Home screen build with the user; keep final styling deferred until the admired reference is supplied.
+5. Continue with the next page only after Home's acceptance gate passes.
+6. Add camera/audio owners and the remaining app service boundaries in their appropriate M02 vertical slices.
 
 ## Backend decision
 No first-party backend is needed for local-only V1. Presage's own authentication/service traffic remains external. Reassess only if accounts, cloud sync, server-side processing or remote sharing become real requirements.
@@ -90,3 +90,12 @@ A starter CircleCI pipeline has been implemented on branch `circleci-project-set
 The user's VPS has CircleCI CLI 1.22.0 and the published function list works. No Swift setup function or `cimg/swift` image exists, so the starter uses the official `swift:6.2.1` image. No functions, orbs, external dependencies, lockfile, linter, secrets or services are needed.
 
 The CircleCI CLI on the VPS has no API token; the CircleCI project connection and first hosted pipeline run are not yet verified. The native iOS app/Xcode/macOS pipeline remains pending because the app target has not yet been created.
+
+
+## M02 first implementation slice
+
+The m02-native-ios-foundation branch now contains a native Xcode project, shared scheme, SwiftUI app entry/composition root, typed navigation coordinator, actor-isolated jam session store, local loop-library contract, first grayscale Home screen and six XCUITests. Other routes are explicitly labelled placeholders. Three additional core tests cover session ownership and loop metadata. No iOS build or UI test result is claimed until the macOS CircleCI job passes.
+
+CircleCI project connectivity is verified: the circleci-project-setup branch received a successful ci/circleci: looplab-core commit status. The new M02 branch extends CI with Xcode 27.1.0 on CircleCI macOS and a Home UI Smarter Testing suite; that run is pending.
+
+Architecture rationale: ADR 0001 (docs/decisions/0001-native-ios-app-foundation.md).
