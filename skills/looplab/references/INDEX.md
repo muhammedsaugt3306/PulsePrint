@@ -33,3 +33,5 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 7. Never claim a test, physical-device run or live SmartSpectra proof that did not happen.
 
 - M02-UI-SHELL-PLAN.md — six-screen grayscale shell, shared state/navigation contract and page-by-page implementation/test gates.
+
+- SCREEN-01-HOME.md — first page's grayscale hierarchy, content, actions, state ownership and acceptance tests.
