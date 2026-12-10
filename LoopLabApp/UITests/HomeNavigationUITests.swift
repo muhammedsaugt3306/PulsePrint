@@ -23,7 +23,9 @@ final class HomeNavigationUITests: XCTestCase {
         assertMinimumHitTarget(newJamButton)
         newJamButton.tap()
 
-        XCTAssertTrue(app.staticTexts["Choose the sound palette for your next jam."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["soundKit.option.afroGroove"].exists)
+        XCTAssertFalse(app.buttons["soundKit.continue"].isEnabled)
     }
 
     @MainActor
@@ -50,6 +52,86 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(
             app.navigationBars["Your Loop"].waitForExistence(timeout: 5)
         )
+    }
+
+    @MainActor
+    func testSoundKitSelectionContinueAndBackPreserveTheSameKit() {
+        let app = XCUIApplication()
+        launchFresh(app)
+
+        app.buttons["home.newJam"].tap()
+        XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
+
+        let kitOption = app.buttons["soundKit.option.afroGroove"]
+        XCTAssertTrue(kitOption.waitForExistence(timeout: 5))
+        let continueButton = app.buttons["soundKit.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        XCTAssertFalse(continueButton.isEnabled, "Continue must wait for an explicit kit selection.")
+        assertMinimumHitTarget(kitOption)
+
+        kitOption.tap()
+        XCTAssertEqual(kitOption.value as? String, "Selected")
+        XCTAssertTrue(continueButton.isEnabled)
+        assertMinimumHitTarget(continueButton)
+        captureScreenshot(of: app, named: "SoundKit-selected")
+
+        continueButton.tap()
+        XCTAssertTrue(
+            app.navigationBars["Camera Consent & Positioning"].waitForExistence(timeout: 5)
+        )
+        let selectedKit = app.staticTexts["readiness.selectedKit"]
+        XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
+        XCTAssertEqual(selectedKit.label, "Afro Groove")
+        XCTAssertTrue(app.staticTexts["readiness.cameraNotStarted"].exists)
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(kitOption.waitForExistence(timeout: 5))
+        XCTAssertEqual(kitOption.value as? String, "Selected")
+        captureScreenshot(of: app, named: "SoundKit-restored")
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testSoundKitPassesAppleAccessibilityAudit() throws {
+        let app = XCUIApplication()
+        launchFresh(app)
+        app.buttons["home.newJam"].tap()
+
+        XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
+        try assertAccessibilityAudit(app)
+
+        app.buttons["soundKit.option.afroGroove"].tap()
+        try assertAccessibilityAudit(app)
+    }
+
+    @MainActor
+    func testSoundKitSupportsAccessibilityTextSizeAndTouchTargets() {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+
+        app.buttons["home.newJam"].tap()
+        let kitOption = app.buttons["soundKit.option.afroGroove"]
+        XCTAssertTrue(kitOption.waitForExistence(timeout: 5))
+        if !kitOption.isHittable {
+            app.scrollViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue(kitOption.isHittable)
+        assertMinimumHitTarget(kitOption)
+        captureScreenshot(of: app, named: "SoundKit-accessibility-xxxl")
+
+        kitOption.tap()
+        let continueButton = app.buttons["soundKit.continue"]
+        XCTAssertTrue(continueButton.isHittable)
+        assertMinimumHitTarget(continueButton)
+        XCTAssertTrue(continueButton.isEnabled)
     }
 
     @MainActor

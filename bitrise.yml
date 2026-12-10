@@ -106,7 +106,7 @@ workflows:
                 print(f"Copied {copied} named XCUITest screenshot(s) to the deploy root.")
                 PY
                 echo "Standalone screenshot artifacts:"
-                find "$BITRISE_DEPLOY_DIR" -maxdepth 1 -type f -name 'Home-*.png' -print
+                find "$BITRISE_DEPLOY_DIR" -maxdepth 1 -type f -name '*.png' -print
                 echo "Exported diagnostic files:"
                 find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -print
                 while IFS= read -r -d '' file; do

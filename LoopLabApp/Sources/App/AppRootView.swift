@@ -14,10 +14,18 @@ struct AppRootView: View {
             )
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
-                case .soundKit:
-                    PlaceholderDestinationView(
-                        title: "Sound Kit",
-                        message: "Choose the sound palette for your next jam."
+                case .soundKit(let sessionID):
+                    SoundKitView(
+                        sessionStore: coordinator.sessionStore,
+                        sessionID: sessionID,
+                        onContinue: {
+                            _ = coordinator.continueToReadiness(sessionID: sessionID)
+                        }
+                    )
+                case .readiness(let sessionID):
+                    ReadinessPlaceholderView(
+                        sessionStore: coordinator.sessionStore,
+                        sessionID: sessionID
                     )
                 case .savedLoop(let loopID):
                     SavedLoopDestinationView(loopID: loopID)

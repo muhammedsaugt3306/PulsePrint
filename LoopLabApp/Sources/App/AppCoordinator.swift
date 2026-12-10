@@ -3,6 +3,7 @@ import Observation
 
 enum AppRoute: Hashable {
     case soundKit(sessionID: UUID)
+    case readiness(sessionID: UUID)
     case savedLoop(loopID: UUID)
     case controlGuide
     case settings
@@ -32,8 +33,20 @@ final class AppCoordinator {
         path.append(.soundKit(sessionID: session.id))
     }
 
+    @discardableResult
+    func continueToReadiness(sessionID: UUID) -> Bool {
+        guard let session = sessionStore.currentSession,
+              session.id == sessionID,
+              session.selectedKit != nil,
+              path.last == .soundKit(sessionID: sessionID) else {
+            return false
+        }
+
+        path.append(.readiness(sessionID: sessionID))
+        return true
+    }
+
     func openSavedLoop(id: UUID) {
-        // Opening a saved loop is a local viewing route. It must not start sensing.
         path.append(.savedLoop(loopID: id))
     }
 

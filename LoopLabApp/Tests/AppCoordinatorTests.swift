@@ -18,6 +18,81 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertEqual(coordinator.path, [.soundKit(sessionID: firstSessionID)])
     }
 
+    func testAfroGrooveSelectionUpdatesTheCurrentSessionOnlyOnce() {
+        let coordinator = AppCoordinator()
+        coordinator.beginNewJam()
+        guard let sessionID = coordinator.sessionStore.currentSession?.id else {
+            XCTFail("New Jam should create a session.")
+            return
+        }
+
+        XCTAssertTrue(coordinator.sessionStore.selectKit(.afroGroove, for: sessionID))
+        XCTAssertFalse(coordinator.sessionStore.selectKit(.afroGroove, for: sessionID))
+        XCTAssertEqual(coordinator.sessionStore.currentSession?.id, sessionID)
+        XCTAssertEqual(coordinator.sessionStore.currentSession?.selectedKit, .afroGroove)
+    }
+
+    func testContinueRequiresASelectedKitAndPreservesTheSameSession() {
+        let coordinator = AppCoordinator()
+        coordinator.beginNewJam()
+        guard let sessionID = coordinator.sessionStore.currentSession?.id else {
+            XCTFail("New Jam should create a session.")
+            return
+        }
+
+        XCTAssertFalse(coordinator.continueToReadiness(sessionID: sessionID))
+        XCTAssertEqual(coordinator.path, [.soundKit(sessionID: sessionID)])
+
+        XCTAssertTrue(coordinator.sessionStore.selectKit(.afroGroove, for: sessionID))
+        XCTAssertTrue(coordinator.continueToReadiness(sessionID: sessionID))
+        XCTAssertEqual(
+            coordinator.path,
+            [.soundKit(sessionID: sessionID), .readiness(sessionID: sessionID)]
+        )
+        XCTAssertEqual(coordinator.sessionStore.currentSession?.id, sessionID)
+        XCTAssertEqual(coordinator.sessionStore.currentSession?.selectedKit, .afroGroove)
+    }
+
+    func testRepeatedContinueDoesNotDuplicateReadinessRouteAndBackKeepsSelection() {
+        let coordinator = AppCoordinator()
+        coordinator.beginNewJam()
+        guard let sessionID = coordinator.sessionStore.currentSession?.id else {
+            XCTFail("New Jam should create a session.")
+            return
+        }
+        XCTAssertTrue(coordinator.sessionStore.selectKit(.afroGroove, for: sessionID))
+
+        XCTAssertTrue(coordinator.continueToReadiness(sessionID: sessionID))
+        XCTAssertFalse(coordinator.continueToReadiness(sessionID: sessionID))
+        XCTAssertEqual(coordinator.path.count, 2)
+
+        coordinator.path.removeLast()
+        XCTAssertEqual(coordinator.path, [.soundKit(sessionID: sessionID)])
+        XCTAssertEqual(coordinator.sessionStore.currentSession?.selectedKit, .afroGroove)
+    }
+
+    func testObsoleteSoundKitRouteCannotChangeOrContinueANewerSession() {
+        let coordinator = AppCoordinator()
+        coordinator.beginNewJam()
+        guard let oldSessionID = coordinator.sessionStore.currentSession?.id else {
+            XCTFail("New Jam should create a session.")
+            return
+        }
+
+        coordinator.path.removeLast()
+        coordinator.beginNewJam()
+        guard let newSessionID = coordinator.sessionStore.currentSession?.id else {
+            XCTFail("A second New Jam should create a session.")
+            return
+        }
+
+        XCTAssertNotEqual(oldSessionID, newSessionID)
+        XCTAssertFalse(coordinator.sessionStore.selectKit(.afroGroove, for: oldSessionID))
+        XCTAssertFalse(coordinator.continueToReadiness(sessionID: oldSessionID))
+        XCTAssertEqual(coordinator.path, [.soundKit(sessionID: newSessionID)])
+        XCTAssertNil(coordinator.sessionStore.currentSession?.selectedKit)
+    }
+
     func testOpeningSavedLoopDoesNotCreateAJamSession() {
         let coordinator = AppCoordinator()
         let loopID = UUID()
