@@ -18,7 +18,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 |---|---|---|---|
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
-| M02 | Native iOS foundation and app architecture | In progress — next active milestone | M01 |
+| M02 | Native iOS foundation and app architecture | Active — next milestone, implementation not yet started | M01 |
 | M03 | SmartSpectra live integration and signal proof | Planned | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
@@ -40,7 +40,7 @@ Approved decisions: Live Jam, authored musical grammar, Afro Groove, three instr
 Detailed plan: [MILESTONE-01.md](MILESTONE-01.md).
 
 ### M02 — Native app foundation
-**Next active milestone.** Create the Xcode/SwiftUI app, package integration, service boundaries, navigation shell, session ownership, cancellation/stale-event protection and CircleCI macOS build/test.
+**Next milestone. Implementation has not started yet.** Create the Xcode/SwiftUI app, package integration, service boundaries, navigation shell, session ownership, cancellation/stale-event protection and CircleCI macOS build/test.
 
 Detailed plan: [MILESTONE-02.md](MILESTONE-02.md).
 
