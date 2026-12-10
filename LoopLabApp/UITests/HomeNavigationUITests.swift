@@ -19,7 +19,7 @@ final class HomeNavigationUITests: XCTestCase {
 
         let newJamButton = app.buttons["home.newJam"]
         XCTAssertTrue(newJamButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(newJamButton.label.contains("New Jam"))
+        XCTAssertEqual(newJamButton.label, "New Jam")
         assertMinimumHitTarget(newJamButton)
         newJamButton.tap()
 
@@ -93,13 +93,17 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Camera consent, privacy information and app preferences will be added in their own implementation slice."].waitForExistence(timeout: 5))
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["home.newJam"].exists)
 
         let guideButton = app.buttons["home.controlGuide"]
         XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(guideButton.label.contains("Learn the controls"))
+        XCTAssertEqual(guideButton.label, "Learn the controls")
         assertMinimumHitTarget(guideButton)
         guideButton.tap()
         XCTAssertTrue(app.staticTexts["Learn how pulse, breathing, LIFT, SPARK and touch can shape a loop."].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
     }
 
     @MainActor

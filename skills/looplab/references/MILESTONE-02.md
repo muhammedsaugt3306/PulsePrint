@@ -157,3 +157,10 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [x] Complete Bitrise workflow green; 0 credits.
 - [ ] Review actual screenshots with the user; assistant cannot access private PNG bytes via the current workspace plan.
 - [ ] Verify compact-width layout, actual VoiceOver focus and physical-iPhone behaviour before closing Screen 01.
+
+
+### Accessibility semantics follow-up — 2026-12-10
+
+- Added explicit labels/hints for Home actions and hid decorative arrow/chevron artwork from VoiceOver.
+- UI tests assert exact primary-action labels and verify Home remains reachable after Settings and Control Guide navigation.
+- The next Bitrise run validates these changes; actual VoiceOver spoken-navigation and focus order still require a physical-iPhone review.

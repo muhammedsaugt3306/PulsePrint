@@ -71,7 +71,7 @@ See MILESTONE-02.md and SCREEN-01-HOME.md.
 ## Immediate next work
 
 1. Review the five Build #29 Home screenshots (empty, error, recovered, populated and AX3).
-2. Add and run a compact-iPhone Simulator test to verify narrow-width layout.
+2. Run explicit accessibility-label/navigation tests and add a compact-iPhone Simulator test for narrow-width layout.
 3. Check VoiceOver navigation and focus order on an actual iPhone.
 4. Record remaining defects and close the Home visual/accessibility gate with the user's approval.
 5. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
@@ -104,3 +104,11 @@ The current page must build, work, pass focused tests and accessibility/layout r
 - AX3 Dynamic Type and all tested 44 × 44 pt hit targets pass, including the corrected Retry button.
 - Five standalone private screenshot artifacts are published. The Test Reports API remains unavailable on this workspace plan, and the assistant cannot fetch private PNG bytes directly; the user can open the team-only links in SCREEN-01-HOME.md.
 - Remaining: user screenshot review, compact-width simulator review, actual VoiceOver focus review and physical-iPhone review. Sound Kit remains gated.
+
+
+### VoiceOver semantics follow-up
+
+- Added explicit accessibility hints to Settings, New Jam, Retry and Control Guide.
+- Decorative arrow/chevron symbols are hidden from VoiceOver.
+- UI tests now assert exact New Jam and Control Guide labels and verify returning Home from Settings and Control Guide.
+- Actual VoiceOver focus order remains a device-review item; labels/hints passing in XCTest do not substitute for spoken-navigation review.

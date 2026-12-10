@@ -46,6 +46,7 @@ struct HomeView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Settings & Privacy")
+            .accessibilityHint("Opens Settings and Privacy.")
             .accessibilityIdentifier("home.settings")
         }
     }
@@ -70,6 +71,7 @@ struct HomeView: View {
             .controlSize(.large)
             .tint(.primary)
             .accessibilityIdentifier("home.newJam")
+            .accessibilityHint("Opens the Sound Kit to start a new jam.")
         }
     }
 
@@ -146,6 +148,7 @@ struct HomeView: View {
         .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityIdentifier("home.retryLibrary")
+        .accessibilityHint("Retries loading your saved loops.")
     }
 
     private var controlGuideLink: some View {
@@ -156,11 +159,14 @@ struct HomeView: View {
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .font(.footnote.weight(.medium))
+                    .accessibilityHidden(true)
             }
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Learn the controls")
+        .accessibilityHint("Opens the Control Guide.")
         .accessibilityIdentifier("home.controlGuide")
     }
 }
@@ -186,6 +192,7 @@ private struct LoopRow: View {
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
         .padding(.vertical, 14)
         .contentShape(Rectangle())

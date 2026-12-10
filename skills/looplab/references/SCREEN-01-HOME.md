@@ -267,3 +267,10 @@ The Home visual gate remains open until screenshots are reviewed, VoiceOver is c
 - [Home — AX3 accessibility text size](https://app.bitrise.io/artifact/8878ec984242b04c/download)
 
 The remaining Home gate is visual review, narrow-device layout, actual VoiceOver navigation and physical-iPhone review. Sound Kit implementation remains blocked until the user reviews the real Home screen and this gate is closed.
+
+
+## VoiceOver semantics hardening — 2026-12-10
+
+- Settings, New Jam, Retry and Control Guide now have explicit accessibility labels/hints; decorative arrow/chevron symbols are hidden from the accessibility tree.
+- UI tests assert exact New Jam and Control Guide labels and verify Settings/Control Guide navigation returns to the Home screen.
+- These checks validate accessibility metadata and route behaviour, not a complete VoiceOver spoken-navigation session. Actual VoiceOver focus order still requires review on an iPhone.

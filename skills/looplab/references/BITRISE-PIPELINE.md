@@ -147,3 +147,10 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - [x] Xcode result bundle and test log deployed.
 - [x] Complete Bitrise workflow success; credit cost: 0.
 - [ ] Visual screenshot review, compact-width simulator test, actual VoiceOver review and physical-device review.
+
+
+### Accessibility semantics follow-up
+
+- Added explicit labels/hints for Settings, New Jam, Retry and Control Guide; decorative symbols hidden.
+- UI tests assert exact New Jam/Control Guide labels and return-to-Home navigation.
+- Next push-triggered build verifies the additional assertions. Actual VoiceOver review remains manual.
