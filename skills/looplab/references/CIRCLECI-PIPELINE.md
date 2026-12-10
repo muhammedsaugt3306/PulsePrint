@@ -1,10 +1,10 @@
 # Loop Lab — CircleCI build and test strategy
 
-Status: LoopLabCore starter config and Smarter Testing suite are committed to `circleci-project-setup` and locally validated. CircleCI project connection and the first hosted run remain pending. The native iOS/Xcode workflow remains pending until the SwiftUI app target exists and a macOS executor is verified.
+Status: CircleCI project connection and the LoopLabCore hosted job are verified. The m02-native-ios-foundation branch adds the native iOS/Xcode job and Home XCUITest Smarter Testing suite; its first macOS run is pending.
 
 ## Decision
 
-CircleCI is the planned primary CI platform for Loop Lab application builds and tests. The user will add the GitHub repository to their CircleCI account/project when ready. Do not assume the CircleCI project is already connected or trigger a build until its connection and executor configuration are verified.
+CircleCI is the primary CI platform for Loop Lab application builds and tests. The GitHub repository is connected: GitHub reports a successful `ci/circleci: looplab-core` status for the `circleci-project-setup` branch. The M02 branch now requests a managed macOS/Xcode job; its availability and first result must be verified from the hosted run.
 
 The current GitHub Actions workflow for LoopLabCore is a lightweight interim core-test check. Once CircleCI is connected and its equivalent test job is green, decide whether to remove the duplicate GitHub Actions workflow so the repository has one clear source of CI status.
 
@@ -70,16 +70,13 @@ Do not start an Android port or add a second platform architecture without an ex
 
 ## Activation checklist (do not mark complete until verified)
 
-- [ ] User adds the Loop Lab GitHub repository to CircleCI.
-- [ ] Confirm repository connection and selected default branch.
-- [ ] Confirm CircleCI config path and runner/executor access.
-- [ ] Inspect VPS OS and identify whether the installed runner is Linux, macOS or a container runner.
-- [ ] Confirm available CPU, RAM, disk and Android toolchain if Android jobs will run there.
-- [ ] Confirm a managed macOS executor or supported self-hosted macOS machine is available for iOS.
-- [x] Add the LoopLabCore starter `.circleci/config.yml` and `.circleci/test-suites.yml` on `circleci-project-setup`; local config validation and Smarter Testing doctor pass.
-- [ ] Connect/verify the CircleCI project and confirm the first hosted starter pipeline passes.
-- [ ] Add the native iOS app build/test job using macOS/Xcode after the Xcode app target exists.
-- [ ] Run a harmless first pipeline and inspect logs/artifacts.
+- [x] User-connected Loop Lab GitHub repository to CircleCI; GitHub commit status confirms the project integration.
+- [x] Verify the `circleci-project-setup` LoopLabCore hosted job returned `ci/circleci: looplab-core = success`.
+- [x] Confirm the VPS is Ubuntu 24.04/Linux; it cannot execute Xcode.
+- [ ] Confirm the account can run CircleCI's managed macOS `m4pro.medium` executor.
+- [x] Add the LoopLabCore starter `.circleci/config.yml` and Smarter Testing suite; local config validation and doctor passed.
+- [x] Add the native iOS/Xcode 27.1.0 job and Home UI Smarter Testing suite on `m02-native-ios-foundation`.
+- [ ] Run the new macOS job and inspect the Xcode build, simulator tests, JUnit and `.xcresult` artifacts.
 - [ ] Verify all required checks are green before making them branch-protection gates.
 - [ ] Decide whether the interim GitHub Actions core-test workflow should be retired.
 
@@ -89,7 +86,7 @@ The initial CircleCI starter configuration and Swift test suite have been commit
 
 ### Repository discovery
 
-Only one project currently qualifies as a separate CI project: `LoopLabCore/`, because the existing GitHub Actions workflow explicitly builds and tests that Swift package. The native iOS application target does not exist yet, so it is not a separate CI project at this stage.
+The repository now has two build/test targets: the existing `LoopLabCore/` Swift package and the native `LoopLab.xcodeproj` iOS application. The Xcode app target and Home UI tests were added on `m02-native-ios-foundation`; they are not yet verified by a hosted macOS run.
 
 - Language: Swift.
 - Package manager: Swift Package Manager.
@@ -110,7 +107,7 @@ No CircleCI functions or orbs are used. The job needs no Docker, AWS CLI, GitHub
 
 ### Smarter Testing
 
-The current tests are XCTest tests in `LoopLabCore/Tests/LoopLabCoreTests/LoopLabCoreTests.swift`. The CircleCI Smarter Testing runner catalogue does not include a native Swift runner, so the repository defines one custom suite. Its `discover` command lists Swift test files. The small `.circleci/run-swift-tests.sh` adapter runs each discovered file's XCTestCase classes with SwiftPM, requests xUnit output, and adds the source-file attribute required by Smarter Testing.
+The repository defines two custom Smarter Testing suites. `LoopLabCore tests` discovers SwiftPM XCTest files; `.circleci/run-swift-tests.sh` runs each discovered file's XCTestCase classes, requests xUnit output and adds the source-file attribute. `LoopLab Home UI tests` discovers XCUITest source files; `.circleci/run-ios-ui-tests.sh` runs each selected test class on an available iPhone Simulator, exports test nodes with `xcresulttool`, and `.circleci/xcresult-to-junit.py` converts them into file-attributed JUnit XML. The macOS suite requires the CircleCI CLI and Xcode.
 
 The suite intentionally has no `options` block. The job uses the documented alternative `store_test_results` step, pointing at `LoopLabCore/test-results`. Test impact analysis, dynamic splitting, dynamic parallelism and automatic reruns remain disabled.
 
@@ -126,3 +123,12 @@ Validated on the user's Ubuntu 24.04 VPS with CircleCI CLI 1.22.0 and the offici
 - No lint command exists and none was invented.
 
 The local CLI on the VPS has no CircleCI API token, so project connection, cloud pipeline creation and the first hosted CircleCI run are not yet verified. The starter branch must be connected/enabled in CircleCI before hosted execution can be confirmed. This config currently validates and tests LoopLabCore only; it does not claim to build an iOS app or run Xcode/Simulator tests.
+
+
+## Native iOS job added on m02-native-ios-foundation
+
+The Xcode project uses a managed CircleCI macOS executor with Xcode 27.1.0 and resource class m4pro.medium. This combination is listed in CircleCI's current macOS executor documentation. It runs the Home XCUITest suite on an available iPhone Simulator and stores JUnit plus the original .xcresult bundle. The existing Linux Swift 6.2.1 core job remains unchanged.
+
+Official macOS executor and supported Xcode/resource-class reference: https://circleci.com/docs/guides/execute/using-macos/
+
+Hosted verification is still pending. A green Linux core status does not imply that the macOS executor is enabled or that the Xcode project compiles.
