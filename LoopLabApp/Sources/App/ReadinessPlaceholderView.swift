@@ -1,13 +1,8 @@
 import SwiftUI
 import UIKit
 
-private enum ReadinessTextStyle {
-    static var secondary: Color {
-        Color(uiColor: .label).opacity(0.72)
-    }
-}
-
 struct ReadinessView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Bindable var sessionStore: JamSessionStore
     @Bindable var readinessStore: ReadinessStore
 
@@ -48,7 +43,7 @@ struct ReadinessView: View {
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .background(Color(uiColor: .systemBackground))
+        .background(AccessibleSemanticColors.background(for: colorScheme))
         .scrollIndicators(.hidden)
         .accessibilityIdentifier("readiness.scroll")
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -66,7 +61,7 @@ struct ReadinessView: View {
 
             Text("Understand what the camera is for, then position yourself for a stable jam.")
                 .font(.body)
-                .foregroundStyle(ReadinessTextStyle.secondary)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -95,7 +90,7 @@ struct ReadinessView: View {
 
             Text("This M02 build does not request iOS camera permission and does not start a camera session.")
                 .font(.body)
-                .foregroundStyle(ReadinessTextStyle.secondary)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -144,14 +139,14 @@ struct ReadinessView: View {
             if readinessStore.state.usesUITestFixture {
                 Text("UI TEST FIXTURE — readiness is injected only for navigation testing. No camera or SmartSpectra session is running.")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(ReadinessTextStyle.secondary)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 16)
                     .accessibilityIdentifier("readiness.fixtureNotice")
             } else {
                 Text("Camera sensing is not connected in this build. Continue stays unavailable until real permission and SmartSpectra readiness are implemented.")
                     .font(.footnote)
-                    .foregroundStyle(ReadinessTextStyle.secondary)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 16)
                     .accessibilityIdentifier("readiness.integrationPending")
@@ -167,7 +162,7 @@ struct ReadinessView: View {
 
             Text(detail)
                 .font(.body)
-                .foregroundStyle(ReadinessTextStyle.secondary)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,7 +190,7 @@ struct ReadinessView: View {
         Text(text)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
-            .foregroundStyle(Color(uiColor: .label))
+            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
@@ -227,7 +222,7 @@ struct ReadinessView: View {
             .frame(maxWidth: 608)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(uiColor: .systemBackground))
+        .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 
     private var unavailableContent: some View {
@@ -238,35 +233,35 @@ struct ReadinessView: View {
 
             Text("Return to Home and start a new jam.")
                 .font(.body)
-                .foregroundStyle(ReadinessTextStyle.secondary)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
 
             Spacer(minLength: 0)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(uiColor: .systemBackground))
+        .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 }
 
 private struct ReadinessContinueButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var colorScheme
     let isEnabled: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let labelColor = AccessibleSemanticColors.label(for: colorScheme)
+        let backgroundColor = AccessibleSemanticColors.background(for: colorScheme)
+
+        return configuration.label
             .foregroundStyle(
-                isEnabled
-                    ? Color(uiColor: .systemBackground)
-                    : Color(uiColor: .label)
+                isEnabled ? backgroundColor : labelColor
             )
             .background(
-                isEnabled
-                    ? Color(uiColor: .label)
-                    : Color(uiColor: .label).opacity(0.08)
+                isEnabled ? labelColor : labelColor.opacity(0.08)
             )
             .overlay {
                 Rectangle()
                     .strokeBorder(
-                        Color(uiColor: .label).opacity(isEnabled ? 1.0 : 0.46),
+                        labelColor.opacity(isEnabled ? 1.0 : 0.46),
                         lineWidth: 1
                     )
                     .allowsHitTesting(false)
