@@ -46,6 +46,21 @@ workflows:
             - collect_simulator_diagnostics: on_failure
             - test_repetition_mode: none
             - log_formatter: xcbeautify
+      - script@1.2.1:
+          title: Export UI screenshots from the Xcode result bundle
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                if [ -z "${BITRISE_XCRESULT_PATH:-}" ] || [ ! -d "$BITRISE_XCRESULT_PATH" ]; then
+                  echo "The Xcode result bundle was not exported by the test step."
+                  exit 1
+                fi
+                mkdir -p "$BITRISE_DEPLOY_DIR/ui-screenshots"
+                xcrun xcresulttool export attachments \
+                  --path "$BITRISE_XCRESULT_PATH" \
+                  --output-path "$BITRISE_DEPLOY_DIR/ui-screenshots"
+                find "$BITRISE_DEPLOY_DIR/ui-screenshots" -type f -maxdepth 2 -print
       - deploy-to-bitrise-io@3.0.0:
           inputs:
             - is_enable_public_page: "false"
