@@ -285,18 +285,30 @@ final class HomeNavigationUITests: XCTestCase {
         launchFresh(app)
         openReadiness(in: app)
 
+        let scrollView = app.scrollViews["readiness.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
         XCTAssertTrue(
             app.staticTexts["Before camera sensing starts"].waitForExistence(timeout: 5)
         )
-        XCTAssertTrue(app.staticTexts["Camera access has not started."].exists)
-        XCTAssertTrue(app.staticTexts["readiness.integrationPending"].exists)
+        captureScreenshot(of: app, named: "Readiness-integration-pending")
+
+        let cameraNotStarted = app.staticTexts["Camera access has not started."]
+        for _ in 0..<4 where !cameraNotStarted.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(cameraNotStarted.isHittable)
+
+        let integrationPending = app.staticTexts["readiness.integrationPending"]
+        for _ in 0..<5 where !integrationPending.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(integrationPending.isHittable)
         XCTAssertFalse(app.staticTexts["readiness.fixtureNotice"].exists)
 
         let continueButton = app.buttons["readiness.continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
         XCTAssertFalse(continueButton.isEnabled)
         assertMinimumHitTarget(continueButton)
-        captureScreenshot(of: app, named: "Readiness-integration-pending")
     }
 
     @MainActor
@@ -305,8 +317,14 @@ final class HomeNavigationUITests: XCTestCase {
         launchFresh(app, fixtureMode: "readiness-ready")
         openReadiness(in: app)
 
+        let scrollView = app.scrollViews["readiness.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
         let fixtureNotice = app.staticTexts["readiness.fixtureNotice"]
+        for _ in 0..<6 where !fixtureNotice.isHittable {
+            scrollView.swipeUp()
+        }
         XCTAssertTrue(fixtureNotice.waitForExistence(timeout: 5))
+        XCTAssertTrue(fixtureNotice.isHittable)
 
         let continueButton = app.buttons["readiness.continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
@@ -360,10 +378,13 @@ final class HomeNavigationUITests: XCTestCase {
         let scrollView = app.scrollViews["liveJam.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
 
-        XCTAssertTrue(app.staticTexts["liveJam.title"].waitForExistence(timeout: 5))
+        let title = app.staticTexts["liveJam.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.isHittable, "The Live Jam title must be visible before contrast is audited. frame=\(title.frame) scroll=\(scrollView.frame)")
         XCTAssertTrue(app.staticTexts["liveJam.selectedKit"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.cameraStatus"].exists)
+        print("LIVEJAM_A11Y_GEOMETRY|appearance=light|title=\(title.frame)|scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "LiveJam-accessibility-xxxl")
 
         try assertAccessibilityAudit(app)
@@ -393,10 +414,13 @@ final class HomeNavigationUITests: XCTestCase {
         let scrollView = app.scrollViews["liveJam.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
 
-        XCTAssertTrue(app.staticTexts["liveJam.title"].waitForExistence(timeout: 5))
+        let title = app.staticTexts["liveJam.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.isHittable, "The Live Jam title must be visible before contrast is audited. frame=\(title.frame) scroll=\(scrollView.frame)")
         XCTAssertTrue(app.staticTexts["liveJam.selectedKit"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.cameraStatus"].exists)
+        print("LIVEJAM_A11Y_GEOMETRY|appearance=dark|title=\(title.frame)|scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "LiveJam-accessibility-xxxl-dark")
 
         try assertAccessibilityAudit(app)
@@ -429,13 +453,13 @@ final class HomeNavigationUITests: XCTestCase {
         )
 
         let cameraHeading = app.staticTexts["WHY THE CAMERA"]
-        XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
         captureScreenshot(of: app, named: "Readiness-accessibility-xxxl")
-        print("READINESS_A11Y_GEOMETRY|appearance=light|scroll=\(scrollView.frame)|footer=\(continueButton.frame)|cameraHeading=\(cameraHeading.frame)|hittable=\(cameraHeading.isHittable)")
+        print("READINESS_A11Y_GEOMETRY|appearance=light|scroll=\(scrollView.frame)|footer=\(continueButton.frame)")
 
-        if !cameraHeading.isHittable {
+        for _ in 0..<4 where !cameraHeading.isHittable {
             scrollView.swipeUp()
         }
+        XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(
             cameraHeading.isHittable,
             "The WHY THE CAMERA heading must be visible in the scroll viewport before its contrast is audited."
@@ -444,10 +468,10 @@ final class HomeNavigationUITests: XCTestCase {
         try assertAccessibilityAudit(app)
 
         let currentStatus = app.staticTexts["CURRENT STATUS"]
-        XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
-        for _ in 0..<4 where !currentStatus.isHittable {
+        for _ in 0..<6 where !currentStatus.isHittable {
             scrollView.swipeUp()
         }
+        XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
         XCTAssertTrue(currentStatus.isHittable, "CURRENT STATUS must be visible before the second accessibility audit.")
         try assertAccessibilityAudit(app)
     }
@@ -478,13 +502,13 @@ final class HomeNavigationUITests: XCTestCase {
         )
 
         let cameraHeading = app.staticTexts["WHY THE CAMERA"]
-        XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
         captureScreenshot(of: app, named: "Readiness-accessibility-xxxl-dark")
-        print("READINESS_A11Y_GEOMETRY|appearance=dark|scroll=\(scrollView.frame)|footer=\(continueButton.frame)|cameraHeading=\(cameraHeading.frame)|hittable=\(cameraHeading.isHittable)")
+        print("READINESS_A11Y_GEOMETRY|appearance=dark|scroll=\(scrollView.frame)|footer=\(continueButton.frame)")
 
-        if !cameraHeading.isHittable {
+        for _ in 0..<4 where !cameraHeading.isHittable {
             scrollView.swipeUp()
         }
+        XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(
             cameraHeading.isHittable,
             "The WHY THE CAMERA heading must be visible in the scroll viewport before its contrast is audited."
@@ -493,10 +517,10 @@ final class HomeNavigationUITests: XCTestCase {
         try assertAccessibilityAudit(app)
 
         let currentStatus = app.staticTexts["CURRENT STATUS"]
-        XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
-        for _ in 0..<4 where !currentStatus.isHittable {
+        for _ in 0..<6 where !currentStatus.isHittable {
             scrollView.swipeUp()
         }
+        XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
         XCTAssertTrue(currentStatus.isHittable, "CURRENT STATUS must be visible before the second accessibility audit.")
         try assertAccessibilityAudit(app)
     }
