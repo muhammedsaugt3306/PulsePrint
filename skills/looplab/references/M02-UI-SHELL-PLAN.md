@@ -1,0 +1,300 @@
+# Loop Lab — M02 UI shell and page-by-page build plan
+
+Status: **Design contract for M02. Grayscale structure only; final visual styling is deliberately deferred.**
+Date: 2026-12-10.
+
+## Why this document exists
+
+The user wants every page to work, remain synchronized with the rest of the app, and be tested before the next page is started. This document turns that into an implementation gate.
+
+This is the M02 native-app shell, not the final visual-design milestone. The user's admired interface reference has not yet been supplied in this working session. Until it is inspected and the user approves the interpretation, do not invent a colour palette, typeface, texture, illustration style or decorative treatment. Use functional grayscale wireframes only.
+
+The six product screens below are the agreed compact scope. Settings & Privacy is a supporting destination. Native iOS permission, alert, confirmation and share sheets are system surfaces, not extra custom screens.
+
+## Product navigation and screen count
+
+**Six core product screens:**
+
+1. Home / My Loops
+2. Sound Kit
+3. Camera Consent & Position / Readiness
+4. Live Jam
+5. Your Loop / Arrange
+6. Control Guide
+
+**One supporting page:** Settings & Privacy.
+
+**System-owned surfaces:** iOS camera permission prompt, confirmation alerts, document/share sheet.
+
+**Developer-only surface:** Signal Inspector, if needed for contest debugging. It must not become a normal user-facing health dashboard.
+
+Home / My Loops
+  - New Jam → Sound Kit → Consent & Readiness → Live Jam → Your Loop
+  - Saved loop → Your Loop (no camera)
+  - Control Guide
+  - Settings & Privacy
+
+Do not add a separate New Jam page, Finish page or permanent Library tab. New Jam is an action; finish is a transition; My Loops is part of Home.
+
+## Screen contracts
+
+Each screen is described at the level of user purpose, grayscale hierarchy, actions, state ownership, lifecycle, and acceptance tests. Exact typography, colour, texture, icon style and motion remain undecided until the user-supplied reference is reviewed.
+
+### 1. Home / My Loops
+
+**User goal:** Start making a new loop or return to a loop already created.
+
+**Grayscale hierarchy:**
+- A quiet top bar with the Loop Lab identity and Settings entry.
+- One obvious primary action: **New Jam**.
+- A recent-loops section below it.
+- Each real saved item shows its actual cover, title, duration and creation date.
+- Empty state: a short invitation to make the first loop and the same New Jam action.
+
+**Actions and behaviour:**
+- New Jam creates a fresh JamSessionID and routes to Sound Kit.
+- Selecting a saved loop routes to Your Loop using its lightweight LoopID.
+- Returning from a child route preserves the Home scroll position and loaded local list.
+- Opening the library never starts the camera, requests Presage authentication or requires a network connection.
+- No fake sample loops or fabricated artwork in production. UI tests may inject clearly identified fixtures.
+
+**State owner:** LoopLibraryRepository owns saved-loop data; a narrow Home presentation model owns display/loading/error state. The view does not fetch or persist directly.
+
+**States:** first launch/empty, populated, local read in progress, local read error with retry, background refresh if a future local source requires it. Do not replace already visible items with a spinner during a non-destructive refresh.
+
+**M02 gate:** A working Home shell, New Jam route, saved-loop route using test fixtures, empty state and injected repository failure/retry. The real audio file/cover persistence lifecycle is completed in M07.
+
+**Required tests:**
+- New Jam opens Sound Kit and creates exactly one new session identity.
+- Saved loop opens Your Loop with the selected ID.
+- Saved-loop opening never calls the capture-session owner.
+- Empty and populated library states render correctly.
+- Repository failure has a clear recovery action.
+- Returning from child navigation preserves Home state and does not refetch unnecessarily.
+
+### 2. Sound Kit
+
+**User goal:** Understand and choose the sound world before camera capture begins.
+
+**Grayscale hierarchy:**
+- Clear page title and concise instruction.
+- Afro Groove as the first available kit.
+- Three understandable roles: percussion (rhythm), bass (foundation), keys (melody).
+- One clear Continue action and a predictable Back action.
+
+**Actions and behaviour:**
+- Selecting a kit updates the single current JamSession; do not keep a separate selected-kit copy in the view.
+- Continue routes to Consent & Readiness with the same session identity.
+- Back returns to Home without leaving a phantom active camera/audio session.
+- Do not show a Preview button until it plays actual prepared audio. Sound preview is an M04 audio-engine feature. Never fake a preview with a visual animation.
+
+**State owner:** current JamSessionStore / session model.
+
+**States:** kit selected, selection restored after back navigation, unavailable kit only if a future kit is explicitly introduced.
+
+**M02 gate:** Afro Groove selection and Continue work; selection survives back/forward navigation. No audio preview is claimed in M02.
+
+**Required tests:**
+- Selecting Afro Groove updates the session once.
+- Continue routes to Readiness with the same session ID and kit.
+- Back and return preserve selection.
+- A double tap cannot create duplicate sessions or push duplicate routes.
+
+### 3. Camera Consent & Position / Readiness
+
+**User goal:** Understand camera use, grant permission deliberately and establish a valid sensing position.
+
+**Grayscale hierarchy:**
+- Plain-language explanation before the system permission request.
+- A simple instruction to position face and upper chest and keep the phone steady.
+- A concise status/instruction area that only displays real permission and SDK validation state.
+- One primary action whose label matches the actual state (for example, Continue, Open Settings or Try Again).
+
+**Actions and behaviour:**
+- Consent is explicit and occurs before the first camera activation.
+- Camera permission and SmartSpectra readiness are separate states.
+- The camera session has one app-level owner, never a SwiftUI view.
+- A user denial has a Settings recovery path; no repeated permission prompts.
+- No automatic camera restart after backgrounding, route exit, finish or cancellation.
+- No raw physiological charts or health interpretations.
+
+**M02 boundary:** SmartSpectra is not integrated yet (M03). Do not request camera access, display a fake camera preview, show invented quality scores, or claim the device is ready. The M02 shell must truthfully say sensing setup is not connected in this build. Navigation tests may inject a clearly marked fake readiness provider, but production UI must never expose test fixture values.
+
+**M03 gate:** Replace the not-yet-connected state with real permission and SDK states only after official SDK API verification and physical-iPhone proof.
+
+**Required tests:** permission state mapping, denial/recovery, repeated start/stop idempotency, cancellation, no automatic resume, invalid/stale readiness and session-generation rejection. Physical-device tests are required for real SDK readiness.
+
+### 4. Live Jam
+
+**User goal:** Play a coherent musical loop using live signals and deliberate touch controls.
+
+**Grayscale hierarchy:**
+- A compact transport area (play/pause and finish only when the real audio owner supports them).
+- Three clear instrument lanes: percussion, bass and keys.
+- A real playhead/pattern indication only when supplied by the audio clock.
+- A concise explanation of a meaningful change (for example, LIFT changed the melody variation).
+- Optional LIFT/SPARK affordance only when expression controls are enabled and validated.
+- No raw heart-rate/breathing dashboard.
+
+**Actions and behaviour:**
+- Authored base groove is the musical source of truth; no random-note generation.
+- Touch editing is deliberate and produces an audible, testable change once M04/M05 support it.
+- Live signal influence is confidence/freshness gated and quantized/smoothed according to the music engine specification.
+- High-frequency samples stay outside broad SwiftUI observable state; publish only coalesced musical state.
+- Camera and audio lifecycles are controlled by their service owners.
+- Stop/finish invalidates the current session generation; late events from that session cannot alter a later jam.
+
+**M02 boundary:** Do not claim live music, a live playhead or sensor-driven changes before audio and SDK integration exist. The M02 route may render an honest integration-pending state. Deterministic test providers may exercise layout/state in tests only and must be clearly named as fixtures.
+
+**M03–M05 gates:** Real SmartSpectra values; AVAudioEngine playback; authored pattern scheduling; signal-to-music mapping; interruption/recovery and physical-device listening tests.
+
+**Required tests:** state transitions, track selection/edit actions once available, pause/finish, repeated start/stop, cancellation, stale session events, interruption, no false live state, and audio clock/UI synchronization. Physical-device listening and performance evidence are mandatory for actual playback.
+
+### 5. Your Loop / Arrange
+
+**User goal:** Hear, refine, save, remix and share the result.
+
+**Grayscale hierarchy:**
+- Actual cover artwork and loop title.
+- Play/replay transport.
+- A compact arrangement area for the three instrument roles.
+- Small, understandable editing actions.
+- Save, Remix and Share actions.
+
+**Actions and behaviour:**
+- The screen receives a lightweight LoopID or completed session result identifier, not a large model object in the navigation path.
+- Replaying a saved loop uses the saved audio/arrangement and never starts the camera.
+- Remix creates a new editable session from the saved composition without overwriting the original.
+- Save reports success only after persistence succeeds.
+- Share uses a real local export and the native share sheet; no fake share action.
+
+**M02 boundary:** A result route can be exercised with test fixtures, but production must not display fake finished loops or claim save/export before those services exist.
+
+**M04/M07 gates:** real rendered audio, versioned local persistence, arrangement editing, safe remix, export and native sharing.
+
+**Required tests:** result identity, replay, save success/failure, remix creates a distinct item, original remains unchanged, share export failure/retry, and camera owner remains inactive.
+
+### 6. Control Guide
+
+**User goal:** Learn how live rhythm and optional expression commands influence music, and learn touch alternatives.
+
+**Grayscale hierarchy:**
+- Short explanation of pulse influence on groove density.
+- Short explanation of breathing influence on sustained keys expression.
+- LIFT and SPARK explained as optional app commands derived from stable SDK classifications, not claims about a person's emotional state.
+- Touch equivalents and a clear close/back action.
+
+**Actions and behaviour:**
+- Guide is accessible from Home and Live Jam without destroying the current session.
+- It can be dismissed and reopened.
+- No medical or psychological language.
+- Do not imply expression commands are active until M03 physical-device validation passes.
+
+**M02 gate:** Content and navigation work offline; guide can be opened/closed without resetting selected kit or session state.
+
+**Required tests:** open/close from supported routes, state preservation, accessibility labels and large text.
+
+### Supporting page: Settings & Privacy
+
+**User goal:** Understand and control local privacy and app preferences.
+
+**M02 scope:** Basic settings shell and honest privacy explanation. Do not add accounts, cloud sync, analytics, advertising or a backend. Do not make retention/deletion claims that have not been verified against implementation.
+
+**Later scope:** camera permission status/recovery, local library management and any user-approved privacy controls. A permission change must be reflected when the app returns to foreground without restarting the camera automatically.
+
+**Required tests:** settings navigation, return path, permission status refresh, and no unintended capture-session creation.
+
+## State synchronization and navigation architecture
+
+- One root navigation coordinator owns the NavigationStack path. Use a lightweight, Hashable route enum with identifiers; do not place whole mutable domain models in navigation paths.
+- Home is the root. New Jam creates one session identity. Kit selection, readiness, Live Jam and result refer to that same identity until finish/cancel.
+- JamSessionStore is the single source of truth for selected kit and current session state. Views derive presentation from it; they do not keep duplicate mutable copies.
+- LoopLibraryRepository is the source of truth for locally saved loops. A saved loop is loaded by ID and is independent of camera/Presage services.
+- Camera/SmartSpectra and audio/sequencer each have one explicit service owner, injected into the app composition root. Views issue intent; they do not own resources.
+- Each session has a generation/identity. Cancellation, finish, replacement or app lifecycle transition invalidates old work. Late async events are ignored.
+- Keep state across back/return where the user's task is still active. Do not silently reset kit choice, loop selection or scroll context.
+- Do not show a global spinner that replaces useful local content during a quiet refresh.
+- V1 is local-first and has no cloud sync. "Stay in sync" means UI, navigation, current session and local library reflect the same source of truth; it does not mean a server synchronization feature.
+
+Apple SwiftUI guidance supports explicit, lightweight navigation path values and state ownership at the least common ancestor. See Apple's NavigationStack and model-data guidance in the references below.
+
+## Page-by-page implementation and test gate
+
+**Never start the next page until the current page passes its gate.** This is stricter than building six placeholders in one batch.
+
+For each page:
+
+1. Read the mandatory UI preflight and inspect relevant TWXstars source/docs/tests and Apple HIG/SwiftUI guidance.
+2. Record the user goal, visible elements and why each exists.
+3. Define the route, state owner, data flow, lifecycle, loading/empty/error/permission/interruption states and preserved behaviour.
+4. Implement only this page and the minimum shared navigation/state plumbing it needs.
+5. Build on the configured macOS/Xcode CI executor and run focused unit/UI tests.
+6. Test actual button actions, route transitions, back/return, cancellation, empty/error states and stale async completion.
+7. Check Dynamic Type, VoiceOver, safe areas, touch target size, contrast and Reduce Motion.
+8. Review the actual iPhone/Simulator build with the user. Use physical iPhone testing whenever hardware, audio, camera or performance is involved.
+9. Fix failures and rerun the relevant tests. Do not proceed while a known blocker makes the page unreliable.
+10. Record references inspected, test commands/results, screenshots or device observations, remaining defects and commit SHA.
+
+A page is **not complete** merely because it looks right, a SwiftUI preview renders or the project compiles. A page is complete when its user-visible actions and state transitions work, tests pass and known limitations are explicit.
+
+## M02 build order
+
+1. App entry, dependency composition, typed route model and a minimal Home shell.
+2. Home / My Loops — complete its page gate.
+3. Sound Kit — complete its page gate.
+4. Consent & Readiness shell — truthful M02 integration-pending state; complete its page gate.
+5. Live Jam shell — no fake playback or sensor data; complete its page gate.
+6. Your Loop shell — test fixtures only; saved-loop route must not start camera; complete its page gate.
+7. Control Guide and Settings & Privacy — complete their page gates.
+8. Full navigation/state continuity suite, app lifecycle tests and iOS Simulator verification.
+
+M02 delivers a functioning native app foundation and honest navigable shell. Real sensor and audio behaviour belongs to M03–M05; final visual design belongs to M06; final local library/edit/export/share belongs to M07. The M02 shell must not pretend those later features already work.
+
+## References inspected for this plan
+
+### Loop Lab repository
+- AGENTS.md
+- CONTRIBUTING.md
+- skills/looplab/SKILL.md
+- references/PROJECT-STATUS.md
+- references/MILESTONES.md
+- references/MILESTONE-02.md
+- references/UI-DESIGN-STANDARD.md
+- references/SCREEN-ARCHITECTURE.md
+- references/TWXSTARS-ENGINEERING-REFERENCE.md
+- references/TWXSTARS-UIUX-RULES.md
+- references/UI-UX-QUALITY-GATE.md
+- references/VISUAL-REFERENCE-PROTOCOL.md
+- references/CODE-ORGANIZATION-STANDARD.md
+- references/CIRCLECI-PIPELINE.md
+- Current repository tree and LoopLabCore sources/tests. No native SwiftUI screen or Xcode app target exists yet, so there was no current Loop Lab screen to inspect.
+
+### TWXstars source and tests inspected
+Repository: rahmon-tech/twxstars, main commit b4e6ba74b953cc1c3c055119319d570af55b7521.
+
+- TwXstars/lib/screens/influencer_home_screen.dart — existing shell, selected tab, navigation return, lifecycle and scroll-bar ownership.
+- TwXstars/lib/screens/for_you_screen.dart — cache-first display, refresh continuity, request guards and pagination.
+- TwXstars/lib/screens/search_screen.dart — per-edit generation invalidation, debounce, retry and stale-response rejection.
+- TwXstars/lib/services/feed_cache.dart — bounded local launch cache.
+- TwXstars/lib/services/video_controller_cache.dart — explicit resource ownership and bounded native decoder allocation.
+- TwXstars/lib/widgets/smart_image.dart — resolution-aware image loading and failure presentation.
+- TwXstars/lib/utils/home_tab_navigation.dart — return to the existing shell instead of constructing a duplicate feed.
+- TwXstars/lib/widgets/custom_bottom_nav_bar.dart — full touch area, selected semantics, scalable labels and parent-owned haptics.
+- TwXstars/test/functional/for_you_navigation_test.dart — tab return preserves state/offset and does not issue unnecessary refresh.
+- TwXstars/test/functional/search_screen_test.dart — controlled futures prove stale success/error responses cannot overwrite current query.
+- TwXstars/test/ui/for_you_media_cards_test.dart — fixture-based widget tests, offline/no-network discipline and layout/accessibility assertions.
+- docs/flutter-ui-phase1.md, docs/flutter-ui-phase2.md, docs/flutter-ui-phase3.md, docs/flutter-functional-ux-phase4.md — presentation boundaries, behavior preservation, testing and recovery practices.
+
+**Transfer to Loop Lab:** preserve state on return; use request/session generations; inject controllable test services; make resource ownership explicit; bound caches/resources; keep placeholders/failures honest; test actual actions and state, not just widget presence. Do not copy Flutter styling, widget code, media-feed behavior, ads, account/paywall or unrelated services.
+
+### Apple documentation checked
+- NavigationStack and navigation state: https://developer.apple.com/documentation/swiftui/understanding-the-navigation-stack
+- SwiftUI model-data ownership and synchronization: https://developer.apple.com/documentation/swiftui/managing-model-data-in-your-app/
+- SwiftUI performance and reducing unnecessary view updates: https://developer.apple.com/documentation/Xcode/understanding-and-improving-swiftui-performance
+- Human Interface Guidelines — layout: https://developer.apple.com/design/human-interface-guidelines/layout
+
+## CI and verification constraint
+
+CircleCI is the planned primary CI. The project connection has not been verified yet. Do not claim an iOS build has passed until a macOS/Xcode executor runs it. A normal Linux VPS runner cannot build an iOS app. The existing GitHub Actions run validates only the platform-independent LoopLabCore package.
+
+No CircleCI configuration or Xcode project should be marked complete until the repository is connected, the actual macOS executor/toolchain is confirmed, and the first app build/test run succeeds.
