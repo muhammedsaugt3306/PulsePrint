@@ -1,6 +1,6 @@
 # Screen 04 — Live Jam
 
-Status: **Live Jam's AX3 title audit remains unresolved. Build #83 passed once after explicit semantic foreground, but Builds #85, #86 and #87 reproduced the same contrast failure. Build #86's direct title fill and Build #87's full-height root/ScrollView surface alignment did not resolve it. Readiness passed in Build #87. The Xcode worker was aborted after all 14 standard UI test methods emitted results; compact was skipped. The next isolated experiment uses SwiftUI `.primary` for the large title instead of the UIKit `UIColor.label` bridge. No post-#61 full pass is claimed. Manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #97 passed the main Live Jam title AX3 audit in light/dark on both simulators. The compact iPhone 13 mini still fails contrast on the visible SELECTED KIT section heading in both appearances. The next fix gives section headings an explicit matching semantic system-background surface and stable identifiers, then reruns the full suite. Manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -242,3 +242,12 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [ ] Compact iPhone 13 mini did not run.
 - [x] All 14 UI test methods emitted results; the Xcode worker did not finalize and was aborted. Bitrise cost 0 credits; no final artifacts were deployed.
 - [ ] Next: isolate the large title's UIKit-to-SwiftUI semantic foreground bridge by switching only that heading to `.primary`.
+
+
+## Build #97 — compact section-heading finding
+
+- [x] Main Live Jam title passes AX3 in light and dark appearances on standard iPhone 13 and compact iPhone 13 mini.
+- [x] Standard iPhone 13 Live Jam light/dark audits passed.
+- [ ] Compact iPhone 13 mini reports contrast failure on the visible SELECTED KIT section heading in both light and dark appearances.
+- [x] The finding is visible and remains fatal; the visibility-aware test helper does not defer it.
+- [ ] Next: attach the same explicit semantic system-background surface already used by the title to both Live Jam section headings, add stable identifiers, and verify the selected-kit and connection headings while visible.
