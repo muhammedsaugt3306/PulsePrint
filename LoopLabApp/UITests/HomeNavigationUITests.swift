@@ -1,6 +1,8 @@
 import XCTest
 
 final class HomeNavigationUITests: XCTestCase {
+    private let fixtureLoopID = "A17E2B8C-3D41-4E67-9A12-6C5D4F3B2A10"
+
     @MainActor
     func testHomeDisplaysEmptyStateAndNewJamOpensSoundKit() {
         let app = XCUIApplication()
@@ -8,12 +10,57 @@ final class HomeNavigationUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Your first loop will live here."].waitForExistence(timeout: 5))
+        captureScreenshot(of: app, named: "Home-empty-library")
 
         let newJamButton = app.buttons["home.newJam"]
         XCTAssertTrue(newJamButton.waitForExistence(timeout: 5))
         newJamButton.tap()
 
         XCTAssertTrue(app.staticTexts["Choose the sound palette for your next jam."].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testPopulatedLibraryOpensTheSelectedSavedLoop() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing-populated"]
+        app.launch()
+
+        let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
+        XCTAssertTrue(loopRow.waitForExistence(timeout: 5))
+        captureScreenshot(of: app, named: "Home-populated-library")
+
+        loopRow.tap()
+
+        let selectedLoopMessage = app.staticTexts[
+            "yourLoop.message.\(fixtureLoopID)"
+        ]
+        XCTAssertTrue(selectedLoopMessage.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.navigationBars["Your Loop"].waitForExistence(timeout: 5)
+        )
+    }
+
+    @MainActor
+    func testLibraryFailureShowsRetryAndRecovers() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing-retry"]
+        app.launch()
+
+        XCTAssertTrue(
+            app.staticTexts["Your loops couldn't be loaded. Try again."]
+                .waitForExistence(timeout: 5)
+        )
+        captureScreenshot(of: app, named: "Home-library-error")
+
+        let retryButton = app.buttons["home.retryLibrary"]
+        XCTAssertTrue(retryButton.waitForExistence(timeout: 5))
+        retryButton.tap()
+
+        let recoveredLoop = app.buttons["home.loop.\(fixtureLoopID)"]
+        XCTAssertTrue(recoveredLoop.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.staticTexts["Your loops couldn't be loaded. Try again."].exists == false
+        )
     }
 
     @MainActor
@@ -31,6 +78,14 @@ final class HomeNavigationUITests: XCTestCase {
         let guideButton = app.buttons["home.controlGuide"]
         XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
         guideButton.tap()
-        XCTAssertTrue(app.staticTexts["Learn how pulse, breathing, LIFT, SPARK and touch can shape a loop."].exists)
+        XCTAssertTrue(app.staticTexts["Learn how pulse, breathing, LIFT, SPARK and touch can shape a loop."].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func captureScreenshot(of app: XCUIApplication, named name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }
