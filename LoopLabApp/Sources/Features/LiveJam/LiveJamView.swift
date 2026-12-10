@@ -62,7 +62,7 @@ struct LiveJamView: View {
 
     private func selectedKitSection(_ selectedKit: SoundKit) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionLabel("SELECTED KIT")
+            sectionLabel("SELECTED KIT", identifier: "liveJam.selectedKitHeading")
 
             Text(selectedKit.rawValue)
                 .font(.headline)
@@ -73,7 +73,7 @@ struct LiveJamView: View {
 
     private var integrationStatus: some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionLabel("CONNECTION STATUS")
+            sectionLabel("CONNECTION STATUS", identifier: "liveJam.connectionHeading")
                 .padding(.bottom, 8)
 
             statusRow(title: "Audio engine", value: "Not connected", identifier: "liveJam.audioStatus")
@@ -104,11 +104,13 @@ struct LiveJamView: View {
         .padding(.vertical, 14)
     }
 
-    private func sectionLabel(_ text: String) -> some View {
+    private func sectionLabel(_ text: String, identifier: String) -> some View {
         Text(text)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
             .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+            .background(AccessibleSemanticColors.background(for: colorScheme))
+            .accessibilityIdentifier(identifier)
             .accessibilityAddTraits(.isHeader)
     }
 
