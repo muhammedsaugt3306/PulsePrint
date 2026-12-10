@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Initial SwiftUI Home implementation compiles on Bitrise. Baseline navigation tests passed; expanded populated/retry UI cases are being hardened. Screenshot and device review pending. Not final visual design.**
+Status: **Native SwiftUI Home shell compiles on Bitrise; baseline empty/New Jam path passes. Populated/retry fixture paths are being hardened for native Button accessibility semantics. Screenshot and device review pending. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -178,3 +178,16 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 ### Current gate
 
 XcodeGen generation and iOS Simulator compilation are verified on Bitrise. The current Home acceptance gate remains open: the populated fixture must reliably render and open its exact LoopID, retry UI coverage must pass, screenshots must be inspected, and narrow-layout/Dynamic Type/VoiceOver checks must be recorded. No physical-iPhone review has occurred. Do not mark Screen 01 complete or begin Sound Kit until these checks pass.
+
+
+## Latest hardening evidence — Bitrise build #23 (2026-12-10)
+
+- LoopLabCore: 14/14 tests passed.
+- Native app unit tests: 12/12 passed.
+- Four Home UI tests executed; the run ended with seven assertions failing.
+- The DEBUG-only diagnostic marker proved the app received the intended `empty`, `populated` and `retry` fixture modes. The populated fixture repository contained one loop, and the retry repository moved from its intended first-read error to one loaded loop after Retry.
+- The fixture-selection hypothesis is closed. The remaining failure is in the UI accessibility contract: the test could not discover the saved-loop row through `app.buttons`. Inspection found an unnecessary `.accessibilityElement(children: .ignore)` override on the SwiftUI Button. That override and temporary DEBUG diagnostics have now been removed so native Button semantics are preserved.
+- The earlier fixture-mode assertion compared against an obsolete diagnostic string; it has been removed. UI tests now assert actual empty/error/populated states and that saved-loop rows are hittable native buttons.
+- Build #23 cost: 0 Bitrise credits.
+
+The Home gate remains open until the next run passes all focused UI tests and screenshots, Dynamic Type, VoiceOver, narrow-layout and physical-device checks are reviewed.

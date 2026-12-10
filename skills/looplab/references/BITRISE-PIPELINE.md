@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active; baseline build passed, current Home hardening build has two UI-test assertions under correction.**
+Status: **Active; baseline build passed, Build #23 confirmed fixture loading but failed Home UI accessibility assertions. Native Button semantics are being reverified.**
 
 ## Provider and app
 
@@ -74,3 +74,18 @@ The workspace plan does not expose Bitrise's separate Test Reports API (403). Th
 - [ ] Physical iPhone launch recorded separately.
 
 Do not mark M02 or Screen 01 complete until the relevant build, test and review evidence exists. A green Simulator run does not prove SmartSpectra camera functionality; M03 still requires a physical iPhone.
+
+
+### Build #23 — fixture diagnosis and accessibility follow-up
+
+- [x] LoopLabCore tests: 14 passed.
+- [x] Native app unit tests: 12 passed.
+- [x] All four Home UI test methods executed.
+- [ ] Home UI suite fully green: the run ended with seven assertions failing.
+- [x] DEBUG-only diagnostics confirmed empty, populated and retry fixture modes were active in the app.
+- [x] Populated fixture loaded one loop; retry fixture loaded one loop after Retry.
+- [x] Root cause narrowed from fixture injection to saved-loop row accessibility discovery as a Button.
+- [x] Removed the unnecessary `.accessibilityElement(children: .ignore)` override and temporary DEBUG diagnostics.
+- [x] Replaced stale diagnostic-string assertions with direct screen-state and hittable-button assertions.
+- [x] Build completed with credit_cost 0.
+- [ ] Follow-up run passes all UI tests and saved-loop navigation.

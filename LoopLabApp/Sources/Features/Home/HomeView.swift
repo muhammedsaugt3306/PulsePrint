@@ -37,12 +37,6 @@ struct HomeView: View {
                 .font(.headline.weight(.semibold))
                 .tracking(1.4)
                 .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("home.brand")
-                #if DEBUG
-                .accessibilityValue(
-                    "fixture=\(UITestDependencies.currentMode); repository=\(viewModel.debugRepositoryType); loading=\(viewModel.isLoading); loops=\(viewModel.loops.count); error=\(viewModel.errorMessage ?? "none")"
-                )
-                #endif
             Spacer()
             Button(action: onOpenSettings) {
                 Image(systemName: "gearshape")
@@ -129,7 +123,6 @@ struct HomeView: View {
                             LoopRow(loop: loop)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityElement(children: .ignore)
                         .accessibilityLabel(loop.accessibilityDescription)
                         .accessibilityIdentifier("home.loop.\(loop.id.uuidString)")
                         Divider()

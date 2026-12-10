@@ -6,12 +6,6 @@ import Observation
 final class HomeViewModel {
     private let repository: any LoopLibraryRepository
 
-    #if DEBUG
-    var debugRepositoryType: String {
-        String(describing: type(of: repository))
-    }
-    #endif
-
     private(set) var loops: [LoopSummary] = []
     private(set) var isLoading = false
     private(set) var errorMessage: String?

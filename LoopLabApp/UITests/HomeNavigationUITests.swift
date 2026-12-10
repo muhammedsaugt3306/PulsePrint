@@ -7,7 +7,6 @@ final class HomeNavigationUITests: XCTestCase {
     func testHomeDisplaysEmptyStateAndNewJamOpensSoundKit() {
         let app = XCUIApplication()
         launchFresh(app)
-        assertFixtureMode(app, expected: "empty")
 
         XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Your first loop will live here."].waitForExistence(timeout: 5))
@@ -24,16 +23,13 @@ final class HomeNavigationUITests: XCTestCase {
     func testPopulatedLibraryOpensTheSelectedSavedLoop() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "populated")
-        assertFixtureMode(app, expected: "populated")
 
         let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
-        let homeBrand = app.descendants(matching: .any)
-            .matching(identifier: "home.brand")
-            .firstMatch
         XCTAssertTrue(
             loopRow.waitForExistence(timeout: 10),
-            "Expected the populated fixture row. Home state: \(homeBrand.value ?? "missing"); accessibility tree:\n\(app.debugDescription)"
+            "Expected the populated fixture row to be exposed as a native Button. Accessibility tree:\n\(app.debugDescription)"
         )
+        XCTAssertTrue(loopRow.isHittable, "The saved-loop row should be visible and tappable.")
         captureScreenshot(of: app, named: "Home-populated-library")
 
         loopRow.tap()
@@ -51,7 +47,6 @@ final class HomeNavigationUITests: XCTestCase {
     func testLibraryFailureShowsRetryAndRecovers() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "retry")
-        assertFixtureMode(app, expected: "retry")
 
         XCTAssertTrue(
             app.staticTexts["Your loops couldn't be loaded. Try again."]
@@ -65,13 +60,11 @@ final class HomeNavigationUITests: XCTestCase {
         retryButton.tap()
 
         let recoveredLoop = app.buttons["home.loop.\(fixtureLoopID)"]
-        let homeBrand = app.descendants(matching: .any)
-            .matching(identifier: "home.brand")
-            .firstMatch
         XCTAssertTrue(
-            recoveredLoop.waitForExistence(timeout: 5),
-            "The retry button was tapped but the saved loop did not appear. Home state: \(homeBrand.value ?? "missing"); accessibility tree:\n\(app.debugDescription)"
+            recoveredLoop.waitForExistence(timeout: 10),
+            "Retry should reveal the recovered saved-loop row as a native Button. Accessibility tree:\n\(app.debugDescription)"
         )
+        XCTAssertTrue(recoveredLoop.isHittable, "The recovered saved-loop row should be visible and tappable.")
         captureScreenshot(of: app, named: "Home-library-recovered")
     }
 
@@ -79,7 +72,6 @@ final class HomeNavigationUITests: XCTestCase {
     func testSettingsAndControlGuideHaveRealNavigationActions() {
         let app = XCUIApplication()
         launchFresh(app)
-        assertFixtureMode(app, expected: "empty")
 
         let settingsButton = app.buttons["home.settings"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
@@ -114,29 +106,6 @@ final class HomeNavigationUITests: XCTestCase {
         }
 
         app.launch()
-    }
-
-    @MainActor
-    private func assertFixtureMode(
-        _ app: XCUIApplication,
-        expected: String,
-        file: StaticString = #filePath,
-        line: UInt = #line
-    ) {
-        let brand = app.descendants(matching: .any)
-            .matching(identifier: "home.brand")
-            .firstMatch
-        guard brand.waitForExistence(timeout: 5) else {
-            XCTFail("Home brand marker missing; the DEBUG fixture marker may not be in the app accessibility tree.", file: file, line: line)
-            return
-        }
-        XCTAssertEqual(
-            brand.value as? String,
-            "Fixture mode: \(expected)",
-            "The app process did not receive the expected UI-test fixture mode.",
-            file: file,
-            line: line
-        )
     }
 
     @MainActor

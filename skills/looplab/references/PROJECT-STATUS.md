@@ -46,7 +46,7 @@ The initial native iOS app target is scaffolded in LoopLabApp/ and imports LoopL
 - Saved-loop route now receives the selected LoopID and does not start camera capture.
 - UI test fixtures are compiled only in DEBUG and are selected through explicit test launch environment values.
 - Build #1 passed: 14 core + 8 app unit + 2 UI tests (24 total).
-- Build #15: app compiled; 9 app unit tests passed; two UI test cases exposed fixture/assertion issues. The retry flow successfully displayed the recovered row; its UI test's final error-label disappearance assertion was brittle. The populated fixture test did not find its row. These are being corrected before acceptance.
+- Build #23: 14/14 core tests and 12/12 app unit tests passed. The four Home UI tests executed, but seven assertions failed. Debug diagnostics confirmed the populated and retry fixtures were selected correctly and each contained one saved loop after load/retry. The remaining blocker is the saved-loop row's accessibility exposure as a native Button; the unnecessary SwiftUI accessibility-element override and temporary debug instrumentation have been removed for the next run. Build cost: 0 Bitrise credits.
 
 The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It does not yet prove SmartSpectra, AVAudioEngine, physical-device behaviour or final visual quality.
 
@@ -70,8 +70,8 @@ See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
 
-1. Correct the Debug-only populated-library fixture selection and make the UI failure diagnostics explicit.
-2. Rerun Bitrise and require all core, unit and UI tests to pass.
+1. Rerun Bitrise after restoring native Button accessibility semantics on saved-loop rows.
+2. Require all core, app unit and Home UI tests to pass.
 3. Inspect actual Home screenshots from the iOS Simulator build.
 4. Check narrow iPhone layout, Dynamic Type, VoiceOver and touch targets.
 5. Record remaining defects and complete the Home gate.
