@@ -209,3 +209,8 @@ Loop Lab test layers:
 - [UI phase 2](https://github.com/rahmon-tech/twxstars/blob/main/docs/flutter-ui-phase2.md)
 - [Phase 6 feed continuity](https://github.com/rahmon-tech/twxstars/blob/main/docs/flutter-feed-auth-phase6.md)
 - [Phase 8 race/scroll recovery](https://github.com/rahmon-tech/twxstars/blob/main/docs/flutter-explore-filter-recovery-phase8.md)
+
+
+## Mandatory screen-design companion
+
+For every Loop Lab screen or UI/UX change, read references/TWXSTARS-UIUX-RULES.md and complete references/UI-UX-QUALITY-GATE.md. Inspect the relevant TWXstars phase documents and source/tests, then record the transferable lessons used. The companion document makes this review compulsory across future chats and automated runs.
