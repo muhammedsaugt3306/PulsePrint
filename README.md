@@ -8,7 +8,7 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-Product direction and Milestone 01 (core music grammar and signal interpreter) are complete. Milestone 02 is active: the native Xcode project, SwiftUI app composition, first grayscale Home screen and UI acceptance tests have been authored on m02-native-ios-foundation. The first macOS/Xcode CI verification is pending; no iOS build or UI test pass is claimed yet.
+Product direction and Milestone 01 (core music grammar and signal interpreter) are complete. Milestone 02 is active: the native Xcode project, SwiftUI app composition, first grayscale Home screen and UI acceptance tests have been authored on m02-native-ios-foundation. The hosted LoopLabCore job passed on commit 96e4ac5. The first iOS run exposed an arm64/x86_64 simulator module mismatch; commit 96e4ac5 pins the simulator destination and Swift build architecture to arm64. Two post-fix iOS attempts still ended as failed after about 12 minutes. CircleCI returned only a generic failure status, and the VPS has no CircleCI API token to retrieve its detailed failure report. The next diagnostic run extends the Xcode test step's no-output timeout to 30 minutes and adds explicit phase markers. No iOS build, simulator test or Home UI pass is claimed yet.
 
 The platform-independent Swift package at LoopLabCore/ contains 17 authored unit tests (14 original signal/composition tests plus 3 workspace/session tests); the original 14-test CI run passed, and the expanded suite is awaiting the next CI run. The first GitHub Actions run failed during toolchain setup on Ubuntu 26.04; the workflow was pinned to Ubuntu 24.04. The follow-up run completed successfully: 14 tests executed, 0 failures. [View CI run](https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253). This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
 
@@ -84,7 +84,7 @@ The current six-screen grayscale shell and page-by-page acceptance gates are doc
 
 ## CircleCI pipeline
 
-The circleci-project-setup branch's LoopLabCore job has a successful hosted CircleCI status. The m02-native-ios-foundation branch adds a managed macOS/Xcode 27.1.0 job for the native app and Home UI tests, plus a second Smarter Testing suite. Its first hosted macOS run is pending. See the CircleCI pipeline guide for runner choice, commands and verification evidence.
+The circleci-project-setup branch's LoopLabCore job has a successful hosted CircleCI status. The m02-native-ios-foundation branch adds a managed macOS/Xcode 27.1.0 job for the native app and Home UI tests, plus a second Smarter Testing suite. The macOS executor has run, but the iOS job has not passed; see the CircleCI pipeline guide for the architecture fix, failed attempts and next diagnostic run. See the CircleCI pipeline guide for runner choice, commands and verification evidence.
 
 
 ## Native iOS app

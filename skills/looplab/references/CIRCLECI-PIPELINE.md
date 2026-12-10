@@ -1,6 +1,6 @@
 # Loop Lab — CircleCI build and test strategy
 
-Status: CircleCI project connection and the LoopLabCore hosted job are verified. The m02-native-ios-foundation branch adds the native iOS/Xcode job and Home XCUITest Smarter Testing suite; its first macOS run is pending.
+Status: CircleCI project connection and the LoopLabCore hosted job are verified. The m02-native-ios-foundation branch's managed macOS/Xcode job has executed but has not passed. Two post-fix iOS attempts failed after approximately 12 minutes with only a generic status message. The VPS CircleCI CLI has no API token, so the detailed failure report is not available there. The current diagnostic follow-up extends the Xcode test step's no-output timeout to 30 minutes and adds explicit phase markers; no iOS pass is claimed.
 
 ## Decision
 
@@ -73,7 +73,7 @@ Do not start an Android port or add a second platform architecture without an ex
 - [x] User-connected Loop Lab GitHub repository to CircleCI; GitHub commit status confirms the project integration.
 - [x] Verify the `circleci-project-setup` LoopLabCore hosted job returned `ci/circleci: looplab-core = success`.
 - [x] Confirm the VPS is Ubuntu 24.04/Linux; it cannot execute Xcode.
-- [ ] Confirm the account can run CircleCI's managed macOS `m4pro.medium` executor.
+- [x] Confirm the account can run CircleCI's managed macOS `m4pro.medium` executor; the M02 iOS job started on that executor.
 - [x] Add the LoopLabCore starter `.circleci/config.yml` and Smarter Testing suite; local config validation and doctor passed.
 - [x] Add the native iOS/Xcode 27.1.0 job and Home UI Smarter Testing suite on `m02-native-ios-foundation`.
 - [ ] Run the new macOS job and inspect the Xcode build, simulator tests, JUnit and `.xcresult` artifacts.
@@ -131,4 +131,15 @@ The Xcode project uses a managed CircleCI macOS executor with Xcode 27.1.0 and r
 
 Official macOS executor and supported Xcode/resource-class reference: https://circleci.com/docs/guides/execute/using-macos/
 
-Hosted verification is still pending. A green Linux core status does not imply that the macOS executor is enabled or that the Xcode project compiles.
+### Hosted M02 run evidence — 2026-12-10
+
+- The ci/circleci: looplab-core status passed on commit 96e4ac5.
+- The first iOS attempt failed because the app was compiled for x86_64 while the local LoopLabCore simulator module was built for arm64. The diagnostic log showed the incompatible arm64-apple-ios-simulator.swiftmodule and the resulting unresolved LoopLabCore import.
+- Commit 96e4ac5 changed the simulator destination to arch=arm64 and set ARCHS=arm64 plus ONLY_ACTIVE_ARCH=YES. CircleCI config validation and bash -n passed on the Ubuntu VPS.
+- Two hosted iOS attempts after that change still failed after approximately 12 minutes. GitHub's commit status provided only a generic failure message and a command to retrieve the CircleCI failure report. Running that command on the VPS returned No CircleCI API token found; no token is stored in the repository or exposed in logs. The exact cause of the post-fix failures is therefore unknown.
+- The diagnostic follow-up sets no_output_timeout: 30m on the Smarter Testing run and prints explicit simulator selection, Xcode start/finish and JUnit export markers. The longer timeout is a hypothesis-driven diagnostic mitigation; it does not establish that the previous failures were no-output timeouts.
+- Do not mark the iOS job, Home UI tests or M02 complete until the next hosted run is green and its test summary/result bundle has been inspected. A green core job does not imply a green Xcode build.
+
+CircleCI's configuration reference documents the no_output_timeout run-step setting and its 10-minute default: https://circleci.com/docs/reference/configuration-reference/
+
+Hosted verification is unresolved. A green Linux core status does not imply that the Xcode project compiles or that Home UI tests pass.

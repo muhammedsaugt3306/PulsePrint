@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — native app foundation and first Home slice authored; macOS/Xcode CI verification pending.**
+Status: **Active — native app foundation and first Home slice authored; LoopLabCore CI green, iOS Simulator verification unresolved.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -70,7 +70,9 @@ The Home screen's final visual identity is still deferred. The user has not yet 
 
 ### Current verification gate
 
-No Xcode build, simulator run or XCUITest pass is claimed yet. The CircleCI configuration now adds a managed macOS/Xcode 27.1.0 job and a second Smarter Testing suite for Home XCUITests. The next gate is the first hosted macOS run. Fix any project, compiler, navigation or test failure before treating Home as accepted.
+The hosted LoopLabCore job is green on commit 96e4ac5. The first iOS run exposed a module-architecture mismatch: LoopLabCore's simulator module was built for arm64 while the app compile targeted x86_64. Commit 96e4ac5 aligns the simulator destination and Xcode build architecture to arm64; VPS checks for CircleCI config validity and shell syntax passed. Two post-fix hosted iOS attempts still failed after approximately 12 minutes. GitHub received only a generic CircleCI failure status. The detailed CircleCI failure report requires an API token, which is not configured on the VPS, so the exact cause of those later failures remains unverified.
+
+The diagnostic follow-up sets a 30-minute no-output timeout for the Xcode UI-test step and adds explicit simulator/build/JUnit phase markers. This is a diagnostic mitigation, not proof that the previous failures were caused by the default no-output timeout. No Xcode build, simulator run or XCUITest pass is claimed until the next hosted job completes and its result is inspected. The CircleCI configuration now adds a managed macOS/Xcode 27.1.0 job and a second Smarter Testing suite for Home XCUITests. The next gate is a successful hosted Xcode build and Home UI test run. Fix any project, compiler, navigation or test failure before treating Home as accepted.
 
 The Xcode project uses the temporary simulator bundle identifier app.looplab.mobile; it must be confirmed/replaced before signing or distribution. No signing credentials are configured.
 

@@ -55,17 +55,18 @@ This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectr
 - Demo video and DEV submission.
 
 ## Current milestone
-**Milestone 02 — Native iOS foundation and app architecture. Active; Xcode project, app composition, Home screen and UI tests have been authored on m02-native-ios-foundation; hosted macOS/Xcode verification is pending.**
+**Milestone 02 — Native iOS foundation and app architecture. Active; Xcode project, app composition, Home screen and UI tests are authored on m02-native-ios-foundation. LoopLabCore CI is green; hosted iOS Simulator verification remains unresolved.**
 
 See MILESTONE-02.md.
 
 ## Immediate next work
-1. Run the new CircleCI macOS/Xcode job and fix all Xcode project/compiler failures.
-2. Run all Home XCUITests and LoopLabCore tests; inspect JUnit and xcresult artifacts.
-3. Fix and rerun any navigation, retry, state-continuity or accessibility failures until green.
-4. Review the Home screen build with the user; keep final styling deferred until the admired reference is supplied.
-5. Continue with the next page only after Home's acceptance gate passes.
-6. Add camera/audio owners and the remaining app service boundaries in their appropriate M02 vertical slices.
+1. Inspect the latest CircleCI iOS failure report; do not guess at a compiler or test cause.
+2. Run the Xcode UI-test job with the 30-minute no-output timeout and explicit phase markers; inspect JUnit and xcresult output.
+3. Fix the verified build/test failure and rerun until the hosted iOS job is green.
+4. Complete Home's remaining navigation, retry, state-continuity and accessibility checks.
+5. Review the Home screen build with the user; keep final styling deferred until the admired reference is supplied.
+6. Continue with the next page only after Home's acceptance gate passes.
+7. Add camera/audio owners and the remaining app service boundaries in their appropriate M02 vertical slices.
 
 ## Backend decision
 No first-party backend is needed for local-only V1. Presage's own authentication/service traffic remains external. Reassess only if accounts, cloud sync, server-side processing or remote sharing become real requirements.
@@ -79,9 +80,9 @@ Created [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md) as the detailed six-screen 
 
 The user requires one-page-at-a-time implementation: the current page must build, work, pass focused tests and accessibility/layout review, and have evidence recorded before the next page starts. No final visual style is selected until the user supplies and approves the admired interface reference.
 
-No native app or SwiftUI screen has been created by this update. M02 remains active and implementation is still pending. The CircleCI project connection and macOS executor remain unverified.
+The native Xcode project, SwiftUI app composition, first grayscale Home screen and six Home XCUITests are now present on m02-native-ios-foundation. CircleCI project connectivity and the managed macOS executor are verified; the LoopLabCore job is green. The iOS Simulator job remains a blocker after two failed hosted attempts. Home must pass its own interaction, state-continuity, empty/error and accessibility gates before Sound Kit work begins.
 
-The first page has its own detailed specification: [SCREEN-01-HOME.md](SCREEN-01-HOME.md). It is a grayscale structural contract only; no native SwiftUI implementation has started. Home must pass its own interaction, state continuity, empty/error, navigation and accessibility tests before Sound Kit work begins.
+The first page has its own detailed specification: [SCREEN-01-HOME.md](SCREEN-01-HOME.md). It is a grayscale structural contract only; native SwiftUI implementation is in place, but Home's acceptance gate remains open. Home must pass its own interaction, state continuity, empty/error, navigation and accessibility tests before Sound Kit work begins.
 
 ## CircleCI starter pipeline
 
@@ -89,13 +90,13 @@ A starter CircleCI pipeline has been implemented on branch `circleci-project-set
 
 The user's VPS has CircleCI CLI 1.22.0 and the published function list works. No Swift setup function or `cimg/swift` image exists, so the starter uses the official `swift:6.2.1` image. No functions, orbs, external dependencies, lockfile, linter, secrets or services are needed.
 
-The CircleCI CLI on the VPS has no API token; the CircleCI project connection and first hosted pipeline run are not yet verified. The native iOS app/Xcode/macOS pipeline remains pending because the app target has not yet been created.
+The CircleCI CLI on the VPS has no API token, so detailed hosted job failure reports cannot currently be fetched from the VPS. CircleCI project connectivity is verified, the LoopLabCore hosted job is green, and the managed macOS/Xcode executor has run the native iOS job. The iOS job has failed twice after approximately 12 minutes; the exact post-fix failure cause is not yet known. The native app target and Xcode job exist, but a successful hosted iOS build and Home UI test run remain outstanding.
 
 
 ## M02 first implementation slice
 
 The m02-native-ios-foundation branch now contains a native Xcode project, shared scheme, SwiftUI app entry/composition root, typed navigation coordinator, actor-isolated jam session store, local loop-library contract, first grayscale Home screen and six XCUITests. Other routes are explicitly labelled placeholders. Three additional core tests cover session ownership and loop metadata. No iOS build or UI test result is claimed until the macOS CircleCI job passes.
 
-CircleCI project connectivity is verified: the circleci-project-setup branch received a successful ci/circleci: looplab-core commit status. The new M02 branch extends CI with Xcode 27.1.0 on CircleCI macOS and a Home UI Smarter Testing suite; that run is pending.
+CircleCI project connectivity is verified. On commit 96e4ac5, the LoopLabCore hosted status passed and the managed macOS/Xcode 27.1.0 job executed. The first iOS run exposed an arm64/x86_64 module mismatch; the same commit pins the simulator and app build architecture to arm64. Two post-fix iOS attempts then failed after about 12 minutes with generic status messages. The detailed failure report cannot be fetched from the VPS without a CircleCI API token. The next run adds a 30-minute no-output timeout and explicit progress markers. No iOS pass is claimed yet.
 
 Architecture rationale: ADR 0001 (docs/decisions/0001-native-ios-app-foundation.md).

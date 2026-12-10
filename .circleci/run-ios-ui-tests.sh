@@ -15,12 +15,14 @@ if [[ ${#test_files[@]} -eq 0 ]]; then
   echo "No XCUITest source files were selected." >&2
   exit 2
 fi
+echo "Selected XCUITest source files: ${test_files[*]}"
 
 simulator_id="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $2; exit}')"
 if [[ -z "$simulator_id" ]]; then
   echo "No available iPhone simulator was found." >&2
   exit 2
 fi
+echo "Selected iPhone Simulator ID: $simulator_id"
 
 test_selection=()
 for test_file in "${test_files[@]}"; do
@@ -37,6 +39,7 @@ json_report="/tmp/LoopLab-HomeUITests-tests.json"
 rm -rf "$result_bundle" "$json_report" "$junit_path"
 mkdir -p "$(dirname "$junit_path")"
 
+echo "Starting Xcode UI tests for arm64 iOS Simulator."
 set +e
 xcodebuild test \
   -project LoopLab.xcodeproj \
@@ -50,10 +53,13 @@ xcodebuild test \
   CODE_SIGNING_ALLOWED=NO
 test_exit=$?
 set -e
+echo "xcodebuild test finished with exit code $test_exit."
 
 if [[ -d "$result_bundle" ]]; then
+  echo "Exporting XCTest result bundle to JUnit XML: $junit_path"
   xcrun xcresulttool get test-results tests --format json --path "$result_bundle" > "$json_report"
   python3 .circleci/xcresult-to-junit.py "$json_report" "$junit_path" "${test_files[@]}"
+  echo "JUnit report written to $junit_path"
 else
   echo "Xcode did not produce a result bundle." >&2
   exit "$test_exit"

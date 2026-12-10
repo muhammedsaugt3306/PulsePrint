@@ -45,6 +45,9 @@ jobs:
       - run:
           name: Run Home XCUITests with Smarter Testing
           command: circleci testsuite run "LoopLab Home UI tests"
+          # Xcode Simulator startup/build/test can be quiet for long stretches.
+          # Keep the hosted job alive long enough to finish and publish its result bundle.
+          no_output_timeout: 30m
       - store_test_results:
           path: test-results/looplab-ui.xml
       - store_artifacts:
