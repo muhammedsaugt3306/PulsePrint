@@ -1,0 +1,46 @@
+version: 2.1
+
+jobs:
+  ios-test:
+    macos:
+      xcode: "27.1.0"
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Install XcodeGen
+          command: |
+            if ! command -v xcodegen >/dev/null 2>&1; then
+              brew install xcodegen
+            fi
+      - run:
+          name: Generate the Xcode project
+          command: cd LoopLabApp && xcodegen generate
+      - run:
+          name: Resolve Swift packages
+          command: xcodebuild -resolvePackageDependencies -project LoopLabApp/LoopLab.xcodeproj -scheme LoopLab
+      - run:
+          name: Run app unit and UI tests
+          command: |
+            mkdir -p artifacts
+            DEVICE_ID="$(xcrun simctl list devices available | sed -nE 's/^ *iPhone[^()]*\(([0-9A-F-]{36})\).*/\1/p' | head -n 1)"
+            if [ -z "$DEVICE_ID" ]; then
+              echo "No available iPhone Simulator was found."
+              xcrun simctl list devices available
+              exit 1
+            fi
+            xcodebuild test \
+              -project LoopLabApp/LoopLab.xcodeproj \
+              -scheme LoopLab \
+              -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+              -derivedDataPath build/DerivedData \
+              -resultBundlePath artifacts/LoopLab.xcresult \
+              CODE_SIGNING_ALLOWED=NO
+      - store_artifacts:
+          path: artifacts
+          destination: looplab-test-results
+
+workflows:
+  build-and-test:
+    jobs:
+      - ios-test
