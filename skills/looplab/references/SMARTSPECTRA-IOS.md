@@ -1,0 +1,97 @@
+# SmartSpectra iOS — integration and signal notes
+
+Last reviewed: 2026-12-10 against official SmartSpectra Swift/data-type documentation. Re-verify exact signatures and latest package tag immediately before implementation.
+
+## Platform and package
+- Swift SDK supports iOS 17+.
+- Official Swift package: https://github.com/Presage-Security/SmartSpectra-Swift/
+- Use an exact released package version and commit Package.resolved.
+- Physical iPhone required for live camera proof.
+- Start with SDK-owned front-camera capture unless a demonstrated requirement needs custom AVFoundation input.
+
+## Metric bundles
+Current Swift docs expose SmartSpectraConfig metric bundles:
+- breathingMetrics: chest breathing, abdominal breathing, breathing rate.
+- cardioMetrics: pulse rate, arterial-pressure trace, HRV.
+- faceMetrics: face landmarks, blinking, talking, expressions.
+- edaMetrics: EDA proxy (not needed for V1).
+
+Request only the metrics needed for a defined product behaviour. Initial feasibility request: breathing + cardio without HRV + face expressions. Add blink/talking/landmarks only if a tested interaction requires them. Confirm exact enum/API names for the pinned release.
+
+## Signal data types
+
+### Physiological
+- Pulse rate arrives as a measurement with confidence/stability and timestamp.
+- Arterial-pressure trace is an uncalibrated, unitless trace; it is not a clinical blood-pressure value.
+- Breathing contains chest and abdominal traces and breathing-rate measurements.
+- Rate samples are not guaranteed in every update; an empty rate array does not automatically mean the session stopped.
+- HRV is not required for V1.
+
+### Facial
+The official data-type docs define:
+- ExpressionType: ANGRY, CONTEMPT, DISGUST, FEAR, HAPPY, NEUTRAL, SAD, SURPRISE, UNSPECIFIED.
+- ExpressionScore: expression type and confidence in the 0–100 range.
+- Expression: stable flag, timestamp and score distribution.
+- Face: repeated blinking detection statuses, talking detection statuses, landmarks and expression samples.
+
+These are classifications/detections, not proof of actual emotion or intent. Loop Lab's LIFT/SPARK commands are our app-defined mappings, not built-in SDK gestures.
+
+## Timing and measurement quality
+Existing planning estimates:
+- Pulse rate takes roughly 12 seconds to stabilize.
+- Breathing rate/waveform confidence can take roughly 30 seconds.
+- HRV can require roughly 60 seconds.
+These are estimates, not guaranteed timers. Verify on the device.
+
+Use SDK validationStatus and real guidance. Keep phone stable, frame face and upper chest for combined capture, avoid talking and large movements. Test facial expression play with pulse/breathing because facial movement may degrade signal quality.
+
+## Swift API/lifecycle notes
+The SDK's recent migration guide documents:
+- import SmartSpectra
+- SmartSpectraSDK.shared
+- sdk.config.requestedMetrics
+- sdk.config.enableTelemetry
+- try sdk.useCamera(.front) while stopped
+- try await sdk.start()
+- try await sdk.stop()
+- observable sdk.metrics, sdk.validationStatus, sdk.processingStatus, sdk.error
+- SmartSpectraSDK and config are @MainActor-isolated in recent releases.
+- SDK camera/preprocessing lifecycle is process-global; only one active camera/preprocessing session is supported.
+- The SwiftUI sample UI has to be host-app-owned; don't assume an SDK-provided SmartSpectraView exists in the latest SDK.
+
+Verify every exact signature against the selected package version. Old sample code may be obsolete.
+
+## Metric update handling
+- sdk.metrics exposes the latest payload of newly available samples.
+- Payloads may omit fields.
+- Keep the latest valid timestamped sample according to an explicit freshness policy.
+- Never replace a good value with nil just because the latest payload contains no new rate sample.
+- Normalize SDK protobuf data into Loop Lab domain events.
+- Reject out-of-order, stale and prior-session events.
+- Keep SDK types out of the composition engine.
+
+## Telemetry and privacy
+Telemetry is enabled by default in the SDK.
+- It may send session summaries and device-readiness diagnostics.
+- Readiness diagnostics may include device/OS/SDK context, requested metrics, frame/camera details, performance checks, validation states and technical diagnostic messages.
+- Current docs state telemetry does not include raw camera frames or measured physiological values.
+- Set sdk.config.enableTelemetry = false before readiness checks/measurement if this remains the product decision.
+- Disabling telemetry does not disable authentication or all required Presage service traffic.
+- Do not claim fully offline or “no data ever leaves the phone” without a separate network audit.
+- Consent/Data Handling copy must reflect the actual implementation.
+
+## Authentication and backend
+- API-key mode is quickest for a controlled development proof, but a key compiled into an IPA is extractable. Never commit it or log it.
+- Presage OAuth is the preferred production path in current docs; it requires app registration, PresageService-Info.plist, Apple Team ID/Bundle ID configuration and App Attest. Confirm compatibility with the actual signing/sideload path.
+- No Loop Lab-owned backend is planned for V1. Presage authentication/service traffic remains external.
+- Revisit a custom backend only for a real requirement such as accounts, cloud sync, remote library or secure credential brokering.
+
+## Official references
+- https://smartspectra.presagetech.com/docs/swift/
+- https://smartspectra.presagetech.com/docs/swift/metrics/
+- https://smartspectra.presagetech.com/docs/data-types/
+- https://smartspectra.presagetech.com/docs/measurement-quality/
+- https://smartspectra.presagetech.com/docs/swift/migration-guide/
+- https://smartspectra.presagetech.com/docs/swift/option-1-api-key/
+- https://smartspectra.presagetech.com/docs/swift/option-2-oauth/
+- https://presagetech.com/docs/smartspectra-sdk/telemetry-and-privacy
