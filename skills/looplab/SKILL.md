@@ -1,0 +1,162 @@
+---
+name: looplab
+description: Durable project memory and operating rules for Loop Lab, a native iOS live music-making game controlled by SmartSpectra human signals, facial-expression commands and touch.
+---
+
+# Loop Lab — Project Skill
+
+## Product identity
+
+- **Product:** Loop Lab
+- **Platform:** iPhone / iOS 17+
+- **Implementation:** Swift + SwiftUI + AVFAudio
+- **Product promise:** Make an original musical loop using your live rhythm, expressive play and simple touch controls.
+- **Experience:** Live Jam — the music plays while valid live inputs shape it.
+- **First sound palette:** Afro Groove (prototype palette; not a final genre limitation).
+- **First instrument roles:** percussion, bass, keys/melody.
+
+Loop Lab is a standalone creative music toy/game, not a health app, vitals dashboard, generic AI music generator or contest-themed demo.
+
+## The core principle
+
+**Loop Lab should behave like a musical instrument that the user's body can play.**
+
+Every input must have a defined, understandable musical consequence. No fake reactions, decorative signal visualizations, or random tracks pretending to be driven by the SDK.
+
+The music must be coherent because it follows an authored musical grammar. Human signals influence selected parameters and arrangement choices; they do not randomly generate notes.
+
+## Understand the input categories
+
+Do not call all inputs “gestures”.
+
+1. **Physiological signals from SmartSpectra:** pulse rate, pulse-derived arterial-pressure trace (uncalibrated and unitless), chest/abdomen breathing traces and breathing rate.
+2. **Facial detections/classifications from SmartSpectra:** expression score distributions with a stable flag, blink detection, talking detection and face landmarks.
+3. **Touch gestures implemented by Loop Lab:** taps, holds, swipes and sequencer edits.
+
+SmartSpectra does not provide generic hand-gesture recognition. It does not itself decide what a smile or surprise should do musically. It returns structured signal/detection data; Loop Lab defines the musical semantics.
+
+Facial expression classes are not proof of a person's actual emotion, personality or mental state. In the product, use action names such as **LIFT** and **SPARK**, not emotional labels or psychological claims.
+
+## Locked product decisions
+
+- Live Jam is the preferred experience: an authored base groove starts immediately; valid live signals introduce controlled changes while music continues.
+- The user selects a sound kit before camera capture.
+- First kit: Afro Groove.
+- Three instrument roles: drums/percussion, bass, keys/melody.
+- The first prototype uses a constrained 4/4 arrangement, a small set of authored patterns, scale-safe notes and changes quantized to musical boundaries.
+- A first test loop can be 8 bars at a provisional 96 BPM (about 20 seconds). This is a prototype setting, not a final musical identity.
+- Music generation is local. Use AVAudioEngine/AVAudioUnitSampler and original or properly licensed sound assets.
+- No external AI music-generation API is needed or planned for V1.
+- No Loop Lab-owned backend is needed for local creation, saved loops and native sharing.
+- The user can learn optional expression commands: LIFT and SPARK, subject to physical-device reliability testing.
+- The final artifact is a playable, replayable loop plus a designed cover; local save, remix and share are core product goals.
+
+## Proposed live input semantics
+
+Read references/LIVE-JAM-INTERACTION.md before changing mappings.
+
+- Pulse rate: bounded influence on groove density/variation, never a direct one-heartbeat-one-beat mapping.
+- Pulse-derived arterial-pressure trace: optional rhythmic texture/accent modulation only if its stability and musical value are proven. It is not blood pressure.
+- Chest breathing trace: slow expression of a sustained keys/pad layer (e.g. filter or envelope), smoothed and confidence-gated.
+- Breathing rate: optional slow phrase/variation selector after valid confidence.
+- Stable HAPPY expression classification: experimental **LIFT** command, which introduces a pre-authored melodic variation.
+- Stable SURPRISE expression classification: experimental **SPARK** command, which triggers a pre-authored percussion fill.
+- Touch: kit selection, sound preview, add/remove sequencer step, melody pad, pattern selection, mute/solo and transport.
+- Blink/talking/landmarks are not core V1 controls until a real use and reliability are demonstrated.
+
+Expression commands must use the SDK's stable flag and confidence scores, app-level hysteresis/re-arming, duplicate suppression and a cooldown. Exact thresholds are not locked until physical-device tests. Do not trigger repeatedly while one expression is held.
+
+## Measurement integrity
+
+- User explicitly consents before camera use.
+- Camera is a temporary sensor, not a recording feature.
+- Keep phone stable and frame face/upper chest as required by SDK validation.
+- Do not ask the user to hold their breath or manipulate their pulse.
+- Facial expressions may affect face/PPG/breathing quality. Test simultaneous operation. If quality degrades, separate body-rhythm capture and expression-play into phases while keeping the music running.
+- A missing new rate sample is not automatically a lost session.
+- Never fabricate values or claim an input is live when it is stale or invalid.
+- On low confidence, hold the last valid musical parameter briefly, then ease back to a neutral authored pattern; show concise guidance.
+- Never make medical, diagnostic, treatment, stress, emotion, personality or wellbeing claims.
+
+## Music quality rules
+
+Read references/MUSIC-ENGINE.md.
+
+- No unconstrained random notes.
+- Use authored grooves, chord progressions, scales, phrase lengths and fills.
+- Keep bass harmonically aligned with the current chord.
+- Keep melody notes inside the selected scale/chord vocabulary.
+- Quantize discrete changes to bar/beat boundaries.
+- Smooth continuous modulation; avoid audible zippering or abrupt jumps.
+- Seed the composition so a saved session can be replayed exactly.
+- Distinguish variation from randomness: controlled selection among authored alternatives is allowed.
+- The result must sound good even before sensor modulation; live inputs must make meaningful audible differences.
+
+## UI and UX non-negotiables
+
+Read references/UI-DESIGN-STANDARD.md and references/SCREEN-ARCHITECTURE.md.
+
+The UI must look hand-designed and production-ready, not AI-generated.
+
+- Use native SwiftUI and Apple's Human Interface Guidelines as the foundation.
+- Use the Akai MPC Live 3 as an interaction reference for pads, tracks and sequencing concepts only; never copy its visual design, assets, branding or layout.
+- Use real music-instrument metaphors: track lanes, pads, playhead, pattern selection and clear transport.
+- Keep the interface focused and tactile. The music and playable controls are the content.
+- No generic purple/neon gradients, gratuitous glassmorphism, floating cards, decorative particles, fake waveforms or meaningless charts.
+- No UI element without a purpose.
+- Avoid a vitals dashboard in the main game.
+- Keep camera setup brief and honest; do not turn the app into a “scan” experience.
+- Provide a discoverable, optional control tutorial so users learn what LIFT, SPARK, pulse and breathing actually do.
+- Respect Dynamic Type, VoiceOver, Reduce Motion, contrast, safe areas and 44pt minimum touch targets where practical.
+- Never let high-frequency SDK samples cause full-screen SwiftUI redraws. Keep signal processing and audio scheduling out of View bodies and the audio real-time callback.
+- Prototype in grayscale first, review on a real iPhone, then apply a restrained visual system.
+
+## Engineering boundaries
+
+- SwiftUI for UI; AVAudioEngine/AVAudioUnitSampler for local sound; a pure Swift core for music grammar and signal mapping.
+- SmartSpectra SDK lifecycle has one owner and one active camera session.
+- Convert SDK payloads into app-owned timestamped domain events. Do not let generated protobuf types leak through the music engine.
+- Keep audio scheduling independent from SwiftUI rendering and SDK callbacks.
+- Unit-test mappings and deterministic composition with synthetic fixtures. Synthetic data is test-only and never contest demo evidence.
+- Physical iPhone testing is required for camera and live Presage proof.
+- CI: CircleCI macOS executor; pin dependencies and commit Package.resolved.
+- No secrets, Presage keys, OAuth plist, signing material or personal data in Git.
+
+## Backend and privacy boundary
+
+No Loop Lab-owned backend is planned for V1. Presage authentication/service traffic remains external and must be disclosed accurately. SDK telemetry is intended to be disabled before readiness/measurement; this does not disable authentication or all network traffic. Do not claim the app is fully offline or that no data leaves the phone without a complete audit.
+
+Do not add LLM Insights, external AI music generation, third-party analytics, advertising or cloud storage in V1.
+
+## Development discipline
+
+Work in small milestones. Each milestone must have:
+1. a written scope and acceptance criteria;
+2. a build/test result;
+3. physical-device evidence where applicable;
+4. a hardening pass;
+5. updated project documentation and status.
+
+Do not call a milestone complete because files were written or the app compiles. Verify the actual behaviour.
+
+## Contest discipline
+
+The product is Loop Lab, not “the Presage challenge app”. Keep contest language out of product UI. The entry is aimed at Best Game or Interactive Experience, subject to a functional live signal-driven implementation. Do not publish the one allowed DEV submission until app, setup, demo and code-verified privacy disclosure are ready. See references/CHALLENGE.md.
+
+## Project history
+
+The repository may still be named PulsePrint until the user manually renames it. Product identity and all new documentation must say **Loop Lab**. Do not change the GitHub repository settings/name unless explicitly asked.
+
+## Required references
+
+- references/PRODUCT.md
+- references/LIVE-JAM-INTERACTION.md
+- references/MUSIC-ENGINE.md
+- references/UI-DESIGN-STANDARD.md
+- references/SCREEN-ARCHITECTURE.md
+- references/MILESTONE-01.md
+- references/MILESTONES.md
+- references/SMARTSPECTRA-IOS.md
+- references/CHALLENGE.md
+- references/TWXSTARS-ENGINEERING-REFERENCE.md
+- references/PROJECT-STATUS.md
