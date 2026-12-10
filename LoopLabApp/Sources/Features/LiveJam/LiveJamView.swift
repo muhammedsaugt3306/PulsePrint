@@ -1,13 +1,8 @@
 import SwiftUI
 import UIKit
 
-private enum LiveJamTextStyle {
-    static var secondary: Color {
-        Color(uiColor: .label).opacity(0.72)
-    }
-}
-
 struct LiveJamView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Bindable var sessionStore: JamSessionStore
 
     let sessionID: UUID
@@ -44,7 +39,7 @@ struct LiveJamView: View {
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .background(Color(uiColor: .systemBackground))
+        .background(AccessibleSemanticColors.background(for: colorScheme))
         .scrollIndicators(.hidden)
         .accessibilityIdentifier("liveJam.scroll")
     }
@@ -59,13 +54,13 @@ struct LiveJamView: View {
 
             Text("Your kit is selected.")
                 .font(.body)
-                .foregroundColor(Color(uiColor: .label))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("liveJam.kitSelected")
 
             Text("Live audio and camera sensing are not connected in this M02 build.")
                 .font(.body)
-                .foregroundColor(Color(uiColor: .label))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("liveJam.integrationPending")
         }
@@ -92,7 +87,7 @@ struct LiveJamView: View {
 
             Text("No music is playing and no camera session is running. Live playback and sensing will be introduced when their real integrations are ready.")
                 .font(.footnote)
-                .foregroundStyle(LiveJamTextStyle.secondary)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 16)
         }
@@ -110,7 +105,7 @@ struct LiveJamView: View {
 
             Text(value)
                 .font(.body)
-                .foregroundStyle(LiveJamTextStyle.secondary)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(identifier)
         }
@@ -122,7 +117,7 @@ struct LiveJamView: View {
         Text(text)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
-            .foregroundStyle(LiveJamTextStyle.secondary)
+            .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -134,12 +129,12 @@ struct LiveJamView: View {
 
             Text("Return to Home and start a new jam.")
                 .font(.body)
-                .foregroundStyle(LiveJamTextStyle.secondary)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
 
             Spacer(minLength: 0)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(uiColor: .systemBackground))
+        .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 }

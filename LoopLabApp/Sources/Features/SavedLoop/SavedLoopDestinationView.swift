@@ -1,13 +1,8 @@
 import SwiftUI
 import UIKit
 
-private enum YourLoopTextStyle {
-    static var secondary: Color {
-        Color(uiColor: .label).opacity(0.72)
-    }
-}
-
 struct SavedLoopDestinationView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var viewModel: SavedLoopViewModel
 
     init(loopID: UUID, repository: any LoopLibraryRepository) {
@@ -30,7 +25,7 @@ struct SavedLoopDestinationView: View {
             .padding(.bottom, 32)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .background(Color(uiColor: .systemBackground))
+        .background(AccessibleSemanticColors.background(for: colorScheme))
         .scrollIndicators(.hidden)
         .accessibilityIdentifier("yourLoop.scroll")
         .navigationTitle("Your Loop")
@@ -65,7 +60,7 @@ struct SavedLoopDestinationView: View {
                 .accessibilityLabel("Loading loop details")
             Text("Loading loop details")
                 .font(.body)
-                .foregroundStyle(YourLoopTextStyle.secondary)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
         }
         .frame(minHeight: 144, alignment: .topLeading)
         .accessibilityIdentifier("yourLoop.loading")
@@ -75,7 +70,7 @@ struct SavedLoopDestinationView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("This loop couldn't be loaded. Try again.")
                 .font(.body)
-                .foregroundStyle(YourLoopTextStyle.secondary)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("yourLoop.error")
 
@@ -101,7 +96,7 @@ struct SavedLoopDestinationView: View {
 
             Text("Return to Home and choose another saved loop.")
                 .font(.body)
-                .foregroundStyle(YourLoopTextStyle.secondary)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, minHeight: 144, alignment: .topLeading)
@@ -119,7 +114,7 @@ struct SavedLoopDestinationView: View {
 
                 Text(loop.kitName)
                     .font(.headline)
-                    .foregroundStyle(YourLoopTextStyle.secondary)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .accessibilityIdentifier("yourLoop.kit")
             }
 
@@ -139,7 +134,7 @@ struct SavedLoopDestinationView: View {
                 sectionHeading("ARRANGEMENT")
                 Text("Arrangement details aren't available in this build.")
                     .font(.body)
-                    .foregroundStyle(YourLoopTextStyle.secondary)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("yourLoop.arrangementUnavailable")
             }
@@ -150,7 +145,7 @@ struct SavedLoopDestinationView: View {
                 sectionHeading("PLAYBACK & SHARING")
                 Text("Replay, editing, remix and sharing aren't connected in this build.")
                     .font(.body)
-                    .foregroundStyle(YourLoopTextStyle.secondary)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("yourLoop.capabilitiesUnavailable")
             }
@@ -161,7 +156,7 @@ struct SavedLoopDestinationView: View {
                 sectionHeading("CAMERA")
                 Text("Viewing a saved loop does not start camera sensing.")
                     .font(.body)
-                    .foregroundStyle(YourLoopTextStyle.secondary)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("yourLoop.cameraStatus")
             }
@@ -173,7 +168,7 @@ struct SavedLoopDestinationView: View {
             Text(label)
                 .font(.caption.weight(.semibold))
                 .tracking(1.0)
-                .foregroundStyle(.primary)
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
             Spacer(minLength: 12)
             Text(value)
                 .font(.body.weight(.medium))
@@ -188,7 +183,7 @@ struct SavedLoopDestinationView: View {
         Text(title)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
-            .foregroundStyle(.primary)
+            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
             .accessibilityAddTraits(.isHeader)
     }
 }
