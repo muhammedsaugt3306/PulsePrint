@@ -113,7 +113,7 @@ The UI must look hand-designed and production-ready, not AI-generated.
 
 ## Engineering boundaries
 
-- SwiftUI for UI; AVAudioEngine/AVAudioUnitSampler for local sound; a pure Swift core for music grammar and signal mapping.
+- SwiftUI for UI; AVAudioEngine/AVAudioUnitSampler for local sound; the platform-independent LoopLabCore Swift package for music grammar and signal mapping. Run its unit tests with `cd LoopLabCore && swift test`.
 - SmartSpectra SDK lifecycle has one owner and one active camera session.
 - Convert SDK payloads into app-owned timestamped domain events. Do not let generated protobuf types leak through the music engine.
 - Keep audio scheduling independent from SwiftUI rendering and SDK callbacks.
