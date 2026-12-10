@@ -8,7 +8,7 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-Product direction is approved. Milestone 01 — Live Jam feasibility and interaction contract — is in progress.
+Product direction is approved. Milestone 01 (core music grammar and signal interpreter) is complete; Milestone 02 (native iOS foundation and app architecture) is now in progress.
 
 The platform-independent Swift package at LoopLabCore/ is committed and has 14 authored unit tests. The first GitHub Actions run failed during toolchain setup on Ubuntu 26.04; the workflow was pinned to Ubuntu 24.04. The follow-up run completed successfully: 14 tests executed, 0 failures. [View CI run](https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253). This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
 
@@ -49,8 +49,8 @@ The durable skill and references live in skills/looplab/:
 - [Music engine specification](skills/looplab/references/MUSIC-ENGINE.md)
 - [UI/UX craft standard](skills/looplab/references/UI-DESIGN-STANDARD.md)
 - [Screen architecture](skills/looplab/references/SCREEN-ARCHITECTURE.md)
-- [Milestone 01](skills/looplab/references/MILESTONE-01.md)
-- [Milestone 02](skills/looplab/references/MILESTONE-02.md)
+- [Milestone 01](skills/looplab/references/MILESTONE-01.md) — complete
+- [Milestone 02](skills/looplab/references/MILESTONE-02.md) — active
 - [Milestone 03](skills/looplab/references/MILESTONE-03.md)
 - [Milestone 04](skills/looplab/references/MILESTONE-04.md)
 - [Milestone 05](skills/looplab/references/MILESTONE-05.md)
