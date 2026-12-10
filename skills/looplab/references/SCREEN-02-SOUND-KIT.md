@@ -60,6 +60,7 @@ There is no loading, offline, permission or audio-preview state on this screen b
 - The kit row is a native SwiftUI Button with an explicit label, Selected/Not selected value, hint and stable identifier.
 - The checkmark and accessibility value communicate selection; do not rely on tint alone.
 - Keep the kit description as a separate accessible text element beside the native selection button; do not bury visible supporting copy inside a custom button label.
+- Decorative selection borders must not participate in hit testing or block the native button action.
 - Treat the 01/02/03 role numbers as decorative and hide them from VoiceOver; the instrument names and explanations remain accessible.
 - Keep kit and Continue hit regions at least 44 × 44 pt.
 - Use system semantic colours with adequate contrast in light and dark appearances.

@@ -120,6 +120,7 @@ struct SoundKitView: View {
                         Color.primary.opacity(selectedKit == .afroGroove ? 0.68 : 0.24),
                         lineWidth: selectedKit == .afroGroove ? 1.5 : 1
                     )
+                    .allowsHitTesting(false)
             }
         }
     }
