@@ -302,3 +302,12 @@ No CircleCI configuration or Xcode project should be marked complete until the r
 ## First detailed page specification
 
 The first screen to implement is [SCREEN-01-HOME.md](SCREEN-01-HOME.md). It defines the Home / My Loops grayscale hierarchy, actual content rules, state ownership, navigation actions, M02/M07 boundaries and acceptance tests. Complete and verify this page before beginning the Sound Kit page.
+
+
+## Latest user direction — 2026-12-10
+
+The user confirmed SwiftUI as the native implementation framework and explicitly rejected generic AI-generated UX. No external UI skill is required: Loop Lab's own project skill and UI-DESIGN-STANDARD.md are the durable design rules, with Apple HIG as the platform authority.
+
+The user wants a crafted, distinctive music-making product rather than a generic dashboard. Avoid decorative gradients, gratuitous glassmorphism, floating card grids, fake waveforms, meaningless charts and controls that have no real action. This is a design constraint, not a final aesthetic selection.
+
+The user has not yet supplied an admired app reference. That does not block the functional grayscale M02 shell. It does block final decisions about palette, typeface, textures, custom icon style and motion. Continue with one useful screen at a time and request approval of the visual reference before M06 styling.
