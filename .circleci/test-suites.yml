@@ -4,3 +4,10 @@ discover: find Tests -type f -name '*Tests.swift' -not -path '*/.build/*' | sort
 run: bash ../.circleci/run-swift-tests.sh "<< test.atoms >>" "<< outputs.junit-directory >>"
 outputs:
   junit-directory: test-results/looplab-core
+
+---
+name: LoopLab Home UI tests
+discover: find LoopLabAppUITests -type f -name '*Tests.swift' -not -path '*/.build/*' | sort
+run: bash .circleci/run-ios-ui-tests.sh "<< test.atoms >>" "<< outputs.junit-directory >>"
+outputs:
+  junit-directory: test-results/looplab-ui
