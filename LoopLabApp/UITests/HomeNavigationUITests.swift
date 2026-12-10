@@ -57,7 +57,7 @@ final class HomeNavigationUITests: XCTestCase {
         let app = XCUIApplication()
         launchFresh(app)
 
-        try app.performAccessibilityAudit()
+        try assertAccessibilityAudit(app)
     }
 
     @MainActor
@@ -65,9 +65,9 @@ final class HomeNavigationUITests: XCTestCase {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "populated")
 
-        try app.performAccessibilityAudit()
+        try assertAccessibilityAudit(app)
         app.scrollViews.firstMatch.swipeUp()
-        try app.performAccessibilityAudit()
+        try assertAccessibilityAudit(app)
     }
 
     @MainActor
@@ -164,6 +164,35 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
         XCTAssertTrue(guideButton.isHittable)
         assertMinimumHitTarget(guideButton)
+    }
+
+    @MainActor
+    private func assertAccessibilityAudit(
+        _ app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) throws {
+        var issues: [String] = []
+        try app.performAccessibilityAudit { issue in
+            let elementSummary = issue.element.map {
+                "label=\($0.label), identifier=\($0.identifier), frame=\($0.frame)"
+            } ?? "no associated element"
+
+            issues.append("""
+                Type: \(String(describing: issue.auditType))
+                Summary: \(issue.compactDescription)
+                Details: \(issue.detailedDescription)
+                Element: \(elementSummary)
+                """)
+            return true
+        }
+
+        XCTAssertTrue(
+            issues.isEmpty,
+            issues.joined(separator: "\n\n---\n\n"),
+            file: file,
+            line: line
+        )
     }
 
     @MainActor

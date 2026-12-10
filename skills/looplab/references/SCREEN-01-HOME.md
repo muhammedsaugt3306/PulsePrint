@@ -356,3 +356,12 @@ All links are private and require Bitrise project-team access. The standard iPho
 ## Apple XCTest accessibility-audit hardening — queued for Build #39
 
 Two additional UI tests now run Apple's built-in XCUIApplication.performAccessibilityAudit() against the empty Home and populated Home states. The populated test audits the initial viewport and the scrolled library/Control Guide area. This adds automated checks for visible-element detection, contrast, hit regions, text clipping and related system accessibility heuristics on both simulator sizes. It does not verify VoiceOver's spoken reading order, so actual VoiceOver and physical-iPhone review remain required. Build #39 must pass before closing the automated accessibility gate.
+
+
+## Build #39 — Apple accessibility audit findings
+
+- Core and native app unit tests passed: 14/14 core and 12/12 app unit.
+- Standard simulator Home UI behaviour tests passed for New Jam, AX3 layout, Retry recovery, populated saved-loop navigation and navigation destinations.
+- The two new Apple accessibility-audit tests failed on contrast: 2 issues on empty Home and 6 issues across populated Home's initial/scrolled states. The generic audit output was only 'Contrast nearly passed'; the current test did not include the issue's detailed description or affected element.
+- The compact simulator step was skipped because the standard Xcode Test step failed. Build #39 completed diagnostics/artifact deployment; 0 credits.
+- The audit is not being suppressed. Build #40 changes the test handler to collect every issue's type, compact and detailed descriptions, element label, identifier and frame, so the exact text styles can be corrected rather than guessed.

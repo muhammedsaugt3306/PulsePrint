@@ -338,3 +338,8 @@ Build #35 was aborted before the normal compact UI-suite duration elapsed; Build
 ### Automated accessibility-audit layer — Build #39 pending
 
 Home now has two XCTest accessibility-audit cases: empty state, and populated state with both the initial viewport and scrolled content audited. These use Apple's built-in XCUIApplication.performAccessibilityAudit() and will run on both simulator sizes. A pass improves automated confidence but does not close actual VoiceOver spoken-navigation or physical-iPhone review.
+
+
+### Contrast audit findings — Build #39
+
+Apple's audit reports two near-threshold contrast issues on empty Home and six across populated Home's initial/scrolled states. The generic output did not identify affected elements. Build #40 updates the XCTest issue handler to collect detailedDescription and element metadata; then correct only the affected text styles and rerun both simulators. Do not waive the contrast findings.

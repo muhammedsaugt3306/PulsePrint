@@ -216,3 +216,12 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [ ] Build #39: pass both audits on standard iPhone 13 and compact iPhone 13 mini.
 - [ ] Fix any real contrast, clipping, hit-region or element-detection issues surfaced by Apple's audit; do not suppress issues without a documented reason.
 - [ ] Actual VoiceOver spoken order and physical-iPhone review remain manual gates.
+
+
+### Apple accessibility audit — Build #39 findings / Build #40 diagnostics
+
+- [x] Audit tests compile and run on the standard simulator.
+- [ ] Contrast audit: 2 findings on empty Home and 6 across populated Home initial/scrolled states. Exact elements not yet identified.
+- [x] Existing app unit tests and non-audit Home UI tests passed on the standard simulator.
+- [ ] Build #40: collect issue.detailedDescription, audit type, element label, identifier and frame from the XCTest issue handler.
+- [ ] Fix contrast findings and pass both audits on standard and compact simulators; do not ignore issues without a documented reason.

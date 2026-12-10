@@ -203,3 +203,11 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - Added two XCUITest calls to Apple's XCUIApplication.performAccessibilityAudit(): empty Home and populated Home, including a second audit after scrolling.
 - Both tests run on standard iPhone 13 and compact iPhone 13 mini in the same workflow.
 - The audit checks system accessibility heuristics but cannot validate actual VoiceOver reading order; manual device review remains required.
+
+
+### Build #39 — audit diagnostic result
+
+- Core 14/14 and app unit 12/12 passed.
+- Normal Home UI tests passed; new audit tests found 2 empty-state and 6 populated-state contrast-nearly-passed issues.
+- Compact Xcode Test was skipped because standard test step failed. Artifact export and deployment succeeded; 0 credits.
+- Build #40 captures detailed issue metadata (type, element label, identifier, frame and detailedDescription) to identify the exact color tokens needing correction.

@@ -156,3 +156,12 @@ The Bitrise workflow runs the same iOS test suite on standard iPhone 13 and comp
 - The audit runs on both standard iPhone 13 and compact iPhone 13 mini through the existing CI matrix.
 - It checks Apple's automated accessibility heuristics; it does not replace actual VoiceOver spoken-navigation or physical-iPhone review.
 - Build #39 must pass before this audit layer is marked green.
+
+
+### Build #39 — accessibility contrast audit failed
+
+- 14 core + 12 app unit tests passed.
+- Standard Home navigation/AX3/retry/saved-loop tests passed.
+- Apple audit reported 2 contrast-nearly-passed issues on empty Home and 6 across populated Home initial/scrolled views. No element details were captured by the default handler.
+- Compact step was skipped after standard audit failure; Build #39 cost 0 credits.
+- Build #40 will collect full issue details, including element label, identifier and frame. Do not suppress the contrast findings; correct the underlying visual contrast while preserving hierarchy.
