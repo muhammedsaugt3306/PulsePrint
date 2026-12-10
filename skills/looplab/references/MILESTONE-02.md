@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — next milestone after M01 passed CI; implementation not yet started.**
+Status: **Active — native app foundation and first Home slice authored; macOS/Xcode CI verification pending.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -48,3 +48,30 @@ Use [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md) as the detailed grayscale scree
 Build and verify one page at a time. Do not begin the next page until the current page's actual actions, navigation, state preservation, error/empty paths and focused tests pass; accessibility/layout checks and evidence are recorded. Keep the visual language grayscale until the user's admired interface reference has been inspected and the user approves the interpretation.
 
 M02 screens must not pretend later features already work: no fake camera preview/readiness, live signal values, audio playback, playhead, saved loops or share/export success. Test-only fixtures must remain isolated from production builds.
+
+
+## Implementation update — 2026-12-10
+
+The first M02 implementation slice is now on branch m02-native-ios-foundation:
+
+- LoopLab.xcodeproj and a shared LoopLab scheme.
+- Native SwiftUI app entry point and explicit dependency composition.
+- Local LoopLabCore Swift package reference.
+- Typed app routes and one navigation/jam-start coordinator.
+- Actor-isolated JamSessionStore, lightweight SavedLoopSummary and a local LoopLibraryRepository contract.
+- Home presentation model with request-generation protection, preserved snapshots on failed refresh and explicit retry.
+- First grayscale Home / My Loops view.
+- Honest route placeholders for Sound Kit, Your Loop, Settings & Privacy and Control Guide; these are not accepted as completed screens.
+- Debug-only UI-test repositories, excluded from Release builds.
+- Six Home UI acceptance tests covering empty state, New Jam navigation, Settings/Guide navigation, saved-loop navigation without camera, retry and return-state continuity.
+- Three additional core workspace tests for session ownership and saved-loop duration formatting.
+
+The Home screen's final visual identity is still deferred. The user has not yet supplied the admired interface reference. The current view is a functional grayscale structure only.
+
+### Current verification gate
+
+No Xcode build, simulator run or XCUITest pass is claimed yet. The CircleCI configuration now adds a managed macOS/Xcode 27.1.0 job and a second Smarter Testing suite for Home XCUITests. The next gate is the first hosted macOS run. Fix any project, compiler, navigation or test failure before treating Home as accepted.
+
+The Xcode project uses the temporary simulator bundle identifier app.looplab.mobile; it must be confirmed/replaced before signing or distribution. No signing credentials are configured.
+
+Architecture rationale: docs/decisions/0001-native-ios-app-foundation.md.
