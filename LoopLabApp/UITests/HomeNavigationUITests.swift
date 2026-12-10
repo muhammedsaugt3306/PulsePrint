@@ -129,13 +129,27 @@ final class HomeNavigationUITests: XCTestCase {
         app.buttons["home.newJam"].tap()
         let kitOption = app.buttons["soundKit.option.afroGroove"]
         XCTAssertTrue(kitOption.waitForExistence(timeout: 5))
-        if !kitOption.isHittable {
-            app.scrollViews.firstMatch.swipeUp()
-        }
+        let scrollView = app.scrollViews["soundKit.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        let continueButton = app.buttons["soundKit.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                kitOption,
+                in: scrollView,
+                above: continueButton,
+                attempts: 4
+            ),
+            "Afro Groove must be fully visible above the fixed Continue footer before tapping."
+        )
         XCTAssertTrue(kitOption.isHittable)
         assertMinimumHitTarget(kitOption)
         captureScreenshot(of: app, named: "SoundKit-accessibility-xxxl")
 
+        print(
+            "SOUND_KIT_AX3_TAP_GEOMETRY|kit=\(kitOption.frame)|scroll=\(scrollView.frame)|footer=\(continueButton.frame)"
+        )
         kitOption.tap()
 
         let selectedKitOption = app.buttons["soundKit.option.afroGroove"]
@@ -148,7 +162,6 @@ final class HomeNavigationUITests: XCTestCase {
             "Afro Groove should become selected after the tap."
         )
 
-        let continueButton = app.buttons["soundKit.continue"]
         XCTAssertTrue(
             waitForEnabledState(on: continueButton, timeout: 3),
             "Continue should enable after the selected-kit state reaches the UI process."
@@ -269,6 +282,59 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
         XCTAssertTrue(guideButton.isHittable)
         assertMinimumHitTarget(guideButton)
+    }
+
+    @MainActor
+    private func positionForUnobstructedTap(
+        _ element: XCUIElement,
+        in scrollView: XCUIElement,
+        above obstruction: XCUIElement,
+        attempts: Int
+    ) -> Bool {
+        guard scrollView.exists, obstruction.exists else {
+            return false
+        }
+
+        for _ in 0..<attempts {
+            let elementFrame = element.frame
+            let scrollFrame = scrollView.frame
+            let visibleTop = scrollFrame.minY + 8
+            let visibleBottom = min(scrollFrame.maxY, obstruction.frame.minY) - 8
+
+            if elementFrame.minY >= visibleTop,
+               elementFrame.maxY <= visibleBottom,
+               element.isHittable {
+                return true
+            }
+
+            let startY: CGFloat
+            let endY: CGFloat
+            if elementFrame.maxY > visibleBottom {
+                startY = 0.72
+                endY = 0.48
+            } else {
+                startY = 0.38
+                endY = 0.60
+            }
+
+            let start = scrollView.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: startY)
+            )
+            let end = scrollView.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: endY)
+            )
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+
+        let finalFrame = element.frame
+        let finalScrollFrame = scrollView.frame
+        let finalVisibleBottom = min(
+            finalScrollFrame.maxY,
+            obstruction.frame.minY
+        ) - 8
+        return finalFrame.minY >= finalScrollFrame.minY + 8
+            && finalFrame.maxY <= finalVisibleBottom
+            && element.isHittable
     }
 
     @MainActor

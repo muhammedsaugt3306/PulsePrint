@@ -47,6 +47,7 @@ struct SoundKitView: View {
         }
         .background(Color(uiColor: .systemBackground))
         .scrollIndicators(.hidden)
+        .accessibilityIdentifier("soundKit.scroll")
         .safeAreaInset(edge: .bottom, spacing: 0) {
             continueFooter(isEnabled: session.selectedKit != nil)
         }
