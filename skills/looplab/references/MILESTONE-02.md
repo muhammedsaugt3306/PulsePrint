@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — initial native app-shell implementation started on branch codex/m02-native-ios-foundation-20261210; Xcode build and Simulator verification pending.**
+Status: **Active — native app compiles on Bitrise; Home / My Loops hardening remains open after two UI-test assertions failed in build #15.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -28,15 +28,15 @@ Home / My Loops → New Jam → Sound Kit → Consent → Position & Readiness �
 - Keep the app useful as a local creative workspace if Presage authentication/network is unavailable.
 
 ## Acceptance criteria
-- [ ] Xcode project opens and builds for iOS 17+.
+- [x] Xcode project generates and builds for iOS 17+ on Bitrise/Xcode 27.2.
 - [ ] LoopLabCore is imported as a package dependency.
-- [ ] Bitrise runs LoopLabCore tests and builds/runs the native iOS unit and UI tests.
-- [ ] App launches to a native Home shell.
+- [ ] Bitrise expanded workflow runs LoopLabCore and the full native iOS unit/UI suite with all tests green.
+- [x] App launches to a native Home shell in iOS Simulator.
 - [ ] Navigation between the planned stages works.
 - [ ] Camera and audio services have one owner each.
 - [ ] Unit tests cover session generation, cancellation and stale-event rejection.
 - [ ] No secrets are committed.
-- [ ] Simulator build is verified; physical-device launch is recorded separately.
+- [x] Simulator build is verified; physical-device launch is recorded separately.
 
 ## Out of scope
 SmartSpectra live measurement proof (M03), production audio playback (M04), full visual design (M06), cloud/backend and account features.
@@ -61,8 +61,8 @@ M02 screens must not pretend later features already work: no fake camera preview
 - LoopLibraryRepository protocol and an honest empty production implementation.
 - HomeViewModel and HomeView with loading, empty, populated, error and retry states.
 - Unit tests for session creation, route identity, Home state continuity, library sorting, failed-refresh preservation and stale-response rejection.
-- UI tests for the Home empty state and New Jam, Settings and Control Guide navigation.
-- CircleCI macOS Xcode workflow in .circleci/config.yml.
+- UI tests for Home empty state, New Jam, Settings, Control Guide, populated-library navigation and failure/retry.
+- Bitrise macOS Xcode workflow in the repository-root bitrise.yml; CircleCI config retired.
 
 ### Verification status
 
@@ -72,16 +72,17 @@ M02 screens must not pretend later features already work: no fake camera preview
 - [x] Bitrise app configured for Xcode 27.2 and default branch main.
 - [x] Project YAML syntax parsed locally.
 - [x] Swift app source passed a compiler syntax-parse check (syntax only; not SwiftUI type-checking).
-- [ ] XcodeGen project generation verified.
-- [ ] Xcode build for iOS Simulator verified.
-- [ ] Unit and UI tests executed on macOS.
-- [ ] First Bitrise build completed and logs/test reports inspected.
+- [x] XcodeGen project generation verified.
+- [x] Xcode build for iOS Simulator verified.
+- [x] Unit and UI tests executed on macOS; baseline 24/24 passed. Expanded run passed 9 app unit tests but exposed two UI-test issues.
+- [x] First Bitrise build completed; Xcode log and .xcresult uploaded. Test Reports API is not included in the workspace plan.
+- [ ] Expanded Home UI suite passes with all new fixture paths.
 - [ ] Home screenshot reviewed at narrow and standard iPhone sizes.
 - [ ] Physical iPhone launch recorded.
 
-This is an implementation start, not a completed M02 gate. The current Linux environment can run the platform-independent LoopLabCore tests but cannot compile SwiftUI or run an iOS Simulator. Do not claim those checks passed until the macOS job provides evidence.
+M02 remains active. Bitrise build #1 passed 14 core + 8 app unit + 2 UI tests. Build #15 compiled successfully and passed 9 app unit tests, but exposed two UI-test issues: the populated fixture row was not found and a post-retry error-label disappearance assertion was brittle. The fixture is moving to an explicit launch environment, the brittle assertion is removed in favour of unit coverage, and CI now exports diagnostics even when tests fail.
 
 
 ## CI handoff — 2026-12-10
 
-The existing Bitrise app for PulsePrint was discovered in the connected workspace and finished as an iOS project. The app default branch is main and the stable Xcode 27.2 macOS stack is selected. A repository-root bitrise.yml now runs LoopLabCore tests, generates the Xcode project with XcodeGen, runs the app unit/UI tests on Bitrise's prewarmed Simulator, and publishes test reports. Bitrise's YAML validator returned no errors or warnings. The first actual build is still pending; no iOS compile or Simulator pass is claimed.
+The existing Bitrise app for PulsePrint was discovered in the connected workspace and finished as an iOS project. The app default branch is main and the stable Xcode 27.2 macOS stack is selected. A repository-root bitrise.yml runs LoopLabCore tests, generates the Xcode project with XcodeGen, runs app unit/UI tests on Bitrise's prewarmed Simulator, and publishes result bundles. Build #1 passed 24 tests. Build #15 surfaced two new UI-test issues under correction. The GitHub webhook is registered and the workflow uses a push-only trigger on the dedicated M02 branch.

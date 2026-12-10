@@ -5,6 +5,7 @@ Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename i
 Product name: **Loop Lab**.
 
 ## Product decisions
+
 - Music-making game / micro-instrument, not visual art.
 - Live Jam mode selected.
 - User's body signals influence music; facial-expression classifications may trigger learned LIFT/SPARK commands; touch controls provide deliberate arrangement.
@@ -16,86 +17,75 @@ Product name: **Loop Lab**.
 - Native Swift + SwiftUI + AVAudioEngine.
 
 ## Documentation completed
-- Full M00–M11 roadmap, individual M00–M10 milestone briefs and a separate deferred post-V1 backlog.
-- Mandatory TWXstars-derived UI/UX rules and per-screen quality gate.
+
+- Full M00–M11 roadmap and individual milestone briefs.
 - Loop Lab project skill and product definition.
-- Approved output direction.
-- Live Jam input semantics and proposed signal mappings.
-- Music engine specification.
-- UI/UX craft standard with Apple HIG references.
-- Screen architecture.
-- Milestone 01 plan and acceptance criteria.
-- SmartSpectra iOS integration, expression payload and telemetry notes.
-- Contest compliance.
-- TWXstars engineering reference.
+- Live Jam interaction contract and music engine specification.
+- Mandatory TWXstars-derived UI/UX rules and per-screen quality gate.
+- UI design standard, screen architecture and M02 page-by-page shell plan.
+- SmartSpectra iOS integration notes and contest compliance.
+- Bitrise iOS build/test pipeline and native iOS architecture decision.
 
-## Code started
-A platform-independent Swift package exists at LoopLabCore/:
-- signal freshness/confidence model;
-- pulse-to-groove mapping;
-- breathing modulation abstraction;
-- stable facial-expression command gate for LIFT/SPARK;
-- deterministic, authored Afro Groove composition model;
-- 14 unit tests passing in GitHub Actions.
-- GitHub Actions workflow added. The first run failed because ubuntu-latest resolved to Ubuntu 26.04, unsupported by swift-actions/setup-swift@v2. Runner was pinned to ubuntu-24.04; follow-up run 48440278253 passed: 14 tests executed, 0 failures. Evidence: https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253.
+## Code and verification
 
-The native SwiftUI app target is now scaffolded and imports LoopLabCore. The Xcode project still needs to be generated and compiled on macOS. This does not yet include AVAudioEngine playback, SmartSpectra integration or physical-device proof.
+### M01 core
+
+The platform-independent Swift package at LoopLabCore/ contains signal freshness/confidence handling, pulse-to-groove mapping, breathing modulation, LIFT/SPARK command gating and deterministic Afro Groove composition.
+
+- GitHub Actions: 14/14 tests passed on Ubuntu 24.04.
+- Bitrise macOS: 14/14 core tests passed in M02 build #1.
+
+### M02 native app
+
+The initial native iOS app target is scaffolded in LoopLabApp/ and imports LoopLabCore as a local Swift package.
+
+- XcodeGen project generation: verified on Bitrise.
+- Native SwiftUI app compilation: passed on Xcode 27.2 / iOS Simulator.
+- Navigation/session foundation: AppCoordinator, typed routes and JamSessionStore.
+- Home / My Loops: empty, populated, loading, error and retry states through LoopLibraryRepository.
+- Saved-loop route now receives the selected LoopID and does not start camera capture.
+- UI test fixtures are compiled only in DEBUG and are selected through explicit test launch environment values.
+- Build #1 passed: 14 core + 8 app unit + 2 UI tests (24 total).
+- Build #15: app compiled; 9 app unit tests passed; two UI test cases exposed fixture/assertion issues. The retry flow successfully displayed the recovered row; its UI test's final error-label disappearance assertion was brittle. The populated fixture test did not find its row. These are being corrected before acceptance.
+
+The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It does not yet prove SmartSpectra, AVAudioEngine, physical-device behaviour or final visual quality.
 
 ## Not completed
-- Verified XcodeGen project generation, iOS Simulator build and app unit/UI test run.
-- Pinned SmartSpectra dependency in app.
+
+- Home / My Loops page acceptance gate and screenshot review.
+- Sound Kit and remaining page-by-page M02 shell gates.
 - Physical-device SmartSpectra proof.
-- Audio renderer and original sound assets.
-- Real signal-to-audio mapping.
-- Expression command reliability/coexistence tests.
+- Audio renderer and original/licensed sound assets.
+- Real signal-to-audio mapping and expression reliability.
 - Final screen-by-screen visual design.
-- First Bitrise macOS build, iOS Simulator test evidence and physical-device handoff.
-- Audio export, local library and remix.
+- Local audio export, persistent library, remix and sharing.
 - Code-verified privacy disclosure.
 - Demo video and DEV submission.
 
 ## Current milestone
-**Milestone 02 — Native iOS foundation and app architecture. Active; the first app-shell implementation has started on branch codex/m02-native-ios-foundation-20261210. M01 core logic is complete and its 14-test GitHub Actions run is green.**
 
-See MILESTONE-02.md.
+**Milestone 02 — Native iOS foundation and app architecture. Active. The app now compiles on macOS and the baseline CI suite passes. Current work is hardening Screen 01 (Home / My Loops); do not start Sound Kit until Home passes its full gate.**
+
+See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
-1. Create the native Xcode project and SwiftUI app target for iOS 17+.
-2. Add LoopLabCore as a local Swift package dependency.
-3. Define app/service boundaries, navigation state, camera/audio ownership and session-generation protection.
-4. Run the Bitrise m02_ios_test workflow for LoopLabCore and the native iOS app; fix any compile/test failures.
-5. Complete the Home / My Loops acceptance gate with populated, empty, loading and failure/retry UI coverage; review the actual Simulator build.
-6. Only then implement the Sound Kit page, preserving the page-by-page gate.
-7. Record the physical-iPhone handoff for the later SmartSpectra milestone.
+
+1. Correct the Debug-only populated-library fixture selection and make the UI failure diagnostics explicit.
+2. Rerun Bitrise and require all core, unit and UI tests to pass.
+3. Inspect actual Home screenshots from the iOS Simulator build.
+4. Check narrow iPhone layout, Dynamic Type, VoiceOver and touch targets.
+5. Record remaining defects and complete the Home gate.
+6. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
+7. Keep physical-iPhone SmartSpectra work for M03; Home must not request camera access.
 
 ## Backend decision
+
 No first-party backend is needed for local-only V1. Presage's own authentication/service traffic remains external. Reassess only if accounts, cloud sync, server-side processing or remote sharing become real requirements.
 
 ## UI quality
-Do not use generic AI-generated UI. Follow UI-DESIGN-STANDARD.md; use Apple HIG, real iPhone review and user-approved references. SwiftUI is the implementation tool, not the design decision-maker.
 
-## UI shell planning update
+Do not use generic AI-generated UI. Follow UI-DESIGN-STANDARD.md; use Apple HIG, real iPhone review and user-approved references. SwiftUI is the implementation tool, not the design decision-maker. Final colour, typography, textures and motion remain blocked on an admired interface reference and user approval.
 
-Created [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md) as the detailed six-screen grayscale shell contract. It adds explicit user goals, layout hierarchy, action behaviour, state owners, M02-versus-later-milestone boundaries and tests for each page. Settings & Privacy is a supporting page; system permission/share sheets are not extra custom screens.
+## One-page-at-a-time rule
 
-The user requires one-page-at-a-time implementation: the current page must build, work, pass focused tests and accessibility/layout review, and have evidence recorded before the next page starts. No final visual style is selected until the user supplies and approves the admired interface reference.
-
-The first native app-shell slice is now scaffolded on branch codex/m02-native-ios-foundation-20261210. It contains the XcodeGen project manifest, SwiftUI app entry, navigation coordinator, jam-session store, Home repository/view model/view, focused unit tests and Home navigation UI tests. The Xcode project has not yet been generated or built because this working environment is Linux. CircleCI configuration is committed on the branch, but the CircleCI project connection and macOS run remain unverified. The CircleCI project connection and macOS executor remain unverified.
-
-The first page has its own detailed specification: [SCREEN-01-HOME.md](SCREEN-01-HOME.md). It is a grayscale structural contract only; no native SwiftUI implementation has started. Home must pass its own interaction, state continuity, empty/error, navigation and accessibility tests before Sound Kit work begins.
-
-
-## M02 implementation update — 2026-12-10
-
-- Added LoopLabApp/project.yml as the native iOS project manifest (iOS 17+, Swift 6 language mode).
-- Added the SwiftUI application entry point and a value-based NavigationStack coordinator.
-- Added a single JamSessionStore and a local LoopLibraryRepository boundary.
-- Added the first Home / My Loops screen with honest empty, loading, populated, error and retry states.
-- Added unit tests for new-jam duplicate protection, saved-loop routing, Home state continuity, sorting and error recovery.
-- Added UI tests for Home empty state and the New Jam, Settings and Control Guide routes.
-- Added CircleCI macOS Xcode 27.1.0 configuration. The current CircleCI docs list this image and the m4pro.medium resource class; the project itself is not yet connected or verified.
-- The generated Xcode project, iOS Simulator tests and real-iPhone review are still pending. No M02 acceptance gate is marked complete yet.
-- Final visual styling remains deferred until the user supplies and approves an admired interface reference. The first shell is deliberately grayscale and functional.
-
-
-- Additional static validation on the M02 branch: both YAML manifests parsed successfully, and the Swift app source passed swiftc syntax parsing on Linux. These checks do not type-check SwiftUI, generate an Xcode project, compile an iOS target or replace Simulator tests.
+The current page must build, work, pass focused tests and accessibility/layout review, and have evidence recorded before the next page. No final visual style is selected until the user supplies and approves the admired interface.

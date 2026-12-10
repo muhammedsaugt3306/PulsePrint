@@ -13,7 +13,7 @@ app:
 
 workflows:
   m02_ios_test:
-    description: Run LoopLabCore tests, generate the native SwiftUI project, run all iOS unit and UI tests, and publish results.
+    description: Run LoopLabCore tests, generate the native SwiftUI project, run all iOS unit and UI tests, and publish screenshots and diagnostics.
     steps:
       - git-clone@8.5.4: {}
       - script@1.2.1:
@@ -47,26 +47,25 @@ workflows:
             - test_repetition_mode: none
             - log_formatter: xcbeautify
       - script@1.2.1:
-          title: Export UI screenshots from the Xcode result bundle
+          title: Export XCUITest screenshots and failure diagnostics
+          is_always_run: true
           inputs:
             - runner_bin: /bin/bash
             - content: |-
                 set -euo pipefail
-                if [ -z "${BITRISE_XCRESULT_PATH:-}" ] || [ ! -d "$BITRISE_XCRESULT_PATH" ]; then
-                  echo "The Xcode result bundle was not exported by the test step."
-                  exit 1
+                mkdir -p "$BITRISE_DEPLOY_DIR/ui-screenshots" "$BITRISE_DEPLOY_DIR/test-diagnostics"
+                if [ -d "${BITRISE_TEST_DEPLOY_DIR:-}" ]; then
+                  find "$BITRISE_TEST_DEPLOY_DIR" -type f -name '*.png' -exec cp {} "$BITRISE_DEPLOY_DIR/ui-screenshots/" \;
+                  find "$BITRISE_TEST_DEPLOY_DIR" -type f -name '*.txt' -exec cp {} "$BITRISE_DEPLOY_DIR/test-diagnostics/" \;
+                  find "$BITRISE_TEST_DEPLOY_DIR" -type f -name 'Complete Issue Description*.txt' -print -exec cat {} \;
+                  find "$BITRISE_TEST_DEPLOY_DIR" -type f -name 'Debug description*home.loop*' -print -exec cat {} \;
                 fi
-                mkdir -p "$BITRISE_DEPLOY_DIR/ui-screenshots"
-                xcrun xcresulttool export attachments \
-                  --path "$BITRISE_XCRESULT_PATH" \
-                  --output-path "$BITRISE_DEPLOY_DIR/ui-screenshots"
-                find "$BITRISE_DEPLOY_DIR/ui-screenshots" -type f -maxdepth 2 -print
+                find "$BITRISE_DEPLOY_DIR/ui-screenshots" -maxdepth 1 -type f -print
       - deploy-to-bitrise-io@3.0.0:
+          is_always_run: true
           inputs:
             - is_enable_public_page: "false"
             - notify_user_groups: none
     triggers:
-      pull_request:
-        - source_branch: codex/m02-native-ios-foundation-20261210
       push:
         - branch: codex/m02-native-ios-foundation-20261210

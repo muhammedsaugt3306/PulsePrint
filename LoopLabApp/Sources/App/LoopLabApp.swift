@@ -10,7 +10,8 @@ struct LoopLabApp: App {
         let repository: any LoopLibraryRepository
         #if DEBUG
         repository = UITestDependencies.makeLoopLibraryRepository(
-            arguments: ProcessInfo.processInfo.arguments
+            arguments: ProcessInfo.processInfo.arguments,
+            environment: ProcessInfo.processInfo.environment
         )
         #else
         repository = EmptyLoopLibraryRepository()

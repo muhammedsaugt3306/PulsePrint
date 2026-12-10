@@ -267,7 +267,7 @@ M02 delivers a functioning native app foundation and honest navigable shell. Rea
 - references/VISUAL-REFERENCE-PROTOCOL.md
 - references/CODE-ORGANIZATION-STANDARD.md
 - references/BITRISE-PIPELINE.md
-- Current repository tree and LoopLabCore sources/tests. No native SwiftUI screen or Xcode app target exists yet, so there was no current Loop Lab screen to inspect.
+- Current repository tree, LoopLabCore sources/tests, LoopLabApp SwiftUI Home implementation and its unit/UI tests.
 
 ### TWXstars source and tests inspected
 Repository: rahmon-tech/twxstars, main commit b4e6ba74b953cc1c3c055119319d570af55b7521.
@@ -295,7 +295,7 @@ Repository: rahmon-tech/twxstars, main commit b4e6ba74b953cc1c3c055119319d570af5
 
 ## CI and verification constraint
 
-Bitrise is the configured primary CI for iOS. The existing app is connected to GitHub and the repository-root bitrise.yml has passed Bitrise validation. The first macOS/Xcode build has not yet run. Do not claim an iOS build has passed until the workflow generates the project, compiles the app and runs the Simulator tests. A normal Linux VPS runner cannot build an iOS app. The existing GitHub Actions run validates only the platform-independent LoopLabCore package.
+Bitrise is the configured primary CI for iOS. Build #1 generated the Xcode project, compiled the app and passed 24 core/app/UI tests. The expanded Home hardening build #15 passed 9 app unit tests but exposed two UI-test issues in the populated fixture and retry assertions. Those are being corrected before the next run. The Bitrise workflow now uses a push-only trigger on the dedicated M02 branch to avoid duplicate PR events held for manual approval, and it exports screenshots/diagnostics even when tests fail. A normal Linux VPS runner cannot build an iOS app.
 
 ## First detailed page specification
 

@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Grayscale structural specification with an initial SwiftUI implementation scaffolded on the M02 branch. Xcode build, UI-test and device review pending. Not final visual design.**
+Status: **Initial SwiftUI Home implementation compiles on Bitrise. Baseline navigation tests passed; expanded populated/retry UI cases are being hardened. Screenshot and device review pending. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -164,9 +164,9 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 - Native SwiftUI Home view and HomeViewModel are in LoopLabApp/Sources/Features/Home/.
 - The view reads from an injected LoopLibraryRepository; the current production implementation returns an empty list rather than invented sample loops.
 - New Jam creates one JamSession and routes to Sound Kit. Repeated activation while that route is already active is ignored.
-- Saved-loop navigation carries only a LoopID and does not create a jam session or start camera capture.
+- Saved-loop navigation carries only a LoopID into SavedLoopDestinationView and does not create a jam session or start camera capture.
 - Settings and Control Guide have temporary route shells so their Home actions can be exercised; they are not complete pages.
-- Unit and UI tests have been authored, including a controlled out-of-order response test. They have not yet run on macOS.
+- Unit and UI tests have run on macOS. Build #1 passed the baseline 14 core + 8 app unit + 2 UI tests. Build #15 passed 9 app unit tests but exposed two UI-test issues in the expanded populated/retry paths; fixes are in progress.
 
 ### Design constraints applied
 
@@ -177,4 +177,4 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 
 ### Current gate
 
-The XcodeGen manifest and SwiftUI source are committed on branch codex/m02-native-ios-foundation-20261210. The generated Xcode project, iOS Simulator build, UI tests, screenshot review and physical-iPhone check remain pending CircleCI/macOS access. Do not mark Screen 01 complete until those checks pass.
+XcodeGen generation and iOS Simulator compilation are verified on Bitrise. The current Home acceptance gate remains open: the populated fixture must reliably render and open its exact LoopID, retry UI coverage must pass, screenshots must be inspected, and narrow-layout/Dynamic Type/VoiceOver checks must be recorded. No physical-iPhone review has occurred. Do not mark Screen 01 complete or begin Sound Kit until these checks pass.

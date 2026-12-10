@@ -1,7 +1,7 @@
 #if DEBUG
 import Foundation
 
-/// Deterministic local repositories used only by XCUITest launch arguments.
+/// Deterministic local repositories used only by XCUITest launch settings.
 /// This entire file is excluded from Release builds.
 @MainActor
 enum UITestDependencies {
@@ -10,23 +10,29 @@ enum UITestDependencies {
     )!
 
     static func makeLoopLibraryRepository(
-        arguments: [String]
+        arguments: [String],
+        environment: [String: String]
     ) -> any LoopLibraryRepository {
-        if arguments.contains("-ui-testing-retry") {
+        let requestedMode = environment["LOOPLAB_UI_TEST_MODE"]
+
+        if requestedMode == "retry" || arguments.contains("-ui-testing-retry") {
+            print("[LoopLab UI Test] Library fixture mode: retry")
             return UITestLoopLibraryRepository(mode: .failOnce)
         }
 
-        if arguments.contains("-ui-testing-populated") {
+        if requestedMode == "populated" || arguments.contains("-ui-testing-populated") {
+            print("[LoopLab UI Test] Library fixture mode: populated")
             return UITestLoopLibraryRepository(mode: .populated)
         }
 
+        print("[LoopLab UI Test] Library fixture mode: empty")
         return EmptyLoopLibraryRepository()
     }
 }
 
 @MainActor
 private final class UITestLoopLibraryRepository: LoopLibraryRepository {
-    enum Mode {
+    enum Mode: Equatable {
         case populated
         case failOnce
     }

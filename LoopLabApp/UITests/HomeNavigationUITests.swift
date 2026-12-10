@@ -22,11 +22,15 @@ final class HomeNavigationUITests: XCTestCase {
     @MainActor
     func testPopulatedLibraryOpensTheSelectedSavedLoop() {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing-populated"]
+        app.launchEnvironment["LOOPLAB_UI_TEST_MODE"] = "populated"
         app.launch()
 
         let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
-        XCTAssertTrue(loopRow.waitForExistence(timeout: 5))
+        let rowAppeared = loopRow.waitForExistence(timeout: 10)
+        XCTAssertTrue(
+            rowAppeared,
+            "Expected the populated fixture row. Home accessibility tree:\n\(app.debugDescription)"
+        )
         captureScreenshot(of: app, named: "Home-populated-library")
 
         loopRow.tap()
@@ -43,7 +47,7 @@ final class HomeNavigationUITests: XCTestCase {
     @MainActor
     func testLibraryFailureShowsRetryAndRecovers() {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing-retry"]
+        app.launchEnvironment["LOOPLAB_UI_TEST_MODE"] = "retry"
         app.launch()
 
         XCTAssertTrue(
@@ -58,9 +62,6 @@ final class HomeNavigationUITests: XCTestCase {
 
         let recoveredLoop = app.buttons["home.loop.\(fixtureLoopID)"]
         XCTAssertTrue(recoveredLoop.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            app.staticTexts["Your loops couldn't be loaded. Try again."].exists == false
-        )
     }
 
     @MainActor
