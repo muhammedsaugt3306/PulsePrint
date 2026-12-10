@@ -1,0 +1,46 @@
+# Loop Lab — mandatory UI/UX quality gate
+
+This checklist applies to every screen, sheet, form, custom control, navigation change and interaction.
+
+## Before implementation
+- [ ] Read AGENTS.md and skills/looplab/SKILL.md.
+- [ ] Read UI-DESIGN-STANDARD.md and SCREEN-ARCHITECTURE.md.
+- [ ] Read TWXSTARS-ENGINEERING-REFERENCE.md.
+- [ ] Read TWXSTARS-UIUX-RULES.md.
+- [ ] Inspect the current SwiftUI screen, state owner, navigation and tests.
+- [ ] Inspect relevant TWXstars source, phased UI/UX documents and tests.
+- [ ] Check relevant Apple HIG and SwiftUI API guidance.
+- [ ] State the user goal and why each visible element exists.
+- [ ] Define the screen's data/state owner and resource lifecycle.
+- [ ] List existing callbacks, gestures, navigation and behaviour that must remain unchanged.
+- [ ] Define loading, empty, offline, error, permission, interruption and recovery states as relevant.
+
+## Design review
+- [ ] Start with hierarchy and grayscale layout.
+- [ ] Use a restrained, coherent visual language.
+- [ ] No decorative data, fake waveforms, meaningless badges or gratuitous effects.
+- [ ] Every control has a clear action and state.
+- [ ] Use native iOS patterns where they improve familiarity.
+- [ ] Check tap target size, text hierarchy, contrast, safe areas and keyboard handling.
+- [ ] Do not use colour as the only status signal.
+
+## Implementation review
+- [ ] SwiftUI View bodies remain lightweight.
+- [ ] High-frequency SDK data is coalesced before reaching UI.
+- [ ] No camera/audio lifecycle inside a View.
+- [ ] No heavy work on the main actor or audio render callback.
+- [ ] Async work is cancellable and protected against stale completion.
+- [ ] Existing actions, callbacks and routes are preserved or deliberately changed with tests.
+- [ ] Resource owners release observers/tasks/controllers deterministically.
+
+## Verification
+- [ ] Unit/UI tests cover meaningful state and action paths.
+- [ ] Tests cover stale work, cancellation and repeated activation where relevant.
+- [ ] Dynamic Type, VoiceOver, Reduce Motion and contrast checked.
+- [ ] Layout checked on relevant iPhone sizes.
+- [ ] Actual physical-device interaction reviewed.
+- [ ] Performance measured if the change affects scrolling, animation, capture or playback.
+- [ ] Review notes identify TWXstars references inspected.
+- [ ] Remaining defects documented.
+
+A screen is not complete because it compiles or resembles a mockup. It is complete when the interaction contract, accessibility, lifecycle and real-device review pass.
