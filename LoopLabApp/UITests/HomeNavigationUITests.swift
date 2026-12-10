@@ -311,7 +311,7 @@ final class HomeNavigationUITests: XCTestCase {
 
         let scrollView = app.scrollViews["liveJam.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["liveJam.kitSelected"].waitForExistence(timeout: 5))
+
         XCTAssertTrue(app.staticTexts["liveJam.title"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["liveJam.selectedKit"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)

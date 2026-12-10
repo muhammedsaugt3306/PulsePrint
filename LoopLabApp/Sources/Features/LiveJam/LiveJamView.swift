@@ -44,21 +44,12 @@ struct LiveJamView: View {
     }
 
     private var introduction: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Live Jam is not active yet")
-                .font(.largeTitle.weight(.semibold))
-                .tracking(-0.5)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("liveJam.title")
-                .accessibilityAddTraits(.isHeader)
-
-            Text("Your kit is selected.")
-                .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("liveJam.kitSelected")
-
-        }
+        Text("Live Jam is not active yet")
+            .font(.largeTitle.weight(.semibold))
+            .tracking(-0.5)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("liveJam.title")
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func selectedKitSection(_ selectedKit: SoundKit) -> some View {
