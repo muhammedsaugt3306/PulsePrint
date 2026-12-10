@@ -65,8 +65,10 @@ struct LiveJamView: View {
 
             Text("Live audio and camera sensing are not connected in this M02 build.")
                 .font(.body)
-                .foregroundColor(Color(uiColor: .label))
+                .foregroundStyle(Color(uiColor: .label))
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(uiColor: .systemBackground))
                 .accessibilityIdentifier("liveJam.integrationPending")
         }
     }
