@@ -4,7 +4,7 @@ This folder contains the native SwiftUI application target. The platform-indepen
 
 ## Requirements
 
-- macOS with Xcode 27.1 or a compatible newer Xcode.
+- macOS with Xcode 27.2 or a compatible newer Xcode.
 - Swift 6 language mode.
 - XcodeGen.
 
@@ -19,7 +19,7 @@ Select the LoopLab scheme and an iPhone Simulator in Xcode.
 
 ## Tests
 
-From the repository root, generate the project, select an installed iPhone Simulator in Xcode, then use Product > Test. The CircleCI workflow selects an available iPhone Simulator dynamically, so CI does not depend on a hard-coded simulator model name.
+From the repository root, generate the project, select an installed iPhone Simulator in Xcode, then use Product > Test. The Bitrise m02_ios_test workflow generates the project and uses Bitrise's prewarmed iOS Simulator to run the app unit and UI tests. It also runs LoopLabCore's Swift package tests.
 
 ## Architecture in this first slice
 
