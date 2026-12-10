@@ -106,6 +106,7 @@ struct HomeView: View {
                             Task { await viewModel.retry() }
                         }
                         .buttonStyle(.bordered)
+                        .accessibilityIdentifier("home.retryLibrary")
                     }
                 } else {
                     Text("Your first loop will live here.")
@@ -139,6 +140,7 @@ struct HomeView: View {
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
+                        .accessibilityIdentifier("home.retryLibrary")
                     }
                 }
             }
