@@ -20,7 +20,41 @@ jobs:
       - store_test_results:
           path: LoopLabCore/test-results
 
+  looplab-ios-shell:
+    macos:
+      # CircleCI's current Apple-silicon image with a supported Xcode toolchain.
+      - xcode: 27.1.0
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Verify Xcode toolchain
+          command: xcodebuild -version
+      - run:
+          name: Build and test the native iOS app
+          command: |
+            set -euo pipefail
+            simulator_id="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $2; exit}')"
+            if [ -z "$simulator_id" ]; then
+              echo "No available iPhone simulator was found in this Xcode image." >&2
+              exit 1
+            fi
+
+            echo "Using iPhone simulator: $simulator_id"
+            rm -rf /tmp/LoopLab.xcresult
+            xcodebuild test \
+              -project LoopLab.xcodeproj \
+              -scheme LoopLab \
+              -destination "platform=iOS Simulator,id=$simulator_id" \
+              -parallel-testing-enabled NO \
+              -resultBundlePath /tmp/LoopLab.xcresult \
+              CODE_SIGNING_ALLOWED=NO
+      - store_artifacts:
+          path: /tmp/LoopLab.xcresult
+          destination: LoopLab.xcresult
+
 workflows:
   looplab:
     jobs:
       - looplab-core
+      - looplab-ios-shell
