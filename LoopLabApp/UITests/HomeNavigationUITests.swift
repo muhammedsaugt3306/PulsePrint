@@ -112,10 +112,27 @@ final class HomeNavigationUITests: XCTestCase {
 
         let title = app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.scrollViews["yourLoop.scroll"].exists)
+        XCTAssertTrue(title.isHittable, "Your Loop title must be visible before contrast is audited.")
+        let scrollView = app.scrollViews["yourLoop.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        let arrangementHeading = app.staticTexts["yourLoop.arrangementHeading"]
+        XCTAssertTrue(arrangementHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must be visible before contrast is audited. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl")
         try assertAccessibilityAudit(app)
-        app.scrollViews["yourLoop.scroll"].swipeUp()
+
+        let playbackHeading = app.staticTexts["yourLoop.playbackHeading"]
+        for _ in 0..<5 where !playbackHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(playbackHeading.isHittable, "Playback heading must be visible before contrast is audited. frame=\(playbackHeading.frame) scroll=\(scrollView.frame)")
+        try assertAccessibilityAudit(app)
+
+        let cameraHeading = app.staticTexts["yourLoop.cameraHeading"]
+        for _ in 0..<5 where !cameraHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(cameraHeading.isHittable, "Camera heading must be visible before contrast is audited. frame=\(cameraHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
     }
 
@@ -138,10 +155,27 @@ final class HomeNavigationUITests: XCTestCase {
 
         let title = app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.scrollViews["yourLoop.scroll"].exists)
+        XCTAssertTrue(title.isHittable, "Your Loop title must be visible before contrast is audited.")
+        let scrollView = app.scrollViews["yourLoop.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        let arrangementHeading = app.staticTexts["yourLoop.arrangementHeading"]
+        XCTAssertTrue(arrangementHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must be visible before contrast is audited. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl-dark")
         try assertAccessibilityAudit(app)
-        app.scrollViews["yourLoop.scroll"].swipeUp()
+
+        let playbackHeading = app.staticTexts["yourLoop.playbackHeading"]
+        for _ in 0..<5 where !playbackHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(playbackHeading.isHittable, "Playback heading must be visible before contrast is audited. frame=\(playbackHeading.frame) scroll=\(scrollView.frame)")
+        try assertAccessibilityAudit(app)
+
+        let cameraHeading = app.staticTexts["yourLoop.cameraHeading"]
+        for _ in 0..<5 where !cameraHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(cameraHeading.isHittable, "Camera heading must be visible before contrast is audited. frame=\(cameraHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
     }
 
@@ -381,6 +415,9 @@ final class HomeNavigationUITests: XCTestCase {
         let title = app.staticTexts["liveJam.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertTrue(title.isHittable, "The Live Jam title must be visible before contrast is audited. frame=\(title.frame) scroll=\(scrollView.frame)")
+        let selectedKitHeading = app.staticTexts["liveJam.selectedKitHeading"]
+        XCTAssertTrue(selectedKitHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(selectedKitHeading.isHittable, "Selected Kit heading must be visible before contrast is audited. frame=\(selectedKitHeading.frame) scroll=\(scrollView.frame)")
         XCTAssertTrue(app.staticTexts["liveJam.selectedKit"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.cameraStatus"].exists)
@@ -388,7 +425,11 @@ final class HomeNavigationUITests: XCTestCase {
         captureScreenshot(of: app, named: "LiveJam-accessibility-xxxl")
 
         try assertAccessibilityAudit(app)
-        scrollView.swipeUp()
+        let connectionHeading = app.staticTexts["liveJam.connectionHeading"]
+        for _ in 0..<4 where !connectionHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(connectionHeading.isHittable, "Connection heading must be visible before contrast is audited. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
     }
 
@@ -417,6 +458,9 @@ final class HomeNavigationUITests: XCTestCase {
         let title = app.staticTexts["liveJam.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertTrue(title.isHittable, "The Live Jam title must be visible before contrast is audited. frame=\(title.frame) scroll=\(scrollView.frame)")
+        let selectedKitHeading = app.staticTexts["liveJam.selectedKitHeading"]
+        XCTAssertTrue(selectedKitHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(selectedKitHeading.isHittable, "Selected Kit heading must be visible before contrast is audited. frame=\(selectedKitHeading.frame) scroll=\(scrollView.frame)")
         XCTAssertTrue(app.staticTexts["liveJam.selectedKit"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.cameraStatus"].exists)
@@ -424,7 +468,11 @@ final class HomeNavigationUITests: XCTestCase {
         captureScreenshot(of: app, named: "LiveJam-accessibility-xxxl-dark")
 
         try assertAccessibilityAudit(app)
-        scrollView.swipeUp()
+        let connectionHeading = app.staticTexts["liveJam.connectionHeading"]
+        for _ in 0..<4 where !connectionHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(connectionHeading.isHittable, "Connection heading must be visible before contrast is audited. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
     }
 
