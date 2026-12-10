@@ -302,7 +302,7 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Build #61 remains the last complete standard/compact cross-screen pass (84 successful test executions).
 - Build #80's standard iPhone UI run exposed one remaining AX3 contrast finding on the Live Jam title after the redundant “Your kit is selected” text node was removed. The run was stopped so a targeted semantic-background correction could be tested.
 - Commit `1fa4285` adds an explicit semantic system-background surface behind the Live Jam scroll-content container. Build #81 was aborted before a complete result because `testReadinessReadyFixtureCanContinueThroughTestOnlyNavigation` still expected the removed `liveJam.kitSelected` element.
-- The test contract is being corrected: the selected kit must appear once in its dedicated section, while the redundant sentence remains absent. Screen 04 documentation is being aligned to the actual minimal M02 state.
+- Commit `614ea3e` corrected the test contract: the selected kit appears once in its dedicated section, while the redundant sentence remains absent. Build #82 confirmed the navigation test passes; Build #83 confirmed the Live Jam AX3 title audit now passes after commit `060c9b4`.
 - No post-#61 full pass is claimed. Keep Apple's accessibility audit strict; rerun the complete standard iPhone 13 and compact iPhone 13 mini suites before closing the automated gate.
 - User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone smoke review remain open. PR #1 remains open and draft; do not merge or start M03.
 
@@ -322,3 +322,15 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded. Bitrise credit cost: 0.
 - The explicit system-background surface added in commit `1fa4285` did not clear the title contrast finding. The other Live Jam text nodes already use `AccessibleSemanticColors.label(for:)`; the next targeted change applies that explicit semantic foreground to the title itself.
 - Keep the audit strict. Do not close Screen 04 until both simulator suites pass. PR #1 remains open and draft.
+
+
+### Build #83 — Live Jam audit passes; Readiness remains the blocker (2026-12-10)
+
+- LoopLabCore tests: 14/14 passed.
+- Native app unit tests: 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14 passed. `testLiveJamPassesAccessibilityAuditAtAX3` passed; `testReadinessPassesAccessibilityAuditAtAX3` failed on the “WHY THE CAMERA” heading (frame 24.0, 740.7, 209.3, 102.3).
+- The corrected Live Jam selected-kit/navigation assertion passed. All other reported standard UI checks passed.
+- Compact iPhone 13 mini suite was skipped after the standard failure.
+- Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded. Bitrise credit cost: 0.
+- Source comparison: `ReadinessPlaceholderView` has explicit semantic backgrounds on its root and ScrollView but not on the inner scroll-content VStack; Live Jam now has an explicit surface on the inner content as well, and its AX3 audit passes. The next targeted fix adds that surface to Readiness without changing layout or weakening the audit.
+- Keep M02 open until both simulator suites pass. User screenshot approval, actual VoiceOver and physical-iPhone review remain separate gates. PR #1 remains draft.

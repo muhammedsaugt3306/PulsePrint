@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Build #82 completed with 0 credits: LoopLabCore 14/14, app unit 27/27, standard UI 13/14; the Live Jam title AX3 contrast audit still fails, so the compact run was skipped. The stale navigation assertion is fixed and passes. The next targeted change applies explicit semantic label foreground to the title. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Build #83 completed with 0 credits: LoopLabCore 14/14, app unit 27/27, standard UI 13/14. Live Jam AX3 passed; Readiness AX3 failed on “WHY THE CAMERA”, so compact verification was skipped. The next targeted change adds an explicit semantic background to the Readiness inner scroll-content stack. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -294,4 +294,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Standard iPhone 13 UI suite: 13/14 passed. The corrected selected-kit/navigation test passed; `testLiveJamPassesAccessibilityAuditAtAX3` still failed on `liveJam.title`.
 - Compact iPhone 13 mini suite was skipped after the standard failure.
 - Screenshot export, diagnostics and XCUITest result-bundle artifact deployment succeeded; Bitrise credit cost: 0.
-- The parent system-background surface did not resolve the title. Commit the explicit semantic label foreground and rerun both device sizes without weakening the audit.
+- The parent system-background surface did not resolve the title. Commit `060c9b4` added the explicit semantic label foreground; Build #83 confirms the Live Jam title audit now passes. The next blocker is the separate Readiness heading contrast finding.
+
+
+### Build #83 — Live Jam passes; Readiness AX3 fails
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14 passed. Live Jam AX3 passed; Readiness AX3 failed on `WHY THE CAMERA`.
+- Compact iPhone 13 mini suite was skipped after the standard failure.
+- Screenshot export, diagnostics and XCUITest result-bundle artifact deployment succeeded; Bitrise credit cost: 0.
+- The next source change adds `AccessibleSemanticColors.background(for: colorScheme)` to the inner Readiness scroll-content VStack, matching the explicit content surface now used by Live Jam. Keep the audit strict and rerun both simulator sizes.

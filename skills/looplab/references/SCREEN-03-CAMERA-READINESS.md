@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #61 passed the Readiness production-state, DEBUG-fixture navigation, AX3 Dynamic Type and Apple accessibility audit checks on standard iPhone 13 and compact iPhone 13 mini. Production remains truthfully integration-pending with camera access not started and Continue disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Readiness gate is open for targeted re-verification. Build #61 is the last complete standard/compact pass. Build #83's standard run failed the AX3 contrast audit on the “WHY THE CAMERA” section heading at frame (24, 740.7, 209.3, 102.3); LoopLabCore 14/14, native app unit tests 27/27 and standard UI tests 13/14 passed. Compact verification was skipped. The next targeted fix adds an explicit semantic system-background surface to the inner scroll-content stack; the existing semantic label foreground and footer-geometry assertion remain. No post-#61 full pass is claimed. Production remains integration-pending, and screenshot approval, actual VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.  
 Milestone: M02 — Native iOS foundation.
 
@@ -67,11 +67,11 @@ Continue becomes enabled only so XCUITest can prove the same-session route into 
 ## Accessibility
 
 - System text styles and Dynamic Type.
-- Semantic system colours with the same accessible secondary-text treatment already proven on Home and Sound Kit.
+- Semantic system foreground/background colours; the inner scroll-content stack, ScrollView, root container and fixed footer use explicit system-background surfaces.
 - Native Button for Continue with at least a 44 × 44 pt accessible region.
 - Fixed bottom action must not obscure scroll content.
 - Headings expose header traits.
-- Apple accessibility audit must pass on standard iPhone 13 and compact iPhone 13 mini, including AX3.
+- Apple accessibility audit must pass on standard iPhone 13 and compact iPhone 13 mini, including AX3. Keep the audit and contrast thresholds unchanged.
 
 ## Acceptance tests
 
@@ -175,3 +175,16 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
 
 Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).
+
+
+## Build #83 — Live Jam passes; Readiness heading regression remains
+
+- [x] LoopLabCore: 14/14 passed.
+- [x] Native app unit tests: 27/27 passed.
+- [x] Live Jam AX3 audit passed in 26.412 seconds after the explicit semantic title foreground was added.
+- [ ] Readiness AX3 audit failed on the “WHY THE CAMERA” section heading at frame (24.0, 740.7, 209.3, 102.3).
+- [x] Standard iPhone 13 UI suite: 13/14 passed; the Readiness contrast finding was the only reported failure.
+- [ ] Compact iPhone 13 mini suite was skipped after the standard failure.
+- [x] Screenshot export, XCUITest result bundle, diagnostics and artifact deployment succeeded; Bitrise credit cost was 0.
+- [x] Source comparison found the Readiness inner scroll-content VStack lacks the explicit system-background surface now present in Live Jam. The next targeted correction adds that surface without changing text, spacing, footer geometry or test thresholds.
+- [ ] Rerun the full standard and compact suites before closing Screen 03 or M02.
