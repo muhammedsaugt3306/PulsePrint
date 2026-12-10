@@ -23,7 +23,7 @@ jobs:
   looplab-ios-shell:
     macos:
       # CircleCI's current Apple-silicon image with a supported Xcode toolchain.
-      - xcode: 27.1.0
+      xcode: 27.1.0
     resource_class: m4pro.medium
     steps:
       - checkout
