@@ -16,7 +16,7 @@ Product name: **Loop Lab**.
 - Native Swift + SwiftUI + AVAudioEngine.
 
 ## Documentation completed
-- Full M00–M11 roadmap with separate milestone briefs for M02–M10 and a deferred post-V1 backlog.
+- Full M00–M11 roadmap, individual M00–M10 milestone briefs and a separate deferred post-V1 backlog.
 - Mandatory TWXstars-derived UI/UX rules and per-screen quality gate.
 - Loop Lab project skill and product definition.
 - Approved output direction.
