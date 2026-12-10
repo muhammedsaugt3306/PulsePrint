@@ -55,18 +55,17 @@ This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectr
 - Demo video and DEV submission.
 
 ## Current milestone
-**Milestone 02 — Native iOS foundation and app architecture. In progress. M01 core logic is complete and its 14-test GitHub Actions run is green.**
+**Milestone 02 — Native iOS foundation and app architecture. Next active milestone; implementation not yet started. M01 core logic is complete and its 14-test GitHub Actions run is green.**
 
 See MILESTONE-02.md.
 
 ## Immediate next work
-1. Add an iOS app target consuming LoopLabCore.
-2. Verify the exact SmartSpectra Swift package version and APIs.
-3. Prove camera + real pulse/breathing/expression data on physical iPhone.
-4. Implement AVAudioEngine playback for one authored Afro Groove kit.
-5. Connect real signals to audible variations.
-6. Test facial expressions during body measurement and choose concurrent or phased control.
-7. Verify the current GitHub Actions test run; fix any compiler/test failures. Then proceed to the native app foundation milestone and CircleCI macOS iOS-build workflow.
+1. Create the native Xcode project and SwiftUI app target for iOS 17+.
+2. Add LoopLabCore as a local Swift package dependency.
+3. Define app/service boundaries, navigation state, camera/audio ownership and session-generation protection.
+4. Add CircleCI macOS build/test for the iOS app while keeping the GitHub Actions core test workflow green.
+5. Build the grayscale app shell and verify navigation in Simulator.
+6. Record the physical-iPhone handoff for the later SmartSpectra milestone.
 
 ## Backend decision
 No first-party backend is needed for local-only V1. Presage's own authentication/service traffic remains external. Reassess only if accounts, cloud sync, server-side processing or remote sharing become real requirements.
