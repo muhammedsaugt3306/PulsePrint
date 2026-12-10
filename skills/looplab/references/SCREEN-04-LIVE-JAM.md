@@ -1,6 +1,6 @@
 # Screen 04 — Live Jam
 
-Status: **Grayscale functional shell in implementation; automated verification pending.**
+Status: **Grayscale functional shell implemented; first AX3 audit exposed one contrast defect, now corrected and awaiting rerun.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -99,3 +99,16 @@ These are engineering lessons only; no Flutter implementation or TWXstars stylin
 ## Remaining review
 
 This is an M02 shell, not a claim that the Live Jam experience works. The user's screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain separate acceptance evidence. Real playback and sensor proof belong to later milestones.
+
+
+## Build #55 — first Live Jam verification
+
+- [x] SwiftUI screen compiled successfully.
+- [x] All 21 app unit tests passed on the standard iPhone 13 simulator.
+- [x] Live Jam session continuity, selected kit, truthful disconnected states and absence of fake transport controls were exercised.
+- [x] 13 of the 14 UI tests passed; the new AX3 accessibility audit identified one contrast failure on the integration-pending explanatory text.
+- [x] The audit was not weakened or filtered.
+- [x] Corrected only that important status sentence to use the full semantic primary text colour; secondary metadata remains secondary.
+- [ ] Rerun the complete standard and compact simulator suites on the corrected commit.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/dca5caed-d6ba-41fd-a325-08b52820c60b.

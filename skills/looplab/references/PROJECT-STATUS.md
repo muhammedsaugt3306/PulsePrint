@@ -229,3 +229,8 @@ The Bitrise workflow runs the same iOS test suite on standard iPhone 13 and comp
 - Screen 03 Consent / Position & Readiness automated gate: Build #54 succeeded. Production remains truthfully blocked; no camera or SmartSpectra session is started in M02. The explicit DEBUG fixture is visibly labelled and only exercises route mechanics.
 - Screen 04 Live Jam: implementing a truthful M02 shell that shows the selected kit and disconnected audio/camera states. No fake transport, playhead, sensor values or active capture/playback.
 - Manual review debt remains open for Home, Sound Kit and Readiness: user screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review.
+
+
+### Screen 04 accessibility correction — 2026-12-10
+
+Build #55 compiled LiveJamView and passed all 21 app unit tests. The standard simulator UI suite exposed one Apple AX3 contrast failure in the primary integration-pending explanation. The explanatory sentence now uses full semantic primary text colour; no accessibility issue was suppressed. Full standard and compact rerun is pending.
