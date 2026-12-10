@@ -8,9 +8,9 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-Product direction is approved. Milestone 01 (core music grammar and signal interpreter) is complete; Milestone 02 (native iOS foundation and app architecture) is next; implementation has not started yet.
+Product direction and Milestone 01 (core music grammar and signal interpreter) are complete. Milestone 02 is active: the native Xcode project, SwiftUI app composition, first grayscale Home screen and UI acceptance tests have been authored on m02-native-ios-foundation. The first macOS/Xcode CI verification is pending; no iOS build or UI test pass is claimed yet.
 
-The platform-independent Swift package at LoopLabCore/ is committed and has 14 authored unit tests. The first GitHub Actions run failed during toolchain setup on Ubuntu 26.04; the workflow was pinned to Ubuntu 24.04. The follow-up run completed successfully: 14 tests executed, 0 failures. [View CI run](https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253). This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
+The platform-independent Swift package at LoopLabCore/ contains 17 authored unit tests (14 original signal/composition tests plus 3 workspace/session tests); the original 14-test CI run passed, and the expanded suite is awaiting the next CI run. The first GitHub Actions run failed during toolchain setup on Ubuntu 26.04; the workflow was pinned to Ubuntu 24.04. The follow-up run completed successfully: 14 tests executed, 0 failures. [View CI run](https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253). This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
 
 The GitHub repository may still be named PulsePrint until the owner manually renames it. The product name is Loop Lab.
 
@@ -82,8 +82,11 @@ The current six-screen grayscale shell and page-by-page acceptance gates are doc
 
 - [Home / My Loops screen specification](skills/looplab/references/SCREEN-01-HOME.md) — first page to build and verify.
 
-## CircleCI starter pipeline
+## CircleCI pipeline
 
-The `circleci-project-setup` branch contains the first CircleCI pipeline for the existing LoopLabCore Swift package. It uses Swift 6.2.1, CircleCI Smarter Testing, and JUnit test-result uploads. See [the CircleCI pipeline guide](skills/looplab/references/CIRCLECI-PIPELINE.md) for the environment choice, commands, validation evidence and remaining activation steps.
+The circleci-project-setup branch's LoopLabCore job has a successful hosted CircleCI status. The m02-native-ios-foundation branch adds a managed macOS/Xcode 27.1.0 job for the native app and Home UI tests, plus a second Smarter Testing suite. Its first hosted macOS run is pending. See the CircleCI pipeline guide for runner choice, commands and verification evidence.
 
-The starter pipeline does not build the native iOS app yet; that will require the SwiftUI app target and a macOS/Xcode executor. The CircleCI project connection and first hosted run remain to be verified.
+
+## Native iOS app
+
+Open LoopLab.xcodeproj and choose the shared LoopLab scheme. The native app links LoopLabCore as a local Swift package. The first Home implementation is a grayscale functional shell; other destinations are placeholders until their own page-by-page gates pass. See LoopLabApp/README.md and ADR 0001 (docs/decisions/0001-native-ios-app-foundation.md).
