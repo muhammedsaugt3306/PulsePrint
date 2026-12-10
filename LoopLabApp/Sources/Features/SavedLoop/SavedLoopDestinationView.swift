@@ -131,7 +131,7 @@ struct SavedLoopDestinationView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 10) {
-                sectionHeading("ARRANGEMENT")
+                sectionHeading("ARRANGEMENT", identifier: "yourLoop.arrangementHeading")
                 Text("Arrangement details aren't available in this build.")
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
@@ -142,7 +142,7 @@ struct SavedLoopDestinationView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 10) {
-                sectionHeading("PLAYBACK & SHARING")
+                sectionHeading("PLAYBACK & SHARING", identifier: "yourLoop.playbackHeading")
                 Text("Replay, editing, remix and sharing aren't connected in this build.")
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
@@ -153,7 +153,7 @@ struct SavedLoopDestinationView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 10) {
-                sectionHeading("CAMERA")
+                sectionHeading("CAMERA", identifier: "yourLoop.cameraHeading")
                 Text("Viewing a saved loop does not start camera sensing.")
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
@@ -179,11 +179,13 @@ struct SavedLoopDestinationView: View {
         .frame(minHeight: 32)
     }
 
-    private func sectionHeading(_ title: String) -> some View {
+    private func sectionHeading(_ title: String, identifier: String) -> some View {
         Text(title)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
             .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+            .background(AccessibleSemanticColors.background(for: colorScheme))
+            .accessibilityIdentifier(identifier)
             .accessibilityAddTraits(.isHeader)
     }
 }
