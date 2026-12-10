@@ -35,4 +35,8 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 
 - M02-UI-SHELL-PLAN.md — six-screen grayscale shell, shared state/navigation contract and page-by-page implementation/test gates.
 
-- SCREEN-01-HOME.md — first page's grayscale hierarchy, content, actions, state ownership and acceptance tests.
+- SCREEN-01-HOME.md — Home hierarchy, actions, state ownership and acceptance tests.
+- SCREEN-02-SOUND-KIT.md — kit selection, session continuity and accessibility gate.
+- SCREEN-03-CAMERA-READINESS.md — consent, positioning, truthful readiness and camera lifecycle boundary.
+- SCREEN-04-LIVE-JAM.md — truthful Live Jam shell, session continuity and accessibility gate.
+- SCREEN-05-YOUR-LOOP.md — saved-loop detail, LoopID ownership, truthful unavailable states and accessibility gate.
