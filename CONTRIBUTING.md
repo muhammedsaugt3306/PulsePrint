@@ -33,3 +33,7 @@ For each milestone: define the smallest vertical slice, implement, build, test, 
 ## Product constraints
 
 Loop Lab is a native iPhone Live Jam music-making experience with authored coherent music, Afro Groove as the first kit, percussion/bass/keys, real SmartSpectra signals, optional validated LIFT/SPARK expression commands, touch editing and local-first V1. No Loop Lab-owned backend, external music-generation API, analytics, advertising or social infrastructure is approved for V1.
+
+## Page-by-page UI delivery
+
+Follow skills/looplab/references/M02-UI-SHELL-PLAN.md. Implement one page or interaction slice at a time. The current page must build, perform its actual in-scope actions, preserve shared state/navigation, pass focused unit/UI tests and accessibility/layout checks, and have evidence recorded before work begins on the next page. Use grayscale wireframes until the user's admired interface reference has been inspected and approved. Never expose test fixtures, fake sensor values, fake playback or fake saved-loop data in production.
