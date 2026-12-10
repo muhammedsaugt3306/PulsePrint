@@ -173,7 +173,7 @@ struct SavedLoopDestinationView: View {
             Text(label)
                 .font(.caption.weight(.semibold))
                 .tracking(1.0)
-                .foregroundStyle(YourLoopTextStyle.secondary)
+                .foregroundStyle(.primary)
             Spacer(minLength: 12)
             Text(value)
                 .font(.body.weight(.medium))
@@ -188,7 +188,7 @@ struct SavedLoopDestinationView: View {
         Text(title)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
-            .foregroundStyle(YourLoopTextStyle.secondary)
+            .foregroundStyle(.primary)
             .accessibilityAddTraits(.isHeader)
     }
 }
