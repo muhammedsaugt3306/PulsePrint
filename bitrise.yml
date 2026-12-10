@@ -1,0 +1,49 @@
+format_version: "26"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: ios
+
+meta:
+  bitrise.io:
+    stack: osx-xcode-27.2.x
+
+app:
+  envs:
+    - BITRISE_PROJECT_PATH: LoopLabApp/LoopLab.xcodeproj
+    - BITRISE_SCHEME: LoopLab
+
+workflows:
+  m02_ios_test:
+    description: Generate the native SwiftUI project, run all iOS unit and UI tests, and publish test results.
+    steps:
+      - git-clone@8.5.4: {}
+      - script@1.2.1:
+          title: Install XcodeGen and generate the Xcode project
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                if ! command -v xcodegen >/dev/null 2>&1; then
+                  brew install xcodegen
+                fi
+                cd "$BITRISE_SOURCE_DIR/LoopLabApp"
+                xcodegen generate --spec project.yml
+                test -d LoopLab.xcodeproj
+                echo "Generated LoopLab.xcodeproj successfully."
+      - xcode-test@6.6.1:
+          inputs:
+            - project_path: $BITRISE_SOURCE_DIR/LoopLabApp/LoopLab.xcodeproj
+            - scheme: LoopLab
+            - destination: platform=iOS Simulator,name=Bitrise iOS default,OS=latest
+            - cache_level: swift_packages
+            - collect_simulator_diagnostics: on_failure
+            - test_repetition_mode: none
+            - log_formatter: xcbeautify
+      - deploy-to-bitrise-io@3.0.0:
+          inputs:
+            - is_enable_public_page: "false"
+            - notify_user_groups: none
+    triggers:
+      pull_request:
+        - source_branch: codex/m02-native-ios-foundation-20261210
+      push:
+        - branch: codex/m02-native-ios-foundation-20261210
