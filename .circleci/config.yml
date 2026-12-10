@@ -31,8 +31,17 @@ jobs:
           name: Verify Xcode toolchain
           command: xcodebuild -version
       - run:
-          name: Verify CircleCI Smarter Testing CLI
-          command: circleci version && circleci testsuite --help
+          name: Install CircleCI CLI and Smarter Testing extension
+          command: |
+            set -euo pipefail
+            if ! command -v circleci >/dev/null 2>&1; then
+              brew install circleci
+            fi
+            if ! circleci testsuite --help >/dev/null 2>&1; then
+              circleci extension install testsuite
+            fi
+            circleci version
+            circleci testsuite --help >/dev/null
       - run:
           name: Run Home XCUITests with Smarter Testing
           command: circleci testsuite run "LoopLab Home UI tests"
