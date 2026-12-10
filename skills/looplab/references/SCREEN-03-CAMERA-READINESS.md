@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Readiness's standard iPhone 13 AX3 audit passed in Builds #85, #86 and #87 after the inner scroll-content surface was added. Build #87's overall standard suite still failed on the separate Live Jam title; its Xcode worker was aborted after all 14 UI test methods emitted results, so compact verification remains skipped. Build #61 is the last complete standard/compact pass. Screen 03 still needs compact verification and manual screenshot, VoiceOver and physical-device review. Production remains integration-pending.**
+Status: **Build #97 passed Readiness AX3 in light/dark on standard iPhone 13 and compact iPhone 13 mini. The production shell remains truthful: camera/sensing integration is pending and Continue stays disabled. The full M02 workflow remains blocked by separate Live Jam and Your Loop compact heading contrast findings. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.  
 Milestone: M02 — Native iOS foundation.
 
@@ -219,3 +219,13 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [ ] The standard UI suite's only failure was the Live Jam title contrast audit; compact iPhone 13 mini did not run.
 - [ ] All 14 UI test methods emitted results, but the Xcode worker did not finalize; it was aborted. No final artifact deployment was completed.
 - [ ] Screen 03 still needs compact-device verification as part of the full M02 gate.
+
+
+## Build #97 — Readiness cross-device verification
+
+- [x] AX3 accessibility audit passed in light appearance on standard iPhone 13 and compact iPhone 13 mini.
+- [x] AX3 accessibility audit passed in dark appearance on standard iPhone 13 and compact iPhone 13 mini.
+- [x] Initial, camera-explanation, positioning-guidance and current-status viewports were explicitly audited.
+- [x] Production state remains honest: no camera/SmartSpectra integration is claimed and Continue remains disabled.
+- [ ] Full M02 remains blocked by Live Jam and Your Loop compact heading contrast findings.
+- [ ] Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
