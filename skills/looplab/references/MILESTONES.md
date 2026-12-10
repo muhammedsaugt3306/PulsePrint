@@ -18,7 +18,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 |---|---|---|---|
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
-| M02 | Native iOS foundation and app architecture | Active — next milestone, implementation not yet started | M01 |
+| M02 | Native iOS foundation and app architecture | Active — SwiftUI app-shell scaffolded; Bitrise macOS build/test pending | M01 |
 | M03 | SmartSpectra live integration and signal proof | Planned | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
@@ -40,7 +40,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 Detailed plan: [MILESTONE-01.md](MILESTONE-01.md).
 
 ### M02 — Native app foundation
-**Next milestone. Implementation has not started yet.** Create the Xcode/SwiftUI app, package integration, service boundaries, navigation shell, session ownership, cancellation/stale-event protection and CircleCI macOS build/test.
+**Active.** The initial SwiftUI app-shell source, navigation/session ownership, Home library boundary, tests and Bitrise workflow are scaffolded on the M02 branch. Next: run the first Bitrise macOS build/test, fix failures, then complete the Home page gate before starting Sound Kit.
 
 Detailed plan: [MILESTONE-02.md](MILESTONE-02.md).
 
