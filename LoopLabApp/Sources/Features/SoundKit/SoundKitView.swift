@@ -107,7 +107,7 @@ struct SoundKitView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(SoundKitOptionButtonStyle(isSelected: selectedKit == .afroGroove))
-            .accessibilityLabel(SoundKit.afroGroove.rawValue)
+            .accessibilityLabel("Afro Groove. A rhythm-led palette built around percussion, bass and keys.")
             .accessibilityValue(selectedKit == .afroGroove ? "Selected" : "Not selected")
             .accessibilityHint("Selects Afro Groove for this jam.")
             .accessibilityIdentifier("soundKit.option.afroGroove")

@@ -67,6 +67,7 @@ final class HomeNavigationUITests: XCTestCase {
         let continueButton = app.buttons["soundKit.continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
         XCTAssertFalse(continueButton.isEnabled, "Continue must wait for an explicit kit selection.")
+        XCTAssertTrue(kitOption.label.contains("A rhythm-led palette built around percussion, bass and keys."))
         assertMinimumHitTarget(kitOption)
 
         kitOption.tap()
