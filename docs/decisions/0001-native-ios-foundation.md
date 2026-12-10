@@ -16,7 +16,7 @@ Loop Lab's product direction and platform-independent music core are complete. T
 - Keep saved-loop reads behind a LoopLibraryRepository protocol.
 - Implement Home / My Loops first, in grayscale, with empty, loading, populated and recoverable error states.
 - Use native system typography and controls until the user supplies and approves the final visual reference.
-- Use CircleCI's managed macOS executor for Xcode builds; do not pretend a Linux runner can compile SwiftUI.
+- Use the connected Bitrise macOS Xcode 27.2 stack for iOS builds and Simulator tests; do not pretend a Linux runner can compile SwiftUI.
 
 ## Consequences
 
@@ -24,7 +24,7 @@ Loop Lab's product direction and platform-independent music core are complete. T
 - The generated Xcode project is ignored; it is reproducibly generated from LoopLabApp/project.yml.
 - No camera, SmartSpectra or audio engine is started by Home.
 - Sound Kit, Your Loop, Control Guide and Settings remain route shells until their own page gates.
-- CircleCI configuration can be committed now, but its execution remains unverified until the repository is connected to the user's CircleCI project.
+- Bitrise is already connected to the repository. The repository-root bitrise.yml is validated; the first macOS build and Simulator test run remain pending.
 - The provisional bundle identifier must be confirmed before signing or distribution.
 
 ## Rejected shortcuts
