@@ -31,7 +31,7 @@ From the repository root, generate the project, select an installed iPhone Simul
 
 The production repository currently returns an empty local library. It does not invent sample loops. Persistence and real saved-loop metadata are later M07 work.
 
-Sound Kit, Your Loop, Control Guide and Settings are deliberately temporary route shells. Each will receive its own page-by-page implementation and verification gate. No camera session, SmartSpectra SDK or audio engine is started by this Home slice.
+Sound Kit and Live Jam have their own M02 shell gates. Your Loop now loads saved-loop metadata by LoopID and exposes honest loading, missing and retry states; playback, arrangement editing, remix, persistence and sharing remain later-milestone work. Control Guide and Settings & Privacy still need their own page-by-page gates. No camera session, SmartSpectra SDK or audio engine is started by the saved-loop route.
 
 ## Design constraints
 

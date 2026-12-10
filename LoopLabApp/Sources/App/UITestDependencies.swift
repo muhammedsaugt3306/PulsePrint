@@ -65,6 +65,9 @@ enum UITestDependencies {
         case "populated":
             print("[LoopLab UI Test] Library fixture mode: populated")
             return UITestLoopLibraryRepository(mode: .populated)
+        case "saved-loop-retry":
+            print("[LoopLab UI Test] Saved-loop detail fixture mode: fail once")
+            return UITestLoopLibraryRepository(mode: .savedLoopFailOnce)
         default:
             print("[LoopLab UI Test] Library fixture mode: empty")
             return EmptyLoopLibraryRepository()
@@ -77,6 +80,7 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
     enum Mode: Equatable {
         case populated
         case failOnce
+        case savedLoopFailOnce
     }
 
     private enum FixtureError: Error {
@@ -105,6 +109,16 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
                 createdAt: Date(timeIntervalSince1970: 1_796_000_000)
             )
         ]
+    }
+
+    func loadLoop(id: UUID) async throws -> LoopSummary? {
+        if mode == .savedLoopFailOnce && !hasFailed {
+            hasFailed = true
+            throw FixtureError.unavailable
+        }
+
+        let loops = try await loadRecentLoops()
+        return loops.first { $0.id == id }
     }
 }
 #endif

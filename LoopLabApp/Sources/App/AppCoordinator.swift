@@ -15,6 +15,7 @@ enum AppRoute: Hashable {
 final class AppCoordinator {
     var path: [AppRoute] = []
 
+    let libraryRepository: any LoopLibraryRepository
     let homeViewModel: HomeViewModel
     let sessionStore: JamSessionStore
     let readinessStore: ReadinessStore
@@ -24,6 +25,7 @@ final class AppCoordinator {
         readinessState: ReadinessPresentationState = .integrationPending
     ) {
         let libraryRepository = repository ?? EmptyLoopLibraryRepository()
+        self.libraryRepository = libraryRepository
         homeViewModel = HomeViewModel(repository: libraryRepository)
         sessionStore = JamSessionStore()
         readinessStore = ReadinessStore(initialState: readinessState)

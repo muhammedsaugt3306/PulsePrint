@@ -1,22 +1,194 @@
 import SwiftUI
+import UIKit
+
+private enum YourLoopTextStyle {
+    static var secondary: Color {
+        Color(uiColor: .label).opacity(0.72)
+    }
+}
 
 struct SavedLoopDestinationView: View {
-    let loopID: UUID
+    @State private var viewModel: SavedLoopViewModel
+
+    init(loopID: UUID, repository: any LoopLibraryRepository) {
+        _viewModel = State(
+            initialValue: SavedLoopViewModel(
+                loopID: loopID,
+                repository: repository
+            )
+        )
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("This saved loop is ready for playback and editing in a later milestone.")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("yourLoop.message.\(loopID.uuidString)")
-
-            Spacer(minLength: 0)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                content
+            }
+            .frame(maxWidth: 560, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
+            .padding(.bottom, 32)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(uiColor: .systemBackground))
+        .scrollIndicators(.hidden)
+        .accessibilityIdentifier("yourLoop.scroll")
         .navigationTitle("Your Loop")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .task {
+            await viewModel.loadIfNeeded()
+        }
+        .onDisappear {
+            viewModel.cancelPendingLoad()
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if viewModel.isLoading {
+            loadingContent
+        } else if viewModel.errorMessage != nil {
+            errorContent
+        } else if viewModel.isUnavailable {
+            unavailableContent
+        } else if let loop = viewModel.loop {
+            loopContent(loop)
+        } else {
+            unavailableContent
+        }
+    }
+
+    private var loadingContent: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ProgressView()
+                .accessibilityLabel("Loading loop details")
+            Text("Loading loop details")
+                .font(.body)
+                .foregroundStyle(YourLoopTextStyle.secondary)
+        }
+        .frame(minHeight: 144, alignment: .topLeading)
+        .accessibilityIdentifier("yourLoop.loading")
+    }
+
+    private var errorContent: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("This loop couldn't be loaded. Try again.")
+                .font(.body)
+                .foregroundStyle(YourLoopTextStyle.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("yourLoop.error")
+
+            Button("Try again") {
+                Task { await viewModel.retry() }
+            }
+            .buttonStyle(.bordered)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .accessibilityIdentifier("yourLoop.retry")
+            .accessibilityHint("Retries loading this saved loop.")
+        }
+        .frame(maxWidth: .infinity, minHeight: 144, alignment: .topLeading)
+    }
+
+    private var unavailableContent: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("This loop isn't in your library.")
+                .font(.title2.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("yourLoop.notFound")
+
+            Text("Return to Home and choose another saved loop.")
+                .font(.body)
+                .foregroundStyle(YourLoopTextStyle.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, minHeight: 144, alignment: .topLeading)
+    }
+
+    private func loopContent(_ loop: LoopSummary) -> some View {
+        VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(loop.title)
+                    .font(.largeTitle.weight(.semibold))
+                    .tracking(-0.5)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("yourLoop.title.\(loop.id.uuidString)")
+
+                Text(loop.kitName)
+                    .font(.headline)
+                    .foregroundStyle(YourLoopTextStyle.secondary)
+                    .accessibilityIdentifier("yourLoop.kit")
+            }
+
+            VStack(alignment: .leading, spacing: 12) {
+                metadataRow(label: "DURATION", value: loop.formattedDuration, identifier: "yourLoop.duration")
+                Divider()
+                metadataRow(
+                    label: "CREATED",
+                    value: loop.createdAt.formatted(date: .abbreviated, time: .omitted),
+                    identifier: "yourLoop.createdAt"
+                )
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 10) {
+                sectionHeading("ARRANGEMENT")
+                Text("Arrangement details aren't available in this build.")
+                    .font(.body)
+                    .foregroundStyle(YourLoopTextStyle.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("yourLoop.arrangementUnavailable")
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 10) {
+                sectionHeading("PLAYBACK & SHARING")
+                Text("Replay, editing, remix and sharing aren't connected in this build.")
+                    .font(.body)
+                    .foregroundStyle(YourLoopTextStyle.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("yourLoop.capabilitiesUnavailable")
+            }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 10) {
+                sectionHeading("CAMERA")
+                Text("Viewing a saved loop does not start camera sensing.")
+                    .font(.body)
+                    .foregroundStyle(YourLoopTextStyle.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("yourLoop.cameraStatus")
+            }
+        }
+    }
+
+    private func metadataRow(label: String, value: String, identifier: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+            Text(label)
+                .font(.caption.weight(.semibold))
+                .tracking(1.0)
+                .foregroundStyle(YourLoopTextStyle.secondary)
+            Spacer(minLength: 12)
+            Text(value)
+                .font(.body.weight(.medium))
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(identifier)
+        }
+        .frame(minHeight: 32)
+    }
+
+    private func sectionHeading(_ title: String) -> some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .tracking(1.1)
+            .foregroundStyle(YourLoopTextStyle.secondary)
+            .accessibilityAddTraits(.isHeader)
     }
 }

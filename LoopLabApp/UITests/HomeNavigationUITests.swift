@@ -46,13 +46,77 @@ final class HomeNavigationUITests: XCTestCase {
 
         loopRow.tap()
 
-        let selectedLoopMessage = app.staticTexts[
-            "yourLoop.message.\(fixtureLoopID)"
-        ]
-        XCTAssertTrue(selectedLoopMessage.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            app.navigationBars["Your Loop"].waitForExistence(timeout: 5)
+        XCTAssertTrue(app.navigationBars["Your Loop"].waitForExistence(timeout: 5))
+        let loopTitle = app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
+        XCTAssertTrue(loopTitle.waitForExistence(timeout: 5))
+        XCTAssertEqual(loopTitle.label, "First Loop")
+        XCTAssertEqual(app.staticTexts["yourLoop.kit"].label, "Afro Groove")
+        XCTAssertEqual(app.staticTexts["yourLoop.duration"].label, "0:20")
+        XCTAssertTrue(app.staticTexts["yourLoop.arrangementUnavailable"].exists)
+        XCTAssertTrue(app.staticTexts["yourLoop.capabilitiesUnavailable"].exists)
+        XCTAssertEqual(
+            app.staticTexts["yourLoop.cameraStatus"].label,
+            "Viewing a saved loop does not start camera sensing."
         )
+        XCTAssertFalse(app.buttons["yourLoop.replay"].exists)
+        XCTAssertFalse(app.buttons["yourLoop.edit"].exists)
+        XCTAssertFalse(app.buttons["yourLoop.remix"].exists)
+        XCTAssertFalse(app.buttons["yourLoop.share"].exists)
+        XCTAssertFalse(app.navigationBars["Camera Consent & Positioning"].exists)
+        captureScreenshot(of: app, named: "YourLoop-saved-metadata")
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["home.loop.\(fixtureLoopID)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Make a new loop"].exists)
+    }
+
+    @MainActor
+    func testSavedLoopDetailFailureCanRetryWithoutLosingTheSelectedLoop() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "saved-loop-retry")
+
+        let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
+        XCTAssertTrue(loopRow.waitForExistence(timeout: 10))
+        loopRow.tap()
+
+        let error = app.staticTexts["yourLoop.error"]
+        XCTAssertTrue(error.waitForExistence(timeout: 5))
+        let retry = app.buttons["yourLoop.retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 5))
+        XCTAssertEqual(retry.label, "Try again")
+        assertMinimumHitTarget(retry)
+        captureScreenshot(of: app, named: "YourLoop-load-error")
+
+        retry.tap()
+        XCTAssertTrue(
+            app.staticTexts["yourLoop.title.\(fixtureLoopID)"].waitForExistence(timeout: 5)
+        )
+        XCTAssertEqual(app.staticTexts["yourLoop.kit"].label, "Afro Groove")
+    }
+
+    @MainActor
+    func testYourLoopPassesAccessibilityAuditAtAX3() throws {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            fixtureMode: "populated",
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+
+        let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
+        XCTAssertTrue(loopRow.waitForExistence(timeout: 10))
+        loopRow.tap()
+
+        let title = app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.scrollViews["yourLoop.scroll"].exists)
+        captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl")
+        try assertAccessibilityAudit(app)
+        app.scrollViews["yourLoop.scroll"].swipeUp()
+        try assertAccessibilityAudit(app)
     }
 
     @MainActor
