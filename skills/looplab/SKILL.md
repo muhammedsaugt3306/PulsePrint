@@ -173,3 +173,7 @@ Read references/MILESTONES.md before starting any new work. It is the source of 
 ## Mandatory screen-building preflight
 
 Before any UI/UX or screen work, always read references/UI-DESIGN-STANDARD.md, references/SCREEN-ARCHITECTURE.md, references/TWXSTARS-ENGINEERING-REFERENCE.md, references/TWXSTARS-UIUX-RULES.md and references/UI-UX-QUALITY-GATE.md. Inspect the relevant TWXstars source, phase documents and tests, and the relevant Apple HIG/SwiftUI guidance. This is compulsory in every chat and scheduled automation, even if the screen was discussed before. Record the references inspected. Adapt lessons to native SwiftUI; never copy Flutter implementation or TWXstars visual styling.
+
+## Page-by-page UI quality gate
+
+Follow references/M02-UI-SHELL-PLAN.md. Build one screen/interaction at a time; do not start the next page until the current page's actual actions, navigation, state continuity, failure/empty/recovery paths, focused tests and accessibility/layout checks pass and evidence is recorded. The M02 shell is grayscale only until the user's admired interface reference is inspected and approved. Never expose fake sensor/audio states or test fixtures in production.
