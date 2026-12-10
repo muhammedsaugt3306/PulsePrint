@@ -1,7 +1,8 @@
 # Milestone 01 — Live Jam feasibility and interaction contract
 
-Status: **Started — specification and test plan prepared. No implementation or device proof is claimed yet.**  
-Started: 2026-12-10.
+Status: **In progress. Pure Swift core prototype committed and tested; live SDK/audio proof still outstanding.**  
+Started: 2026-12-10.  
+Latest update: 2026-12-10.
 
 ## Objective
 
@@ -11,7 +12,31 @@ This milestone reduces the two largest risks:
 1. SmartSpectra's live physiological and facial outputs may not coexist reliably during expressive play.
 2. Signal-driven changes may be technically real but musically weak, confusing or unpleasant.
 
-## Scope
+## Completed in this milestone
+
+### Pure Swift core prototype
+A platform-independent Swift package now exists at LoopLabCore/.
+
+Implemented:
+- timestamped signal sample model with stable/confidence/freshness gating;
+- pulse-to-bounded-groove-density mapping (prototype configuration only);
+- normalized breathing control model for a sustained-layer automation parameter;
+- expression classification gate for LIFT and SPARK with stable flag, configurable confidence threshold, timestamp ordering, cooldown and neutral re-arm;
+- deterministic Afro Groove composition model;
+- three instrument roles: percussion, bass, keys;
+- authored 4/4, eight-bar pattern grammar with a provisional A-minor-centred progression and scale-safe melody vocabulary;
+- seeded selection among authored pattern alternatives;
+- LIFT melody variation and SPARK percussion fill;
+- keys filter-openness automation events.
+
+### Test result
+- Swift 6.2.1 on Linux.
+- swift test: **11 tests passed, 0 failures**.
+- Tests cover unstable/stale/future/low-confidence samples, expression command gating/re-arming, deterministic composition, authored variation selection and signal-driven groove changes.
+
+This is a core-logic test result only. It does not prove AVAudioEngine playback, iOS compilation, SmartSpectra integration or live Presage signal behaviour.
+
+## Remaining scope
 
 ### A. One playable kit
 - Afro Groove prototype palette.
@@ -21,19 +46,18 @@ This milestone reduces the two largest risks:
 - Authored base patterns and a small number of variations/fills.
 - Local audio using AVAudioEngine/AVAudioUnitSampler and original/licensed assets.
 
-### B. Signal interpreter
-- Parse SmartSpectra samples into app-owned timestamped events.
-- Preserve confidence, stable flag and timestamps.
-- Implement stale-sample handling, smoothing, event deduplication and session IDs.
-- Never use mocked samples as contest evidence.
+### B. SmartSpectra integration
+- Verify exact SDK version and API signatures.
+- Request only needed metric bundles.
+- Verify camera permission, front-camera session and real validationStatus on physical iPhone.
+- Capture real pulse, breathing and expression samples.
+- Convert SDK payloads to app-owned timestamped domain events.
 
-### C. First control mappings
-- Pulse rate → bounded groove-density variation, not tempo equal to heart rate.
-- Chest breathing trace → slow sustained-layer modulation.
-- Stable HAPPY expression class → LIFT melodic variation (experimental).
-- Stable SURPRISE expression class → SPARK percussion fill (experimental).
-- Pulse-derived arterial-pressure trace → optional later accent/timbre mapping only if it adds value and is stable.
-- Touch controls → user-directed kit/step/note/pattern edits.
+### C. Real signal-to-audio path
+- Connect at least one real signal to an audible change.
+- Verify breathing modulation.
+- Verify LIFT/SPARK with actual expression scores.
+- Test whether face expression play can coexist with reliable pulse/breathing.
 
 ### D. Physical-device coexistence experiment
 Test:
@@ -43,7 +67,14 @@ Test:
 
 Select the mode that maintains honest signal quality and the best user experience. Do not force simultaneous inputs if they undermine measurement.
 
-### E. Minimal UI
+### E. Audio renderer
+- Implement AVAudioEngine/AVAudioUnitSampler playback.
+- Use original or correctly licensed sound assets.
+- Schedule notes and automation against an audio clock.
+- Ensure signal updates never block the render thread.
+- Test loop seams, clipping, transitions and audio interruptions.
+
+### F. Minimal UI
 - A plain but intentional Live Jam prototype.
 - Three instrument lanes.
 - Real sequencer playhead.
@@ -51,24 +82,25 @@ Select the mode that maintains honest signal quality and the best user experienc
 - Optional developer Signal Inspector with timestamps/confidence/stability.
 - No final visual polish yet; this is a feasibility UI, not a product launch design.
 
-## Implementation sequence
+## Next implementation sequence
 
-1. Create a native SwiftUI iOS 17+ app shell and pin the SmartSpectra Swift package version.
-2. Verify exact SmartSpectra Swift package version and current APIs.
-3. Verify SDK initialization, camera permission, front-camera session and real validationStatus on a physical iPhone.
-4. Capture real pulse, breathing and expression samples; record only safe diagnostic metadata for tests, not raw camera frames or unnecessary physiological history.
-5. Build the pure Swift signal interpreter and deterministic composition model.
-6. Build the first local audio renderer and one kit.
-7. Connect one real live signal to an audible change; then test remaining mappings individually.
-8. Test expression commands with stable/confidence gates, cooldown and re-arm.
-9. Test the three coexistence modes.
-10. Add automated tests for mapping, staleness, deduplication, cooldown, session boundaries and deterministic composition.
-11. Run CircleCI build/test and install on the physical iPhone.
-12. Harden audio interruptions, camera interruptions, thermal/memory behaviour and UI responsiveness.
+1. Add the iOS app target that consumes LoopLabCore.
+2. Pin the SmartSpectra Swift package version and verify current API signatures.
+3. Integrate the SDK and prove live camera metrics on physical iPhone.
+4. Build the AVAudioEngine renderer for the authored event/automation model.
+5. Connect real pulse/breathing/expression data to the mapper.
+6. Verify one real signal produces an audible and visible change.
+7. Test expression commands with stable/confidence gates, cooldown and re-arm.
+8. Run the three coexistence modes.
+9. Add CircleCI macOS build/test workflow.
+10. Harden audio/camera interruptions, thermal/memory behaviour and UI responsiveness.
 
 ## Acceptance criteria
 
 Milestone 01 is complete only when:
+- [x] Pure Swift core package created.
+- [x] 11 core unit tests pass on Swift 6.2.1/Linux.
+- [ ] iOS app target builds.
 - [ ] A physical iPhone starts a real SmartSpectra session.
 - [ ] At least one real live Presage signal is proven.
 - [ ] At least one real signal causes an audible, visible musical change.
@@ -82,8 +114,14 @@ Milestone 01 is complete only when:
 - [ ] Signal processing does not cause UI hitches or audio-thread blocking.
 - [ ] Tests pass in CI and on-device results are recorded.
 
-## Out of scope
+## Important prototype caveats
 
+- The 55–120 BPM pulse mapping bounds and 75% expression threshold used in tests are test configuration values, not approved product thresholds or medical interpretation.
+- The normalized breathing control is an app-domain abstraction. The SDK adapter must derive it from valid samples and be tested; raw SDK values must not be passed directly to audio.
+- The current composer creates structured events and automation metadata. It does not yet render or play audio.
+- The chord progression and sound palette are provisional and require listening tests.
+
+## Out of scope
 - Additional genres beyond the first prototype kit.
 - Cloud accounts, cloud sync or backend.
 - Admin dashboard.
@@ -91,14 +129,3 @@ Milestone 01 is complete only when:
 - Social network, public uploads or leaderboards.
 - Full DAW editing.
 - Production visual polish across every screen.
-
-## Evidence to retain
-
-- SDK version and package resolution.
-- Physical device/iOS version.
-- Which metrics were requested.
-- Sanitized logs showing valid timestamps/confidence/stable flags.
-- Screen recording of live signal causing an audible/visible change.
-- Audio examples from different inputs.
-- Unit-test results and CircleCI build URL.
-- Known limitations and chosen fallback mode.
