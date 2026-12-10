@@ -37,6 +37,8 @@ This checklist applies to every screen, sheet, form, custom control, navigation 
 - [ ] Unit/UI tests cover meaningful state and action paths.
 - [ ] Tests cover stale work, cancellation and repeated activation where relevant.
 - [ ] Dynamic Type, VoiceOver, Reduce Motion and contrast checked.
+- [ ] UI tests set `XCUIDevice.shared.appearance` explicitly before launch; never rely on the simulator's persisted appearance.
+- [ ] Every core screen's accessibility audit is run in both light and dark appearances, including AX3 where required.
 - [ ] Layout checked on relevant iPhone sizes.
 - [ ] Actual physical-device interaction reviewed.
 - [ ] Performance measured if the change affects scrolling, animation, capture or playback.
