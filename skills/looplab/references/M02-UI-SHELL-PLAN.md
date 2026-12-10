@@ -318,7 +318,7 @@ At that stage, Build #33 was the latest full successful verification. Build #61 
 
 ### Narrow-width verification extension
 
-The M02 Bitrise workflow now includes a second Xcode Test pass targeting iPhone 13 mini at 375 pt logical width, in addition to the standard iPhone 13 run. This is intended to catch narrow layout failures before Screen 01 closure. Build verification is pending; a simulator pass does not replace physical-iPhone review.
+The M02 Bitrise workflow now includes a second Xcode Test pass targeting iPhone 13 mini at 375 pt logical width, in addition to the standard iPhone 13 run. This is intended to catch narrow layout failures before Screen 01 closure. Build #37 first verified the full standard and compact simulator suites; Build #61 reconfirmed compact-width and AX3 Dynamic Type within the 84-execution cross-screen gate. A simulator pass does not replace physical-iPhone review.
 
 
 ### Build #35 compact simulator diagnosis
@@ -326,7 +326,7 @@ The M02 Bitrise workflow now includes a second Xcode Test pass targeting iPhone 
 The standard iPhone 13 suite passed all 31 tests. On iPhone 13 mini, all 12 app unit tests and the first three Home UI tests passed, but the run stopped emitting output before the populated saved-loop UI test completed. No assertion failure was captured; Build #35 was aborted at 0 credits. Eager accessibility-tree dump interpolation was removed from all Home UI test failure messages. The next run isolates the populated saved-loop UI test on the compact simulator; the full compact suite will be restored once this is understood.
 
 
-## Latest Home gate status — Build #37 (2026-12-10)
+## Historical Home gate status — Build #37 (2026-12-10)
 
 Build #37 passed the full Bitrise workflow on both standard iPhone 13 and compact iPhone 13 mini (375 pt logical width). LoopLabCore passed 14/14; each simulator passed 12 app unit tests and all 5 Home UI tests. Total: 48 successful test executions, 0 failures, 0 credits. AX3, 44 pt hit targets, retry recovery, populated saved-loop navigation, Settings/Control Guide navigation and return-to-Home all pass on both devices. Five compact screenshots and the XCUITest result bundle/test log were published as private artifacts.
 

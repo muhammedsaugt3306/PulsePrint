@@ -265,3 +265,9 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - [x] The documentation commit `05e9986e20de61cdc3a27cf9df6b92f0d6f7a175` triggered the push workflow automatically.
 - [x] Aborted before Xcode tests because it changed documentation only and Build #61 had already validated the unchanged application source on both simulators.
 - [x] 0 Bitrise credits charged. Build #61 remains the source-code verification record for this documentation-only follow-up.
+
+### Build #63 — documentation-only status correction
+
+- [x] Commit `8f0a86cc72e69d6af3afc319fea0ecaa4995358e` corrected the M02 status formatting and recorded Build #62.
+- [x] The push webhook started a duplicate simulator workflow; it was aborted before Xcode tests because Build #61 validates the unchanged application source.
+- [x] 0 Bitrise credits charged.
