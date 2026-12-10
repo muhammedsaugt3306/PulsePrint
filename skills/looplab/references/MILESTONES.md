@@ -1,71 +1,110 @@
-# Loop Lab — milestone plan
+# Loop Lab — complete milestone roadmap
 
-Status: Milestone 01 in progress.  
-Last reviewed: 2026-12-10.
+Last updated: 2026-12-10.  
+Product: **Loop Lab**.  
+Repository currently named: muhammedsaugt3306/PulsePrint (the user plans to rename it manually).
 
-## Milestone 0 — Product direction
-**Complete at decision level.**
-- Loop Lab music-making game approved.
-- Live Jam selected.
-- Afro Groove first.
-- Percussion, bass, keys/melody roles.
-- Live body signals influence musical parameters; optional expression commands and touch provide deliberate play.
-- Local composition; no external music-generation API or Loop Lab backend in V1.
+This is the durable master plan. Individual milestone documents contain detailed scope and acceptance criteria. The GitHub roadmap, not a chat transcript, is the source of truth for what is planned, complete, blocked or deferred.
 
-## Milestone 01 — Live Jam feasibility and interaction contract
-**In progress.**
-- [x] Product and interaction contract documented.
-- [x] UI craft standard documented.
-- [x] Pure Swift core package created.
-- [x] 14 unit tests pass on Swift 6.2.1/Linux.
-- [ ] iOS app target builds.
-- [ ] SmartSpectra real-device proof.
-- [ ] AVAudioEngine playback.
-- [ ] Real signal-to-audio path.
-- [ ] Expression/body signal coexistence tests.
-- [ ] CircleCI build/test and physical-device hardening.
+## Product destination
 
-See MILESTONE-01.md.
+A native iPhone music-making game in which a coherent authored groove starts immediately and the user's live SmartSpectra signals, optional facial-expression commands and touch controls shape the music. The result is a replayable original loop with a cover card, local save, remix and share.
 
-## Milestone 02 — Native app shell and UI design
-- Lock screen count and navigation.
-- Review user-provided app references and grayscale wireframes.
-- Build native SwiftUI screens.
-- Establish typography, spacing, colours, controls, motion and accessibility.
-- Review on multiple iPhone sizes and real devices.
-- Add UI regression checks where practical.
+First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 
-## Milestone 03 — Full music engine and creative controls
-- Complete authored sound kit and three instrument roles.
-- Refine groove variations, melody vocabulary, chord progression and fills.
-- Save exact composition events/seed and replay deterministically.
-- Add user editing, remix, export and local library.
+## Milestone sequence
 
-## Milestone 04 — Reliability and hardening
-- Camera/audio lifecycle, interruptions, backgrounding and route changes.
-- Network/auth/credit errors and signal confidence handling.
-- Performance, memory, battery, thermal and long-session tests.
-- Accessibility, VoiceOver, Dynamic Type and Reduce Motion.
-- Privacy audit and data deletion verification.
+| Milestone | Name | Status | Depends on |
+|---|---|---|---|
+| M00 | Product direction and interaction decisions | Complete at decision level | — |
+| M01 | Live Jam core logic and composition prototype | In progress | M00 |
+| M02 | Native iOS foundation and app architecture | Planned | M01 |
+| M03 | SmartSpectra live integration and signal proof | Planned | M02; physical iPhone |
+| M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
+| M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
+| M06 | Product UI/UX design and native SwiftUI screens | Planned | M02; final interaction design informed by M03–M05 |
+| M07 | Finished loop, local library, editing and sharing | Planned | M04 + M05 + M06 |
+| M08 | Reliability, privacy, accessibility and performance hardening | Planned; hardening also happens after every milestone | M02–M07 |
+| M09 | Beta validation, sound quality and release candidate | Planned | M07 + M08 |
+| M10 | Presage challenge submission and public handoff | Planned; only if all gates pass | M09 |
+| M11 | Post-V1 expansion backlog | Deferred, not approved for V1 | M10 or separate reprioritisation |
 
-## Milestone 05 — Contest submission readiness
-- Public setup/build instructions.
-- Public demo video showing real SDK signal changing the music.
-- Code-verified Consent and Data Handling disclosure.
-- Public repository, attribution/licences and secret scan.
-- Final DEV post using official template and required tag.
-- Publish only when every mandatory item is ready.
+## What each stage delivers
 
-## Repeated hardening loop
-For each milestone:
-1. Define scope and acceptance criteria.
-2. Implement the smallest vertical slice.
-3. Build and test.
-4. Test on a physical iPhone when hardware/SDK behaviour matters.
-5. Review UX and sound quality with the user.
-6. Fix defects and edge cases.
-7. Re-run tests and compare against acceptance criteria.
-8. Update this skill and relevant references.
-9. Only then start the next milestone.
+### M00 — Product direction
+Approved decisions: Live Jam, authored musical grammar, Afro Groove, three instrument roles, signal mappings, optional LIFT/SPARK expression commands, touch editing, local-first V1 and no external music-generation API or Loop Lab-owned backend.
 
-Never move forward by assuming an unverified behaviour works.
+### M01 — Core logic
+Platform-independent Swift package for timestamped signal handling, confidence/freshness gates, expression-command gating and deterministic authored composition. The initial code and tests exist. CI must provide the authoritative current test result; do not claim a pass without a successful run.
+
+Detailed plan: [MILESTONE-01.md](MILESTONE-01.md).
+
+### M02 — Native app foundation
+Create the Xcode/SwiftUI app, package integration, service boundaries, navigation shell, session ownership, cancellation/stale-event protection and CircleCI macOS build/test.
+
+Detailed plan: [MILESTONE-02.md](MILESTONE-02.md).
+
+### M03 — Real SmartSpectra proof
+Pin the SDK, implement consent/camera lifecycle and adapter, verify real pulse/breathing/expression data on a physical iPhone, and record honest evidence and privacy/network behaviour.
+
+Detailed plan: [MILESTONE-03.md](MILESTONE-03.md).
+
+### M04 — Local audio and first kit
+Render the authored composition through AVAudioEngine, create original/licensed Afro Groove sounds, establish audio clock/sequencer and pass loop/audio quality checks.
+
+Detailed plan: [MILESTONE-04.md](MILESTONE-04.md).
+
+### M05 — Live Jam integration
+Connect real sensor events to audible changes, gate LIFT/SPARK, compare simultaneous versus phased capture, keep the base groove alive and prove understandable cause/effect.
+
+Detailed plan: [MILESTONE-05.md](MILESTONE-05.md).
+
+### M06 — UI/UX and SwiftUI screens
+Design and implement the complete native experience. Before every screen task, the mandatory TWXstars UI/UX preflight must be completed. The UI must be hand-designed, accessible, state-complete and reviewed on a real iPhone.
+
+Detailed plan: [MILESTONE-06.md](MILESTONE-06.md).
+
+### M07 — Result and ownership
+Deliver the finished loop, original cover card, deterministic local library, replay, small editing/remix tools, audio export and native share. Saved loops work offline without camera access.
+
+Detailed plan: [MILESTONE-07.md](MILESTONE-07.md).
+
+### M08 — Hardening
+Prove camera/audio lifecycle, interruption recovery, stale-event protection, performance, battery/thermal behaviour, privacy, data deletion and accessibility.
+
+Detailed plan: [MILESTONE-08.md](MILESTONE-08.md).
+
+### M09 — Beta and release candidate
+Validate with at least five independent users, review at least ten loops, test the device matrix and produce a reproducible release candidate.
+
+Detailed plan: [MILESTONE-09.md](MILESTONE-09.md).
+
+### M10 — Challenge submission
+Prepare public source/setup, real-signal demo, consent/data disclosure, licences, secret scan and DEV submission. Submission requires user approval and all mandatory gates.
+
+Detailed plan: [MILESTONE-10.md](MILESTONE-10.md).
+
+### M11 — Future backlog
+Additional kits, richer instruments, advanced editing, cloud sync, accounts, social features and optional AI are deferred. They are not V1 commitments.
+
+Detailed plan: [MILESTONE-11-FUTURE.md](MILESTONE-11-FUTURE.md).
+
+## Mandatory UI/UX rule
+
+Before every screen, component, form, sheet, navigation or interaction change, read:
+- AGENTS.md and skills/looplab/SKILL.md;
+- UI-DESIGN-STANDARD.md and SCREEN-ARCHITECTURE.md;
+- TWXSTARS-ENGINEERING-REFERENCE.md;
+- TWXSTARS-UIUX-RULES.md and UI-UX-QUALITY-GATE.md;
+- the relevant TWXstars source, phase documents and tests;
+- relevant Apple Human Interface Guidelines and SwiftUI docs.
+
+This is not optional and applies in every future chat and automated run. See [MILESTONE-06.md](MILESTONE-06.md).
+
+## Continuous hardening rule
+
+Every milestone follows: define → implement the smallest vertical slice → build → test → physical-device verify where relevant → harden → rerun → record evidence → update docs. A milestone does not become complete because code was written or compilation succeeded.
+
+## V1 exclusions
+
+No Loop Lab-owned backend, account system, admin dashboard, cloud sync, public gallery, social network, leaderboard, analytics, ads, external music-generation API or full professional DAW unless the user explicitly approves a later product change.
