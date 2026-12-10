@@ -1,6 +1,6 @@
 # Milestone 01 — Live Jam feasibility and interaction contract
 
-Status: **In progress. Pure Swift core prototype committed and tested; live SDK/audio proof still outstanding.**  
+Status: **In progress. Pure Swift core prototype committed; 14 tests authored; CI execution result pending; live SDK/audio proof still outstanding.**  
 Started: 2026-12-10.  
 Latest update: 2026-12-10.
 
@@ -31,10 +31,11 @@ Implemented:
 
 ### Test result
 - Swift 6.2.1 on Linux.
-- swift test: **14 tests passed, 0 failures**.
-- Tests cover unstable/stale/future/low-confidence samples, expression command gating/re-arming, deterministic composition, authored variation selection and signal-driven groove changes.
+- 14 Swift unit tests are authored, covering unstable/stale/future/low-confidence samples, expression command gating/re-arming, deterministic composition, authored variation selection and signal-driven groove changes.
+- GitHub Actions workflow was added at .github/workflows/looplab-core.yml. Run 48439977737 was queued at the time this status was recorded; its result must be checked before claiming the tests pass.
+- No verified test pass is claimed until the CI result is successful.
 
-This is a core-logic test result only. It does not prove AVAudioEngine playback, iOS compilation, SmartSpectra integration or live Presage signal behaviour.
+Even a passing core test suite does not prove AVAudioEngine playback, iOS compilation, SmartSpectra integration or live Presage signal behaviour.
 
 ## Remaining scope
 
@@ -99,7 +100,7 @@ Select the mode that maintains honest signal quality and the best user experienc
 
 Milestone 01 is complete only when:
 - [x] Pure Swift core package created.
-- [x] 14 core unit tests pass on Swift 6.2.1/Linux.
+- [ ] GitHub Actions reports all 14 core unit tests passing on Swift 6.2.1/Linux.
 - [ ] iOS app target builds.
 - [ ] A physical iPhone starts a real SmartSpectra session.
 - [ ] At least one real live Presage signal is proven.
