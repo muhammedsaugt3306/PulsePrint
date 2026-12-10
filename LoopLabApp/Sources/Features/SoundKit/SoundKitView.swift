@@ -75,42 +75,52 @@ struct SoundKitView: View {
                 .foregroundStyle(SoundKitTextStyle.secondary)
                 .accessibilityAddTraits(.isHeader)
 
-            Button {
-                _ = sessionStore.selectKit(.afroGroove, for: sessionID)
-            } label: {
-                HStack(alignment: .center, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 0) {
+                Button {
+                    _ = sessionStore.selectKit(.afroGroove, for: sessionID)
+                } label: {
+                    HStack(alignment: .center, spacing: 16) {
                         Text(SoundKit.afroGroove.rawValue)
                             .font(.headline.weight(.semibold))
                             .foregroundStyle(.primary)
 
-                        Text("A rhythm-led palette built around percussion, bass and keys.")
-                            .font(.subheadline)
-                            .foregroundStyle(SoundKitTextStyle.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+
+                        Image(
+                            systemName: selectedKit == .afroGroove
+                                ? "checkmark.circle.fill"
+                                : "circle"
+                        )
+                        .font(.system(size: 22, weight: .medium))
+                        .foregroundStyle(.primary)
+                        .accessibilityHidden(true)
                     }
-
-                    Spacer(minLength: 8)
-
-                    Image(
-                        systemName: selectedKit == .afroGroove
-                            ? "checkmark.circle.fill"
-                            : "circle"
-                    )
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(.primary)
-                    .accessibilityHidden(true)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 18)
-                .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-                .contentShape(Rectangle())
+                .buttonStyle(SoundKitOptionButtonStyle(isSelected: selectedKit == .afroGroove))
+                .accessibilityLabel(SoundKit.afroGroove.rawValue)
+                .accessibilityValue(selectedKit == .afroGroove ? "Selected" : "Not selected")
+                .accessibilityHint("Selects Afro Groove for this jam.")
+                .accessibilityIdentifier("soundKit.option.afroGroove")
+
+                Text("A rhythm-led palette built around percussion, bass and keys.")
+                    .font(.subheadline)
+                    .foregroundStyle(SoundKitTextStyle.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 16)
             }
-            .buttonStyle(SoundKitOptionButtonStyle(isSelected: selectedKit == .afroGroove))
-            .accessibilityLabel("Afro Groove. A rhythm-led palette built around percussion, bass and keys.")
-            .accessibilityValue(selectedKit == .afroGroove ? "Selected" : "Not selected")
-            .accessibilityHint("Selects Afro Groove for this jam.")
-            .accessibilityIdentifier("soundKit.option.afroGroove")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay {
+                Rectangle()
+                    .strokeBorder(
+                        Color.primary.opacity(selectedKit == .afroGroove ? 0.68 : 0.24),
+                        lineWidth: selectedKit == .afroGroove ? 1.5 : 1
+                    )
+            }
         }
     }
 
@@ -154,6 +164,7 @@ struct SoundKitView: View {
                 .foregroundStyle(SoundKitTextStyle.secondary)
                 .frame(width: 28, alignment: .leading)
                 .padding(.top, 2)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(title)
@@ -223,13 +234,6 @@ private struct SoundKitOptionButtonStyle: ButtonStyle {
                     configuration.isPressed ? 0.12 : (isSelected ? 0.06 : 0)
                 )
             )
-            .overlay {
-                Rectangle()
-                    .strokeBorder(
-                        Color.primary.opacity(isSelected ? 0.68 : 0.24),
-                        lineWidth: isSelected ? 1.5 : 1
-                    )
-            }
     }
 }
 
