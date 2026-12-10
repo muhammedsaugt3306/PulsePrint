@@ -121,7 +121,7 @@ The UI must look hand-designed and production-ready, not AI-generated.
 - Keep audio scheduling independent from SwiftUI rendering and SDK callbacks.
 - Unit-test mappings and deterministic composition with synthetic fixtures. Synthetic data is test-only and never contest demo evidence.
 - Physical iPhone testing is required for camera and live Presage proof.
-- CI: CircleCI macOS executor; pin dependencies and commit Package.resolved.
+- CI: Bitrise macOS Xcode stack for iOS builds and Simulator tests; keep LoopLabCore tests in the same workflow. Pin external dependencies and commit Package.resolved when external packages are added.
 - No secrets, Presage keys, OAuth plist, signing material or personal data in Git.
 
 ## Backend and privacy boundary
