@@ -63,7 +63,7 @@ See MILESTONE-02.md.
 1. Create the native Xcode project and SwiftUI app target for iOS 17+.
 2. Add LoopLabCore as a local Swift package dependency.
 3. Define app/service boundaries, navigation state, camera/audio ownership and session-generation protection.
-4. Add CircleCI macOS build/test for the iOS app while keeping the GitHub Actions core test workflow green.
+4. Connect CircleCI and verify the `circleci-project-setup` LoopLabCore starter pipeline; add a macOS/Xcode app job once the native iOS target exists.
 5. Build the grayscale app shell and verify navigation in Simulator.
 6. Record the physical-iPhone handoff for the later SmartSpectra milestone.
 
