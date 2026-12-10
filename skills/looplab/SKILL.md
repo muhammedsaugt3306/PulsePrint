@@ -154,8 +154,12 @@ The repository may still be named PulsePrint until the user manually renames it.
 - references/MUSIC-ENGINE.md
 - references/UI-DESIGN-STANDARD.md
 - references/SCREEN-ARCHITECTURE.md
-- references/MILESTONE-01.md
+- references/MILESTONE-00-PRODUCT-DIRECTION.md
+- references/MILESTONE-01.md through references/MILESTONE-10.md
+- references/MILESTONE-11-FUTURE.md
 - references/MILESTONES.md
+- references/TWXSTARS-UIUX-RULES.md
+- references/UI-UX-QUALITY-GATE.md
 - references/SMARTSPECTRA-IOS.md
 - references/CHALLENGE.md
 - references/TWXSTARS-ENGINEERING-REFERENCE.md
