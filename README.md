@@ -81,3 +81,9 @@ No secrets, API keys, OAuth configuration, signing credentials or personal data 
 The current six-screen grayscale shell and page-by-page acceptance gates are documented in [M02-UI-SHELL-PLAN.md](skills/looplab/references/M02-UI-SHELL-PLAN.md). Each page must work and pass focused tests, state/navigation checks and accessibility review before the next page is started. Final styling remains user-led and awaits the admired interface reference.
 
 - [Home / My Loops screen specification](skills/looplab/references/SCREEN-01-HOME.md) — first page to build and verify.
+
+## CircleCI starter pipeline
+
+The `circleci-project-setup` branch contains the first CircleCI pipeline for the existing LoopLabCore Swift package. It uses Swift 6.2.1, CircleCI Smarter Testing, and JUnit test-result uploads. See [the CircleCI pipeline guide](skills/looplab/references/CIRCLECI-PIPELINE.md) for the environment choice, commands, validation evidence and remaining activation steps.
+
+The starter pipeline does not build the native iOS app yet; that will require the SwiftUI app target and a macOS/Xcode executor. The CircleCI project connection and first hosted run remain to be verified.
