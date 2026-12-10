@@ -41,10 +41,12 @@ set +e
 xcodebuild test \
   -project LoopLab.xcodeproj \
   -scheme LoopLab \
-  -destination "platform=iOS Simulator,id=$simulator_id" \
+  -destination "platform=iOS Simulator,id=$simulator_id,arch=arm64" \
   "${test_selection[@]}" \
   -parallel-testing-enabled NO \
   -resultBundlePath "$result_bundle" \
+  ARCHS=arm64 \
+  ONLY_ACTIVE_ARCH=YES \
   CODE_SIGNING_ALLOWED=NO
 test_exit=$?
 set -e
