@@ -148,3 +148,11 @@ The Bitrise workflow runs the same iOS test suite on standard iPhone 13 and comp
 - Screenshot export, test reports and artifact deployment all succeeded; 0 credits.
 - Compact-width automated acceptance is complete. Remaining: user screenshot approval, actual VoiceOver and physical-iPhone review.
 - The Build #35 compact run was stopped before the normal suite duration elapsed; it was not a confirmed product failure.
+
+
+### Apple accessibility-audit hardening — Build #39 pending
+
+- Added two XCUITest cases using Apple's built-in performAccessibilityAudit(): empty Home and populated Home (initial viewport plus scrolled content).
+- The audit runs on both standard iPhone 13 and compact iPhone 13 mini through the existing CI matrix.
+- It checks Apple's automated accessibility heuristics; it does not replace actual VoiceOver spoken-navigation or physical-iPhone review.
+- Build #39 must pass before this audit layer is marked green.

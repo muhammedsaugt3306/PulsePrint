@@ -351,3 +351,8 @@ All links are private and require Bitrise project-team access. The standard iPho
 2. Verify actual VoiceOver focus and spoken order on an iPhone; XCTest label and navigation assertions are not a substitute.
 3. Complete physical-iPhone review and record observations.
 4. Only then close Home and begin Sound Kit. Keep final colours, typefaces, textures and motion deferred until the admired interface reference is supplied and approved.
+
+
+## Apple XCTest accessibility-audit hardening — queued for Build #39
+
+Two additional UI tests now run Apple's built-in XCUIApplication.performAccessibilityAudit() against the empty Home and populated Home states. The populated test audits the initial viewport and the scrolled library/Control Guide area. This adds automated checks for visible-element detection, contrast, hit regions, text clipping and related system accessibility heuristics on both simulator sizes. It does not verify VoiceOver's spoken reading order, so actual VoiceOver and physical-iPhone review remain required. Build #39 must pass before closing the automated accessibility gate.

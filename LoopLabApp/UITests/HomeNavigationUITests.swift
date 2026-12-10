@@ -53,6 +53,24 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testEmptyHomePassesAppleAccessibilityAudit() throws {
+        let app = XCUIApplication()
+        launchFresh(app)
+
+        try app.performAccessibilityAudit()
+    }
+
+    @MainActor
+    func testPopulatedHomePassesAppleAccessibilityAudit() throws {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "populated")
+
+        try app.performAccessibilityAudit()
+        app.scrollViews.firstMatch.swipeUp()
+        try app.performAccessibilityAudit()
+    }
+
+    @MainActor
     func testLibraryFailureShowsRetryAndRecovers() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "retry")

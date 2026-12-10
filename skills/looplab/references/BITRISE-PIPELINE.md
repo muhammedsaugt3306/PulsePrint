@@ -196,3 +196,10 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - [x] Screenshot export, XCUITest report upload and artifact deployment succeeded.
 - [x] Full Bitrise workflow success; 0 credits.
 - [ ] User screenshot approval, actual VoiceOver and physical-iPhone review.
+
+
+### Apple accessibility audit — queued for Build #39
+
+- Added two XCUITest calls to Apple's XCUIApplication.performAccessibilityAudit(): empty Home and populated Home, including a second audit after scrolling.
+- Both tests run on standard iPhone 13 and compact iPhone 13 mini in the same workflow.
+- The audit checks system accessibility heuristics but cannot validate actual VoiceOver reading order; manual device review remains required.

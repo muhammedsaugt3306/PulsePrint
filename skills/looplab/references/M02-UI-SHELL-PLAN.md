@@ -333,3 +333,8 @@ Build #37 passed the full Bitrise workflow on both standard iPhone 13 and compac
 The automated compact-width gate is closed. Home is not yet complete: the user must review the screenshots, and actual VoiceOver spoken-navigation plus physical-iPhone review must be recorded before Sound Kit implementation. Do not invent final colour, typography, texture, icon style or motion before the user approves an admired interface reference.
 
 Build #35 was aborted before the normal compact UI-suite duration elapsed; Build #37 reran the full suite successfully. No product defect was identified.
+
+
+### Automated accessibility-audit layer — Build #39 pending
+
+Home now has two XCTest accessibility-audit cases: empty state, and populated state with both the initial viewport and scrolled content audited. These use Apple's built-in XCUIApplication.performAccessibilityAudit() and will run on both simulator sizes. A pass improves automated confidence but does not close actual VoiceOver spoken-navigation or physical-iPhone review.

@@ -207,3 +207,12 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [x] AX3 Dynamic Type, 44 pt minimum hit targets, exact labels, retry recovery, saved-loop navigation and Settings/Control Guide return navigation pass.
 - [x] Five compact screenshots, XCUITest result bundle, test log and manifest published; full workflow success; 0 credits.
 - [ ] User screenshot review, actual VoiceOver and physical-iPhone review before Screen 01 closure.
+
+
+### Apple accessibility audit — pending Build #39
+
+- [x] Added empty-Home accessibility audit UI test using XCUIApplication.performAccessibilityAudit().
+- [x] Added populated-Home audit for the initial viewport and scrolled library/Control Guide content.
+- [ ] Build #39: pass both audits on standard iPhone 13 and compact iPhone 13 mini.
+- [ ] Fix any real contrast, clipping, hit-region or element-detection issues surfaced by Apple's audit; do not suppress issues without a documented reason.
+- [ ] Actual VoiceOver spoken order and physical-iPhone review remain manual gates.
