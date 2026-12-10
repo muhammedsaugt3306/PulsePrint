@@ -13,18 +13,26 @@ app:
 
 workflows:
   m02_ios_test:
-    description: Generate the native SwiftUI project, run all iOS unit and UI tests, and publish test results.
+    description: Run LoopLabCore tests, generate the native SwiftUI project, run all iOS unit and UI tests, and publish results.
     steps:
       - git-clone@8.5.4: {}
       - script@1.2.1:
-          title: Install XcodeGen and generate the Xcode project
+          title: Run LoopLabCore tests and install XcodeGen
           inputs:
             - runner_bin: /bin/bash
             - content: |-
                 set -euo pipefail
+                cd "$BITRISE_SOURCE_DIR/LoopLabCore"
+                swift test
                 if ! command -v xcodegen >/dev/null 2>&1; then
                   brew install xcodegen
                 fi
+      - script@1.2.1:
+          title: Generate the native Xcode project
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
                 cd "$BITRISE_SOURCE_DIR/LoopLabApp"
                 xcodegen generate --spec project.yml
                 test -d LoopLab.xcodeproj
