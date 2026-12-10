@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — next milestone after M01 passed CI; implementation not yet started.**
+Status: **Active — initial native app-shell implementation started on branch codex/m02-native-ios-foundation-20261210; Xcode build and Simulator verification pending.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -48,3 +48,32 @@ Use [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md) as the detailed grayscale scree
 Build and verify one page at a time. Do not begin the next page until the current page's actual actions, navigation, state preservation, error/empty paths and focused tests pass; accessibility/layout checks and evidence are recorded. Keep the visual language grayscale until the user's admired interface reference has been inspected and the user approves the interpretation.
 
 M02 screens must not pretend later features already work: no fake camera preview/readiness, live signal values, audio playback, playhead, saved loops or share/export success. Test-only fixtures must remain isolated from production builds.
+
+
+## Implementation log — 2026-12-10
+
+### Scaffolded
+
+- XcodeGen project manifest at LoopLabApp/project.yml, targeting iOS 17+.
+- SwiftUI app entry point and root NavigationStack.
+- AppCoordinator with lightweight route values and duplicate New Jam activation protection.
+- JamSessionStore with one current session.
+- LoopLibraryRepository protocol and an honest empty production implementation.
+- HomeViewModel and HomeView with loading, empty, populated, error and retry states.
+- Unit tests for session creation, route identity, Home state continuity, library sorting and failed-refresh preservation.
+- UI tests for the Home empty state and New Jam, Settings and Control Guide navigation.
+- CircleCI macOS Xcode workflow in .circleci/config.yml.
+
+### Verification status
+
+- [x] Source scaffold and project manifest committed to the M02 working branch.
+- [x] Focused unit and UI tests authored.
+- [x] CircleCI macOS configuration authored.
+- [ ] XcodeGen project generation verified.
+- [ ] Xcode build for iOS Simulator verified.
+- [ ] Unit and UI tests executed on macOS.
+- [ ] CircleCI project connected and first run inspected.
+- [ ] Home screenshot reviewed at narrow and standard iPhone sizes.
+- [ ] Physical iPhone launch recorded.
+
+This is an implementation start, not a completed M02 gate. The current Linux environment can run the platform-independent LoopLabCore tests but cannot compile SwiftUI or run an iOS Simulator. Do not claim those checks passed until the macOS job provides evidence.
