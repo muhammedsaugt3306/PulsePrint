@@ -120,6 +120,32 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testYourLoopPassesAccessibilityAuditAtAX3InDarkAppearance() throws {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            appearance: .dark,
+            fixtureMode: "populated",
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+
+        let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
+        XCTAssertTrue(loopRow.waitForExistence(timeout: 10))
+        loopRow.tap()
+
+        let title = app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.scrollViews["yourLoop.scroll"].exists)
+        captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl-dark")
+        try assertAccessibilityAudit(app)
+        app.scrollViews["yourLoop.scroll"].swipeUp()
+        try assertAccessibilityAudit(app)
+    }
+
+    @MainActor
     func testSoundKitSelectionContinueAndBackPreserveTheSameKit() {
         let app = XCUIApplication()
         launchFresh(app)
@@ -164,6 +190,25 @@ final class HomeNavigationUITests: XCTestCase {
     func testSoundKitPassesAppleAccessibilityAudit() throws {
         let app = XCUIApplication()
         launchFresh(app)
+        app.buttons["home.newJam"].tap()
+
+        XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
+        try assertAccessibilityAudit(app)
+
+        app.buttons["soundKit.option.afroGroove"].tap()
+        try assertAccessibilityAudit(app)
+
+        app.scrollViews.firstMatch.swipeUp()
+        XCTAssertTrue(app.staticTexts["Drums / percussion"].exists)
+        XCTAssertTrue(app.staticTexts["Bass"].exists)
+        XCTAssertTrue(app.staticTexts["Keys / melody"].exists)
+        try assertAccessibilityAudit(app)
+    }
+
+    @MainActor
+    func testSoundKitPassesAppleAccessibilityAuditInDarkAppearance() throws {
+        let app = XCUIApplication()
+        launchFresh(app, appearance: .dark)
         app.buttons["home.newJam"].tap()
 
         XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
@@ -327,6 +372,39 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testLiveJamPassesAccessibilityAuditAtAX3InDarkAppearance() throws {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            appearance: .dark,
+            fixtureMode: "readiness-ready",
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+        openReadiness(in: app)
+
+        let continueButton = app.buttons["readiness.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(continueButton.isEnabled)
+        continueButton.tap()
+
+        let scrollView = app.scrollViews["liveJam.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+
+        XCTAssertTrue(app.staticTexts["liveJam.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["liveJam.selectedKit"].exists)
+        XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)
+        XCTAssertTrue(app.staticTexts["liveJam.cameraStatus"].exists)
+        captureScreenshot(of: app, named: "LiveJam-accessibility-xxxl-dark")
+
+        try assertAccessibilityAudit(app)
+        scrollView.swipeUp()
+        try assertAccessibilityAudit(app)
+    }
+
+    @MainActor
     func testReadinessPassesAccessibilityAuditAtAX3() throws {
         let app = XCUIApplication()
         launchFresh(
@@ -358,6 +436,38 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testReadinessPassesAccessibilityAuditAtAX3InDarkAppearance() throws {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            appearance: .dark,
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+        openReadiness(in: app)
+
+        let scrollView = app.scrollViews["readiness.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+
+        let continueButton = app.buttons["readiness.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(continueButton)
+        XCTAssertLessThanOrEqual(
+            scrollView.frame.maxY,
+            continueButton.frame.minY + 1,
+            "The Readiness scroll viewport must end above the fixed Continue footer at AX3."
+        )
+        captureScreenshot(of: app, named: "Readiness-accessibility-xxxl-dark")
+
+        try assertAccessibilityAudit(app)
+        scrollView.swipeUp()
+        XCTAssertTrue(app.staticTexts["CURRENT STATUS"].waitForExistence(timeout: 5))
+        try assertAccessibilityAudit(app)
+    }
+
+    @MainActor
     func testEmptyHomePassesAppleAccessibilityAudit() throws {
         let app = XCUIApplication()
         launchFresh(app)
@@ -366,9 +476,26 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testEmptyHomePassesAppleAccessibilityAuditInDarkAppearance() throws {
+        let app = XCUIApplication()
+        launchFresh(app, appearance: .dark)
+        try assertAccessibilityAudit(app)
+    }
+
+    @MainActor
     func testPopulatedHomePassesAppleAccessibilityAudit() throws {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "populated")
+
+        try assertAccessibilityAudit(app)
+        app.scrollViews.firstMatch.swipeUp()
+        try assertAccessibilityAudit(app)
+    }
+
+    @MainActor
+    func testPopulatedHomePassesAppleAccessibilityAuditInDarkAppearance() throws {
+        let app = XCUIApplication()
+        launchFresh(app, appearance: .dark, fixtureMode: "populated")
 
         try assertAccessibilityAudit(app)
         app.scrollViews.firstMatch.swipeUp()
@@ -629,6 +756,7 @@ final class HomeNavigationUITests: XCTestCase {
     @MainActor
     private func launchFresh(
         _ app: XCUIApplication,
+        appearance: XCUIDevice.Appearance = .light,
         fixtureMode: String? = nil,
         additionalArguments: [String] = []
     ) {
@@ -638,6 +766,7 @@ final class HomeNavigationUITests: XCTestCase {
             app.terminate()
         }
 
+        XCUIDevice.shared.appearance = appearance
         app.launchArguments = additionalArguments
         if let fixtureMode {
             app.launchArguments += [
