@@ -37,10 +37,10 @@ jobs:
           name: Run Home XCUITests with Smarter Testing
           command: circleci testsuite run "LoopLab Home UI tests"
       - store_test_results:
-          path: test-results/looplab-ui
+          path: test-results/looplab-ui.xml
       - store_artifacts:
-          path: /tmp/LoopLab-HomeScreenUITests.xcresult
-          destination: LoopLab-HomeScreenUITests.xcresult
+          path: /tmp/LoopLab-HomeUITests.xcresult
+          destination: LoopLab-HomeUITests.xcresult
 
 workflows:
   looplab:
