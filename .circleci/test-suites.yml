@@ -1,0 +1,6 @@
+---
+name: LoopLabCore tests
+discover: find Tests -type f -name '*Tests.swift' -not -path '*/.build/*' | sort
+run: bash ../.circleci/run-swift-tests.sh "<< test.atoms >>" "<< outputs.junit-directory >>"
+outputs:
+  junit-directory: test-results/looplab-core
