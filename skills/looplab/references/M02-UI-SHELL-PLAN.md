@@ -295,7 +295,7 @@ Repository: rahmon-tech/twxstars, main commit b4e6ba74b953cc1c3c055119319d570af5
 
 ## CI and verification constraint
 
-Bitrise is the configured primary CI for iOS. Build #1 generated the Xcode project, compiled the app and passed 24 core/app/UI tests. The expanded Home hardening build #15 passed 9 app unit tests but exposed two UI-test issues in the populated fixture and retry assertions. Those are being corrected before the next run. The Bitrise workflow now uses a push-only trigger on the dedicated M02 branch to avoid duplicate PR events held for manual approval, and it exports screenshots/diagnostics even when tests fail. A normal Linux VPS runner cannot build an iOS app.
+Bitrise is the configured primary CI for iOS. Build #33 generated the Xcode project, compiled the app and passed 31 automated tests: 14 LoopLabCore, 12 native app unit and 5 Home UI tests. AX3 Dynamic Type, 44 pt hit targets, explicit accessibility labels and return navigation passed. Five simulator screenshots, the .xcresult bundle and test log are exported as private artifacts. Builds #31 and #32 were stopped before their full suites completed; Build #33 reran the complete suite successfully. The Bitrise workflow uses a push-only trigger on the dedicated M02 branch and exports screenshots/diagnostics. A normal Linux VPS runner cannot build an iOS app.
 
 ## First detailed page specification
 
@@ -309,3 +309,8 @@ The user confirmed SwiftUI as the native implementation framework and explicitly
 The user wants a crafted, distinctive music-making product rather than a generic dashboard. Avoid decorative gradients, gratuitous glassmorphism, floating card grids, fake waveforms, meaningless charts and controls that have no real action. This is a design constraint, not a final aesthetic selection.
 
 The user has not yet supplied an admired app reference. That does not block the functional grayscale M02 shell. It does block final decisions about palette, typeface, textures, custom icon style and motion. Continue with one useful screen at a time and request approval of the visual reference before M06 styling.
+
+
+## Latest Home gate status — 2026-12-10
+
+Build #33 is the latest full successful verification. All 31 tests pass and screenshot publishing succeeds. Home is not yet complete: user visual review, compact-width layout, actual VoiceOver spoken-navigation and physical-iPhone review remain mandatory before Sound Kit implementation. The assistant cannot access private Bitrise screenshot bytes under the current workspace plan; links are recorded in SCREEN-01-HOME.md.

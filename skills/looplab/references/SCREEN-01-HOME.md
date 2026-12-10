@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Build #29 passed the full workflow and all 31 automated tests, including AX3 Dynamic Type and minimum 44-point hit-target checks. The Retry control now meets the target. Visual screenshot review, VoiceOver, narrow-layout and physical-device review remain pending. Not final visual design.**
+Status: **Build #33 passed the full workflow and all 31 automated tests, including AX3 Dynamic Type, 44-point hit targets, explicit accessibility labels and return navigation. Visual screenshot review, compact-width, actual VoiceOver and physical-device review remain pending. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -274,3 +274,32 @@ The remaining Home gate is visual review, narrow-device layout, actual VoiceOver
 - Settings, New Jam, Retry and Control Guide now have explicit accessibility labels/hints; decorative arrow/chevron symbols are hidden from the accessibility tree.
 - UI tests assert exact New Jam and Control Guide labels and verify Settings/Control Guide navigation returns to the Home screen.
 - These checks validate accessibility metadata and route behaviour, not a complete VoiceOver spoken-navigation session. Actual VoiceOver focus order still requires review on an iPhone.
+
+
+## Build #33 — Home accessibility semantics verified (2026-12-10)
+
+- Complete Bitrise workflow: success; credit cost: 0.
+- LoopLabCore: 14/14; native app unit tests: 12/12; Home UI tests: 5/5 (31/31 total).
+- All five Home UI tests passed: empty/New Jam, AX3 Dynamic Type, Retry recovery, populated saved-loop opening, and Settings/Control Guide navigation with return to Home.
+- Exact New Jam and Control Guide accessibility labels passed. Explicit hints were added for Settings, New Jam, Retry and Control Guide. Decorative arrow/chevron symbols are hidden from the accessibility tree.
+- Retry button remains at least 44 pt high; the earlier 34.3 pt defect stays fixed.
+- Five private screenshot artifacts were exported and published: empty, error, recovered, populated and AX3 Home.
+- Builds #31 and #32 were aborted before their full suites completed; they are not test failures. Build #33 reran the complete suite successfully.
+
+### Build #33 screenshot artifacts
+
+- [Home — empty library](https://app.bitrise.io/artifact/65d311ce1ada766b/download)
+- [Home — populated library](https://app.bitrise.io/artifact/e8ed380d5ccacdb2/download)
+- [Home — library error](https://app.bitrise.io/artifact/3160ce8e94722ef3/download)
+- [Home — recovered library](https://app.bitrise.io/artifact/463274439442a7bf/download)
+- [Home — AX3 accessibility text size](https://app.bitrise.io/artifact/d76cab68d660e92c/download)
+
+All links require membership in the Bitrise project. The assistant cannot retrieve the private PNG bytes through the current workspace plan, so visual approval remains pending user review. XCTest metadata and route assertions do not replace actual VoiceOver spoken-navigation testing.
+
+### Remaining Screen 01 gate
+
+1. User reviews the five simulator screenshots, especially AX3.
+2. Verify compact-width layout on a small iPhone Simulator.
+3. Verify actual VoiceOver focus and spoken order on iPhone.
+4. Complete physical-iPhone review and record observations.
+5. Only then close Home and begin Sound Kit. Do not add final colours, typefaces or decorative styling before the user's visual reference is approved.

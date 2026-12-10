@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Bitrise build #29 passed all 31 tests, including AX3 Dynamic Type and 44 pt touch targets. Screen 01 remains open for screenshot, narrow-layout, VoiceOver and physical-device review.**
+Status: **Active — Bitrise build #33 passed all 31 tests, including AX3, 44 pt touch targets, explicit accessibility labels and return navigation. Screen 01 remains open for screenshot, compact-width, actual VoiceOver and physical-device review.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -75,7 +75,7 @@ M02 screens must not pretend later features already work: no fake camera preview
 - [x] XcodeGen project generation verified.
 - [x] Xcode build for iOS Simulator verified.
 - [x] Build #26: 14 core + 12 app unit + 4 baseline Home UI tests passed (30/30); all workflow steps and screenshot publishing succeeded.
-- [x] Build #29: AX3 Dynamic Type and minimum 44 pt hit regions passed after fixing Retry.
+- [x] Build #33: AX3 Dynamic Type, minimum 44 pt hit regions, explicit labels/hints and return navigation passed.
 - [x] Xcode log and .xcresult uploaded; Test Reports API is not included in the workspace plan.
 - [ ] Expanded Home UI suite passes with all new fixture paths.
 - [ ] Home screenshot reviewed at narrow and standard iPhone sizes.
@@ -164,3 +164,16 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - Added explicit labels/hints for Home actions and hid decorative arrow/chevron artwork from VoiceOver.
 - UI tests assert exact primary-action labels and verify Home remains reachable after Settings and Control Guide navigation.
 - The next Bitrise run validates these changes; actual VoiceOver spoken-navigation and focus order still require a physical-iPhone review.
+
+
+### Build #33 — latest Home verification
+
+- [x] LoopLabCore: 14/14.
+- [x] Native app unit tests: 12/12.
+- [x] Home UI tests: 5/5, including AX3 Dynamic Type.
+- [x] Exact New Jam and Control Guide labels passed; Settings and Control Guide both return to Home.
+- [x] Retry recovery and populated saved-loop opening passed.
+- [x] All tested Home actions meet 44 pt minimum hit-target checks.
+- [x] Five standalone private screenshot artifacts published.
+- [x] Complete Bitrise workflow green; 0 credits.
+- [ ] User visual review, compact-width simulator, actual VoiceOver and physical-iPhone review before Screen 01 closure.

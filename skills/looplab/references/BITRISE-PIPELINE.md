@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active; Build #29 passed all 31 tests, including AX3 Dynamic Type and 44 pt hit-target assertions. Five standalone private screenshot artifacts published.**
+Status: **Active; Build #33 passed all 31 tests, including AX3, 44 pt hit-target assertions, exact accessibility labels and return navigation. Five standalone private screenshot artifacts published.**
 
 ## Provider and app
 
@@ -154,3 +154,17 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - Added explicit labels/hints for Settings, New Jam, Retry and Control Guide; decorative symbols hidden.
 - UI tests assert exact New Jam/Control Guide labels and return-to-Home navigation.
 - Next push-triggered build verifies the additional assertions. Actual VoiceOver review remains manual.
+
+
+### Build #33 — accessibility semantics and full workflow success
+
+- [x] LoopLabCore: 14/14.
+- [x] Native app unit tests: 12/12.
+- [x] Home UI tests: 5/5.
+- [x] AX3 Dynamic Type test.
+- [x] Retry 44 pt hit target and recovery.
+- [x] Exact New Jam and Control Guide labels; Settings/Control Guide return-to-Home routes.
+- [x] Five private PNG screenshot artifacts, .xcresult and test log deployed.
+- [x] Complete workflow success; 0 credits.
+- [ ] Compact-width Simulator, user screenshot review, actual VoiceOver and physical-iPhone review.
+- Builds #31 and #32 were aborted before the full suite completed; Build #33 reran and passed the complete suite.

@@ -64,14 +64,14 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. Build #29 passed all 31 tests, including AX3 and 44-point hit-target checks. Screen 01 still needs visual, VoiceOver, narrow-layout and physical-device review before Sound Kit begins.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. Build #33 passed all 31 tests, including AX3, 44-point hit targets, explicit accessibility labels and return navigation. Screen 01 still needs visual, compact-width, actual VoiceOver and physical-device review before Sound Kit begins.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
 
-1. Review the five Build #29 Home screenshots (empty, error, recovered, populated and AX3).
-2. Run explicit accessibility-label/navigation tests and add a compact-iPhone Simulator test for narrow-width layout.
+1. User reviews the five Build #33 Home screenshots (empty, error, recovered, populated and AX3).
+2. Add and run a compact-iPhone Simulator test for narrow-width layout.
 3. Check VoiceOver navigation and focus order on an actual iPhone.
 4. Record remaining defects and close the Home visual/accessibility gate with the user's approval.
 5. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
@@ -112,3 +112,13 @@ The current page must build, work, pass focused tests and accessibility/layout r
 - Decorative arrow/chevron symbols are hidden from VoiceOver.
 - UI tests now assert exact New Jam and Control Guide labels and verify returning Home from Settings and Control Guide.
 - Actual VoiceOver focus order remains a device-review item; labels/hints passing in XCTest do not substitute for spoken-navigation review.
+
+
+### Build #33 — latest verification
+
+- 14 core + 12 native app unit + 5 Home UI tests passed (31/31).
+- Explicit accessibility labels/hints and return navigation from Settings/Control Guide passed.
+- AX3 layout, Retry recovery, saved-loop opening and all tested 44 pt hit targets passed.
+- Full Bitrise workflow and screenshot artifact publishing succeeded; 0 credits.
+- Builds #31/#32 were aborted before completion while tests were still progressing; Build #33 reran the full suite successfully.
+- Private screenshot links are in SCREEN-01-HOME.md. Visual review, compact-width, actual VoiceOver and physical-iPhone checks remain open.
