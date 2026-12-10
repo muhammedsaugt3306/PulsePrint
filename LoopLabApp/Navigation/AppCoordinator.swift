@@ -24,7 +24,9 @@ final class AppCoordinator {
             guard let self else { return }
             let session = await sessionStore.startNewSession()
             guard !Task.isCancelled else {
+                await sessionStore.clearCurrentSession(matching: session.id)
                 isStartingJam = false
+                startTask = nil
                 return
             }
             path.append(.soundKit(sessionID: session.id))
