@@ -35,6 +35,27 @@ final class HomeViewModelTests: XCTestCase {
         XCTAssertEqual(repository.loadCount, 1)
     }
 
+    func testInitialLoadFailureCanBeRetriedSuccessfully() async {
+        let savedLoop = makeLoop(title: "Recovered Loop", createdAt: Date(timeIntervalSince1970: 150))
+        let repository = StubLoopLibraryRepository(results: [
+            .failure(.unavailable),
+            .success([savedLoop])
+        ])
+        let model = HomeViewModel(repository: repository)
+
+        await model.loadIfNeeded()
+
+        XCTAssertTrue(model.loops.isEmpty)
+        XCTAssertNotNil(model.errorMessage)
+        XCTAssertFalse(model.isLoading)
+
+        await model.retry()
+
+        XCTAssertEqual(model.loops, [savedLoop])
+        XCTAssertNil(model.errorMessage)
+        XCTAssertFalse(model.isLoading)
+    }
+
     func testFailedRefreshPreservesLastSuccessfulLibrarySnapshot() async {
         let savedLoop = makeLoop(title: "First Loop", createdAt: Date(timeIntervalSince1970: 100))
         let repository = StubLoopLibraryRepository(results: [
