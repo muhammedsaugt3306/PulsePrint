@@ -32,7 +32,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 ## What each stage delivers
 
 ### M00 — Product direction
-Approved decisions: Live Jam, authored musical grammar, Afro Groove, three instrument roles, signal mappings, optional LIFT/SPARK expression commands, touch editing, local-first V1 and no external music-generation API or Loop Lab-owned backend.
+**Complete.** See [MILESTONE-00-PRODUCT-DIRECTION.md](MILESTONE-00-PRODUCT-DIRECTION.md) for the signed-off product and V1 scope record. Approved decisions: Live Jam, authored musical grammar, Afro Groove, three instrument roles, signal mappings, optional LIFT/SPARK expression commands, touch editing, local-first V1 and no external music-generation API or Loop Lab-owned backend.
 
 ### M01 — Core logic
 **Complete.** Platform-independent Swift package for timestamped signal handling, confidence/freshness gates, expression-command gating and deterministic authored composition. GitHub Actions run 48440278253 passed: 14 tests executed, 0 failures. This verifies the pure Swift core package on Linux only; it does not prove iOS, AVAudioEngine, SmartSpectra or physical-device behaviour.
