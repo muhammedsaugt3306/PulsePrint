@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Native SwiftUI Home shell and all four focused Home UI tests pass on Bitrise. Screenshot, Dynamic Type, VoiceOver and physical-device review remain pending. Not final visual design.**
+Status: **Native SwiftUI Home shell and all four focused Home UI tests pass on Bitrise. Four named simulator screenshots are exported as standalone artifacts; visual, Dynamic Type, VoiceOver and physical-device review remain pending. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -204,3 +204,14 @@ The Home gate remains open until the next run passes all focused UI tests and sc
 - Build cost: 0 Bitrise credits.
 
 Screen 01 automated tests are green. Keep the screen gate open for visual screenshot inspection, Dynamic Type, VoiceOver, narrow-device layout and physical-iPhone review.
+
+
+## Latest verification — Bitrise build #25 (2026-12-10)
+
+- Complete workflow status: success.
+- LoopLabCore: 14/14 passed; native app unit tests: 12/12 passed; Home UI tests: 4/4 passed (30/30 total).
+- The populated fixture row was discovered as a native button, was hittable, and opened the exact selected LoopID. Retry recovery rendered the recovered saved-loop row. Settings and Control Guide navigation also passed.
+- The diagnostics step exported four simulator screenshots: Home empty, library error, library recovered and populated library. The .xcresult and test log were uploaded to Bitrise. The next small CI change copies the named PNGs to the artifact root so each can be opened individually for visual review.
+- Every Bitrise step succeeded; build cost: 0 credits.
+
+Automated acceptance is green. Screen 01 remains open for visual screenshot inspection, narrow-layout, Dynamic Type, VoiceOver and physical-iPhone review before Sound Kit work starts.

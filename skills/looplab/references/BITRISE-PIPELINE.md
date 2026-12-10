@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active; Build #24 passed all 30 core/app-unit/Home UI tests. The only workflow error was the post-test diagnostics exporter shell quoting, now being repaired.**
+Status: **Active; Build #25 passed all 30 core/app-unit/Home UI tests and the complete Bitrise workflow, including screenshot export and artifact deployment.**
 
 ## Provider and app
 
@@ -68,7 +68,7 @@ The workspace plan does not expose Bitrise's separate Test Reports API (403). Th
 ## Remaining verification
 
 - [x] Build #24 passes the complete expanded test suite (30/30).
-- [ ] Overall workflow status green after diagnostics-export script repair.
+- [x] Overall workflow status green after diagnostics-export script repair.
 - [ ] Home empty, populated and error/retry screenshots inspected.
 - [ ] Narrow iPhone and Dynamic Type review.
 - [ ] VoiceOver and touch-target review.
@@ -101,3 +101,15 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - [x] Xcode Test step succeeded and exported the .xcresult/test log.
 - [x] Build cost: 0 Bitrise credits.
 - [ ] Overall build status: currently error only because the diagnostics script's `find -exec` command was malformed. The next commit replaces `-exec` with NUL-safe Bash read loops and makes attachment export best-effort so diagnostics cannot turn a successful test run into a failed build.
+
+
+### Build #25 — complete CI success
+
+- [x] LoopLabCore: 14/14.
+- [x] Native app unit tests: 12/12.
+- [x] Home UI tests: 4/4.
+- [x] Saved-loop open, retry recovery, Settings and Control Guide routes passed.
+- [x] Diagnostics exporter succeeded and produced four named screenshot files in the deploy workspace.
+- [x] Bitrise artifact/test-report deployment succeeded; complete workflow status success.
+- [x] Credit cost: 0.
+- [ ] Copy the four named PNGs into the deploy root so they appear as individual downloadable artifacts, then complete visual review.

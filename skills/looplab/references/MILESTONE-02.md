@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Bitrise build #24 passed all 30 core, app unit and Home UI tests. Screen 01 remains open only for visual, accessibility and physical-device review; the post-test artifact exporter needs a CI-only repair.**
+Status: **Active — Bitrise build #25 passed the complete workflow and all 30 core, app unit and Home UI tests. Screen 01 remains open for visual, accessibility and physical-device review; standalone screenshot artifact publishing is being polished.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -80,7 +80,7 @@ M02 screens must not pretend later features already work: no fake camera preview
 - [ ] Home screenshot reviewed at narrow and standard iPhone sizes.
 - [ ] Physical iPhone launch recorded.
 
-M02 remains active. Bitrise build #24 passed 14 core, 12 app unit and all four Home UI tests (30/30). The saved-loop row is now discovered as a native button, opens the selected LoopID, and retry recovery passes. The only CI failure was the diagnostics export shell script after Xcode Test had already succeeded. Screen 01 still needs screenshot, Dynamic Type, VoiceOver, narrow-layout and physical-device review.
+M02 remains active. Bitrise build #25 passed the full workflow: 14 core, 12 app unit and four Home UI tests (30/30), followed by successful screenshot export and artifact deployment. The saved-loop row opens the selected LoopID, retry recovery passes, and Settings/Control Guide routes pass. Screen 01 still needs screenshot, Dynamic Type, VoiceOver, narrow-layout and physical-device review.
 
 
 ## CI handoff — 2026-12-10
@@ -110,3 +110,16 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [x] Xcode Test step succeeded; result bundle and screenshots uploaded.
 - [ ] Fix diagnostics export shell quoting so the complete Bitrise workflow is green.
 - [ ] Review screenshots, Dynamic Type, VoiceOver, narrow layout and physical-device behaviour before starting Sound Kit.
+
+
+### Build #25 — complete workflow green
+
+- [x] 14/14 LoopLabCore tests.
+- [x] 12/12 native app unit tests.
+- [x] 4/4 Home UI tests.
+- [x] Saved-loop open and retry recovery pass with native button semantics.
+- [x] Settings and Control Guide navigation pass.
+- [x] XCUITest screenshot export step succeeded and produced four named attachments in its deploy workspace.
+- [x] Bitrise artifact deployment and test-report attachment upload succeeded.
+- [x] Complete Bitrise workflow status: success; credit cost: 0.
+- [ ] Visual screenshot, Dynamic Type, VoiceOver, narrow-layout and physical-device review before Screen 01 closure.

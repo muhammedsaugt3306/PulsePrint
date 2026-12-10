@@ -70,11 +70,33 @@ workflows:
                 else
                   echo "No XCUITest result bundle found; skipping extra attachment export."
                 fi
-                while IFS= read -r -d '' file; do
-                  cp "$file" "$BITRISE_DEPLOY_DIR/ui-screenshots/$(basename "$file")"
-                done < <(find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -name '*.png' -print0 2>/dev/null || true)
-                echo "Exported screenshots:"
-                find "$BITRISE_DEPLOY_DIR/ui-screenshots" -maxdepth 1 -type f -print
+                python3 - "$BITRISE_DEPLOY_DIR" <<'PY'
+                import json
+                import shutil
+                import sys
+                from pathlib import Path
+
+                deploy = Path(sys.argv[1])
+                attachment_dir = deploy / "test-diagnostics" / "attachments"
+                manifest = attachment_dir / "manifest.json"
+                copied = 0
+
+                if manifest.is_file():
+                    records = json.loads(manifest.read_text())
+                    for test in records:
+                        for attachment in test.get("attachments", []):
+                            source = attachment_dir / attachment.get("exportedFileName", "")
+                            if not source.is_file():
+                                continue
+                            filename = attachment.get("suggestedHumanReadableName") or source.name
+                            shutil.copy2(source, deploy / filename)
+                            copied += 1
+                    shutil.copy2(manifest, deploy / "XCUITest-screenshot-manifest.json")
+
+                print(f"Copied {copied} named XCUITest screenshot(s) to the deploy root.")
+                PY
+                echo "Standalone screenshot artifacts:"
+                find "$BITRISE_DEPLOY_DIR" -maxdepth 1 -type f -name 'Home-*.png' -print
                 echo "Exported diagnostic files:"
                 find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -print
                 while IFS= read -r -d '' file; do
