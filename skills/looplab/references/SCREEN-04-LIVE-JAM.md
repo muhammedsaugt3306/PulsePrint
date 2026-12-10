@@ -1,6 +1,6 @@
 # Screen 04 — Live Jam
 
-Status: **M02 Live Jam gate is open for targeted re-verification. Build #61 is the last complete standard/compact pass. Build #80 reported a new AX3 contrast finding on the Live Jam title; Build #81's explicit semantic-background candidate was aborted after a stale UI-test assertion was found for the removed `liveJam.kitSelected` element. The test/spec correction is being prepared; no post-#61 full pass is claimed. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **M02 Live Jam gate remains open. Build #61 is the last complete standard/compact pass. Build #82 confirms the stale test contract is corrected, but the standard AX3 audit still fails on `liveJam.title` despite the explicit semantic background: LoopLabCore 14/14, native app unit tests 27/27 and standard UI tests 13/14. Compact verification was skipped after the standard failure. The next targeted fix gives the title an explicit semantic `UIColor.label` foreground. No post-#61 full pass is claimed. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -45,7 +45,7 @@ This screen is a truthful shell only.
 ## Accessibility
 
 - System typography and Dynamic Type.
-- Semantic system foreground/background colours; the Live Jam scroll content has an explicit system-background surface as well as the ScrollView background.
+- Semantic system foreground/background colours on every text node, including an explicit `AccessibleSemanticColors.label(for:)` foreground on the Live Jam title; the scroll content and ScrollView retain their explicit system-background surfaces.
 - Headings expose header traits.
 - Status labels and values remain readable in VoiceOver and are not communicated by colour alone.
 - ScrollView keeps all content available at AX3.
@@ -85,6 +85,7 @@ This screen is a truthful shell only.
 - Direct source review in `rahmon-tech/twxstars`: `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `video_controller_cache.dart`, `custom_bottom_nav_bar.dart`, `for_you_navigation_test.dart` and `ui_fixture.dart`.
 - Phase documents reviewed: `flutter-ui-phase1.md`, `flutter-ui-phase2.md`, `flutter-ui-phase3.md`, `flutter-functional-ux-phase4.md`, `flutter-feed-auth-phase6.md` and `flutter-explore-filter-recovery-phase8.md`.
 - Transferable lessons applied: preserve state/scroll position when returning through navigation; invalidate stale asynchronous results with generation ownership; give native resources one explicit owner and deterministic disposal; inject controlled fixtures and block network access in UI tests; preserve accessible hit areas and semantic labels. JamSessionStore remains the source of truth for the selected kit, and this M02 view creates no camera/audio resources.
+- Compared `LiveJamView.swift` with the passing `ReadinessPlaceholderView.swift` and `SoundKitView.swift`. Within Live Jam, the title was the only text node without an explicit semantic label foreground; Build #82 showed the parent background surface alone was insufficient.
 
 These are engineering lessons only; no Flutter implementation or TWXstars visual styling is copied.
 
@@ -183,5 +184,17 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 
 - Commit `1fa4285` added `AccessibleSemanticColors.background(for:)` behind the Live Jam scroll-content container, in addition to the ScrollView background.
 - Build #81 was aborted before a complete test result after review found that `testReadinessReadyFixtureCanContinueThroughTestOnlyNavigation` still asserted the removed `liveJam.kitSelected` element.
-- The stale assertion is being changed to assert the selected kit appears once in its dedicated section and the redundant text node stays absent.
+- Commit `614ea3e` corrected the stale assertion to verify the selected kit appears once in its dedicated section and the redundant text node stays absent; Build #82 confirmed the navigation test passes.
 - The AX3 audit remains enabled and unmodified. A complete standard iPhone 13 and compact iPhone 13 mini run is still required before accepting this correction.
+
+
+## Build #82 — explicit background alone did not clear title contrast
+
+- [x] LoopLabCore: 14/14 passed.
+- [x] Native app unit tests: 27/27 passed.
+- [x] Standard iPhone 13 UI tests: 13/14 passed. The corrected same-session navigation test passed.
+- [ ] `testLiveJamPassesAccessibilityAuditAtAX3` still reports a contrast failure for `liveJam.title` (“Live Jam is not active yet”).
+- [ ] Compact iPhone 13 mini suite was skipped after the standard-device failure.
+- [x] XCUITest screenshot export, failure diagnostics and result-bundle artifact deployment succeeded; Bitrise credit cost was 0.
+- [x] The explicit system-background surface from Build #81 was retained; Build #82 shows that the title also needs an explicit semantic label foreground.
+- [ ] Next: apply `AccessibleSemanticColors.label(for: colorScheme)` to the title and rerun the strict standard + compact suites. Do not relax or remove Apple's audit.

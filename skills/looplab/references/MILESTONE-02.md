@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Build #61 remains the last complete automated cross-screen pass: 84 successful test executions across standard iPhone 13 and compact iPhone 13 mini. The Live Jam follow-up gate is open: Build #80 found a title contrast issue, and Build #81's semantic-background candidate was aborted after a stale test assertion for the intentionally removed `liveJam.kitSelected` text was identified. Correct the test/spec and rerun both simulators; do not claim a new pass yet. User screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
+Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Build #61 remains the last complete automated cross-screen pass: 84 successful test executions across standard iPhone 13 and compact iPhone 13 mini. Build #82 confirmed the stale Live Jam test assertion is fixed (LoopLabCore 14/14, app unit 27/27, standard UI 13/14), but the AX3 audit still fails on `liveJam.title`; compact verification was skipped. The next targeted change applies the explicit semantic label foreground to the title. Do not close M02 or claim a full pass yet. User screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -397,4 +397,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 
 - Build #80's standard UI run identified an AX3 contrast issue on the Live Jam title after the duplicate selected-kit sentence was removed. The run was stopped for a targeted semantic-background correction.
 - Commit `1fa4285` adds a system-background surface behind the Live Jam scroll content. Build #81 was aborted before a complete result because the functional UI test still asserted the removed `liveJam.kitSelected` element.
-- The next commit reconciles that stale assertion and Screen 04's written contract, then reruns the strict standard and compact suites. No audit finding is waived.
+- Commit `614ea3e` reconciled the stale assertion and Screen 04's written contract. Build #82 confirmed the functional navigation test now passes, but the title contrast audit remains the only standard UI failure; the next commit applies an explicit semantic label foreground to the title. No audit finding is waived.
+
+
+### Build #82 — Live Jam title contrast remains open
+
+- LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14 passed. The corrected Live Jam navigation/state assertion passed; the AX3 audit still failed on `liveJam.title`.
+- Compact iPhone 13 mini was skipped after the standard failure. Screenshot, diagnostics and XCUITest result bundle were published; Bitrise charged 0 credits.
+- The explicit semantic background alone did not resolve the title. The next targeted change applies the same `AccessibleSemanticColors.label(for:)` foreground already used by the other Live Jam text nodes.

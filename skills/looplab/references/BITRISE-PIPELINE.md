@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Builds #80–#81 are incomplete follow-ups: #80 surfaced an AX3 contrast issue on the Live Jam title; #81's explicit semantic-background candidate was aborted after a stale functional assertion for the removed `liveJam.kitSelected` node was identified. Corrected test/spec and full standard + compact rerun are pending. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Build #82 completed with 0 credits: LoopLabCore 14/14, app unit 27/27, standard UI 13/14; the Live Jam title AX3 contrast audit still fails, so the compact run was skipped. The stale navigation assertion is fixed and passes. The next targeted change applies explicit semantic label foreground to the title. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -285,3 +285,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Build #81 was aborted before a complete result after code review found a stale functional UI assertion for `liveJam.kitSelected`, which commit `2dc752f` had intentionally removed.
 - Credit cost reported by Bitrise: 0.
 - Next: correct the test and Screen 04 contract, then run the full strict standard + compact workflow. Do not weaken or skip Apple's accessibility audit.
+
+
+### Build #82 — Live Jam title contrast still failing
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14 passed. The corrected selected-kit/navigation test passed; `testLiveJamPassesAccessibilityAuditAtAX3` still failed on `liveJam.title`.
+- Compact iPhone 13 mini suite was skipped after the standard failure.
+- Screenshot export, diagnostics and XCUITest result-bundle artifact deployment succeeded; Bitrise credit cost: 0.
+- The parent system-background surface did not resolve the title. Commit the explicit semantic label foreground and rerun both device sizes without weakening the audit.

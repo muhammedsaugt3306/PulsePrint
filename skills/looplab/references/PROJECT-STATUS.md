@@ -311,3 +311,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Inspected the private `rahmon-tech/twxstars` sources: `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `video_controller_cache.dart`, `custom_bottom_nav_bar.dart`, `for_you_navigation_test.dart` and `ui_fixture.dart`.
 - Reviewed the TWXstars phase 1–4, phase 6 and phase 8 UX/continuity documents. Applied the engineering lessons only: preserve navigation state, invalidate stale async work, keep resource ownership explicit, dispose resources deterministically and test real UI behavior with controlled fixtures and blocked network calls.
 - Apple HIG Accessibility and SwiftUI background/ScrollView documentation were reviewed. The audit, semantic colours and Dynamic Type checks remain enabled; manual VoiceOver and physical-iPhone validation are separate gates.
+
+
+### Build #82 — Live Jam title contrast remains open (2026-12-10)
+
+- LoopLabCore tests: 14/14 passed.
+- Native app unit tests: 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14 passed. The corrected `testReadinessReadyFixtureCanContinueThroughTestOnlyNavigation` passed; the remaining failure is `testLiveJamPassesAccessibilityAuditAtAX3`, reporting contrast failure for `liveJam.title` (“Live Jam is not active yet”).
+- Compact iPhone 13 mini suite was skipped after the standard-device failure.
+- Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded. Bitrise credit cost: 0.
+- The explicit system-background surface added in commit `1fa4285` did not clear the title contrast finding. The other Live Jam text nodes already use `AccessibleSemanticColors.label(for:)`; the next targeted change applies that explicit semantic foreground to the title itself.
+- Keep the audit strict. Do not close Screen 04 until both simulator suites pass. PR #1 remains open and draft.
