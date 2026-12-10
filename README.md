@@ -10,7 +10,7 @@ The music is composed locally from authored musical patterns and original/licens
 
 Product direction is approved. Milestone 01 — Live Jam feasibility and interaction contract — is in progress.
 
-The platform-independent Swift package at LoopLabCore/ is committed and has 11 passing unit tests on Swift 6.2.1/Linux. This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
+The platform-independent Swift package at LoopLabCore/ is committed and has 14 passing unit tests on Swift 6.2.1/Linux. This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
 
 The GitHub repository may still be named PulsePrint until the owner manually renames it. The product name is Loop Lab.
 
