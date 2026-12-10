@@ -34,9 +34,8 @@ A platform-independent Swift package exists at LoopLabCore/:
 - breathing modulation abstraction;
 - stable facial-expression command gate for LIFT/SPARK;
 - deterministic, authored Afro Groove composition model;
-- 14 unit tests.
-
-Verified locally with Swift 6.2.1 on Linux: 14 tests passed, 0 failures.
+- 14 unit tests authored.
+- GitHub Actions workflow added; run 48439977737 was queued at last check. Test pass/fail remains unverified until the run completes.
 
 This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectra integration or physical-device proof.
 
