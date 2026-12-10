@@ -166,7 +166,7 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 - New Jam creates one JamSession and routes to Sound Kit. Repeated activation while that route is already active is ignored.
 - Saved-loop navigation carries only a LoopID and does not create a jam session or start camera capture.
 - Settings and Control Guide have temporary route shells so their Home actions can be exercised; they are not complete pages.
-- Unit and UI tests have been authored. They have not yet run on macOS.
+- Unit and UI tests have been authored, including a controlled out-of-order response test. They have not yet run on macOS.
 
 ### Design constraints applied
 
