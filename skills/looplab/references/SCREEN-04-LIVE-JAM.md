@@ -1,6 +1,6 @@
 # Screen 04 — Live Jam
 
-Status: **Live Jam's standard iPhone 13 AX3 audit passed in Build #83 after the explicit semantic label foreground was added. The full standard workflow still failed on Readiness's “WHY THE CAMERA” heading, so compact iPhone 13 mini verification was skipped. Build #61 remains the last complete standard/compact pass; Screen 04's compact verification and manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Live Jam's AX3 title audit is still not stable. Build #83 passed once after explicit semantic foreground, but Build #85 reproduced the same contrast failure on `liveJam.title` despite that foreground and the parent content/ScrollView backgrounds. Build #85 passed Readiness after its inner content surface, but the standard suite remained 13/14 and compact was skipped. The next targeted fix gives the title Text its own explicit system-background fill; no post-#61 full pass is claimed. Manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -202,8 +202,19 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 
 ## Build #83 — Live Jam AX3 audit passed
 
-- [x] The Live Jam title contrast audit passed after `AccessibleSemanticColors.label(for: colorScheme)` was applied to the heading.
+- [x] Build #83 passed the Live Jam title contrast audit once after `AccessibleSemanticColors.label(for: colorScheme)` was applied to the heading; Build #85 reproduced the same finding, so this is not accepted as stable.
 - [x] Same-session selected-kit/navigation regression test passed.
 - [ ] The full standard UI suite still failed on the separate Readiness “WHY THE CAMERA” contrast finding; the compact iPhone 13 mini suite was skipped.
 - [x] Build #83 exported the Live Jam AX3 screenshot and full XCUITest diagnostics; artifact deployment succeeded at 0 credits.
 - [ ] Screen 04 is not fully accepted until the compact suite passes after the Readiness issue is corrected.
+
+
+## Build #85 — title contrast still fails after foreground correction
+
+- [x] LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- [ ] `testLiveJamPassesAccessibilityAuditAtAX3` again reports contrast failure on `liveJam.title` (“Live Jam is not active yet”), despite explicit semantic label foreground and parent system-background surfaces.
+- [x] Readiness AX3 passed in the same run after its inner content surface was added.
+- [x] Standard iPhone 13 UI suite: 13/14 passed; Live Jam title was the only reported failure.
+- [ ] Compact iPhone 13 mini suite was skipped after the standard failure.
+- [x] Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded; Bitrise credit cost was 0.
+- [ ] Next: give the title Text node its own explicit system-background fill (`background(_:in: Rectangle())`) and rerun both simulator sizes. Keep the audit unchanged.

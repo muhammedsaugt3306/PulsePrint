@@ -334,3 +334,19 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded. Bitrise credit cost: 0.
 - Source comparison: `ReadinessPlaceholderView` has explicit semantic backgrounds on its root and ScrollView but not on the inner scroll-content VStack; Live Jam now has an explicit surface on the inner content as well, and its AX3 audit passes. The next targeted fix adds that surface to Readiness without changing layout or weakening the audit.
 - Keep M02 open until both simulator suites pass. User screenshot approval, actual VoiceOver and physical-iPhone review remain separate gates. PR #1 remains draft.
+
+
+### Build #84 — SwiftPM worker stall (2026-12-10)
+
+- The build remained in the LoopLabCore SwiftPM “Planning deferred tasks” phase without new log output and never reached Xcode tests.
+- Bitrise aborted the stalled worker via API; no application test result was produced. The exact same commit was retried as Build #85.
+
+### Build #85 — Readiness passes; Live Jam title remains blocker (2026-12-10)
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14 passed. Readiness AX3 passed after the inner content background correction. Live Jam AX3 failed again on `liveJam.title`, despite the explicit semantic label foreground and parent system-background surfaces.
+- The Live Jam audit passed once in Build #83 but failed again in Build #85; treat it as unstable and not accepted.
+- Compact iPhone 13 mini suite was skipped after the standard failure.
+- Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded. Bitrise credit cost: 0.
+- Next: add a direct system-background fill to the Live Jam title Text node, then rerun both simulator sizes. Keep M02 open; PR #1 remains draft.

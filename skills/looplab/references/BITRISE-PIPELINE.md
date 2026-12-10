@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Build #83 completed with 0 credits: LoopLabCore 14/14, app unit 27/27, standard UI 13/14. Live Jam AX3 passed; Readiness AX3 failed on “WHY THE CAMERA”, so compact verification was skipped. The next targeted change adds an explicit semantic background to the Readiness inner scroll-content stack. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Build #85 completed with 0 credits: LoopLabCore 14/14, app unit 27/27, standard UI 13/14. Readiness AX3 passed after its inner content surface fix; Live Jam title AX3 failed again despite explicit semantic foreground. Compact verification was skipped. The next targeted change gives the Live Jam title its own system-background fill. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -304,4 +304,19 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Standard iPhone 13 UI suite: 13/14 passed. Live Jam AX3 passed; Readiness AX3 failed on `WHY THE CAMERA`.
 - Compact iPhone 13 mini suite was skipped after the standard failure.
 - Screenshot export, diagnostics and XCUITest result-bundle artifact deployment succeeded; Bitrise credit cost: 0.
-- The next source change adds `AccessibleSemanticColors.background(for: colorScheme)` to the inner Readiness scroll-content VStack, matching the explicit content surface now used by Live Jam. Keep the audit strict and rerun both simulator sizes.
+- Commit `ffe4e7c` added `AccessibleSemanticColors.background(for: colorScheme)` to the inner Readiness scroll-content VStack; Build #85 confirms the Readiness AX3 audit passes. The next source change gives the Live Jam title Text its own explicit system-background fill. Keep the audit strict and rerun both simulator sizes.
+
+
+### Build #84 — SwiftPM worker stall
+
+- The LoopLabCore test/install script remained in SwiftPM “Planning deferred tasks” without log progress and never reached Xcode tests.
+- The worker was aborted via API; no test result was produced. The exact commit was retried as Build #85.
+
+### Build #85 — Readiness passes; Live Jam title contrast still fails
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14 passed. Readiness AX3 passed; Live Jam title AX3 failed again on `liveJam.title`.
+- Compact iPhone 13 mini suite was skipped after the standard failure.
+- Screenshot export, diagnostics and XCUITest result-bundle artifact deployment succeeded; Bitrise credit cost: 0.
+- The next targeted source change adds a direct system-background fill to the Live Jam title Text, then reruns both simulator sizes without weakening Apple's audit.

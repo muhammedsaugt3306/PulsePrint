@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Build #61 remains the last complete automated cross-screen pass: 84 successful test executions across standard iPhone 13 and compact iPhone 13 mini. Build #83 confirms Live Jam's AX3 title audit passes after its semantic foreground correction, but the standard UI suite now fails on Readiness's `WHY THE CAMERA` heading (LoopLabCore 14/14, app unit 27/27, standard UI 13/14); compact verification was skipped. The next targeted change adds an explicit semantic background to the Readiness inner scroll-content stack. Do not close M02 or claim a full pass yet. User screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
+Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Build #85 confirms Readiness's AX3 audit passes after its inner content surface was added, but the standard UI suite remains 13/14 because the Live Jam title contrast audit still fails; compact verification was skipped. Build #61 remains the last complete standard/compact cross-screen pass. The next targeted change gives the Live Jam title its own system-background fill. Do not close M02 or claim a full pass yet. User screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -397,7 +397,7 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 
 - Build #80's standard UI run identified an AX3 contrast issue on the Live Jam title after the duplicate selected-kit sentence was removed. The run was stopped for a targeted semantic-background correction.
 - Commit `1fa4285` adds a system-background surface behind the Live Jam scroll content. Build #81 was aborted before a complete result because the functional UI test still asserted the removed `liveJam.kitSelected` element.
-- Commit `614ea3e` reconciled the stale assertion and Screen 04's written contract. Commit `060c9b4` applied an explicit semantic label foreground to the Live Jam title; Build #83 confirmed that audit now passes. The same standard run exposed the separate Readiness `WHY THE CAMERA` heading contrast finding; the next commit adds an explicit system-background surface to its inner content stack. No audit finding is waived.
+- Commit `614ea3e` reconciled the stale assertion and Screen 04's written contract. Commit `060c9b4` applied an explicit semantic label foreground to the Live Jam title, but Build #85 reproduced its contrast failure, so that correction is not accepted as stable. Commit `ffe4e7c` added an explicit system-background surface to the Readiness inner content stack; Build #85 confirmed the Readiness audit passes. The next targeted fix adds a direct background surface to the Live Jam title Text. No audit finding is waived.
 
 
 ### Build #82 — Live Jam title contrast remains open
@@ -414,3 +414,11 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Standard iPhone 13 UI suite: 13/14 passed. Live Jam AX3 passed; Readiness AX3 failed on “WHY THE CAMERA”. All other reported UI checks passed.
 - Compact iPhone 13 mini was skipped after the standard failure. Screenshot, diagnostics and XCUITest result bundle were published; Bitrise charged 0 credits.
 - The Readiness inner content VStack lacks the explicit semantic background surface now present in Live Jam. Add that surface without changing copy, layout geometry or audit settings, then rerun both simulators.
+
+
+### Builds #84–#85 — Readiness fixed; Live Jam title still open
+
+- Build #84 stalled in SwiftPM planning with no new output before Xcode tests; it was aborted by the API and produced no test result. The same commit was retried as Build #85.
+- Build #85: LoopLabCore 14/14, native app unit 27/27, standard UI 13/14. Readiness AX3 passed after the inner content surface fix; Live Jam title AX3 failed again despite the explicit semantic foreground.
+- Compact iPhone 13 mini was skipped after the standard failure. Screenshot, diagnostics and XCUITest result bundle were published; Bitrise charged 0 credits.
+- Next: apply a direct system-background fill to the Live Jam title Text, then rerun standard and compact. Keep all accessibility checks strict.

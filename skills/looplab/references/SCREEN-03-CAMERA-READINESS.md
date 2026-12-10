@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Readiness gate is open for targeted re-verification. Build #61 is the last complete standard/compact pass. Build #83's standard run failed the AX3 contrast audit on the “WHY THE CAMERA” section heading at frame (24, 740.7, 209.3, 102.3); LoopLabCore 14/14, native app unit tests 27/27 and standard UI tests 13/14 passed. Compact verification was skipped. The next targeted fix adds an explicit semantic system-background surface to the inner scroll-content stack; the existing semantic label foreground and footer-geometry assertion remain. No post-#61 full pass is claimed. Production remains integration-pending, and screenshot approval, actual VoiceOver and physical-device review remain open.**
+Status: **Readiness's standard iPhone 13 AX3 audit passed in Build #85 after adding an explicit semantic background to the inner scroll-content stack. Build #85's overall standard suite still failed on the separate Live Jam title, so compact iPhone 13 mini verification was skipped. Build #61 remains the last complete standard/compact pass; Screen 03's compact verification and manual screenshot, VoiceOver and physical-device review remain open. Production remains integration-pending.**
 Date: 2026-12-10.  
 Milestone: M02 — Native iOS foundation.
 
@@ -186,5 +186,16 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] Standard iPhone 13 UI suite: 13/14 passed; the Readiness contrast finding was the only reported failure.
 - [ ] Compact iPhone 13 mini suite was skipped after the standard failure.
 - [x] Screenshot export, XCUITest result bundle, diagnostics and artifact deployment succeeded; Bitrise credit cost was 0.
-- [x] Source comparison found the Readiness inner scroll-content VStack lacks the explicit system-background surface now present in Live Jam. The next targeted correction adds that surface without changing text, spacing, footer geometry or test thresholds.
+- [x] Source comparison found the Readiness inner scroll-content VStack lacked the explicit system-background surface now present in Live Jam. Commit `ffe4e7c` added that surface without changing text, spacing, footer geometry or test thresholds; Build #85 confirmed the Readiness AX3 audit passes.
 - [ ] Rerun the full standard and compact suites before closing Screen 03 or M02.
+
+
+## Build #85 — Readiness AX3 audit passes
+
+- [x] LoopLabCore: 14/14 passed.
+- [x] Native app unit tests: 27/27 passed.
+- [x] Readiness AX3 audit passed after the inner content stack received its own semantic system-background surface.
+- [x] Readiness production-state and DEBUG-fixture navigation tests passed; footer geometry assertion remains enabled.
+- [ ] The standard UI suite's only failure was the separate Live Jam title contrast audit; compact iPhone 13 mini was skipped.
+- [x] Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded; Bitrise credit cost was 0.
+- [ ] Screen 03 still needs compact-device verification after the Live Jam standard gate is closed.

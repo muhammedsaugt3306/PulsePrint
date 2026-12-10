@@ -50,6 +50,7 @@ struct LiveJamView: View {
             .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
             .tracking(-0.5)
             .fixedSize(horizontal: false, vertical: true)
+            .background(AccessibleSemanticColors.background(for: colorScheme), in: Rectangle())
             .accessibilityIdentifier("liveJam.title")
             .accessibilityAddTraits(.isHeader)
     }
