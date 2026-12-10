@@ -295,3 +295,19 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] Physical-iPhone M02 smoke review remains open; simulator results do not substitute for device evidence.
 
 Build #61 verifies the current M02 code. It does not prove real SmartSpectra sensing, camera permission/lifecycle, AVAudioEngine playback or physical-device behaviour. Keep production readiness and audio states disconnected until M03/M04 implement their real owners.
+
+
+### Screen 04 — Live Jam accessibility re-verification (2026-12-10)
+
+- Build #61 remains the last complete standard/compact cross-screen pass (84 successful test executions).
+- Build #80's standard iPhone UI run exposed one remaining AX3 contrast finding on the Live Jam title after the redundant “Your kit is selected” text node was removed. The run was stopped so a targeted semantic-background correction could be tested.
+- Commit `1fa4285` adds an explicit semantic system-background surface behind the Live Jam scroll-content container. Build #81 was aborted before a complete result because `testReadinessReadyFixtureCanContinueThroughTestOnlyNavigation` still expected the removed `liveJam.kitSelected` element.
+- The test contract is being corrected: the selected kit must appear once in its dedicated section, while the redundant sentence remains absent. Screen 04 documentation is being aligned to the actual minimal M02 state.
+- No post-#61 full pass is claimed. Keep Apple's accessibility audit strict; rerun the complete standard iPhone 13 and compact iPhone 13 mini suites before closing the automated gate.
+- User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone smoke review remain open. PR #1 remains open and draft; do not merge or start M03.
+
+### TWXstars reference preflight — Live Jam follow-up
+
+- Inspected the private `rahmon-tech/twxstars` sources: `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `video_controller_cache.dart`, `custom_bottom_nav_bar.dart`, `for_you_navigation_test.dart` and `ui_fixture.dart`.
+- Reviewed the TWXstars phase 1–4, phase 6 and phase 8 UX/continuity documents. Applied the engineering lessons only: preserve navigation state, invalidate stale async work, keep resource ownership explicit, dispose resources deterministically and test real UI behavior with controlled fixtures and blocked network calls.
+- Apple HIG Accessibility and SwiftUI background/ScrollView documentation were reviewed. The audit, semantic colours and Dynamic Type checks remain enabled; manual VoiceOver and physical-iPhone validation are separate gates.

@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Bitrise Build #61 passed the full automated cross-screen suite on standard iPhone 13 and compact iPhone 13 mini: 14 LoopLabCore tests, 21 app unit tests per simulator and 14 UI tests per simulator (84 successful test executions; 0 credits). Apple accessibility audits, Dynamic Type and touch-target checks passed. User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
+Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Build #61 remains the last complete automated cross-screen pass: 84 successful test executions across standard iPhone 13 and compact iPhone 13 mini. The Live Jam follow-up gate is open: Build #80 found a title contrast issue, and Build #81's semantic-background candidate was aborted after a stale test assertion for the intentionally removed `liveJam.kitSelected` text was identified. Correct the test/spec and rerun both simulators; do not claim a new pass yet. User screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -388,7 +388,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 ### Reference preflight recorded for this continuation
 
 - Loop Lab instructions and contracts: `AGENTS.md`, `CONTRIBUTING.md`, `skills/looplab/SKILL.md`, `MILESTONES.md`, `MILESTONE-02.md`, `M02-UI-SHELL-PLAN.md`, `UI-DESIGN-STANDARD.md`, `SCREEN-ARCHITECTURE.md`, `UI-UX-QUALITY-GATE.md`, `TWXSTARS-ENGINEERING-REFERENCE.md` and `TWXSTARS-UIUX-RULES.md`.
-- TWXstars source inspected from `rahmon-tech/twxstars`: `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `video_controller_cache.dart`, `for_you_navigation_test.dart`, and the phase 1–4 UI/UX documents.
+- TWXstars source inspected directly from `rahmon-tech/twxstars`: `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `video_controller_cache.dart`, `custom_bottom_nav_bar.dart`, `for_you_navigation_test.dart` and `ui_fixture.dart`; phase documents 1–4, 6 and 8 were reviewed.
 - TWXstars lessons applied as engineering references only: preserve tab/route state, avoid accidental refresh when returning to an active destination, invalidate stale asynchronous work on every input/disposal, keep loading/error/retry states explicit, centralize hardware-resource ownership and dispose native resources deterministically. Flutter source and TWXstars visual styling are not copied into Loop Lab.
 - Apple HIG reviewed: [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), [Layout](https://developer.apple.com/design/human-interface-guidelines/layout), [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover). These reinforce semantic system colours, adaptable layouts, Dynamic Type, adequate touch areas, explicit VoiceOver labels/grouping and manual assistive-technology review.
 - Manual VoiceOver and physical-iPhone evidence remain explicit acceptance items; automated `performAccessibilityAudit()` passes do not replace them.
+
+### Live Jam follow-up — Builds #80–#81
+
+- Build #80's standard UI run identified an AX3 contrast issue on the Live Jam title after the duplicate selected-kit sentence was removed. The run was stopped for a targeted semantic-background correction.
+- Commit `1fa4285` adds a system-background surface behind the Live Jam scroll content. Build #81 was aborted before a complete result because the functional UI test still asserted the removed `liveJam.kitSelected` element.
+- The next commit reconciles that stale assertion and Screen 04's written contract, then reruns the strict standard and compact suites. No audit finding is waived.

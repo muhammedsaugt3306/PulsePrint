@@ -1,6 +1,6 @@
 # Screen 04 — Live Jam
 
-Status: **Build #61 passed the complete Live Jam automated gate on standard iPhone 13 and compact iPhone 13 mini. Session/kit continuity, truthful disconnected audio/camera states, absence of fake transport controls, Dynamic Type and Apple's AX3 accessibility audit all passed. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **M02 Live Jam gate is open for targeted re-verification. Build #61 is the last complete standard/compact pass. Build #80 reported a new AX3 contrast finding on the Live Jam title; Build #81's explicit semantic-background candidate was aborted after a stale UI-test assertion was found for the removed `liveJam.kitSelected` element. The test/spec correction is being prepared; no post-#61 full pass is claimed. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -25,14 +25,13 @@ This screen is a truthful shell only.
 
 1. Native navigation title: **Live Jam**.
 2. A clear heading states that Live Jam is not active yet in this build.
-3. A concise explanation says the kit is selected but live audio and camera sensing are not connected in M02.
-4. The selected Sound Kit remains visible from the same JamSession.
-5. A plain connection-status section:
+3. The selected Sound Kit remains visible from the same JamSession, exactly once.
+4. A plain connection-status section:
    - Audio engine — Not connected.
    - Camera sensing — Not connected.
-6. A concise statement that no music is playing and no camera session is running.
-7. Native Back returns to the previous Readiness route; no custom transport or bottom action is shown.
-8. Content scrolls naturally at large Dynamic Type sizes.
+5. The title and two status rows are the complete M02 state explanation. Do not add a redundant “Your kit is selected” sentence or a second paragraph restating the disconnected rows.
+6. Native Back returns to the previous Readiness route; no custom transport or bottom action is shown.
+7. Content scrolls naturally at large Dynamic Type sizes.
 
 ## State ownership and navigation
 
@@ -46,7 +45,7 @@ This screen is a truthful shell only.
 ## Accessibility
 
 - System typography and Dynamic Type.
-- Semantic system colours with the proven accessible secondary-text treatment.
+- Semantic system foreground/background colours; the Live Jam scroll content has an explicit system-background surface as well as the ScrollView background.
 - Headings expose header traits.
 - Status labels and values remain readable in VoiceOver and are not communicated by colour alone.
 - ScrollView keeps all content available at AX3.
@@ -66,7 +65,7 @@ This screen is a truthful shell only.
 
 - The DEBUG fixture enters Live Jam with the selected Afro Groove kit.
 - Audio engine and camera sensing both display **Not connected**.
-- The screen explicitly states that no music is playing and no camera session is running.
+- The selected kit appears once in its own section; no redundant `liveJam.kitSelected` text node remains.
 - No Play, Pause or Finish control is exposed.
 - Back returns to Readiness and preserves the selected kit.
 - AX3 Dynamic Type and Apple's accessibility audit pass on both simulator sizes.
@@ -83,18 +82,17 @@ This screen is a truthful shell only.
 
 ### TWXstars engineering references
 
-- influencer_home_screen.dart and for_you_screen.dart for preserving the existing navigation shell and state when returning.
-- search_screen.dart and its functional tests for rejecting stale asynchronous work.
-- custom_bottom_nav_bar.dart and for_you_navigation_test.dart for accessible hit areas, selected semantics and tests of actual actions.
-- flutter-ui-phase1.md, flutter-ui-phase2.md and flutter-functional-ux-phase4.md for continuity, accessibility and deterministic fixture-based testing.
+- Direct source review in `rahmon-tech/twxstars`: `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `video_controller_cache.dart`, `custom_bottom_nav_bar.dart`, `for_you_navigation_test.dart` and `ui_fixture.dart`.
+- Phase documents reviewed: `flutter-ui-phase1.md`, `flutter-ui-phase2.md`, `flutter-ui-phase3.md`, `flutter-functional-ux-phase4.md`, `flutter-feed-auth-phase6.md` and `flutter-explore-filter-recovery-phase8.md`.
+- Transferable lessons applied: preserve state/scroll position when returning through navigation; invalidate stale asynchronous results with generation ownership; give native resources one explicit owner and deterministic disposal; inject controlled fixtures and block network access in UI tests; preserve accessible hit areas and semantic labels. JamSessionStore remains the source of truth for the selected kit, and this M02 view creates no camera/audio resources.
 
-These are engineering lessons only; no Flutter implementation or TWXstars styling is copied.
+These are engineering lessons only; no Flutter implementation or TWXstars visual styling is copied.
 
 ### Apple guidance
 
+- Apple HIG Accessibility and SwiftUI documentation for `View.background(_:ignoresSafeAreaEdges:)` and `ScrollView`: use semantic system colours, maintain readable foreground/background contrast in both appearances, support Dynamic Type and keep overflowing content scrollable.
 - HIG Privacy: request protected-resource access only when the user invokes the feature that needs it, and explain the purpose clearly before the system prompt.
-- HIG Designing for iOS and Layout: prioritize the main task, adapt to Dynamic Type and respect safe areas.
-- SwiftUI ScrollView guidance: allow content that exceeds the display to remain accessible through scrolling.
+- Actual VoiceOver spoken-navigation and physical-device review remain manual acceptance items.
 
 ## Remaining review
 
@@ -173,3 +171,17 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
 
 Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).
+
+
+## Build #80 — Live Jam title contrast follow-up
+
+- The standard iPhone UI suite identified one remaining Apple AX3 contrast finding on the Live Jam title after the redundant “Your kit is selected” text node was removed.
+- Build #80 was stopped so the next commit could test an explicit semantic system-background surface behind the scroll content.
+- This was not a complete standard/compact acceptance run.
+
+## Build #81 — explicit semantic content surface candidate
+
+- Commit `1fa4285` added `AccessibleSemanticColors.background(for:)` behind the Live Jam scroll-content container, in addition to the ScrollView background.
+- Build #81 was aborted before a complete test result after review found that `testReadinessReadyFixtureCanContinueThroughTestOnlyNavigation` still asserted the removed `liveJam.kitSelected` element.
+- The stale assertion is being changed to assert the selected kit appears once in its dedicated section and the redundant text node stays absent.
+- The AX3 audit remains enabled and unmodified. A complete standard iPhone 13 and compact iPhone 13 mini run is still required before accepting this correction.

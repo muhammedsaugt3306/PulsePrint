@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active; Bitrise Build #61 passed 84 test executions across standard iPhone 13 and compact iPhone 13 mini. Both 21-test app-unit + 14-test UI suites and all 14 LoopLabCore tests passed. Screenshots, manifest, Xcode result bundle and test log were published; 0 credits. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Builds #80–#81 are incomplete follow-ups: #80 surfaced an AX3 contrast issue on the Live Jam title; #81's explicit semantic-background candidate was aborted after a stale functional assertion for the removed `liveJam.kitSelected` node was identified. Corrected test/spec and full standard + compact rerun are pending. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -271,3 +271,17 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - [x] Commit `8f0a86cc72e69d6af3afc319fea0ecaa4995358e` corrected the M02 status formatting and recorded Build #62.
 - [x] The push webhook started a duplicate simulator workflow; it was aborted before Xcode tests because Build #61 validates the unchanged application source.
 - [x] 0 Bitrise credits charged.
+
+
+### Build #80 — Live Jam title contrast follow-up
+
+- The standard iPhone UI suite identified one remaining AX3 contrast issue on the Live Jam title after the redundant selected-kit sentence was removed.
+- Build #80 was stopped to let the next commit verify an explicit semantic system-background surface behind the scroll content.
+- No complete standard/compact result was produced.
+
+### Build #81 — semantic background candidate (aborted)
+
+- Commit `1fa4285` adds `AccessibleSemanticColors.background(for:)` behind the Live Jam scroll-content container.
+- Build #81 was aborted before a complete result after code review found a stale functional UI assertion for `liveJam.kitSelected`, which commit `2dc752f` had intentionally removed.
+- Credit cost reported by Bitrise: 0.
+- Next: correct the test and Screen 04 contract, then run the full strict standard + compact workflow. Do not weaken or skip Apple's accessibility audit.

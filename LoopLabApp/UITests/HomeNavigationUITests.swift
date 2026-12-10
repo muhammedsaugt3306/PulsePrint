@@ -275,7 +275,10 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertEqual(selectedKit.label, "Afro Groove")
         XCTAssertEqual(app.staticTexts["liveJam.audioStatus"].label, "Not connected")
         XCTAssertEqual(app.staticTexts["liveJam.cameraStatus"].label, "Not connected")
-        XCTAssertEqual(app.staticTexts["liveJam.kitSelected"].label, "Your kit is selected.")
+        XCTAssertFalse(
+            app.staticTexts["liveJam.kitSelected"].exists,
+            "The selected kit is already presented in its own section; avoid redundant copy."
+        )
         XCTAssertEqual(
             app.staticTexts["liveJam.title"].label,
             "Live Jam is not active yet"
