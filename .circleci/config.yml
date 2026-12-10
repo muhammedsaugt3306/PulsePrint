@@ -1,0 +1,26 @@
+version: 2.1
+
+jobs:
+  looplab-core:
+    docker:
+      # CircleCI publishes no Swift setup function or cimg/swift image.
+      # Use the official Swift image matching the version pinned by existing CI.
+      - image: swift:6.2.1
+    steps:
+      - checkout
+      - run:
+          name: Verify Swift toolchain
+          command: swift --version
+      - run:
+          name: Build LoopLabCore
+          command: swift build --package-path LoopLabCore
+      - run:
+          name: Test LoopLabCore with Smarter Testing
+          command: cd LoopLabCore && circleci testsuite run "LoopLabCore tests"
+      - store_test_results:
+          path: LoopLabCore/test-results
+
+workflows:
+  looplab:
+    jobs:
+      - looplab-core
