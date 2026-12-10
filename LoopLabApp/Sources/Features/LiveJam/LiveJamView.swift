@@ -63,13 +63,17 @@ struct LiveJamView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("liveJam.kitSelected")
 
-            Text("Live audio and camera sensing are not connected in this M02 build.")
+            Text("Live audio isn't connected in this build.")
                 .font(.body)
-                .foregroundStyle(Color(uiColor: .label))
+                .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(uiColor: .systemBackground))
-                .accessibilityIdentifier("liveJam.integrationPending")
+                .accessibilityIdentifier("liveJam.audioPending")
+
+            Text("Camera sensing isn't connected in this build.")
+                .font(.body)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("liveJam.cameraPending")
         }
     }
 
