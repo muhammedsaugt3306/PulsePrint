@@ -72,6 +72,8 @@ Each screen is described at the level of user purpose, grayscale hierarchy, acti
 - Empty and populated library states render correctly.
 - Repository failure has a clear recovery action.
 - Returning from child navigation preserves Home state and does not refetch unnecessarily.
+- Automated accessibility audits cover the empty, error and populated library states.
+- The Home primary action and supporting navigation remain reachable at the largest accessibility Dynamic Type size.
 
 ### 2. Sound Kit
 

@@ -1,6 +1,6 @@
 # Loop Lab — CircleCI build and test strategy
 
-Status: CircleCI project connection and the LoopLabCore hosted job are verified. The managed macOS/Xcode job built the app and ran all six Home UI tests in pipeline 55, with three passing and three fixture-dependent failures. The uploaded .xcresult bundle was inspected directly; it identified the missing DEBUG compilation condition as the cause. A corrective commit enables DEBUG only in the project Debug configuration and marks the XCTest class @MainActor. Hosted rerun is pending; Home is not yet accepted.
+Status: CircleCI project connection, LoopLabCore CI and the managed macOS/Xcode executor are verified. Pipeline 56 passed both jobs; the corrected Home functional UI suite is green at 6/6 with zero recorded build issues. The next hosted suite adds accessibility audits for empty/error/populated states and a largest-Dynamic-Type interaction check before Home acceptance.
 
 ## Decision
 

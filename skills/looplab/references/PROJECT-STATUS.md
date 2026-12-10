@@ -49,24 +49,22 @@ The LoopLabCore package does not yet include AVAudioEngine playback, SmartSpectr
 - Real signal-to-audio mapping.
 - Expression command reliability/coexistence tests.
 - Final screen-by-screen visual design.
-- A fully passing Home UI acceptance suite; the latest hosted run completed six tests with three passing and three fixture-dependent failures, now diagnosed and fixed pending rerun.
+- Complete Home accessibility audits for empty/error/populated states, largest Dynamic Type interaction and layout/safe-area review. The six functional Home UI tests now pass in CircleCI pipeline 56.
 - Audio export, local library and remix.
 - Code-verified privacy disclosure.
 - Demo video and DEV submission.
 
 ## Current milestone
-**Milestone 02 — Native iOS foundation and app architecture. Active; LoopLabCore CI is green and the hosted iOS build/test runner works. Home UI suite #78 completed six tests (3 passed, 3 fixture-dependent failures); the missing DEBUG compilation condition has been fixed and awaits hosted rerun.**
+**Milestone 02 — Native iOS foundation and app architecture. Active; LoopLabCore and hosted iOS jobs are green. The corrected Home functional suite passed 6/6 in pipeline 56; accessibility audits and largest Dynamic Type checks are now the remaining Home gate.**
 
 See MILESTONE-02.md.
 
 ## Immediate next work
-1. Run the hosted iOS job with the explicit DEBUG compilation condition and @MainActor UI tests; inspect JUnit and xcresult output.
-2. Require all six Home UI tests to pass, including populated library, retry and return-state continuity.
-3. Fix any remaining verified failures; do not mask or skip the fixture-dependent tests.
-4. Complete Home's accessibility, Dynamic Type, safe-area and layout checks and record Simulator evidence.
-5. Review the Home screen build with the user; keep final styling deferred until the admired reference is supplied.
-6. Continue with Sound Kit only after Home's acceptance gate passes.
-7. Add camera/audio owners and the remaining app service boundaries in their appropriate M02 vertical slices.
+1. Add and run automated accessibility audits for empty, error and populated Home states plus largest Dynamic Type interaction.
+2. Fix any real accessibility, contrast, hit-region or text-clipping issues the audits identify.
+3. Record Simulator layout/safe-area evidence and review the Home screen with the user; keep final styling deferred until the admired reference is supplied.
+4. Continue with Sound Kit only after Home's full page acceptance gate passes.
+5. Add camera/audio owners and the remaining app service boundaries in their appropriate M02 vertical slices.
 
 ## Backend decision
 No first-party backend is needed for local-only V1. Presage's own authentication/service traffic remains external. Reassess only if accounts, cloud sync, server-side processing or remote sharing become real requirements.

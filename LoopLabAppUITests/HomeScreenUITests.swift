@@ -87,4 +87,43 @@ final class HomeScreenUITests: XCTestCase {
         XCTAssertTrue(app.buttons[fixtureLoopIdentifier].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Your loops couldn't be loaded."].exists)
     }
+
+    func testHomeEmptyStatePassesAccessibilityAudit() throws {
+        let app = launch()
+
+        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+        try app.performAccessibilityAudit()
+    }
+
+    func testHomeErrorStatePassesAccessibilityAudit() throws {
+        let app = launch(arguments: ["--library-fail-once"])
+
+        XCTAssertTrue(app.staticTexts["Your loops couldn't be loaded."].waitForExistence(timeout: 5))
+        try app.performAccessibilityAudit()
+    }
+
+    func testHomePopulatedStatePassesAccessibilityAudit() throws {
+        let app = launch(arguments: ["--library-populated"])
+
+        XCTAssertTrue(app.buttons[fixtureLoopIdentifier].waitForExistence(timeout: 5))
+        try app.performAccessibilityAudit()
+    }
+
+    func testHomeRemainsUsableAtLargestDynamicType() {
+        let app = launch(arguments: [
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityXXXL"
+        ])
+
+        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["home.newJam"].isHittable)
+
+        let scrollView = app.scrollViews.firstMatch
+        XCTAssertTrue(scrollView.exists)
+        scrollView.swipeUp()
+
+        let controlGuide = app.buttons["home.controlGuide"]
+        XCTAssertTrue(controlGuide.waitForExistence(timeout: 5))
+        XCTAssertTrue(controlGuide.isHittable)
+    }
 }
