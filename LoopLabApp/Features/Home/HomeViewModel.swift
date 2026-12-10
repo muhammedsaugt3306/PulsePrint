@@ -10,7 +10,7 @@ final class HomeViewModel {
     private(set) var errorMessage: String?
 
     private let repository: any LoopLibraryRepository
-    private var hasLoadedSuccessfully = false
+    private var hasAttemptedInitialLoad = false
     private var requestGeneration: UInt64 = 0
 
     init(repository: any LoopLibraryRepository) {
@@ -18,7 +18,8 @@ final class HomeViewModel {
     }
 
     func loadIfNeeded() async {
-        guard !hasLoadedSuccessfully, !isLoading else { return }
+        guard !hasAttemptedInitialLoad, !isLoading else { return }
+        hasAttemptedInitialLoad = true
         await load()
     }
 
@@ -39,14 +40,15 @@ final class HomeViewModel {
             guard generation == requestGeneration else { return }
             guard !Task.isCancelled else {
                 isLoading = false
+                hasAttemptedInitialLoad = false
                 return
             }
 
             loops = summaries.sorted { $0.createdAt > $1.createdAt }
-            hasLoadedSuccessfully = true
         } catch is CancellationError {
             guard generation == requestGeneration else { return }
             isLoading = false
+            hasAttemptedInitialLoad = false
         } catch {
             guard generation == requestGeneration else { return }
             guard !Task.isCancelled else {
@@ -56,7 +58,6 @@ final class HomeViewModel {
 
             // Preserve any previously visible snapshot when a refresh fails.
             errorMessage = "Your loops couldn't be loaded."
-            hasLoadedSuccessfully = false
         }
 
         if generation == requestGeneration {
