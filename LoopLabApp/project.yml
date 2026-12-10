@@ -57,7 +57,16 @@ schemes:
         LoopLab: all
         LoopLabAppTests: [test]
         LoopLabAppUITests: [test]
+    run:
+      config: Debug
     test:
+      config: Debug
       targets:
         - LoopLabAppTests
         - LoopLabAppUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

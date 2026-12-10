@@ -37,6 +37,10 @@ struct HomeView: View {
                 .font(.headline.weight(.semibold))
                 .tracking(1.4)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("home.brand")
+                #if DEBUG
+                .accessibilityValue("Fixture mode: \(UITestDependencies.currentMode)")
+                #endif
             Spacer()
             Button(action: onOpenSettings) {
                 Image(systemName: "gearshape")

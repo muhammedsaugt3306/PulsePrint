@@ -7,6 +7,7 @@ final class HomeNavigationUITests: XCTestCase {
     func testHomeDisplaysEmptyStateAndNewJamOpensSoundKit() {
         let app = XCUIApplication()
         launchFresh(app)
+        assertFixtureMode(app, expected: "empty")
 
         XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Your first loop will live here."].waitForExistence(timeout: 5))
@@ -23,6 +24,7 @@ final class HomeNavigationUITests: XCTestCase {
     func testPopulatedLibraryOpensTheSelectedSavedLoop() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "populated")
+        assertFixtureMode(app, expected: "populated")
 
         let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
         XCTAssertTrue(
@@ -46,6 +48,7 @@ final class HomeNavigationUITests: XCTestCase {
     func testLibraryFailureShowsRetryAndRecovers() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "retry")
+        assertFixtureMode(app, expected: "retry")
 
         XCTAssertTrue(
             app.staticTexts["Your loops couldn't be loaded. Try again."]
@@ -66,6 +69,7 @@ final class HomeNavigationUITests: XCTestCase {
     func testSettingsAndControlGuideHaveRealNavigationActions() {
         let app = XCUIApplication()
         launchFresh(app)
+        assertFixtureMode(app, expected: "empty")
 
         let settingsButton = app.buttons["home.settings"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
@@ -98,6 +102,24 @@ final class HomeNavigationUITests: XCTestCase {
         }
 
         app.launch()
+    }
+
+    @MainActor
+    private func assertFixtureMode(
+        _ app: XCUIApplication,
+        expected: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let brand = app.staticTexts["home.brand"]
+        XCTAssertTrue(brand.waitForExistence(timeout: 5), "Home brand marker missing", file: file, line: line)
+        XCTAssertEqual(
+            brand.value as? String,
+            "Fixture mode: \(expected)",
+            "The app process did not receive the expected UI-test fixture mode.",
+            file: file,
+            line: line
+        )
     }
 
     @MainActor

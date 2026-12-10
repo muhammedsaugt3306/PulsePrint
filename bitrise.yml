@@ -36,7 +36,11 @@ workflows:
                 cd "$BITRISE_SOURCE_DIR/LoopLabApp"
                 xcodegen generate --spec project.yml
                 test -d LoopLab.xcodeproj
+                scheme_path="LoopLab.xcodeproj/xcshareddata/xcschemes/LoopLab.xcscheme"
+                test -f "$scheme_path"
                 echo "Generated LoopLab.xcodeproj successfully."
+                echo "Xcode scheme configurations:"
+                grep -E 'LaunchAction|TestAction|buildConfiguration' "$scheme_path"
       - xcode-test@6.6.1:
           inputs:
             - project_path: $BITRISE_SOURCE_DIR/LoopLabApp/LoopLab.xcodeproj

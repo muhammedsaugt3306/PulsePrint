@@ -9,10 +9,17 @@ enum UITestDependencies {
         uuidString: "A17E2B8C-3D41-4E67-9A12-6C5D4F3B2A10"
     )!
 
-    static func makeLoopLibraryRepository(
+    static var currentMode: String {
+        selectedMode(
+            arguments: ProcessInfo.processInfo.arguments,
+            environment: ProcessInfo.processInfo.environment
+        )
+    }
+
+    static func selectedMode(
         arguments: [String],
         environment: [String: String]
-    ) -> any LoopLibraryRepository {
+    ) -> String {
         let argumentMode: String? = {
             guard let index = arguments.firstIndex(of: "-LOOPLAB_UI_TEST_MODE"),
                   arguments.indices.contains(index + 1) else {
@@ -21,22 +28,34 @@ enum UITestDependencies {
             return arguments[index + 1]
         }()
 
-        let requestedMode = environment["LOOPLAB_UI_TEST_MODE"]
+        if arguments.contains("-ui-testing-retry") {
+            return "retry"
+        }
+        if arguments.contains("-ui-testing-populated") {
+            return "populated"
+        }
+
+        return environment["LOOPLAB_UI_TEST_MODE"]
             ?? argumentMode
             ?? UserDefaults.standard.string(forKey: "LOOPLAB_UI_TEST_MODE")
+            ?? "empty"
+    }
 
-        if requestedMode == "retry" || arguments.contains("-ui-testing-retry") {
+    static func makeLoopLibraryRepository(
+        arguments: [String],
+        environment: [String: String]
+    ) -> any LoopLibraryRepository {
+        switch selectedMode(arguments: arguments, environment: environment) {
+        case "retry":
             print("[LoopLab UI Test] Library fixture mode: retry")
             return UITestLoopLibraryRepository(mode: .failOnce)
-        }
-
-        if requestedMode == "populated" || arguments.contains("-ui-testing-populated") {
+        case "populated":
             print("[LoopLab UI Test] Library fixture mode: populated")
             return UITestLoopLibraryRepository(mode: .populated)
+        default:
+            print("[LoopLab UI Test] Library fixture mode: empty")
+            return EmptyLoopLibraryRepository()
         }
-
-        print("[LoopLab UI Test] Library fixture mode: empty")
-        return EmptyLoopLibraryRepository()
     }
 }
 
