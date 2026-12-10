@@ -99,6 +99,8 @@ Read references/UI-DESIGN-STANDARD.md and references/SCREEN-ARCHITECTURE.md.
 The UI must look hand-designed and production-ready, not AI-generated.
 
 - Use native SwiftUI and Apple's Human Interface Guidelines as the foundation.
+- No external UI skill or plugin is required; this project skill and references/UI-DESIGN-STANDARD.md are the durable design operating rules.
+- The user explicitly rejects generic AI-generated UX. Do not use template-like gradients, gratuitous glass effects, floating dashboard cards, fake waveforms or decorative data.
 - Use the Akai MPC Live 3 as an interaction reference for pads, tracks and sequencing concepts only; never copy its visual design, assets, branding or layout.
 - Use real music-instrument metaphors: track lanes, pads, playhead, pattern selection and clear transport.
 - Keep the interface focused and tactile. The music and playable controls are the content.
