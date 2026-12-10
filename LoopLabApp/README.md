@@ -19,13 +19,7 @@ Select the LoopLab scheme and an iPhone Simulator in Xcode.
 
 ## Tests
 
-From the repository root, generate the project and run the app tests:
-
-    cd LoopLabApp
-    xcodegen generate
-    xcodebuild test -project LoopLab.xcodeproj -scheme LoopLab -destination 'platform=iOS Simulator,name=iPhone 17'
-
-The CircleCI workflow selects an available iPhone Simulator dynamically, so it does not depend on a hard-coded simulator model name.
+From the repository root, generate the project, select an installed iPhone Simulator in Xcode, then use Product > Test. The CircleCI workflow selects an available iPhone Simulator dynamically, so CI does not depend on a hard-coded simulator model name.
 
 ## Architecture in this first slice
 
