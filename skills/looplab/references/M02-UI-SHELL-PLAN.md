@@ -324,3 +324,12 @@ The M02 Bitrise workflow now includes a second Xcode Test pass targeting iPhone 
 ### Build #35 compact simulator diagnosis
 
 The standard iPhone 13 suite passed all 31 tests. On iPhone 13 mini, all 12 app unit tests and the first three Home UI tests passed, but the run stopped emitting output before the populated saved-loop UI test completed. No assertion failure was captured; Build #35 was aborted at 0 credits. Eager accessibility-tree dump interpolation was removed from all Home UI test failure messages. The next run isolates the populated saved-loop UI test on the compact simulator; the full compact suite will be restored once this is understood.
+
+
+## Latest Home gate status — Build #37 (2026-12-10)
+
+Build #37 passed the full Bitrise workflow on both standard iPhone 13 and compact iPhone 13 mini (375 pt logical width). LoopLabCore passed 14/14; each simulator passed 12 app unit tests and all 5 Home UI tests. Total: 48 successful test executions, 0 failures, 0 credits. AX3, 44 pt hit targets, retry recovery, populated saved-loop navigation, Settings/Control Guide navigation and return-to-Home all pass on both devices. Five compact screenshots and the XCUITest result bundle/test log were published as private artifacts.
+
+The automated compact-width gate is closed. Home is not yet complete: the user must review the screenshots, and actual VoiceOver spoken-navigation plus physical-iPhone review must be recorded before Sound Kit implementation. Do not invent final colour, typography, texture, icon style or motion before the user approves an admired interface reference.
+
+Build #35 was aborted before the normal compact UI-suite duration elapsed; Build #37 reran the full suite successfully. No product defect was identified.

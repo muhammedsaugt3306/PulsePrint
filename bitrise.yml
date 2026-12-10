@@ -59,7 +59,6 @@ workflows:
             - cache_level: swift_packages
             - collect_simulator_diagnostics: on_failure
             - test_repetition_mode: none
-            - xcodebuild_options: -only-testing:LoopLabAppUITests/HomeNavigationUITests/testPopulatedLibraryOpensTheSelectedSavedLoop
             - log_formatter: xcbeautify
       - script@1.2.1:
           title: Export XCUITest screenshots and failure diagnostics

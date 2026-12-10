@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active; Build #33 passed all 31 tests, including AX3, 44 pt hit-target assertions, exact accessibility labels and return navigation. Five standalone private screenshot artifacts published.**
+Status: **Active; Build #37 passed 48 test executions across standard iPhone 13 and compact iPhone 13 mini. Both 17-test simulator suites and the 14 core tests passed. Five compact screenshots, .xcresult, test log and manifest were published.**
 
 ## Provider and app
 
@@ -170,12 +170,13 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - Builds #31 and #32 were aborted before the full suite completed; Build #33 reran and passed the complete suite.
 
 
-### Compact-width CI extension — pending Build #35
+### Compact-width CI extension — verified by Build #37
 
-- [x] Standard iPhone 13 simulator run remains unchanged.
-- [x] Added second Xcode Test step for iPhone 13 mini (375 pt logical width).
-- [ ] Confirm destination availability and run all 31 tests on the compact simulator.
-- [ ] Publish compact screenshots and review clipping/wrapping/hit targets.
+- [x] Standard iPhone 13 simulator run passed: 12 app unit + 5 Home UI tests.
+- [x] Compact iPhone 13 mini (375 pt logical width) run passed: 12 app unit + 5 Home UI tests.
+- [x] Core suite passed 14/14; total 48 successful test executions.
+- [x] Five compact screenshots, .xcresult, test log and manifest published.
+- [ ] Review screenshots for clipping/wrapping/hit targets; actual VoiceOver and physical-iPhone review remain manual.
 
 
 ### Build #35 — compact simulator result and follow-up
@@ -183,4 +184,15 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - Standard iPhone 13: core 14/14, app unit 12/12, Home UI 5/5; all 31 tests passed.
 - iPhone 13 mini: app unit 12/12 and first 3 Home UI tests passed; no result was emitted for the next populated saved-loop UI test. The run was aborted without a captured assertion failure; 0 credits.
 - Removed eager app.debugDescription from all Home UI-test assertion messages.
-- Next compact step is filtered to the populated saved-loop test only. Re-enable the full compact Home suite after isolated verification.
+- Build #37 reran the full compact suite (not filtered) and passed all five Home UI tests, including the populated saved-loop test. Build #35 was an early abort, not a confirmed test failure.
+
+
+### Build #37 — complete workflow success
+
+- [x] LoopLabCore 14/14.
+- [x] Standard iPhone 13: 12/12 app unit + 5/5 Home UI.
+- [x] Compact iPhone 13 mini: 12/12 app unit + 5/5 Home UI.
+- [x] 48 total successful test executions across both simulators.
+- [x] Screenshot export, XCUITest report upload and artifact deployment succeeded.
+- [x] Full Bitrise workflow success; 0 credits.
+- [ ] User screenshot approval, actual VoiceOver and physical-iPhone review.

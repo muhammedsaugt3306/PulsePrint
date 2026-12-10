@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Bitrise build #33 passed all 31 tests, including AX3, 44 pt touch targets, explicit accessibility labels and return navigation. Screen 01 remains open for screenshot, compact-width, actual VoiceOver and physical-device review.**
+Status: **Active — Bitrise Build #37 passed 48 test executions: 14 core plus 12 app unit and 5 Home UI tests on both iPhone 13 and iPhone 13 mini (375 pt). Automated compact-width, AX3, hit-target, navigation and recovery checks are green. Screen 01 remains open for screenshot approval, actual VoiceOver and physical-device review.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -182,7 +182,8 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 ### Compact-width simulator gate — queued
 
 - [x] Added a second Xcode Test step targeting iPhone 13 mini (375 pt logical width).
-- [ ] Confirm the compact simulator destination exists on the Xcode 27.2 stack and all 31 tests pass there.
+- [x] Compact iPhone 13 mini destination exists on Xcode 27.2 and all 12 app unit + 5 Home UI tests pass.
+- [x] AX3, 44 pt targets, saved-loop and navigation tests pass on the compact simulator.
 - [ ] Review compact-width screenshots and confirm no clipping or hidden primary actions.
 - [ ] Physical-iPhone and actual VoiceOver review remain mandatory.
 
@@ -192,6 +193,17 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [x] LoopLabCore 14/14 and standard iPhone 13 suite 17/17 (12 unit + 5 UI) passed.
 - [x] Compact iPhone 13 mini created successfully on iOS 27.2.
 - [x] Compact app unit tests 12/12 and first three Home UI tests passed.
-- [ ] Compact populated saved-loop UI test: no result before the Xcode Test step stopped producing output; no failure assertion captured. Build aborted; 0 credits.
+- [x] Build #37 reran the full compact suite; populated saved-loop UI test passed. Build #35 was aborted before the normal suite duration elapsed; no product failure was found.
 - [x] Removed eager accessibility-tree dumps from all Home UI-test failure messages.
-- [ ] Next: isolate the populated saved-loop UI test on iPhone 13 mini; restore full compact suite after it is understood.
+- [x] Full compact Home UI suite restored and passed on Build #37.
+
+
+### Build #37 — Home acceptance on both simulator sizes
+
+- [x] LoopLabCore: 14/14.
+- [x] Standard iPhone 13: app unit 12/12 and Home UI 5/5.
+- [x] Compact iPhone 13 mini (375 pt): app unit 12/12 and Home UI 5/5.
+- [x] Total 48 successful test executions across both simulator sizes; no failures.
+- [x] AX3 Dynamic Type, 44 pt minimum hit targets, exact labels, retry recovery, saved-loop navigation and Settings/Control Guide return navigation pass.
+- [x] Five compact screenshots, XCUITest result bundle, test log and manifest published; full workflow success; 0 credits.
+- [ ] User screenshot review, actual VoiceOver and physical-iPhone review before Screen 01 closure.

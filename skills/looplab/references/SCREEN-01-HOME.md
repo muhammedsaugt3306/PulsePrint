@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Build #33 passed the full workflow and all 31 automated tests, including AX3 Dynamic Type, 44-point hit targets, explicit accessibility labels and return navigation. Visual screenshot review, compact-width, actual VoiceOver and physical-device review remain pending. Not final visual design.**
+Status: **Build #37 passed the complete workflow on both standard iPhone 13 and compact iPhone 13 mini simulators: 14 core tests plus 12 app unit and 5 Home UI tests on each simulator (48 successful test executions). AX3, 44-point targets, explicit accessibility labels, navigation and compact-width UI all passed. Screenshot approval, actual VoiceOver and physical-iPhone review remain open. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -177,7 +177,7 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 
 ### Current gate
 
-XcodeGen generation, iOS Simulator compilation, all 14 core tests, 12 app unit tests and all 4 baseline Home UI tests are verified on Bitrise build #26. The populated fixture opens its exact LoopID and retry recovery passes. Build #29 passed automated AX3 Dynamic Type and 44-point hit-target checks. The visual/accessibility gate remains open: inspect screenshots, check a narrow iPhone layout and VoiceOver, and record a physical-device review. Do not mark Screen 01 complete or begin Sound Kit until these checks pass.
+Build #37 verifies XcodeGen generation and compilation, 14/14 LoopLabCore tests, 12/12 app unit tests and 5/5 Home UI tests on both iPhone 13 and iPhone 13 mini (375 pt logical width). AX3, 44-point hit targets, exact accessibility labels, retry recovery, populated saved-loop navigation and Settings/Control Guide return navigation all pass on both simulators. The automated compact-width gate is closed. Screen 01 remains open for user screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review. Do not begin Sound Kit or final visual styling until those reviews are recorded.
 
 
 ## Build #23 diagnosis — Bitrise (2026-12-10)
@@ -316,6 +316,38 @@ The next CI workflow now runs the same 31-test Home suite twice: first on the st
 - The iPhone 13 mini simulator was successfully created on iOS 27.2 (375 pt logical width). Its compact run passed 12/12 app unit tests and the first three Home UI tests: empty/New Jam, AX3 Dynamic Type, and Retry recovery.
 - The compact run stopped emitting output before the populated saved-loop UI test reported a result. No assertion failure was captured. The step was manually aborted; Build #35 cost 0 credits. This is an incomplete compact run, not a test pass or confirmed app failure.
 - The populated-row and retry assertions previously interpolated app.debugDescription eagerly. That can trigger a full accessibility-tree dump even on a passing assertion. The diagnostic dump has been removed from all three Home UI test failure messages to avoid unnecessary hierarchy inspection.
-- Next diagnostic run filters the compact step to only testPopulatedLibraryOpensTheSelectedSavedLoop. If it passes, restore the full five-test compact Home suite. If it stalls again, investigate launch/fixture/navigation lifecycle on the compact simulator before changing production UI code.
+- Build #37 later reran the complete five-test compact suite without filtering and passed all five UI tests. The populated saved-loop test passed in 31.6 seconds; Settings/Control Guide navigation passed in 16.7 seconds. Build #35 was an early abort, not evidence of a product defect.
 
 The compact-width gate remains open. No Sound Kit implementation or final visual styling starts until Home review is complete.
+
+
+## Build #37 — full standard and compact Home verification (2026-12-10)
+
+- Full workflow success: Bitrise Build #37; 0 credits.
+- LoopLabCore: 14/14.
+- Standard iPhone 13 / iOS 27.2: app unit tests 12/12; Home UI tests 5/5.
+- Compact iPhone 13 mini / iOS 27.2 / 375 pt logical width: app unit tests 12/12; Home UI tests 5/5.
+- Total: 48 successful test executions across the workflow (14 core + 17 standard simulator + 17 compact simulator).
+- Both UI suites passed empty/New Jam, AX3 Dynamic Type, retry recovery, populated saved-loop opening and Settings/Control Guide navigation. On compact, the saved-loop test passed in 31.589 seconds and the navigation test passed in 16.725 seconds.
+- Full workflow, screenshot export, test-report upload and artifact deployment succeeded; 0 credits.
+- Build #35 had been aborted before the normal full compact UI-test duration elapsed. Build #37 proves the full compact suite passes; no product defect was found.
+
+### Build #37 compact iPhone 13 mini screenshot artifacts
+
+- [Home — empty library](https://app.bitrise.io/artifact/dc4c1dde657aff52/download)
+- [Home — populated library](https://app.bitrise.io/artifact/29a3582e37e36e45/download)
+- [Home — library error](https://app.bitrise.io/artifact/1431f473c0ff41fb/download)
+- [Home — recovered library](https://app.bitrise.io/artifact/563938a6f4c07479/download)
+- [Home — AX3 accessibility text size](https://app.bitrise.io/artifact/e1f6bc2ae87a9ad0/download)
+- [XCUITest result bundle](https://app.bitrise.io/artifact/38e82744454ddac0/download)
+- [XCUITest build log](https://app.bitrise.io/artifact/7baa605b1627c889/download)
+- [Screenshot manifest](https://app.bitrise.io/artifact/f524443de1bc254d/download)
+
+All links are private and require Bitrise project-team access. The standard iPhone 13 run also has five screenshot attachments in Build #37's test report; the standalone PNGs above are from the compact simulator. The current connector returns private artifact metadata and links, not PNG bytes for visual inspection.
+
+### Remaining Screen 01 gate
+
+1. User reviews the five compact screenshots and the standard-simulator attachments in the Build #37 test report.
+2. Verify actual VoiceOver focus and spoken order on an iPhone; XCTest label and navigation assertions are not a substitute.
+3. Complete physical-iPhone review and record observations.
+4. Only then close Home and begin Sound Kit. Keep final colours, typefaces, textures and motion deferred until the admired interface reference is supplied and approved.

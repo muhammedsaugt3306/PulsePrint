@@ -64,16 +64,16 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. Build #33 passed all 31 tests, including AX3, 44-point hit targets, explicit accessibility labels and return navigation. Screen 01 still needs visual, compact-width, actual VoiceOver and physical-device review before Sound Kit begins.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. Build #37 passed all 48 test executions across standard iPhone 13 and compact iPhone 13 mini: 14 core tests plus 12 app unit and 5 Home UI tests on each simulator. Automated compact-width, AX3, hit-target, navigation and recovery checks are green. Home still needs screenshot approval, actual VoiceOver and physical-iPhone review before Sound Kit begins.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
 
-1. User reviews the five Build #33 Home screenshots (empty, error, recovered, populated and AX3).
-2. Run the new second Bitrise test pass on the compact iPhone 13 mini simulator (375 pt logical width).
-3. Check VoiceOver navigation and focus order on an actual iPhone.
-4. Record remaining defects and close the Home visual/accessibility gate with the user's approval.
+1. User reviews the five Build #37 compact Home screenshots and standard-simulator attachments in the Bitrise test report.
+2. Check actual VoiceOver navigation and focus order on an iPhone.
+3. Complete physical-iPhone review and record observations.
+4. Close the Home visual/accessibility gate with the user's approval.
 5. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
 7. Keep physical-iPhone SmartSpectra work for M03; Home must not request camera access.
 
@@ -126,7 +126,7 @@ The current page must build, work, pass focused tests and accessibility/layout r
 
 ### Compact-width CI extension
 
-The Bitrise workflow now runs the same iOS test suite on both the standard iPhone 13 simulator and a compact iPhone 13 mini simulator. This adds automated coverage for 375 pt logical width. Build verification is pending; physical-iPhone and actual VoiceOver review remain manual.
+The Bitrise workflow runs the same iOS test suite on standard iPhone 13 and compact iPhone 13 mini (375 pt logical width). Build #37 passed both simulator runs. Physical-iPhone and actual VoiceOver review remain manual.
 
 
 ### Build #35 — compact-width investigation
@@ -135,5 +135,16 @@ The Bitrise workflow now runs the same iOS test suite on both the standard iPhon
 - Standard iPhone 13: 12/12 app unit tests and 5/5 Home UI tests passed (31/31 including core).
 - iPhone 13 mini: 12/12 app unit tests and first 3/5 Home UI tests passed. The compact run stopped emitting logs before the populated saved-loop test result; no assertion failure was captured.
 - Build #35 was aborted to avoid wasting time/credits; cost 0 credits.
-- Removed eager app.debugDescription interpolation from all Home UI-test failure messages. Next build isolates the populated saved-loop test on iPhone 13 mini; full compact suite is restored after diagnosis.
+- Removed eager app.debugDescription interpolation from all Home UI-test failure messages. Build #37 later passed the complete compact suite, including populated saved-loop navigation; the earlier abort was premature.
 - Home remains open for compact-width, screenshot, actual VoiceOver and physical-iPhone review.
+
+
+### Build #37 — both simulator suites green
+
+- LoopLabCore: 14/14.
+- iPhone 13: app unit 12/12 + Home UI 5/5.
+- iPhone 13 mini (375 pt): app unit 12/12 + Home UI 5/5.
+- 48 successful test executions; no failures.
+- Screenshot export, test reports and artifact deployment all succeeded; 0 credits.
+- Compact-width automated acceptance is complete. Remaining: user screenshot approval, actual VoiceOver and physical-iPhone review.
+- The Build #35 compact run was stopped before the normal suite duration elapsed; it was not a confirmed product failure.
