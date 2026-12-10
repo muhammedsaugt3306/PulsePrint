@@ -234,3 +234,8 @@ The Bitrise workflow runs the same iOS test suite on standard iPhone 13 and comp
 ### Screen 04 accessibility correction — 2026-12-10
 
 Build #55 compiled LiveJamView and passed all 21 app unit tests. The standard simulator UI suite exposed one Apple AX3 contrast failure in the primary integration-pending explanation. The explanatory sentence now uses full semantic primary text colour; no accessibility issue was suppressed. Full standard and compact rerun is pending.
+
+
+### AX3 follow-up — 2026-12-10
+
+Build #57 confirms the Live Jam explanatory text now passes its AX3 audit. The same standard-device run caught a separate Readiness section-heading contrast issue at “WHY THE CAMERA”. Section labels have been switched to semantic primary colour and explicit vertical sizing; a full standard + compact rerun is pending.

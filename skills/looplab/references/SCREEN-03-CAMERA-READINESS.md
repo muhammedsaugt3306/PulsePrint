@@ -120,3 +120,14 @@ Those are introduced only when their real owners exist in M03/M04.
 - [ ] User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/87189d1b-d78a-4cdd-9a62-bf2bc357c397.
+
+
+## Build #57 — Live Jam contrast fix and Readiness follow-up
+
+- [x] All 21 app unit tests passed on the standard iPhone simulator.
+- [x] The new Live Jam AX3 accessibility audit passed after its integration-pending explanation was switched to semantic primary text.
+- [x] The standard iPhone run then identified a separate AX3 contrast issue on the small-caps “WHY THE CAMERA” section heading.
+- [x] The Readiness section headings now use full semantic primary text colour and an explicit vertical sizing policy; the audit remains enabled.
+- [ ] Rerun the full standard and compact suites. The compact run was skipped after the standard failure.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/72f93284-88c3-4d6a-8928-b1143502eef8.
