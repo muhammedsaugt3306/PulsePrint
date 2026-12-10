@@ -30,7 +30,7 @@ struct ReadinessView: View {
     private func readinessContent(selectedKit: SoundKit) -> some View {
         VStack(spacing: 0) {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 30) {
+                VStack(alignment: .leading, spacing: 30) {
                     introduction
                     selectedKitSection(selectedKit)
                     cameraExplanation
