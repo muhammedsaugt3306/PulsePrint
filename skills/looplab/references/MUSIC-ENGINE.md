@@ -1,0 +1,137 @@
+# Loop Lab — music engine specification
+
+Status: Prototype specification; no audio engine implementation claimed yet.  
+Last reviewed: 2026-12-10.
+
+## 1. Principle: constrained composition, not random generation
+
+The engine creates coherent music from authored musical material. Signals influence a bounded set of choices; they do not generate arbitrary pitches, rhythms or chord changes.
+
+The music must sound intentional before any sensor modulation. Live inputs should make meaningful audible changes without destroying musical coherence.
+
+## 2. First prototype arrangement
+
+Provisional technical target:
+- 4/4 time.
+- 8 bars.
+- Approximately 20 seconds.
+- 96 BPM starting tempo (prototype value only).
+- One authored chord progression.
+- One selected key/scale vocabulary.
+- Three tracks: percussion, bass, keys/melody.
+
+The exact key, progression, voicings, groove and sound assets require listening tests. Do not lock them based only on theory.
+
+## 3. Instrument roles
+
+### Drums / percussion
+- Kick, clap/snare, shaker/hat and one or two hand-percussion voices.
+- Authored base groove and a small number of compatible variations/fills.
+- Pulse-rate mapping can select or weight groove-density variations.
+- SPARK can trigger an authored fill if expression control is validated.
+
+### Bass
+- Notes selected from the chord tones or scale.
+- Rhythm aligned with the kick and groove.
+- Pulse influence may select between pre-authored bass rhythm variations, not arbitrary pitch changes.
+
+### Keys / melody
+- Sustained pad/keys and a small melodic motif.
+- Notes restricted to the selected scale/chord vocabulary.
+- Breathing trace may shape filter/envelope/sustain slowly.
+- LIFT can introduce an authored melodic variation if expression control is validated.
+
+## 4. Musical grammar
+
+The composition engine owns:
+- tempo and meter;
+- key and scale;
+- chord progression;
+- bar/beat/step grid;
+- base patterns for each track;
+- variation patterns;
+- fills and transitions;
+- note vocabulary and voicings;
+- dynamics and mix balance;
+- deterministic session seed.
+
+Rules:
+- Every bass note must fit the current chord or an explicitly authored passing-note rule.
+- Every melody note must fit the selected scale/chord vocabulary.
+- Percussion variations must remain rhythmically compatible.
+- Discrete changes happen on bar/beat boundaries.
+- No unbounded tempo jumps.
+- No unconstrained random notes.
+- Randomness, if used for variation, is seeded and selects only from authored alternatives.
+- Saved compositions preserve the exact arrangement/event data and seed.
+
+## 5. Signal modulation
+
+Initial hypotheses:
+- Pulse rate: map to a small number of authored groove-density/variation states after confidence and freshness checks. Do not set song BPM equal to heart rate.
+- Arterial-pressure trace: test subtle accent/timbre modulation only if the signal's quality and relationship to the sound are demonstrably useful. The trace is uncalibrated and unitless.
+- Breathing trace: smooth and map to a slow parameter on the sustained layer (e.g. filter openness or envelope/swell). Do not map raw frame samples directly to audio.
+- Breathing rate: optional slow phrase/variation selector.
+- LIFT: pre-authored melody variation.
+- SPARK: pre-authored percussion fill.
+
+A/B test each mapping independently. Remove any mapping that cannot be heard, explained or measured reliably.
+
+## 6. Local audio implementation
+
+Preferred stack:
+- AVFAudio / AVAudioEngine.
+- AVAudioUnitSampler or an appropriate local sampler/synth implementation.
+- Original recorded samples and/or original synthesis.
+- Native audio export/share APIs.
+
+No external music-generation API is required. Do not add Suno, Udio, cloud LLM music, or an external composition API to V1.
+
+If using third-party sample libraries:
+- verify the exact licence;
+- confirm commercial use and redistribution inside an app are permitted;
+- preserve attribution and licence notices;
+- do not assume “free download” means redistribution rights.
+
+Do not copy Akai MPC sounds, firmware, UI assets or proprietary sample libraries.
+
+## 7. Audio architecture
+
+Separate:
+1. Signal adapter — parses SDK payloads into timestamped app-domain inputs.
+2. Signal interpreter — confidence/freshness filtering and command recognition.
+3. Composition model — musical grammar, tracks, patterns and events.
+4. Sequencer/clock — schedules events against audio time.
+5. Audio renderer — plays samples/synths and handles mixing/effects.
+6. UI projection — displays track state and playhead without owning the audio clock.
+
+The audio render thread must not perform camera work, network calls, SwiftUI updates, heavy allocations or blocking locks.
+
+The UI must not receive every raw sensor frame. Publish coalesced, meaningful state changes.
+
+## 8. Determinism and replay
+
+A saved loop must retain enough information to reproduce it exactly:
+- sound-kit version;
+- tempo/meter/key/progression identifiers;
+- pattern and variation choices;
+- user edits;
+- signal-derived musical decisions (not necessarily raw physiological streams);
+- deterministic seed;
+- composition version.
+
+Do not persist raw physiological samples by default. Store only the minimal musical decisions needed to replay the user's chosen creation, subject to a privacy review.
+
+## 9. Audio quality gate
+
+Before calling the engine successful:
+- make at least 10 loops from different test inputs;
+- listen on iPhone speaker and headphones;
+- compare against manually authored reference loops;
+- ask at least five people unfamiliar with the project which results they would replay/share;
+- check that signal changes are audible but not chaotic;
+- check transitions, loop seams, clipping, loudness and mix balance;
+- verify the base groove is enjoyable without live inputs;
+- verify the same saved composition replays identically.
+
+Reject sounds that are harsh, random, repetitive, muddy or obviously unfinished.
