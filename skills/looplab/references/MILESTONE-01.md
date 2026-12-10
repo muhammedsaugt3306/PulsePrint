@@ -1,6 +1,6 @@
 # Milestone 01 — Live Jam feasibility and interaction contract
 
-Status: **In progress. Pure Swift core prototype committed; 14 tests authored; CI execution result pending; live SDK/audio proof still outstanding.**  
+Status: **In progress. Pure Swift core prototype committed; 14 tests pass in GitHub Actions; live SDK/audio proof still outstanding.**  
 Started: 2026-12-10.  
 Latest update: 2026-12-10.
 
@@ -100,7 +100,7 @@ Select the mode that maintains honest signal quality and the best user experienc
 
 Milestone 01 is complete only when:
 - [x] Pure Swift core package created.
-- [ ] GitHub Actions reports all 14 core unit tests passing on Swift 6.2.1/Linux.
+- [x] GitHub Actions reports all 14 core unit tests passing on Swift 6.2.1/Linux.
 - [ ] iOS app target builds.
 - [ ] A physical iPhone starts a real SmartSpectra session.
 - [ ] At least one real live Presage signal is proven.
