@@ -1,0 +1,54 @@
+# Milestone 05 — Live Jam signal-to-music integration
+
+Status: Planned; depends on M03 real signal proof and M04 playable audio engine.
+
+## Objective
+Make the music respond to actual live SmartSpectra inputs in a way users can hear, understand and intentionally play.
+
+## Core Live Jam behaviour
+- User chooses a kit before capture.
+- A complete authored base groove starts immediately; the user does not wait for sensor warm-up in silence.
+- Valid signal data influences a bounded musical parameter or authored variation.
+- Changes are smoothed or quantized to musical boundaries.
+- When signals are invalid or temporarily unavailable, music continues with a coherent neutral pattern.
+- Every meaningful change has a concise explanation, e.g. “Your rhythm added a busier percussion pattern.”
+
+## Initial mapping contract
+- Pulse rate → bounded groove-density variation; never set track tempo equal to heart rate or create one beat per heartbeat.
+- Chest breathing trace → slow modulation of the sustained keys layer, after SDK quality checks and normalization.
+- Breathing rate → optional slow phrase selector only if it adds a distinct, testable musical benefit.
+- Arterial-pressure trace → optional later accent/timbre experiment only if it is stable and musically meaningful; never label it blood pressure.
+- Stable HAPPY expression classification → app-defined LIFT command, introducing an authored melodic variation.
+- Stable SURPRISE expression classification → app-defined SPARK command, triggering an authored percussion fill.
+- Touch → deliberate sound preview, step/note edit, pattern selection, mute/solo and transport.
+
+## Expression command safeguards
+- Require SDK stable == true and calibrated confidence threshold.
+- Use a short stability window, timestamp ordering, edge-triggering, duplicate suppression, cooldown and re-arm.
+- A held expression must not repeat-trigger.
+- Only teach LIFT/SPARK if real-device testing confirms reliability.
+- Do not call SDK classifications proof of actual emotion.
+- Provide touch alternatives and an option to disable expression controls.
+
+## Coexistence experiment
+Test and compare:
+1. pulse + breathing + expressions simultaneously;
+2. body-rhythm capture first, then expression play while music continues;
+3. body-rhythm value held briefly while expression play operates in a second phase.
+
+Choose the mode that gives the best signal integrity and experience. If facial movement repeatedly degrades breathing/pulse, use phased control instead of pretending simultaneous capture works.
+
+## Acceptance criteria
+- [ ] A real live signal causes a repeatable audible and visible musical change.
+- [ ] Base groove starts before signal warm-up completes.
+- [ ] Different valid input patterns create distinguishable but coherent arrangements.
+- [ ] Invalid/stale signals never create fake changes.
+- [ ] LIFT and SPARK work from real SDK data if enabled.
+- [ ] A held expression does not fire multiple commands.
+- [ ] Chosen simultaneous/phased operating mode is supported by physical-device evidence.
+- [ ] Touch controls remain usable and accessible.
+- [ ] Audio continues coherently through brief signal loss.
+- [ ] Signal events never block the audio render thread.
+
+## Out of scope
+Unvalidated facial controls, medical/emotional interpretations, arbitrary random music and cloud AI generation.
