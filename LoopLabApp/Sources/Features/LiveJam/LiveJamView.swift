@@ -54,13 +54,13 @@ struct LiveJamView: View {
 
             Text("Your kit is selected.")
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("liveJam.kitSelected")
 
             Text("Live audio and camera sensing are not connected in this M02 build.")
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("liveJam.integrationPending")
         }

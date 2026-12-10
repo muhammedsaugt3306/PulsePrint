@@ -1,23 +1,17 @@
 import SwiftUI
 import UIKit
 
-/// Resolves UIKit's semantic colors against SwiftUI's active appearance before passing them to SwiftUI.
+/// Uses native dynamic UIKit colors so SwiftUI follows the active appearance and accessibility traits.
 enum AccessibleSemanticColors {
-    private static func traits(for colorScheme: ColorScheme) -> UITraitCollection {
-        UITraitCollection(
-            userInterfaceStyle: colorScheme == .dark ? .dark : .light
-        )
+    static func label(for _: ColorScheme) -> Color {
+        Color(uiColor: .label)
     }
 
-    static func label(for colorScheme: ColorScheme) -> Color {
-        Color(uiColor: UIColor.label.resolvedColor(with: traits(for: colorScheme)))
+    static func secondaryLabel(for _: ColorScheme) -> Color {
+        Color(uiColor: .label).opacity(0.72)
     }
 
-    static func secondaryLabel(for colorScheme: ColorScheme) -> Color {
-        Color(uiColor: UIColor.secondaryLabel.resolvedColor(with: traits(for: colorScheme)))
-    }
-
-    static func background(for colorScheme: ColorScheme) -> Color {
-        Color(uiColor: UIColor.systemBackground.resolvedColor(with: traits(for: colorScheme)))
+    static func background(for _: ColorScheme) -> Color {
+        Color(uiColor: .systemBackground)
     }
 }
