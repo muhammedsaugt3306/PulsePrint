@@ -1,0 +1,47 @@
+# Milestone 07 — Finished loop, local library, editing and sharing
+
+Status: Planned; depends on M04 audio rendering and M05 composition integration.
+
+## Objective
+Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
+
+## Result experience
+- Present the finished loop with a useful track/kit identity.
+- Create a designed cover card from original local visual elements; do not rely on a network image or claim that decorative artwork is the music itself.
+- Show a concise explanation of the arrangement and meaningful signal-driven changes.
+- Provide replay, save, remix and share actions.
+
+## Local persistence
+- Save the deterministic composition: kit/version, tempo, meter, progression/pattern identifiers, event/automation data, user edits, signal-derived musical decisions and seed.
+- Persist only the minimum metadata required to replay the loop.
+- Do not persist raw camera frames or raw physiological time series by default.
+- Use a versioned local storage format with migration tests.
+- Provide delete-one and delete-all controls and clear confirmation.
+- A saved loop must open without camera permission, SmartSpectra startup or network access.
+
+## Editing and remix
+- Support a small, approachable set of edits: change a pattern, add/remove selected sequencer steps, swap a sound within a track and adjust a few mix controls.
+- Preserve the original when creating a remix.
+- Keep all notes scale/chord safe unless the user explicitly enters an advanced mode (not required for V1).
+- Save edits as a deterministic new composition.
+
+## Audio export and sharing
+- Render/export the finished loop locally using a format selected after quality and compatibility testing.
+- Use the native iOS share sheet.
+- Make the cover card available with the composition where practical.
+- Handle low storage, export cancellation, share cancellation and file-write errors.
+- Do not upload content to a Loop Lab server in V1.
+
+## Acceptance criteria
+- [ ] A completed Jam can be saved locally.
+- [ ] Saved loops replay identically after app relaunch.
+- [ ] Library opens while offline and without camera access.
+- [ ] User edits and remixes are deterministic and preserve the original.
+- [ ] Audio export is playable in common external players.
+- [ ] Native sharing works and cancellation is harmless.
+- [ ] Delete controls remove the correct local artifacts.
+- [ ] Storage versioning and migration tests pass.
+- [ ] No unnecessary raw sensor/camera data is stored.
+
+## Out of scope
+Accounts, cloud sync, public feed, social network, collaboration and remote storage.
