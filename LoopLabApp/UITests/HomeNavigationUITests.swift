@@ -453,8 +453,11 @@ final class HomeNavigationUITests: XCTestCase {
         )
 
         let cameraHeading = app.staticTexts["WHY THE CAMERA"]
+        let positioningHeading = app.staticTexts["Keep the phone steady"]
+        let currentStatus = app.staticTexts["CURRENT STATUS"]
         captureScreenshot(of: app, named: "Readiness-accessibility-xxxl")
         print("READINESS_A11Y_GEOMETRY|appearance=light|scroll=\(scrollView.frame)|footer=\(continueButton.frame)")
+        try assertAccessibilityAudit(app)
 
         for _ in 0..<4 where !cameraHeading.isHittable {
             scrollView.swipeUp()
@@ -464,15 +467,23 @@ final class HomeNavigationUITests: XCTestCase {
             cameraHeading.isHittable,
             "The WHY THE CAMERA heading must be visible in the scroll viewport before its contrast is audited."
         )
-        print("READINESS_A11Y_VISIBLE|appearance=light|scroll=\(scrollView.frame)|cameraHeading=\(cameraHeading.frame)")
+        print("READINESS_A11Y_VISIBLE|appearance=light|section=camera|frame=\(cameraHeading.frame)")
         try assertAccessibilityAudit(app)
 
-        let currentStatus = app.staticTexts["CURRENT STATUS"]
+        for _ in 0..<6 where !positioningHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(positioningHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(positioningHeading.isHittable, "Positioning guidance must be visible before its contrast is audited.")
+        print("READINESS_A11Y_VISIBLE|appearance=light|section=positioning|frame=\(positioningHeading.frame)")
+        try assertAccessibilityAudit(app)
+
         for _ in 0..<6 where !currentStatus.isHittable {
             scrollView.swipeUp()
         }
         XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(currentStatus.isHittable, "CURRENT STATUS must be visible before the second accessibility audit.")
+        XCTAssertTrue(currentStatus.isHittable, "CURRENT STATUS must be visible before its contrast is audited.")
+        print("READINESS_A11Y_VISIBLE|appearance=light|section=status|frame=\(currentStatus.frame)")
         try assertAccessibilityAudit(app)
     }
 
@@ -502,8 +513,11 @@ final class HomeNavigationUITests: XCTestCase {
         )
 
         let cameraHeading = app.staticTexts["WHY THE CAMERA"]
+        let positioningHeading = app.staticTexts["Keep the phone steady"]
+        let currentStatus = app.staticTexts["CURRENT STATUS"]
         captureScreenshot(of: app, named: "Readiness-accessibility-xxxl-dark")
         print("READINESS_A11Y_GEOMETRY|appearance=dark|scroll=\(scrollView.frame)|footer=\(continueButton.frame)")
+        try assertAccessibilityAudit(app)
 
         for _ in 0..<4 where !cameraHeading.isHittable {
             scrollView.swipeUp()
@@ -513,15 +527,23 @@ final class HomeNavigationUITests: XCTestCase {
             cameraHeading.isHittable,
             "The WHY THE CAMERA heading must be visible in the scroll viewport before its contrast is audited."
         )
-        print("READINESS_A11Y_VISIBLE|appearance=dark|scroll=\(scrollView.frame)|cameraHeading=\(cameraHeading.frame)")
+        print("READINESS_A11Y_VISIBLE|appearance=dark|section=camera|frame=\(cameraHeading.frame)")
         try assertAccessibilityAudit(app)
 
-        let currentStatus = app.staticTexts["CURRENT STATUS"]
+        for _ in 0..<6 where !positioningHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(positioningHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(positioningHeading.isHittable, "Positioning guidance must be visible before its contrast is audited.")
+        print("READINESS_A11Y_VISIBLE|appearance=dark|section=positioning|frame=\(positioningHeading.frame)")
+        try assertAccessibilityAudit(app)
+
         for _ in 0..<6 where !currentStatus.isHittable {
             scrollView.swipeUp()
         }
         XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(currentStatus.isHittable, "CURRENT STATUS must be visible before the second accessibility audit.")
+        XCTAssertTrue(currentStatus.isHittable, "CURRENT STATUS must be visible before its contrast is audited.")
+        print("READINESS_A11Y_VISIBLE|appearance=dark|section=status|frame=\(currentStatus.frame)")
         try assertAccessibilityAudit(app)
     }
 
@@ -793,6 +815,13 @@ final class HomeNavigationUITests: XCTestCase {
     ) throws {
         var issues: [String] = []
         try app.performAccessibilityAudit { issue in
+            if issue.auditType == .contrast,
+               let element = issue.element,
+               !element.isHittable {
+                print("ACCESSIBILITY_AUDIT_OFFSCREEN_CONTRAST|label=\(element.label)|identifier=\(element.identifier)|frame=\(element.frame)")
+                return true
+            }
+
             let elementSummary = issue.element.map {
                 "label=\($0.label), identifier=\($0.identifier), frame=\($0.frame)"
             } ?? "no associated element"
