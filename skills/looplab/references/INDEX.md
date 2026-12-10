@@ -1,0 +1,33 @@
+# Loop Lab reference index
+
+This directory is the detailed engineering/product memory. Start with MILESTONES.md, then read the active milestone and the standards relevant to your task.
+
+## Product and milestone planning
+- MILESTONES.md — complete M00–M11 roadmap.
+- MILESTONE-01.md through MILESTONE-10.md — milestone scope and acceptance gates.
+- MILESTONE-11-FUTURE.md — explicitly deferred post-V1 ideas.
+- PROJECT-STATUS.md — current verified project state.
+- PRODUCT.md, OUTPUT-DIRECTION.md, LIVE-JAM-INTERACTION.md and MUSIC-ENGINE.md — product and music behaviour.
+
+## Design and UI/UX
+- VISUAL-REFERENCE-PROTOCOL.md — final visual identity must be grounded in the user's actual admired interface and explicit approval.
+- UI-DESIGN-STANDARD.md — Loop Lab visual and SwiftUI craft constraints.
+- SCREEN-ARCHITECTURE.md — screen and navigation architecture.
+- TWXSTARS-ENGINEERING-REFERENCE.md — lessons audited from the TWXstars project.
+- TWXSTARS-UIUX-RULES.md — mandatory preflight before every screen/UI task.
+- UI-UX-QUALITY-GATE.md — design, accessibility, lifecycle and verification checklist.
+
+## Engineering and delivery
+- CODE-ORGANIZATION-STANDARD.md — clean code, meaningful folders, modular responsibilities and developer documentation.
+- CIRCLECI-PIPELINE.md — approved CircleCI strategy, platform runner requirements and CI gates.
+- SMARTSPECTRA-IOS.md — SDK integration notes.
+- CHALLENGE.md — contest compliance and submission requirements.
+
+## Non-negotiable contributor rules
+1. Read AGENTS.md, CONTRIBUTING.md and skills/looplab/SKILL.md first.
+2. Read the complete roadmap and current milestone before implementation.
+3. For every UI change, complete the visual-reference/TWXstars/Apple HIG preflight.
+4. Do not invent final aesthetics before the user supplies and approves the admired interface reference.
+5. Keep code clean and understandable to another developer; every folder has a purpose.
+6. CircleCI is primary for app builds. iOS requires macOS/Xcode; Linux runners cannot build iOS.
+7. Never claim a test, physical-device run or live SmartSpectra proof that did not happen.
