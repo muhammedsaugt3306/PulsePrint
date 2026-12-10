@@ -40,3 +40,11 @@ Home / My Loops → New Jam → Sound Kit → Consent → Position & Readiness �
 
 ## Out of scope
 SmartSpectra live measurement proof (M03), production audio playback (M04), full visual design (M06), cloud/backend and account features.
+
+## UI shell detail and page-by-page gate
+
+Use [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md) as the detailed grayscale screen contract. It defines six core product screens (Home/My Loops, Sound Kit, Consent & Readiness, Live Jam, Your Loop/Arrange, Control Guide) plus supporting Settings & Privacy.
+
+Build and verify one page at a time. Do not begin the next page until the current page's actual actions, navigation, state preservation, error/empty paths and focused tests pass; accessibility/layout checks and evidence are recorded. Keep the visual language grayscale until the user's admired interface reference has been inspected and the user approves the interpretation.
+
+M02 screens must not pretend later features already work: no fake camera preview/readiness, live signal values, audio playback, playhead, saved loops or share/export success. Test-only fixtures must remain isolated from production builds.
