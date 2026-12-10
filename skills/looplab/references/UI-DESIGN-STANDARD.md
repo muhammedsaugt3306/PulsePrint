@@ -130,3 +130,16 @@ A screen is accepted only after the user reviews a real build/screenshot and the
 ## 10. Mandatory TWXstars reference gate
 
 Before every screen, form, sheet, component, navigation or interaction change, follow references/TWXSTARS-UIUX-RULES.md and complete references/UI-UX-QUALITY-GATE.md. Also inspect references/TWXSTARS-ENGINEERING-REFERENCE.md and the relevant TWXstars source/tests. This is compulsory, not optional inspiration. Transfer continuity, state, lifecycle, accessibility, performance and testing discipline into SwiftUI; do not copy TWXstars styling or Flutter code.
+
+
+## 8. User working agreement — 2026-12-10
+
+The user explicitly wants Loop Lab to avoid the recognisable look of generic AI-generated interfaces. The goal is a carefully art-directed musical instrument, not a dashboard assembled from fashionable UI effects.
+
+- SwiftUI is approved as the native implementation framework. No external UI skill, plugin or component library is required.
+- This document and skills/looplab/SKILL.md are the durable project-specific design skill. Apple HIG remains the platform authority.
+- Avoid template-like gradients, gratuitous glassmorphism, floating dashboard cards, oversized decorative pills, meaningless charts, fake waveforms, particle effects and status badges without a real function.
+- Do not add a visible element merely to make a screen look busy. Every element must support listening, composing, understanding a real state or taking an action.
+- Prefer native system typography, controls and accessibility behaviour while the interface remains grayscale.
+- The user may provide an admired app reference; inspect it and confirm the transferable qualities before choosing the final visual system. Its absence does not block functional grayscale implementation.
+- Review actual SwiftUI screenshots and interactions on an iPhone. Generated mockups alone are never acceptance evidence.
