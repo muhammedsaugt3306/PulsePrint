@@ -1,0 +1,161 @@
+import Foundation
+
+public enum InstrumentTrack: String, Codable, Sendable, CaseIterable {
+    case percussion, bass, keys
+}
+
+public struct MusicalEvent: Equatable, Codable, Sendable {
+    public let track: InstrumentTrack
+    public let bar: Int
+    public let step: Int
+    public let midiNote: Int
+    public let velocity: Int
+    public let durationSteps: Int
+
+    public init(track: InstrumentTrack, bar: Int, step: Int, midiNote: Int, velocity: Int, durationSteps: Int = 1) {
+        self.track = track
+        self.bar = bar
+        self.step = step
+        self.midiNote = midiNote
+        self.velocity = velocity
+        self.durationSteps = durationSteps
+    }
+}
+
+public enum MusicalParameter: String, Codable, Sendable {
+    case keysFilterOpenness
+}
+
+public struct MusicalAutomationEvent: Equatable, Codable, Sendable {
+    public let track: InstrumentTrack
+    public let bar: Int
+    public let step: Int
+    public let parameter: MusicalParameter
+    /// Normalized value in 0...1. The audio renderer maps this to a safe DSP range.
+    public let value: Double
+}
+
+public struct JamCommandEvent: Equatable, Sendable {
+    public let command: ExpressionCommand
+    public let bar: Int
+    public init(command: ExpressionCommand, bar: Int) {
+        self.command = command
+        self.bar = bar
+    }
+}
+
+public struct CompositionRequest: Equatable, Sendable {
+    public let seed: UInt64
+    public let bars: Int
+    public let tempoBPM: Double
+    public let influence: MusicalInfluence
+    public let commands: [JamCommandEvent]
+
+    public init(seed: UInt64, bars: Int = 8, tempoBPM: Double = 96,
+                influence: MusicalInfluence, commands: [JamCommandEvent] = []) {
+        precondition(tempoBPM.isFinite && tempoBPM > 0)
+        self.seed = seed
+        self.bars = max(bars, 1)
+        self.tempoBPM = tempoBPM
+        self.influence = influence
+        self.commands = commands
+    }
+}
+
+public struct Composition: Equatable, Sendable {
+    public let seed: UInt64
+    public let tempoBPM: Double
+    public let meterNumerator: Int
+    public let meterDenominator: Int
+    public let events: [MusicalEvent]
+    public let automation: [MusicalAutomationEvent]
+}
+
+/// First-pass authored Afro Groove grammar. The seed selects only among authored
+/// alternatives; it never produces arbitrary pitches or unconstrained rhythms.
+public struct AfroGrooveComposer: Sendable {
+    public init() {}
+
+    public func compose(_ request: CompositionRequest) -> Composition {
+        let density = request.influence.grooveDensity ?? .steady
+        let breath = request.influence.breathingExpression ?? 0.5
+        let patternVariant = Int(request.seed % 2)
+        let commandsByBar = Dictionary(grouping: request.commands, by: \.bar)
+        var events: [MusicalEvent] = []
+        var automation: [MusicalAutomationEvent] = []
+
+        for bar in 0..<request.bars {
+            let commands = commandsByBar[bar, default: []].map(\.command)
+            events += percussionEvents(bar: bar, density: density, spark: commands.contains(.spark), variant: patternVariant)
+            events += bassEvents(bar: bar, density: density, variant: patternVariant)
+            events += keysEvents(bar: bar, lift: commands.contains(.lift), variant: patternVariant)
+            automation.append(.init(track: .keys, bar: bar, step: 0,
+                                     parameter: .keysFilterOpenness, value: min(max(breath, 0), 1)))
+        }
+
+        events.sort {
+            if $0.bar != $1.bar { return $0.bar < $1.bar }
+            if $0.step != $1.step { return $0.step < $1.step }
+            return $0.track.rawValue < $1.track.rawValue
+        }
+        automation.sort {
+            if $0.bar != $1.bar { return $0.bar < $1.bar }
+            return $0.step < $1.step
+        }
+
+        return Composition(seed: request.seed, tempoBPM: request.tempoBPM,
+                           meterNumerator: 4, meterDenominator: 4,
+                           events: events, automation: automation)
+    }
+
+    private func percussionEvents(bar: Int, density: GrooveDensity, spark: Bool, variant: Int) -> [MusicalEvent] {
+        var result: [MusicalEvent] = []
+        let kickSteps = variant == 0 ? [0, 8] : [0, 7, 8]
+        let clapSteps = [4, 12]
+        let hatSteps: [Int]
+        switch density {
+        case .sparse: hatSteps = [2, 6, 10, 14]
+        case .steady: hatSteps = variant == 0 ? [2, 6, 10, 14, 3, 11] : [2, 6, 10, 14, 7, 15]
+        case .driving: hatSteps = [2, 4, 6, 10, 12, 14, 3, 7, 11, 15]
+        }
+        for step in kickSteps {
+            result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 36, velocity: 105))
+        }
+        for step in clapSteps {
+            result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 39, velocity: 88))
+        }
+        for step in hatSteps {
+            result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 42, velocity: 50))
+        }
+        if spark {
+            for step in [12, 13, 14, 15] {
+                result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 46, velocity: 76))
+            }
+        }
+        return result
+    }
+
+    private func bassEvents(bar: Int, density: GrooveDensity, variant: Int) -> [MusicalEvent] {
+        // A-minor-centred prototype progression: Am7, Fmaj7, Cmaj7, G6.
+        let roots = [45, 41, 48, 43]
+        let root = roots[bar % roots.count]
+        var steps = [0, 8]
+        if density == .driving { steps += [6, 14] }
+        if density == .sparse { steps = [0] }
+        if variant == 1 && density != .sparse { steps.append(15) }
+        return steps.map { step in
+            .init(track: .bass, bar: bar, step: step, midiNote: root, velocity: 82, durationSteps: 2)
+        }
+    }
+
+    private func keysEvents(bar: Int, lift: Bool, variant: Int) -> [MusicalEvent] {
+        // Notes are selected from an A-minor pentatonic vocabulary.
+        let basePhrase = variant == 0 ? [69, 74, 72, 76] : [72, 76, 74, 79]
+        let liftPhrase = [72, 74, 76, 79, 81, 79]
+        let phrase = lift ? liftPhrase : basePhrase
+        let steps = lift ? [0, 3, 6, 8, 11, 14] : [0, 4, 8, 12]
+        return zip(steps, phrase).map { step, note in
+            .init(track: .keys, bar: bar, step: step, midiNote: note, velocity: 68, durationSteps: 3)
+        }
+    }
+}
