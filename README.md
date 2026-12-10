@@ -69,6 +69,7 @@ The durable skill and references live in skills/looplab/:
 - [UI/UX quality gate](skills/looplab/references/UI-UX-QUALITY-GATE.md)
 - [Full milestone roadmap](skills/looplab/references/MILESTONES.md)
 - [Project status](skills/looplab/references/PROJECT-STATUS.md)
+- [Bitrise iOS CI pipeline](skills/looplab/references/BITRISE-PIPELINE.md)
 
 ## Design and engineering rules
 
@@ -87,4 +88,4 @@ The current six-screen grayscale shell and page-by-page acceptance gates are doc
 
 The first M02 app-shell implementation is in [LoopLabApp](LoopLabApp/README.md). It uses a reviewable XcodeGen manifest, imports LoopLabCore as a local package, and starts with Home / My Loops. The generated Xcode project is created with XcodeGen and is not committed.
 
-The CircleCI macOS workflow is defined in [.circleci/config.yml](.circleci/config.yml). It has not run yet; the repository must first be connected to the user's CircleCI project. Do not treat the scaffold as an iOS build or device verification.
+The Bitrise macOS workflow is defined in [bitrise.yml](bitrise.yml) and documented in [BITRISE-PIPELINE.md](skills/looplab/references/BITRISE-PIPELINE.md). The existing Bitrise app is connected and configured for Xcode 27.2; its first M02 build and Simulator tests are pending. Do not treat configuration validation or Swift syntax parsing as an iOS build.
