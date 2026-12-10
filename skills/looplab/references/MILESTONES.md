@@ -17,7 +17,7 @@ Last reviewed: 2026-12-10.
 - [x] Product and interaction contract documented.
 - [x] UI craft standard documented.
 - [x] Pure Swift core package created.
-- [x] 11 unit tests pass on Swift 6.2.1/Linux.
+- [x] 14 unit tests pass on Swift 6.2.1/Linux.
 - [ ] iOS app target builds.
 - [ ] SmartSpectra real-device proof.
 - [ ] AVAudioEngine playback.
