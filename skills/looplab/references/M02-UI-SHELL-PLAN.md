@@ -397,3 +397,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - TWXstars lessons applied as engineering references only: preserve tab/route state, avoid accidental refresh when returning to an active destination, invalidate stale asynchronous work on every input/disposal, keep loading/error/retry states explicit, centralize hardware-resource ownership and dispose native resources deterministically. Flutter source and TWXstars visual styling are not copied into Loop Lab.
 - Apple HIG reviewed: [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility), [Layout](https://developer.apple.com/design/human-interface-guidelines/layout), [Typography](https://developer.apple.com/design/human-interface-guidelines/typography) and [VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover). These reinforce semantic system colours, adaptable layouts, Dynamic Type, adequate touch areas, explicit VoiceOver labels/grouping and manual assistive-technology review.
 - Manual VoiceOver and physical-iPhone evidence remain explicit acceptance items; automated `performAccessibilityAudit()` passes do not replace them.
+
+
+## Build #97 cross-screen verification — 2026-12-10
+
+- LoopLabCore 14/14; native app unit tests 27/27 on both simulator sizes.
+- Standard iPhone 13 UI suite 22/22; compact iPhone 13 mini UI suite 19/22.
+- Home, Sound Kit and Readiness passed their relevant checks on both simulators. Readiness AX3 passed in light/dark on both.
+- Compact blockers: Live Jam SELECTED KIT contrast in light/dark; Your Loop ARRANGEMENT contrast in light.
+- The next patch is limited to explicit semantic surfaces and stable IDs for section headings, plus visible-viewport assertions. M02 remains open pending a complete standard/compact pass and manual review.
