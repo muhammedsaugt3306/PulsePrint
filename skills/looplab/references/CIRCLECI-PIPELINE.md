@@ -1,6 +1,6 @@
 # Loop Lab — CircleCI build and test strategy
 
-Status: Approved CI platform; project activation and platform build configuration are pending the user's CircleCI project setup and M02 implementation.
+Status: LoopLabCore starter config and Smarter Testing suite are committed to `circleci-project-setup` and locally validated. CircleCI project connection and the first hosted run remain pending. The native iOS/Xcode workflow remains pending until the SwiftUI app target exists and a macOS executor is verified.
 
 ## Decision
 
@@ -76,7 +76,9 @@ Do not start an Android port or add a second platform architecture without an ex
 - [ ] Inspect VPS OS and identify whether the installed runner is Linux, macOS or a container runner.
 - [ ] Confirm available CPU, RAM, disk and Android toolchain if Android jobs will run there.
 - [ ] Confirm a managed macOS executor or supported self-hosted macOS machine is available for iOS.
-- [ ] Add `.circleci/config.yml` in M02 after the app/package layout and toolchain versions are pinned.
+- [x] Add the LoopLabCore starter `.circleci/config.yml` and `.circleci/test-suites.yml` on `circleci-project-setup`; local config validation and Smarter Testing doctor pass.
+- [ ] Connect/verify the CircleCI project and confirm the first hosted starter pipeline passes.
+- [ ] Add the native iOS app build/test job using macOS/Xcode after the Xcode app target exists.
 - [ ] Run a harmless first pipeline and inspect logs/artifacts.
 - [ ] Verify all required checks are green before making them branch-protection gates.
 - [ ] Decide whether the interim GitHub Actions core-test workflow should be retired.
