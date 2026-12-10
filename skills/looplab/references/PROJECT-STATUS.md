@@ -183,3 +183,11 @@ The Bitrise workflow runs the same iOS test suite on standard iPhone 13 and comp
 - Empty audit failed once and populated audit failed on both initial and scrolled passes (three contrast failures; audit type raw value 1).
 - xcbeautify truncated the multiline assertion payload, so affected elements are still unknown. Compact run skipped; 0 credits.
 - Build #41 prints each issue's full details and element metadata on one line before asserting. No contrast token will be changed by guesswork.
+
+
+### Home contrast remediation — Build #44 pending
+
+- Build #40's exported Apple audit descriptions pinpointed the low-contrast labels: Home introduction subtitle, empty-library message, saved-loop kit/duration and saved-loop date. All used the default .secondary style.
+- Replaced all seven Home .secondary text styles, including loading and error copy, with a shared dynamic UIColor.label colour at 72% opacity to preserve hierarchy while improving contrast in light and dark modes.
+- No accessibility audit issue is suppressed. The unused duplicate diagnostic helper was removed; the detailed issue logger remains.
+- Build #44 must pass the full Home audit suite on iPhone 13 and iPhone 13 mini before automated accessibility acceptance is marked green.

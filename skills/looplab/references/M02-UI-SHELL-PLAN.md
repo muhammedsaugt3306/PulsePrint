@@ -353,3 +353,8 @@ Apple's native accessibility audit identified eight contrast findings in the Hom
 ### Build #40 audit logging follow-up
 
 The audit handler collects all issue metadata, but xcbeautify only surfaced the first line of the XCTest assertion, hiding the detailed payload. Build #41 prints each audit issue on a single line with audit type, summary, detailed description, element label, identifier and frame. Use those diagnostics to adjust only the specific text styles, then rerun both simulators.
+
+
+### Home contrast remediation — Build #44 pending
+
+Build #40 diagnostics pinpointed low-contrast .secondary text in the Home subtitle, empty state, saved-loop kit/duration and saved-loop date. All seven Home secondary text instances now use a shared dynamic UIColor.label at 72% opacity, preserving visual hierarchy while raising contrast in light and dark mode. No audit finding is ignored. Verify both simulator sizes on Build #44 before closing the automated accessibility gate.

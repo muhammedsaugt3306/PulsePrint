@@ -223,3 +223,8 @@ The built-in Apple audits ran successfully as test code but detected eight contr
 - 14 core + 12 app unit passed; all five non-audit Home UI tests passed.
 - Apple audit failed on three contrast findings (empty Home once; populated Home initial and scrolled). Multiline assertion detail was truncated by xcbeautify; compact step skipped; 0 credits.
 - Build #41 emits single-line issue diagnostics with full descriptions and element metadata to stdout.
+
+
+### Build #40 diagnostics and contrast remediation — Build #44 pending
+
+Build #40's detailed Apple audit output identified the Home subtitle, empty-library message, saved-loop metadata and saved-loop date as insufficient-contrast elements. All used .secondary. Source now uses a shared dynamic semantic label colour at 72% opacity for all seven secondary Home text locations, including loading and error states. The audit remains strict with no ignored findings. Build #44 must pass both standard and compact simulator audit suites.

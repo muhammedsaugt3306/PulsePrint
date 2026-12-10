@@ -242,3 +242,12 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [ ] Build #40 log output did not expose the multiline payload through xcbeautify; three contrast findings remain unidentified (empty Home once; populated Home initial and scrolled states).
 - [ ] Build #41 prints each issue as one line with audit type, compact/detailed descriptions, element label, identifier and frame.
 - [ ] Correct the specific affected text styles, then pass both audit tests on standard and compact simulators.
+
+
+### Home text contrast fix — pending Build #44
+
+- [x] Captured exact Apple contrast issue details and affected element labels in Build #40.
+- [x] Replaced all seven Home default .secondary text styles with a shared dynamic semantic label colour at 72% opacity; loading and error states use the same accessible style.
+- [x] Kept audit strict; no findings are filtered or ignored.
+- [ ] Build #44: pass empty and populated Home audits on standard iPhone 13 and compact iPhone 13 mini.
+- [ ] Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.

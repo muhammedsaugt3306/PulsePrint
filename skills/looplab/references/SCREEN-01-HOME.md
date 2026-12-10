@@ -383,3 +383,17 @@ Two additional UI tests now run Apple's built-in XCUIApplication.performAccessib
 - The two Apple audit tests failed with three contrast issues total: one in empty Home and two in populated Home (initial and scrolled audit calls). XCTest reported audit type raw value 1 (contrast), but xcbeautify reduced the assertion message to the first line despite collecting detailed descriptions.
 - The compact simulator step was skipped after the standard audit failures. Build #40 cost 0 credits.
 - Build #41 adds a single-line stdout diagnostic for every issue: audit type, compact description, detailed description, element label, identifier and frame. No visual color change is guessed before these element details are available.
+
+
+## Build #40 — exact contrast findings and source fix (2026-12-10)
+
+The exported Apple audit diagnostics identified the four visible text labels responsible for the contrast findings:
+
+- Home introduction: “Start with a sound kit, then shape the groove as it plays.”
+- Empty library: “Your first loop will live here.”
+- Saved-loop metadata: kit name and duration (for example, “Afro Groove · 0:20”).
+- Saved-loop date (for example, “Nov 30, 2026”).
+
+Apple reported: “Contrast is not high enough for SwiftUI.AccessibilityNode unless font size is larger.” The affected elements all used SwiftUI's default .secondary text style. The source fix replaces all seven Home .secondary text uses (including loading/error copy) with a shared dynamic semantic label colour at 72% opacity. This preserves a quieter hierarchy while increasing contrast in both light and dark appearances. No audit findings are filtered or ignored.
+
+Build #44 must verify the fix on standard iPhone 13 and compact iPhone 13 mini. Keep Home open until both complete audit suites pass, then continue with screenshot approval, real VoiceOver and physical-device review.

@@ -1,6 +1,13 @@
 import SwiftUI
 import UIKit
 
+private enum HomeTextStyle {
+    // Keep secondary hierarchy while maintaining strong contrast at body and caption sizes.
+    static var secondary: Color {
+        Color(uiColor: .label).opacity(0.72)
+    }
+}
+
 struct HomeView: View {
     @Bindable var viewModel: HomeViewModel
 
@@ -60,7 +67,7 @@ struct HomeView: View {
                 .accessibilityAddTraits(.isHeader)
             Text("Start with a sound kit, then shape the groove as it plays.")
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(HomeTextStyle.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: onNewJam) {
                 Label("New Jam", systemImage: "plus")
@@ -95,7 +102,7 @@ struct HomeView: View {
                     ProgressView()
                     Text("Loading your loops")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(HomeTextStyle.secondary)
                 }
                 .frame(minHeight: 44, alignment: .leading)
             } else if viewModel.loops.isEmpty {
@@ -103,13 +110,13 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(errorMessage)
                             .font(.body)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(HomeTextStyle.secondary)
                         retryButton(title: "Try again", controlSize: .regular)
                     }
                 } else {
                     Text("Your first loop will live here.")
                         .font(.body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(HomeTextStyle.secondary)
                         .frame(minHeight: 44, alignment: .leading)
                 }
             } else {
@@ -130,7 +137,7 @@ struct HomeView: View {
                     HStack(alignment: .center, spacing: 12) {
                         Text(errorMessage)
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(HomeTextStyle.secondary)
                         Spacer(minLength: 4)
                         retryButton(title: "Retry", controlSize: .small)
                     }
@@ -183,10 +190,10 @@ private struct LoopRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text("\(loop.kitName) · \(loop.formattedDuration)")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(HomeTextStyle.secondary)
                 Text(loop.createdAt.formatted(date: .abbreviated, time: .omitted))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(HomeTextStyle.secondary)
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
