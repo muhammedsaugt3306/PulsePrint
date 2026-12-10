@@ -69,6 +69,8 @@ M02 screens must not pretend later features already work: no fake camera preview
 - [x] Source scaffold and project manifest committed to the M02 working branch.
 - [x] Focused unit and UI tests authored.
 - [x] CircleCI macOS configuration authored.
+- [x] Project and CircleCI YAML syntax parsed locally.
+- [x] Swift app source passed a compiler syntax-parse check (syntax only; not SwiftUI type-checking).
 - [ ] XcodeGen project generation verified.
 - [ ] Xcode build for iOS Simulator verified.
 - [ ] Unit and UI tests executed on macOS.
