@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Run each discovered XCUITest source file and emit file-attributed JUnit XML.
+# Run discovered XCUITest classes on one iPhone Simulator and emit JUnit XML.
 
 set -euo pipefail
 
 test_atoms="${1:?Pass the discovered XCUITest files}"
-junit_dir="${2:?Pass the JUnit output directory}"
+junit_path="${2:?Pass the JUnit output file}"
 
 test_files=()
 while IFS= read -r test_file; do
@@ -22,42 +22,41 @@ if [[ -z "$simulator_id" ]]; then
   exit 2
 fi
 
-mkdir -p "$junit_dir"
-
+test_selection=()
 for test_file in "${test_files[@]}"; do
   if [[ ! -f "$test_file" ]]; then
     echo "Discovered test file does not exist: $test_file" >&2
     exit 2
   fi
-
   test_class="$(basename "$test_file" .swift)"
-  result_bundle="/tmp/LoopLab-$test_class.xcresult"
-  json_report="/tmp/LoopLab-$test_class-tests.json"
-  junit_report="$junit_dir/$test_class.xml"
-
-  rm -rf "$result_bundle" "$json_report" "$junit_report"
-
-  set +e
-  xcodebuild test \
-    -project LoopLab.xcodeproj \
-    -scheme LoopLab \
-    -destination "platform=iOS Simulator,id=$simulator_id" \
-    -only-testing:"LoopLabAppUITests/$test_class" \
-    -parallel-testing-enabled NO \
-    -resultBundlePath "$result_bundle" \
-    CODE_SIGNING_ALLOWED=NO
-  test_exit=$?
-  set -e
-
-  if [[ -d "$result_bundle" ]]; then
-    xcrun xcresulttool get test-results tests --format json --path "$result_bundle" > "$json_report"
-    python3 .circleci/xcresult-to-junit.py "$json_report" "$test_file" "$junit_report"
-  else
-    echo "Xcode did not produce a result bundle for $test_class." >&2
-    exit "$test_exit"
-  fi
-
-  if [[ "$test_exit" -ne 0 ]]; then
-    exit "$test_exit"
-  fi
+  test_selection+=("-only-testing:LoopLabAppUITests/$test_class")
 done
+
+result_bundle="/tmp/LoopLab-HomeUITests.xcresult"
+json_report="/tmp/LoopLab-HomeUITests-tests.json"
+rm -rf "$result_bundle" "$json_report" "$junit_path"
+mkdir -p "$(dirname "$junit_path")"
+
+set +e
+xcodebuild test \
+  -project LoopLab.xcodeproj \
+  -scheme LoopLab \
+  -destination "platform=iOS Simulator,id=$simulator_id" \
+  "${test_selection[@]}" \
+  -parallel-testing-enabled NO \
+  -resultBundlePath "$result_bundle" \
+  CODE_SIGNING_ALLOWED=NO
+test_exit=$?
+set -e
+
+if [[ -d "$result_bundle" ]]; then
+  xcrun xcresulttool get test-results tests --format json --path "$result_bundle" > "$json_report"
+  python3 .circleci/xcresult-to-junit.py "$json_report" "$junit_path" "${test_files[@]}"
+else
+  echo "Xcode did not produce a result bundle." >&2
+  exit "$test_exit"
+fi
+
+if [[ "$test_exit" -ne 0 ]]; then
+  exit "$test_exit"
+fi
