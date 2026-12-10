@@ -42,3 +42,7 @@ Before creating, editing or reviewing any screen, form, sheet, component, naviga
 - relevant Apple Human Interface Guidelines and SwiftUI documentation
 
 This rule applies in every chat and every scheduled automation. Record which references were inspected. Transfer TWXstars engineering/UX lessons into native SwiftUI; do not copy Flutter code or TWXstars visual styling. Do not begin screen implementation until the preflight and acceptance criteria are written.
+
+## Page-by-page UI delivery gate
+
+For M02/M06 UI work, follow skills/looplab/references/M02-UI-SHELL-PLAN.md. Implement one page or interaction slice at a time. Do not start the next page until the current page's real actions, route transitions, state continuity, empty/error/recovery states, focused tests and accessibility/layout checks pass and evidence is recorded. Keep the six-screen scope; Settings & Privacy is supporting, system sheets are not custom pages. Never expose test fixtures or fake sensing/audio states in production.
