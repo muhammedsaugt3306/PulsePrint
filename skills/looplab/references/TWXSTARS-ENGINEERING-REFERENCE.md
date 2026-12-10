@@ -216,3 +216,8 @@ Loop Lab test layers:
 ## Mandatory screen-design companion
 
 For every Loop Lab screen or UI/UX change, read references/TWXSTARS-UIUX-RULES.md and complete references/UI-UX-QUALITY-GATE.md. Inspect the relevant TWXstars phase documents and source/tests, then record the transferable lessons used. The companion document makes this review compulsory across future chats and automated runs.
+
+
+## Appearance testing rule carried into Loop Lab
+
+TWXstars' UI verification includes both light and dark appearances rather than trusting the simulator's inherited setting. Loop Lab's M02 UI-test fixture now sets `XCUIDevice.shared.appearance` before every launch (light by default) and adds explicit dark-appearance audits for Home, Your Loop, Sound Kit, Readiness and Live Jam. This makes the visual test matrix reproducible across Bitrise workers.
