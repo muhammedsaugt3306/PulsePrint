@@ -31,7 +31,7 @@ Implemented:
 
 ### Test result
 - Swift 6.2.1 on Linux.
-- swift test: **11 tests passed, 0 failures**.
+- swift test: **14 tests passed, 0 failures**.
 - Tests cover unstable/stale/future/low-confidence samples, expression command gating/re-arming, deterministic composition, authored variation selection and signal-driven groove changes.
 
 This is a core-logic test result only. It does not prove AVAudioEngine playback, iOS compilation, SmartSpectra integration or live Presage signal behaviour.
@@ -99,7 +99,7 @@ Select the mode that maintains honest signal quality and the best user experienc
 
 Milestone 01 is complete only when:
 - [x] Pure Swift core package created.
-- [x] 11 core unit tests pass on Swift 6.2.1/Linux.
+- [x] 14 core unit tests pass on Swift 6.2.1/Linux.
 - [ ] iOS app target builds.
 - [ ] A physical iPhone starts a real SmartSpectra session.
 - [ ] At least one real live Presage signal is proven.
