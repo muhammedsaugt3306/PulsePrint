@@ -28,3 +28,17 @@ These files are the durable product and engineering memory for Loop Lab.
 ## Iteration rule
 
 Work in small vertical slices. For each milestone: define acceptance criteria, implement, build, test, harden, test again, record evidence, and update documentation. Never claim success without verification.
+
+
+## Mandatory UI/UX preflight
+
+Before creating, editing or reviewing any screen, form, sheet, component, navigation flow or interaction, you MUST read:
+- skills/looplab/references/UI-DESIGN-STANDARD.md
+- skills/looplab/references/SCREEN-ARCHITECTURE.md
+- skills/looplab/references/TWXSTARS-ENGINEERING-REFERENCE.md
+- skills/looplab/references/TWXSTARS-UIUX-RULES.md
+- skills/looplab/references/UI-UX-QUALITY-GATE.md
+- the relevant TWXstars source files, phased UI/UX documents and tests
+- relevant Apple Human Interface Guidelines and SwiftUI documentation
+
+This rule applies in every chat and every scheduled automation. Record which references were inspected. Transfer TWXstars engineering/UX lessons into native SwiftUI; do not copy Flutter code or TWXstars visual styling. Do not begin screen implementation until the preflight and acceptance criteria are written.
