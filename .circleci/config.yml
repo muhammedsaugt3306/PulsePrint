@@ -31,27 +31,16 @@ jobs:
           name: Verify Xcode toolchain
           command: xcodebuild -version
       - run:
-          name: Build and test the native iOS app
-          command: |
-            set -euo pipefail
-            simulator_id="$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $2; exit}')"
-            if [ -z "$simulator_id" ]; then
-              echo "No available iPhone simulator was found in this Xcode image." >&2
-              exit 1
-            fi
-
-            echo "Using iPhone simulator: $simulator_id"
-            rm -rf /tmp/LoopLab.xcresult
-            xcodebuild test \
-              -project LoopLab.xcodeproj \
-              -scheme LoopLab \
-              -destination "platform=iOS Simulator,id=$simulator_id" \
-              -parallel-testing-enabled NO \
-              -resultBundlePath /tmp/LoopLab.xcresult \
-              CODE_SIGNING_ALLOWED=NO
+          name: Verify CircleCI Smarter Testing CLI
+          command: circleci version && circleci testsuite --help
+      - run:
+          name: Run Home XCUITests with Smarter Testing
+          command: circleci testsuite run "LoopLab Home UI tests"
+      - store_test_results:
+          path: test-results/looplab-ui
       - store_artifacts:
-          path: /tmp/LoopLab.xcresult
-          destination: LoopLab.xcresult
+          path: /tmp/LoopLab-HomeScreenUITests.xcresult
+          destination: LoopLab-HomeScreenUITests.xcresult
 
 workflows:
   looplab:
