@@ -134,19 +134,16 @@ struct SoundKitView: View {
                 .accessibilityAddTraits(.isHeader)
 
             instrumentRole(
-                number: "01",
                 title: "Drums / percussion",
                 description: "Set the rhythm and movement."
             )
             Divider()
             instrumentRole(
-                number: "02",
                 title: "Bass",
                 description: "Anchor the groove and give it weight."
             )
             Divider()
             instrumentRole(
-                number: "03",
                 title: "Keys / melody",
                 description: "Carry the tune and its harmony."
             )
@@ -154,29 +151,19 @@ struct SoundKitView: View {
     }
 
     private func instrumentRole(
-        number: String,
         title: String,
         description: String
     ) -> some View {
-        HStack(alignment: .top, spacing: 16) {
-            Text(number)
-                .font(.caption.monospacedDigit().weight(.semibold))
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(description)
+                .font(.body)
                 .foregroundStyle(SoundKitTextStyle.secondary)
-                .frame(width: 28, alignment: .leading)
-                .padding(.top, 2)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 5) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text(description)
-                    .font(.body)
-                    .foregroundStyle(SoundKitTextStyle.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 15)

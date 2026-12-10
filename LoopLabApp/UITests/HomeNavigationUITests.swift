@@ -107,6 +107,12 @@ final class HomeNavigationUITests: XCTestCase {
 
         app.buttons["soundKit.option.afroGroove"].tap()
         try assertAccessibilityAudit(app)
+
+        app.scrollViews.firstMatch.swipeUp()
+        XCTAssertTrue(app.staticTexts["Drums / percussion"].exists)
+        XCTAssertTrue(app.staticTexts["Bass"].exists)
+        XCTAssertTrue(app.staticTexts["Keys / melody"].exists)
+        try assertAccessibilityAudit(app)
     }
 
     @MainActor
