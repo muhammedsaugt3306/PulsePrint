@@ -259,3 +259,9 @@ Build #40's detailed Apple audit output identified the Home subtitle, empty-libr
 - [ ] Physical-iPhone M02 smoke review remains open; simulator results do not substitute for device evidence.
 
 Build #61 verifies the current M02 code. It does not prove real SmartSpectra sensing, camera permission/lifecycle, AVAudioEngine playback or physical-device behaviour. Keep production readiness and audio states disconnected until M03/M04 implement their real owners.
+
+### Build #62 — documentation-only trigger
+
+- [x] The documentation commit `05e9986e20de61cdc3a27cf9df6b92f0d6f7a175` triggered the push workflow automatically.
+- [x] Aborted before Xcode tests because it changed documentation only and Build #61 had already validated the unchanged application source on both simulators.
+- [x] 0 Bitrise credits charged. Build #61 remains the source-code verification record for this documentation-only follow-up.

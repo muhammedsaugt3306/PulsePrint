@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Bitrise Build #61 passed the full automated cross-screen suite on standard iPhone 13 and compact iPhone 13 mini: 14 LoopLabCore tests, 21 app unit tests per simulator and 14 UI tests per simulator (84 successful test executions; 0 credits). Apple accessibility audits, Dynamic Type and touch-target checks passed. User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.
+Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Bitrise Build #61 passed the full automated cross-screen suite on standard iPhone 13 and compact iPhone 13 mini: 14 LoopLabCore tests, 21 app unit tests per simulator and 14 UI tests per simulator (84 successful test executions; 0 credits). Apple accessibility audits, Dynamic Type and touch-target checks passed. User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
