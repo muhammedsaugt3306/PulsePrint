@@ -31,3 +31,5 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 5. Keep code clean and understandable to another developer; every folder has a purpose.
 6. CircleCI is primary for app builds. iOS requires macOS/Xcode; Linux runners cannot build iOS.
 7. Never claim a test, physical-device run or live SmartSpectra proof that did not happen.
+
+- M02-UI-SHELL-PLAN.md — six-screen grayscale shell, shared state/navigation contract and page-by-page implementation/test gates.
