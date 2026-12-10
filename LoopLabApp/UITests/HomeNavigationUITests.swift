@@ -6,7 +6,7 @@ final class HomeNavigationUITests: XCTestCase {
     @MainActor
     func testHomeDisplaysEmptyStateAndNewJamOpensSoundKit() {
         let app = XCUIApplication()
-        app.launch()
+        launchFresh(app)
 
         XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Your first loop will live here."].waitForExistence(timeout: 5))
@@ -22,13 +22,11 @@ final class HomeNavigationUITests: XCTestCase {
     @MainActor
     func testPopulatedLibraryOpensTheSelectedSavedLoop() {
         let app = XCUIApplication()
-        app.launchEnvironment["LOOPLAB_UI_TEST_MODE"] = "populated"
-        app.launch()
+        launchFresh(app, fixtureMode: "populated")
 
         let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
-        let rowAppeared = loopRow.waitForExistence(timeout: 10)
         XCTAssertTrue(
-            rowAppeared,
+            loopRow.waitForExistence(timeout: 10),
             "Expected the populated fixture row. Home accessibility tree:\n\(app.debugDescription)"
         )
         captureScreenshot(of: app, named: "Home-populated-library")
@@ -47,12 +45,12 @@ final class HomeNavigationUITests: XCTestCase {
     @MainActor
     func testLibraryFailureShowsRetryAndRecovers() {
         let app = XCUIApplication()
-        app.launchEnvironment["LOOPLAB_UI_TEST_MODE"] = "retry"
-        app.launch()
+        launchFresh(app, fixtureMode: "retry")
 
         XCTAssertTrue(
             app.staticTexts["Your loops couldn't be loaded. Try again."]
-                .waitForExistence(timeout: 5)
+                .waitForExistence(timeout: 5),
+            "Expected the retry fixture error state. Home accessibility tree:\n\(app.debugDescription)"
         )
         captureScreenshot(of: app, named: "Home-library-error")
 
@@ -67,7 +65,7 @@ final class HomeNavigationUITests: XCTestCase {
     @MainActor
     func testSettingsAndControlGuideHaveRealNavigationActions() {
         let app = XCUIApplication()
-        app.launch()
+        launchFresh(app)
 
         let settingsButton = app.buttons["home.settings"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
@@ -80,6 +78,26 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
         guideButton.tap()
         XCTAssertTrue(app.staticTexts["Learn how pulse, breathing, LIFT, SPARK and touch can shape a loop."].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func launchFresh(
+        _ app: XCUIApplication,
+        fixtureMode: String? = nil
+    ) {
+        if app.state != .notRunning {
+            app.terminate()
+        }
+
+        if let fixtureMode {
+            app.launchArguments = [
+                "-LOOPLAB_UI_TEST_MODE",
+                fixtureMode
+            ]
+            app.launchEnvironment["LOOPLAB_UI_TEST_MODE"] = fixtureMode
+        }
+
+        app.launch()
     }
 
     @MainActor

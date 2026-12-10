@@ -13,7 +13,17 @@ enum UITestDependencies {
         arguments: [String],
         environment: [String: String]
     ) -> any LoopLibraryRepository {
+        let argumentMode: String? = {
+            guard let index = arguments.firstIndex(of: "-LOOPLAB_UI_TEST_MODE"),
+                  arguments.indices.contains(index + 1) else {
+                return nil
+            }
+            return arguments[index + 1]
+        }()
+
         let requestedMode = environment["LOOPLAB_UI_TEST_MODE"]
+            ?? argumentMode
+            ?? UserDefaults.standard.string(forKey: "LOOPLAB_UI_TEST_MODE")
 
         if requestedMode == "retry" || arguments.contains("-ui-testing-retry") {
             print("[LoopLab UI Test] Library fixture mode: retry")

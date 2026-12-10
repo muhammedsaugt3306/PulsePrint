@@ -54,13 +54,21 @@ workflows:
             - content: |-
                 set -euo pipefail
                 mkdir -p "$BITRISE_DEPLOY_DIR/ui-screenshots" "$BITRISE_DEPLOY_DIR/test-diagnostics"
-                if [ -d "${BITRISE_TEST_DEPLOY_DIR:-}" ]; then
-                  find "$BITRISE_TEST_DEPLOY_DIR" -type f -name '*.png' -exec cp {} "$BITRISE_DEPLOY_DIR/ui-screenshots/" \;
-                  find "$BITRISE_TEST_DEPLOY_DIR" -type f -name '*.txt' -exec cp {} "$BITRISE_DEPLOY_DIR/test-diagnostics/" \;
-                  find "$BITRISE_TEST_DEPLOY_DIR" -type f -name 'Complete Issue Description*.txt' -print -exec cat {} \;
-                  find "$BITRISE_TEST_DEPLOY_DIR" -type f -name 'Debug description*home.loop*' -print -exec cat {} \;
+                xcresult_path="${BITRISE_XCRESULT_PATH:-}"
+                if [ -z "$xcresult_path" ] || [ ! -d "$xcresult_path" ]; then
+                  xcresult_path="$(find /var/folders -type d -name 'Test-LoopLab.xcresult' -print -quit 2>/dev/null || true)"
                 fi
-                find "$BITRISE_DEPLOY_DIR/ui-screenshots" -maxdepth 1 -type f -print
+                if [ -n "$xcresult_path" ] && [ -d "$xcresult_path" ]; then
+                  echo "Exporting attachments from: $xcresult_path"
+                  xcrun xcresulttool export attachments --path "$xcresult_path" --output-path "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments"
+                  find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -name 'Complete Issue Description*.txt' -print -exec cat {} \;
+                  find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -name 'Debug description for*home.loop*' -print -exec head -n 120 {} \;
+                  find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -name '*.png' -exec cp {} "$BITRISE_DEPLOY_DIR/ui-screenshots/" \;
+                  echo "Exported screenshot files:"
+                  find "$BITRISE_DEPLOY_DIR/ui-screenshots" -maxdepth 1 -type f -print
+                else
+                  echo "No Test-LoopLab.xcresult bundle found for attachment export."
+                fi
       - deploy-to-bitrise-io@3.0.0:
           is_always_run: true
           inputs:

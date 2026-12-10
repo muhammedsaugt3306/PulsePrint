@@ -3,7 +3,7 @@ import XCTest
 
 @MainActor
 final class UITestDependenciesTests: XCTestCase {
-    func testPopulatedModeReturnsTheStableFixtureLoop() async throws {
+    func testPopulatedModeReturnsTheStableFixtureLoopFromEnvironment() async throws {
         let repository = UITestDependencies.makeLoopLibraryRepository(
             arguments: [],
             environment: ["LOOPLAB_UI_TEST_MODE": "populated"]
@@ -14,6 +14,18 @@ final class UITestDependenciesTests: XCTestCase {
         XCTAssertEqual(loops.count, 1)
         XCTAssertEqual(loops.first?.id, UITestDependencies.populatedLoopID)
         XCTAssertEqual(loops.first?.title, "First Loop")
+    }
+
+    func testPopulatedModeReturnsTheStableFixtureLoopFromLaunchArguments() async throws {
+        let repository = UITestDependencies.makeLoopLibraryRepository(
+            arguments: ["LoopLab", "-LOOPLAB_UI_TEST_MODE", "populated"],
+            environment: [:]
+        )
+
+        let loops = try await repository.loadRecentLoops()
+
+        XCTAssertEqual(loops.count, 1)
+        XCTAssertEqual(loops.first?.id, UITestDependencies.populatedLoopID)
     }
 
     func testRetryModeFailsOnceThenReturnsTheStableFixtureLoop() async throws {
