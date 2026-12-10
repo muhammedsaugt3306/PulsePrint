@@ -114,34 +114,43 @@ struct HomeView: View {
                 }
                 .frame(minHeight: 52, alignment: .leading)
                 .accessibilityElement(children: .combine)
-            } else if let errorMessage = viewModel.errorMessage {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(errorMessage)
+            } else if viewModel.loops.isEmpty {
+                if let errorMessage = viewModel.errorMessage {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(errorMessage)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+
+                        Button("Try again") {
+                            Task { await viewModel.retry() }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityIdentifier("home.retryLibrary")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text("Your first loop will live here.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-
-                    Button("Try again") {
-                        Task { await viewModel.retry() }
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .accessibilityIdentifier("home.retryLibrary")
+                        .frame(minHeight: 44, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else if viewModel.loops.isEmpty {
-                Text("Your first loop will live here.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .frame(minHeight: 44, alignment: .leading)
             } else {
                 if viewModel.isLoading {
-                    ProgressView()
-                        .accessibilityLabel("Refreshing your loops")
+                    ProgressView("Refreshing your loops")
+                        .font(.footnote)
                 }
 
                 if let refreshError = viewModel.errorMessage {
-                    Text(refreshError)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(refreshError)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        Button("Try again") {
+                            Task { await viewModel.retry() }
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .accessibilityIdentifier("home.retryLibrary")
+                    }
                 }
 
                 VStack(spacing: 0) {
