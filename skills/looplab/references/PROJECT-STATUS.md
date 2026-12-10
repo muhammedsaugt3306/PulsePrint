@@ -13,21 +13,38 @@ Product name: **Loop Lab**.
 - Local constrained music engine; no external music-generation API.
 - No Loop Lab-owned backend for V1.
 - Admin dashboard deferred.
+- Native Swift + SwiftUI + AVAudioEngine.
 
-## Completed
+## Documentation completed
+- Loop Lab project skill and product definition.
+- Approved output direction.
+- Live Jam input semantics and proposed signal mappings.
+- Music engine specification.
+- UI/UX craft standard with Apple HIG references.
+- Screen architecture.
+- Milestone 01 plan and acceptance criteria.
+- SmartSpectra iOS integration, expression payload and telemetry notes.
+- Contest compliance.
 - TWXstars engineering reference.
-- Contest compliance reference.
-- SmartSpectra integration and telemetry research.
-- Loop Lab product direction and three-track concept.
-- Live Jam interaction model and proposed signal semantics.
-- Initial music-engine grammar and UI craft standards.
-- Milestone 01 scope and acceptance criteria written.
+
+## Code started
+A platform-independent Swift package exists at LoopLabCore/:
+- signal freshness/confidence model;
+- pulse-to-groove mapping;
+- breathing modulation abstraction;
+- stable facial-expression command gate for LIFT/SPARK;
+- deterministic, authored Afro Groove composition model;
+- 11 unit tests.
+
+Verified locally with Swift 6.2.1 on Linux: 11 tests passed, 0 failures.
+
+This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectra integration or physical-device proof.
 
 ## Not completed
 - Native SwiftUI app and Xcode project.
 - Pinned SmartSpectra dependency in app.
 - Physical-device SmartSpectra proof.
-- Audio renderer, original sound kit and tested compositions.
+- Audio renderer and original sound assets.
 - Real signal-to-audio mapping.
 - Expression command reliability/coexistence tests.
 - Final screen-by-screen visual design.
@@ -37,18 +54,18 @@ Product name: **Loop Lab**.
 - Demo video and DEV submission.
 
 ## Current milestone
-**Milestone 01 — Live Jam feasibility and interaction contract. Started; no implementation or device proof claimed.**
+**Milestone 01 — Live Jam feasibility and interaction contract. In progress.**
 
 See MILESTONE-01.md.
 
 ## Immediate next work
-1. Build the minimal Swift app/core structure.
-2. Verify exact SmartSpectra Swift package version and current APIs.
+1. Add an iOS app target consuming LoopLabCore.
+2. Verify the exact SmartSpectra Swift package version and APIs.
 3. Prove camera + real pulse/breathing/expression data on physical iPhone.
-4. Implement one authored Afro Groove kit and local audio engine.
+4. Implement AVAudioEngine playback for one authored Afro Groove kit.
 5. Connect real signals to audible variations.
 6. Test facial expressions during body measurement and choose concurrent or phased control.
-7. Run automated tests, CircleCI and physical-device hardening.
+7. Add CircleCI build/test workflow and harden on device.
 
 ## Backend decision
 No first-party backend is needed for local-only V1. Presage's own authentication/service traffic remains external. Reassess only if accounts, cloud sync, server-side processing or remote sharing become real requirements.
