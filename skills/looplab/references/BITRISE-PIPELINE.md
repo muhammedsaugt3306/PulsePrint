@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active; baseline build passed, Build #23 confirmed fixture loading but failed Home UI accessibility assertions. Native Button semantics are being reverified.**
+Status: **Active; Build #24 passed all 30 core/app-unit/Home UI tests. The only workflow error was the post-test diagnostics exporter shell quoting, now being repaired.**
 
 ## Provider and app
 
@@ -67,7 +67,8 @@ The workspace plan does not expose Bitrise's separate Test Reports API (403). Th
 
 ## Remaining verification
 
-- [ ] Follow-up Bitrise run passes the complete expanded test suite.
+- [x] Build #24 passes the complete expanded test suite (30/30).
+- [ ] Overall workflow status green after diagnostics-export script repair.
 - [ ] Home empty, populated and error/retry screenshots inspected.
 - [ ] Narrow iPhone and Dynamic Type review.
 - [ ] VoiceOver and touch-target review.
@@ -89,3 +90,14 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - [x] Replaced stale diagnostic-string assertions with direct screen-state and hittable-button assertions.
 - [x] Build completed with credit_cost 0.
 - [ ] Follow-up run passes all UI tests and saved-loop navigation.
+
+
+### Build #24 — all automated tests green; exporter-only CI error
+
+- [x] LoopLabCore: 14/14.
+- [x] Native app unit tests: 12/12.
+- [x] Home UI tests: 4/4.
+- [x] Empty/New Jam, populated saved-loop open, retry recovery, Settings and Control Guide tests all passed.
+- [x] Xcode Test step succeeded and exported the .xcresult/test log.
+- [x] Build cost: 0 Bitrise credits.
+- [ ] Overall build status: currently error only because the diagnostics script's `find -exec` command was malformed. The next commit replaces `-exec` with NUL-safe Bash read loops and makes attachment export best-effort so diagnostics cannot turn a successful test run into a failed build.

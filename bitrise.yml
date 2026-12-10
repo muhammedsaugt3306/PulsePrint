@@ -57,13 +57,30 @@ workflows:
             - runner_bin: /bin/bash
             - content: |-
                 set -euo pipefail
-                mkdir -p "$BITRISE_DEPLOY_DIR/ui-screenshots" "$BITRISE_DEPLOY_DIR/test-diagnostics"
-                echo "Collecting XCUITest issue descriptions and accessibility trees..."
-                find /var/folders -type f -name 'Complete Issue Description*.txt' -print -exec cat {} \\; 2>/dev/null || true
-                find /var/folders -type f -name 'Debug description for*home.loop*' -print -exec head -n 120 {} \\; 2>/dev/null || true
-                find /var/folders -type f -name 'Home-*.png' -exec cp {} "$BITRISE_DEPLOY_DIR/ui-screenshots/" \\; 2>/dev/null || true
+                mkdir -p "$BITRISE_DEPLOY_DIR/ui-screenshots" "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments"
+                xcresult_path="${BITRISE_XCRESULT_PATH:-}"
+                if [ -z "$xcresult_path" ] || [ ! -d "$xcresult_path" ]; then
+                  xcresult_path="$(find /var/folders -type d -name 'Test-LoopLab.xcresult' -print -quit 2>/dev/null || true)"
+                fi
+                if [ -n "$xcresult_path" ] && [ -d "$xcresult_path" ]; then
+                  echo "Exporting XCUITest attachments from: $xcresult_path"
+                  if ! xcrun xcresulttool export attachments --path "$xcresult_path" --output-path "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments"; then
+                    echo "Warning: attachment export failed; the original .xcresult remains available in the test report."
+                  fi
+                else
+                  echo "No XCUITest result bundle found; skipping extra attachment export."
+                fi
+                while IFS= read -r -d '' file; do
+                  cp "$file" "$BITRISE_DEPLOY_DIR/ui-screenshots/$(basename "$file")"
+                done < <(find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -name '*.png' -print0 2>/dev/null || true)
                 echo "Exported screenshots:"
                 find "$BITRISE_DEPLOY_DIR/ui-screenshots" -maxdepth 1 -type f -print
+                echo "Exported diagnostic files:"
+                find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -print
+                while IFS= read -r -d '' file; do
+                  echo "=== $file ==="
+                  sed -n '1,200p' "$file" || true
+                done < <(find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f \( -name '*.txt' -o -name '*.json' \) -print0 2>/dev/null || true)
       - deploy-to-bitrise-io@3.0.0:
           is_always_run: true
           inputs:

@@ -46,7 +46,7 @@ The initial native iOS app target is scaffolded in LoopLabApp/ and imports LoopL
 - Saved-loop route now receives the selected LoopID and does not start camera capture.
 - UI test fixtures are compiled only in DEBUG and are selected through explicit test launch environment values.
 - Build #1 passed: 14 core + 8 app unit + 2 UI tests (24 total).
-- Build #23: 14/14 core tests and 12/12 app unit tests passed. The four Home UI tests executed, but seven assertions failed. Debug diagnostics confirmed the populated and retry fixtures were selected correctly and each contained one saved loop after load/retry. The remaining blocker is the saved-loop row's accessibility exposure as a native Button; the unnecessary SwiftUI accessibility-element override and temporary debug instrumentation have been removed for the next run. Build cost: 0 Bitrise credits.
+- Build #24: 14/14 core tests, 12/12 native app unit tests and 4/4 Home UI tests passed (30/30). Populated saved-loop opening and retry recovery are green. The overall workflow reported error only because the post-test diagnostics exporter had malformed `find -exec` quoting; Xcode Test itself succeeded and the result bundle/log were uploaded. Exporter fix is queued. Build cost: 0 Bitrise credits.
 
 The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It does not yet prove SmartSpectra, AVAudioEngine, physical-device behaviour or final visual quality.
 
@@ -64,18 +64,17 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. The app now compiles on macOS and the baseline CI suite passes. Current work is hardening Screen 01 (Home / My Loops); do not start Sound Kit until Home passes its full gate.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. The app compiles on macOS and all 30 core, app-unit and Home UI tests pass. Screen 01 still needs screenshot, accessibility, narrow-layout and physical-device review before Sound Kit begins.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
 
-1. Rerun Bitrise after restoring native Button accessibility semantics on saved-loop rows.
-2. Require all core, app unit and Home UI tests to pass.
-3. Inspect actual Home screenshots from the iOS Simulator build.
-4. Check narrow iPhone layout, Dynamic Type, VoiceOver and touch targets.
-5. Record remaining defects and complete the Home gate.
-6. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
+1. Repair the post-test diagnostics export script and rerun Bitrise so the overall workflow is green.
+2. Inspect the four Home screenshots from build #24.
+3. Check narrow iPhone layout, Dynamic Type, VoiceOver and touch targets.
+4. Record remaining defects and complete the Home visual/accessibility gate.
+5. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
 7. Keep physical-iPhone SmartSpectra work for M03; Home must not request camera access.
 
 ## Backend decision

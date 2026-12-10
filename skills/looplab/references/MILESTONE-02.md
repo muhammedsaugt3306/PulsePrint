@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — native app compiles on Bitrise; 14 core and 12 app unit tests pass. Home / My Loops remains open while the saved-loop row's native Button accessibility is reverified after build #23.**
+Status: **Active — Bitrise build #24 passed all 30 core, app unit and Home UI tests. Screen 01 remains open only for visual, accessibility and physical-device review; the post-test artifact exporter needs a CI-only repair.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -30,7 +30,7 @@ Home / My Loops → New Jam → Sound Kit → Consent → Position & Readiness �
 ## Acceptance criteria
 - [x] Xcode project generates and builds for iOS 17+ on Bitrise/Xcode 27.2.
 - [ ] LoopLabCore is imported as a package dependency.
-- [ ] Bitrise expanded workflow runs LoopLabCore and the full native iOS unit/UI suite with all tests green.
+- [x] Bitrise build #24 ran LoopLabCore and the full native iOS unit/UI suite: 30/30 tests passed. [ ] Repair the post-test artifact-export step so the overall workflow status is green.
 - [x] App launches to a native Home shell in iOS Simulator.
 - [ ] Navigation between the planned stages works.
 - [ ] Camera and audio services have one owner each.
@@ -74,13 +74,13 @@ M02 screens must not pretend later features already work: no fake camera preview
 - [x] Swift app source passed a compiler syntax-parse check (syntax only; not SwiftUI type-checking).
 - [x] XcodeGen project generation verified.
 - [x] Xcode build for iOS Simulator verified.
-- [x] Unit and UI tests executed on macOS; baseline 24/24 passed. Build #23 passed 14 core + 12 app unit tests; its four Home UI tests ran but seven assertions failed.
+- [x] Build #24: 14 core + 12 app unit + 4 Home UI tests passed (30/30).
 - [x] First Bitrise build completed; Xcode log and .xcresult uploaded. Test Reports API is not included in the workspace plan.
 - [ ] Expanded Home UI suite passes with all new fixture paths.
 - [ ] Home screenshot reviewed at narrow and standard iPhone sizes.
 - [ ] Physical iPhone launch recorded.
 
-M02 remains active. Bitrise build #1 passed 14 core + 8 app unit + 2 UI tests. Build #23 passed 14 core + 12 app unit tests; four UI tests executed but seven assertions failed. Diagnostic accessibility values confirmed fixture injection and repository state were correct, including one loop after retry. The test queried the saved row as a Button, but the view had an unnecessary accessibility-element override. That override and temporary debug instrumentation have been removed; the next run must verify native Button discovery and tapping.
+M02 remains active. Bitrise build #24 passed 14 core, 12 app unit and all four Home UI tests (30/30). The saved-loop row is now discovered as a native button, opens the selected LoopID, and retry recovery passes. The only CI failure was the diagnostics export shell script after Xcode Test had already succeeded. Screen 01 still needs screenshot, Dynamic Type, VoiceOver, narrow-layout and physical-device review.
 
 
 ## CI handoff — 2026-12-10
@@ -88,7 +88,7 @@ M02 remains active. Bitrise build #1 passed 14 core + 8 app unit + 2 UI tests. B
 The existing Bitrise app for PulsePrint was discovered in the connected workspace and finished as an iOS project. The app default branch is main and the stable Xcode 27.2 macOS stack is selected. A repository-root bitrise.yml runs LoopLabCore tests, generates the Xcode project with XcodeGen, runs app unit/UI tests on Bitrise's prewarmed Simulator, and publishes result bundles. Build #1 passed 24 tests. Build #15 surfaced two new UI-test issues under correction. The GitHub webhook is registered and the workflow uses a push-only trigger on the dedicated M02 branch.
 
 
-### Build #23 follow-up — 2026-12-10
+### Build #23 diagnosis — 2026-12-10
 
 - Fixture launch mode was confirmed in the running app for empty, populated and retry.
 - The populated fixture had one loop before interaction; the retry fixture had one loop after Retry.
@@ -97,3 +97,16 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - Removed `.accessibilityElement(children: .ignore)` from the saved-loop Button to preserve SwiftUI's native button trait and accessibility semantics.
 - Updated UI tests to assert real screen states and a visible/hittable saved-loop Button.
 - Next gate: complete Bitrise run, all focused UI tests green, then screenshot/layout/VoiceOver review. Sound Kit remains blocked until Home passes.
+
+
+### Build #24 verification — 2026-12-10
+
+- [x] LoopLabCore: 14/14.
+- [x] Native app unit tests: 12/12.
+- [x] Home UI tests: 4/4.
+- [x] Populated saved-loop row discovered, tapped and routed to the selected LoopID.
+- [x] Retry state recovers and renders the saved-loop row.
+- [x] Settings and Control Guide route tests pass.
+- [x] Xcode Test step succeeded; result bundle and screenshots uploaded.
+- [ ] Fix diagnostics export shell quoting so the complete Bitrise workflow is green.
+- [ ] Review screenshots, Dynamic Type, VoiceOver, narrow layout and physical-device behaviour before starting Sound Kit.

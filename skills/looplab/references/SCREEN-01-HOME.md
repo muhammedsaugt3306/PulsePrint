@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Native SwiftUI Home shell compiles on Bitrise; baseline empty/New Jam path passes. Populated/retry fixture paths are being hardened for native Button accessibility semantics. Screenshot and device review pending. Not final visual design.**
+Status: **Native SwiftUI Home shell and all four focused Home UI tests pass on Bitrise. Screenshot, Dynamic Type, VoiceOver and physical-device review remain pending. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -166,7 +166,7 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 - New Jam creates one JamSession and routes to Sound Kit. Repeated activation while that route is already active is ignored.
 - Saved-loop navigation carries only a LoopID into SavedLoopDestinationView and does not create a jam session or start camera capture.
 - Settings and Control Guide have temporary route shells so their Home actions can be exercised; they are not complete pages.
-- Unit and UI tests have run on macOS. Build #1 passed the baseline 14 core + 8 app unit + 2 UI tests. Build #15 passed 9 app unit tests but exposed two UI-test issues in the expanded populated/retry paths; fixes are in progress.
+- Bitrise build #24 passed 14 core + 12 app unit + 4 Home UI tests (30/30). Populated saved-loop selection and retry recovery both pass. The overall workflow was marked error only because the post-test diagnostics export shell script had a malformed find terminator; no app tests failed.
 
 ### Design constraints applied
 
@@ -177,10 +177,10 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 
 ### Current gate
 
-XcodeGen generation and iOS Simulator compilation are verified on Bitrise. The current Home acceptance gate remains open: the populated fixture must reliably render and open its exact LoopID, retry UI coverage must pass, screenshots must be inspected, and narrow-layout/Dynamic Type/VoiceOver checks must be recorded. No physical-iPhone review has occurred. Do not mark Screen 01 complete or begin Sound Kit until these checks pass.
+XcodeGen generation, iOS Simulator compilation, all 14 core tests, 12 app unit tests and all 4 Home UI tests are verified on Bitrise build #24. The populated fixture opens its exact LoopID and retry recovery passes. The visual/accessibility gate remains open: inspect screenshots, check narrow-layout/Dynamic Type/VoiceOver/touch targets, and record a physical-device review. Do not mark Screen 01 complete or begin Sound Kit until these checks pass.
 
 
-## Latest hardening evidence — Bitrise build #23 (2026-12-10)
+## Build #23 diagnosis — Bitrise (2026-12-10)
 
 - LoopLabCore: 14/14 tests passed.
 - Native app unit tests: 12/12 passed.
@@ -191,3 +191,16 @@ XcodeGen generation and iOS Simulator compilation are verified on Bitrise. The c
 - Build #23 cost: 0 Bitrise credits.
 
 The Home gate remains open until the next run passes all focused UI tests and screenshots, Dynamic Type, VoiceOver, narrow-layout and physical-device checks are reviewed.
+
+
+## Latest verification — Bitrise build #24 (2026-12-10)
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 12/12 passed.
+- Home UI tests: 4/4 passed, including empty/New Jam, retry recovery, populated saved-loop opening and Settings/Control Guide navigation.
+- Total: 30/30 automated tests passed.
+- The saved-loop accessibility fix worked: the populated row was discovered as a native button, was hittable and opened the selected LoopID. Retry recovery also rendered the recovered row.
+- Xcode Test step succeeded. The overall Bitrise workflow reported an error only because the follow-up diagnostics script used malformed `find -exec` quoting. That exporter is being repaired separately; the .xcresult and test log were still uploaded.
+- Build cost: 0 Bitrise credits.
+
+Screen 01 automated tests are green. Keep the screen gate open for visual screenshot inspection, Dynamic Type, VoiceOver, narrow-device layout and physical-iPhone review.
