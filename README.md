@@ -8,7 +8,9 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-Product direction is approved. Milestone 01 — Live Jam feasibility and interaction contract — has started. The repository currently contains durable product/engineering documentation; a working iOS app, live SDK proof and audio renderer are not yet complete.
+Product direction is approved. Milestone 01 — Live Jam feasibility and interaction contract — is in progress.
+
+The platform-independent Swift package at LoopLabCore/ is committed and has 11 passing unit tests on Swift 6.2.1/Linux. This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
 
 The GitHub repository may still be named PulsePrint until the owner manually renames it. The product name is Loop Lab.
 
@@ -23,11 +25,22 @@ The GitHub repository may still be named PulsePrint until the owner manually ren
 - Swift + SwiftUI + AVAudioEngine.
 - No external music-generation API or Loop Lab-owned backend in V1.
 
+## Core package
+
+Run the pure Swift core tests:
+
+```sh
+cd LoopLabCore
+swift test
+```
+
+Synthetic signal fixtures are unit-test inputs only. They must never be presented as live Presage proof.
+
 ## Project memory
 
-Read [AGENTS.md](AGENTS.md) before contributing.
+Read AGENTS.md before contributing.
 
-The durable skill and references live in [skills/looplab](skills/looplab/):
+The durable skill and references live in skills/looplab/:
 
 - [Loop Lab project skill](skills/looplab/SKILL.md)
 - [Product definition](skills/looplab/references/PRODUCT.md)
