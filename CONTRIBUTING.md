@@ -1,0 +1,35 @@
+# Contributing to Loop Lab
+
+This repository is the durable source of truth for the Loop Lab product and engineering decisions. Read this guide before making changes.
+
+## Required reading
+
+1. AGENTS.md
+2. skills/looplab/SKILL.md
+3. skills/looplab/references/MILESTONES.md
+4. The active milestone document
+5. skills/looplab/references/CODE-ORGANIZATION-STANDARD.md
+6. skills/looplab/references/CIRCLECI-PIPELINE.md
+7. For any UI work: VISUAL-REFERENCE-PROTOCOL.md, UI-DESIGN-STANDARD.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md and UI-UX-QUALITY-GATE.md.
+
+## Design
+
+The final visual direction is user-led. The user has an interface they genuinely admire and will supply its name/link/screenshots when visual design begins. Do not invent the aesthetic or choose a palette/type/texture system before inspecting the reference and obtaining the user's approval. Until then, keep UI work functional and grayscale.
+
+TWXstars is an engineering and UX discipline reference, not a visual template. Translate its continuity, state management, lifecycle, accessibility, performance and testing lessons into native SwiftUI. Do not copy its Flutter code or styling.
+
+## Code quality
+
+Code must be easy for another developer to read and maintain. Use meaningful folder names, focused files/types, clear dependency direction, explicit resource ownership, deterministic tests and documented decisions. Every directory must have a real responsibility. The root README and module guides must explain what the app does and how it works. Avoid monolithic files, god objects, dumping-ground folders and unnecessary abstractions.
+
+## CI
+
+CircleCI is the planned primary CI for app builds and tests. The user will add the project when ready. A normal Linux VPS runner can build/test Android but cannot run Xcode or build iOS; iOS jobs require a managed macOS executor or supported self-hosted macOS runner. Verify the actual executor, OS, RAM, disk and toolchains before configuring jobs. Do not sign, publish or deploy automatically.
+
+## Development discipline
+
+For each milestone: define the smallest vertical slice, implement, build, test, harden, test again, record evidence and update project documentation. A successful compile is not proof of device correctness. Never fake live SmartSpectra signals, physical-device results, audio quality evidence or CI passes.
+
+## Product constraints
+
+Loop Lab is a native iPhone Live Jam music-making experience with authored coherent music, Afro Groove as the first kit, percussion/bass/keys, real SmartSpectra signals, optional validated LIFT/SPARK expression commands, touch editing and local-first V1. No Loop Lab-owned backend, external music-generation API, analytics, advertising or social infrastructure is approved for V1.
