@@ -64,14 +64,14 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. Build #26 passed the complete Bitrise workflow and all 30 core, app-unit and Home UI tests. Screen 01 still needs screenshot, Dynamic Type, VoiceOver, narrow-layout and physical-device review before Sound Kit begins.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. Build #26 passed all 30 baseline tests. Build #27 found a 34.3 pt Retry hit target; a shared 44 pt fix is committed for Build #29 verification. Screen 01 still needs visual, VoiceOver, narrow-layout and physical-device review before Sound Kit begins.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
 
-1. Complete Build #27 AX3 Dynamic Type and 44-point hit-target assertions.
-2. Inspect the Home empty, error, recovered and populated screenshots.
+1. Run Build #29 to verify AX3 Dynamic Type and the shared 44-point Retry target fix.
+2. Inspect the Home empty, error, recovered, populated and AX3 screenshots.
 3. Check narrow iPhone layout and VoiceOver on an actual device.
 4. Record remaining defects and complete the Home visual/accessibility gate.
 5. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
@@ -88,3 +88,11 @@ Do not use generic AI-generated UI. Follow UI-DESIGN-STANDARD.md; use Apple HIG,
 ## One-page-at-a-time rule
 
 The current page must build, work, pass focused tests and accessibility/layout review, and have evidence recorded before the next page. No final visual style is selected until the user supplies and approves the admired interface.
+
+
+### Build #27 / #28 accessibility follow-up
+
+- Build #27 failed one real UI assertion: the empty-library `Try again` button measured 34.3 pt high instead of the required 44 pt. The failure confirms the new hit-target test is useful; the assertion is not being relaxed.
+- Both Retry variants now share a helper with `frame(minHeight: 44)` and `contentShape(Rectangle())`.
+- Build #28 repeated the same commit and was aborted before Xcode tests to avoid duplicating the known failure; 0 credits used.
+- Build #29 is the next verification run.

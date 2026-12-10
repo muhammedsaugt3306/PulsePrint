@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Native SwiftUI Home shell and all four baseline Home UI tests pass on Bitrise build #26. Four named simulator screenshots are standalone artifacts. Build #27 adds AX3 Dynamic Type and 44-point target assertions; visual, VoiceOver and physical-device review remain pending. Not final visual design.**
+Status: **Build #26 passed the baseline suite. Build #27 added AX3 Dynamic Type and hit-target assertions, and exposed a real 34.3-point Retry button. The shared Retry control now enforces a 44-point minimum; Build #29 must verify it. Visual, VoiceOver and physical-device review remain pending. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -237,3 +237,12 @@ Automated acceptance is green. Screen 01 remains open for visual screenshot insp
 - [ ] The additional accessibility screenshot is exported as a standalone artifact.
 
 The Home visual gate remains open until screenshots are reviewed, VoiceOver is checked, a narrow simulator/device is checked and a physical-iPhone review is recorded.
+
+
+## Build #27 accessibility finding and fix — 2026-12-10
+
+- Build #27 introduced the AX3 Dynamic Type UI test and minimum 44 × 44 pt hit-target assertions.
+- The first real accessibility defect was found in the empty-library error state: the bordered `Try again` button exposed a 34.3 pt-high hit region, below the 44 pt minimum.
+- The test was kept intact. Both empty-state and populated-library refresh Retry actions now use one shared SwiftUI helper that sets a minimum 44 pt height and a rectangular content hit shape, while preserving regular/compact control sizing.
+- Build #28 was an intentionally aborted duplicate run of the same failing commit; it did not execute Xcode tests and cost 0 credits.
+- Next: Build #29 must pass the AX3 test and every Retry/Settings/New Jam/loop-row/Control Guide hit-target assertion. The screen gate stays open until screenshot, VoiceOver, narrow-device and physical-iPhone review are complete.

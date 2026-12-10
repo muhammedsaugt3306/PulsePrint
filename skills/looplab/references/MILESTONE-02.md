@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Bitrise build #26 passed the complete workflow and all 30 core, app unit and Home UI tests. Four named screenshot artifacts are published. Screen 01 remains open for Dynamic Type, VoiceOver, visual and physical-device review.**
+Status: **Active — Bitrise build #26 passed the 30-test baseline. Build #27 found a 34.3 pt Retry hit target; the shared 44 pt fix is committed for Build #29 verification. Screen 01 remains open for Dynamic Type, VoiceOver, visual and physical-device review.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -74,8 +74,9 @@ M02 screens must not pretend later features already work: no fake camera preview
 - [x] Swift app source passed a compiler syntax-parse check (syntax only; not SwiftUI type-checking).
 - [x] XcodeGen project generation verified.
 - [x] Xcode build for iOS Simulator verified.
-- [x] Build #24: 14 core + 12 app unit + 4 Home UI tests passed (30/30).
-- [x] First Bitrise build completed; Xcode log and .xcresult uploaded. Test Reports API is not included in the workspace plan.
+- [x] Build #26: 14 core + 12 app unit + 4 baseline Home UI tests passed (30/30); all workflow steps and screenshot publishing succeeded.
+- [ ] Build #29: verify AX3 Dynamic Type and minimum 44 pt hit regions after fixing Retry.
+- [x] Xcode log and .xcresult uploaded; Test Reports API is not included in the workspace plan.
 - [ ] Expanded Home UI suite passes with all new fixture paths.
 - [ ] Home screenshot reviewed at narrow and standard iPhone sizes.
 - [ ] Physical iPhone launch recorded.
@@ -135,3 +136,11 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [x] Credit cost: 0.
 - [ ] Build #27 adds AX3 Dynamic Type and 44-point target assertions.
 - [ ] Visual screenshot, VoiceOver, narrow-layout and physical-device review before Screen 01 closure.
+
+
+### Build #27 / #28 — accessibility issue and remediation
+
+- Build #27 added the AX3 Dynamic Type UI test and minimum hit-target assertions, then exposed one real defect: the empty-library `Try again` button measured 34.3 pt high.
+- Fixed both Retry variants through a shared helper with a 44 pt minimum height and rectangular content hit shape. The UI test remains unchanged.
+- Build #28 was aborted before the Xcode test phase because it duplicated the same failing commit. No credits used.
+- Build #29 must confirm the fix and the AX3 test before Screen 01 can progress.

@@ -102,11 +102,7 @@ struct HomeView: View {
                         Text(errorMessage)
                             .font(.body)
                             .foregroundStyle(.secondary)
-                        Button("Try again") {
-                            Task { await viewModel.retry() }
-                        }
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("home.retryLibrary")
+                        retryButton(title: "Try again", controlSize: .regular)
                     }
                 } else {
                     Text("Your first loop will live here.")
@@ -134,16 +130,22 @@ struct HomeView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         Spacer(minLength: 4)
-                        Button("Retry") {
-                            Task { await viewModel.retry() }
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                        .accessibilityIdentifier("home.retryLibrary")
+                        retryButton(title: "Retry", controlSize: .small)
                     }
                 }
             }
         }
+    }
+
+    private func retryButton(title: String, controlSize: ControlSize) -> some View {
+        Button(title) {
+            Task { await viewModel.retry() }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(controlSize)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityIdentifier("home.retryLibrary")
     }
 
     private var controlGuideLink: some View {

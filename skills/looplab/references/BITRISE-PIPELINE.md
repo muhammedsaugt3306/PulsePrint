@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active; Build #26 passed all 30 core/app-unit/Home UI tests and the complete Bitrise workflow. Four named screenshot PNGs are standalone private artifacts.**
+Status: **Active; Build #26 passed all 30 baseline tests. Build #27 exposed a 34.3 pt Retry target; a shared 44 pt fix is committed for Build #29 verification.**
 
 ## Provider and app
 
@@ -124,5 +124,13 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - [x] Four named PNGs published individually: empty, error, recovered and populated Home.
 - [x] .xcresult bundle, screenshot manifest and xcodebuild log uploaded.
 - [x] Complete workflow status success; credit cost: 0.
-- [ ] Build #27 adds automated AX3 Dynamic Type and 44-point target checks.
+- [ ] Build #29 passes AX3 Dynamic Type and all 44-point target checks after the Retry fix.
 - [ ] Screenshot visual review, VoiceOver, narrow-layout and physical-device review.
+
+
+### Build #27 / #28 — AX3 and touch-target verification
+
+- Build #27 ran the new accessibility test suite and exposed a real failure: empty-library `Try again` hit region was 34.3 pt high, below the 44 pt minimum.
+- Kept the assertion. Both Retry variants now share a helper that enforces a 44 pt minimum height and rectangular content shape.
+- Build #28 was aborted before Xcode tests as a duplicate run of the same failing commit; 0 credits.
+- [ ] Build #29 passes all tests, including AX3 and Retry hit target.
