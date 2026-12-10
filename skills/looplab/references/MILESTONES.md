@@ -18,7 +18,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 |---|---|---|---|
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
-| M02 | Native iOS foundation and app architecture | Active — SwiftUI app-shell scaffolded; Bitrise macOS build/test pending | M01 |
+| M02 | Native iOS foundation and app architecture | Active — Home automated gate passed on iPhone 13 and iPhone 13 mini; screenshot, VoiceOver and physical-iPhone review open | M01 |
 | M03 | SmartSpectra live integration and signal proof | Planned | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
@@ -40,7 +40,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 Detailed plan: [MILESTONE-01.md](MILESTONE-01.md).
 
 ### M02 — Native app foundation
-**Active.** The initial SwiftUI app-shell source, navigation/session ownership, Home library boundary, tests and Bitrise workflow are scaffolded on the M02 branch. Next: run the first Bitrise macOS build/test, fix failures, then complete the Home page gate before starting Sound Kit.
+**Active — automated Home gate passed; manual review remains.** The native SwiftUI app-shell, navigation/session ownership, Home library boundary, tests and Bitrise workflow are implemented. Build #44 passed on iPhone 13 and iPhone 13 mini with 52 successful test executions and 0 Bitrise credits. Next: review the published screenshots, complete real VoiceOver and physical-iPhone checks, approve Home, then begin Sound Kit.
 
 Detailed plan: [MILESTONE-02.md](MILESTONE-02.md).
 
@@ -112,3 +112,14 @@ No Loop Lab-owned backend, account system, admin dashboard, cloud sync, public g
 ## M02 screen-by-screen delivery
 
 The detailed six-screen grayscale shell and page-by-page acceptance gates are in [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md). Build one page at a time and do not proceed until its actions, navigation/state continuity, focused tests and accessibility/layout checks pass. Final styling remains blocked on the user's admired interface reference and explicit approval.
+
+
+### Build #44 — automated Home gate passed (2026-12-10)
+
+- Bitrise full workflow: SUCCESS; 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/76068382-4a7e-46ba-81b2-28a867a4416e).
+- LoopLabCore: 14/14 passed.
+- App unit tests: 12/12 passed on standard iPhone 13 and 12/12 on compact iPhone 13 mini.
+- Home UI tests: 7/7 passed on iPhone 13 and 7/7 on iPhone 13 mini.
+- Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
+- XCUITest screenshot export, test reports and artifact deployment succeeded.
+- The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.

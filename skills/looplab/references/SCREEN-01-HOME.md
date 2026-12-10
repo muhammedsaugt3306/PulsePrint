@@ -396,4 +396,24 @@ The exported Apple audit diagnostics identified the four visible text labels res
 
 Apple reported: “Contrast is not high enough for SwiftUI.AccessibilityNode unless font size is larger.” The affected elements all used SwiftUI's default .secondary text style. The source fix replaces all seven Home .secondary text uses (including loading/error copy) with a shared dynamic semantic label colour at 72% opacity. This preserves a quieter hierarchy while increasing contrast in both light and dark appearances. No audit findings are filtered or ignored.
 
-Build #44 must verify the fix on standard iPhone 13 and compact iPhone 13 mini. Keep Home open until both complete audit suites pass, then continue with screenshot approval, real VoiceOver and physical-device review.
+Build #44 verified the fix on standard iPhone 13 and compact iPhone 13 mini. Both empty and populated/scrolled audits passed. Keep the Home gate open only for screenshot approval, real VoiceOver and physical-device review.
+
+
+### Build #44 — automated Home gate passed (2026-12-10)
+
+- Bitrise full workflow: SUCCESS; 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/76068382-4a7e-46ba-81b2-28a867a4416e).
+- LoopLabCore: 14/14 passed.
+- App unit tests: 12/12 passed on standard iPhone 13 and 12/12 on compact iPhone 13 mini.
+- Home UI tests: 7/7 passed on iPhone 13 and 7/7 on iPhone 13 mini.
+- Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
+- XCUITest screenshot export, test reports and artifact deployment succeeded.
+- The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.
+
+
+Compact-device screenshot links:
+
+- Empty library (iPhone 13 mini): https://app.bitrise.io/artifact/0907a92534847f8b/download
+- Populated library (iPhone 13 mini): https://app.bitrise.io/artifact/2b3a263c63a10965/download
+- Error state (iPhone 13 mini): https://app.bitrise.io/artifact/45247d2cf5102260/download
+- Recovered library (iPhone 13 mini): https://app.bitrise.io/artifact/5bbfbb68bef23ce2/download
+- Accessibility XXXL (iPhone 13 mini): https://app.bitrise.io/artifact/c67cac9f16009307/download

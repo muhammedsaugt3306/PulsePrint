@@ -355,6 +355,17 @@ Apple's native accessibility audit identified eight contrast findings in the Hom
 The audit handler collects all issue metadata, but xcbeautify only surfaced the first line of the XCTest assertion, hiding the detailed payload. Build #41 prints each audit issue on a single line with audit type, summary, detailed description, element label, identifier and frame. Use those diagnostics to adjust only the specific text styles, then rerun both simulators.
 
 
-### Home contrast remediation — Build #44 pending
+### Home contrast remediation — Build #44 passed
 
 Build #40 diagnostics pinpointed low-contrast .secondary text in the Home subtitle, empty state, saved-loop kit/duration and saved-loop date. All seven Home secondary text instances now use a shared dynamic UIColor.label at 72% opacity, preserving visual hierarchy while raising contrast in light and dark mode. No audit finding is ignored. Verify both simulator sizes on Build #44 before closing the automated accessibility gate.
+
+
+### Build #44 — automated Home gate passed (2026-12-10)
+
+- Bitrise full workflow: SUCCESS; 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/76068382-4a7e-46ba-81b2-28a867a4416e).
+- LoopLabCore: 14/14 passed.
+- App unit tests: 12/12 passed on standard iPhone 13 and 12/12 on compact iPhone 13 mini.
+- Home UI tests: 7/7 passed on iPhone 13 and 7/7 on iPhone 13 mini.
+- Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
+- XCUITest screenshot export, test reports and artifact deployment succeeded.
+- The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.

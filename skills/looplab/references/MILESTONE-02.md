@@ -244,10 +244,21 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [ ] Correct the specific affected text styles, then pass both audit tests on standard and compact simulators.
 
 
-### Home text contrast fix — pending Build #44
+### Home text contrast fix — Build #44 passed
 
 - [x] Captured exact Apple contrast issue details and affected element labels in Build #40.
 - [x] Replaced all seven Home default .secondary text styles with a shared dynamic semantic label colour at 72% opacity; loading and error states use the same accessible style.
 - [x] Kept audit strict; no findings are filtered or ignored.
-- [ ] Build #44: pass empty and populated Home audits on standard iPhone 13 and compact iPhone 13 mini.
+- [x] Build #44: empty and populated Home audits passed on standard iPhone 13 and compact iPhone 13 mini.
 - [ ] Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+
+### Build #44 — automated Home gate passed (2026-12-10)
+
+- Bitrise full workflow: SUCCESS; 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/76068382-4a7e-46ba-81b2-28a867a4416e).
+- LoopLabCore: 14/14 passed.
+- App unit tests: 12/12 passed on standard iPhone 13 and 12/12 on compact iPhone 13 mini.
+- Home UI tests: 7/7 passed on iPhone 13 and 7/7 on iPhone 13 mini.
+- Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
+- XCUITest screenshot export, test reports and artifact deployment succeeded.
+- The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.

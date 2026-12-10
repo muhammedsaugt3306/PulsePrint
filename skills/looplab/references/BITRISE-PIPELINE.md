@@ -227,4 +227,15 @@ The built-in Apple audits ran successfully as test code but detected eight contr
 
 ### Build #40 diagnostics and contrast remediation — Build #44 pending
 
-Build #40's detailed Apple audit output identified the Home subtitle, empty-library message, saved-loop metadata and saved-loop date as insufficient-contrast elements. All used .secondary. Source now uses a shared dynamic semantic label colour at 72% opacity for all seven secondary Home text locations, including loading and error states. The audit remains strict with no ignored findings. Build #44 must pass both standard and compact simulator audit suites.
+Build #40's detailed Apple audit output identified the Home subtitle, empty-library message, saved-loop metadata and saved-loop date as insufficient-contrast elements. All used .secondary. Source now uses a shared dynamic semantic label colour at 72% opacity for all seven secondary Home text locations, including loading and error states. The audit remains strict with no ignored findings. Build #44 passed both standard and compact simulator audit suites; screenshot/test-report export and artifact deployment also succeeded.
+
+
+### Build #44 — automated Home gate passed (2026-12-10)
+
+- Bitrise full workflow: SUCCESS; 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/76068382-4a7e-46ba-81b2-28a867a4416e).
+- LoopLabCore: 14/14 passed.
+- App unit tests: 12/12 passed on standard iPhone 13 and 12/12 on compact iPhone 13 mini.
+- Home UI tests: 7/7 passed on iPhone 13 and 7/7 on iPhone 13 mini.
+- Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
+- XCUITest screenshot export, test reports and artifact deployment succeeded.
+- The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.
