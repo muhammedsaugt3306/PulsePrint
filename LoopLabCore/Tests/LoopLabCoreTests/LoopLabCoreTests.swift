@@ -21,13 +21,11 @@ final class LoopLabCoreTests: XCTestCase {
 
     func testStaleAndFutureSignalsAreRejected() {
         let stale = mapper.map(.init(
-            now: 10,
-            pulseRate: .init(value: 110, timestamp: 1, confidence: 90, stable: true),
+            now: 10, pulseRate: .init(value: 110, timestamp: 1, confidence: 90, stable: true),
             breathingExpression: nil
         ))
         let future = mapper.map(.init(
-            now: 10,
-            pulseRate: .init(value: 110, timestamp: 11, confidence: 90, stable: true),
+            now: 10, pulseRate: .init(value: 110, timestamp: 11, confidence: 90, stable: true),
             breathingExpression: nil
         ))
         XCTAssertNil(stale.grooveDensity)
@@ -36,8 +34,7 @@ final class LoopLabCoreTests: XCTestCase {
 
     func testStablePulseMapsToBoundedGrooveDensity() {
         let result = mapper.map(.init(
-            now: 10,
-            pulseRate: .init(value: 110, timestamp: 9, confidence: 80, stable: true),
+            now: 10, pulseRate: .init(value: 110, timestamp: 9, confidence: 80, stable: true),
             breathingExpression: nil
         ))
         XCTAssertEqual(result.grooveDensity, .driving)
@@ -45,8 +42,7 @@ final class LoopLabCoreTests: XCTestCase {
 
     func testLowConfidencePulseIsRejected() {
         let result = mapper.map(.init(
-            now: 10,
-            pulseRate: .init(value: 110, timestamp: 9, confidence: 20, stable: true),
+            now: 10, pulseRate: .init(value: 110, timestamp: 9, confidence: 20, stable: true),
             breathingExpression: nil
         ))
         XCTAssertNil(result.grooveDensity)
@@ -88,6 +84,32 @@ final class LoopLabCoreTests: XCTestCase {
         let older = ExpressionObservation(timestamp: 1, stable: true, scores: [.init(kind: .neutral, confidence: 90)])
         XCTAssertEqual(gate.consume(first), .lift)
         XCTAssertNil(gate.consume(older))
+    }
+
+    func testInvalidExpressionConfidenceIsIgnored() {
+        var gate = ExpressionCommandGate(configuration: .init(minimumConfidence: 75, cooldown: 0))
+        let invalid = ExpressionObservation(timestamp: 1, stable: true, scores: [.init(kind: .happy, confidence: .nan)])
+        let outOfRange = ExpressionObservation(timestamp: 2, stable: true, scores: [.init(kind: .happy, confidence: 120)])
+        XCTAssertNil(gate.consume(invalid))
+        XCTAssertNil(gate.consume(outOfRange))
+    }
+
+    func testLowConfidenceNeutralDoesNotRearmExpressionGate() {
+        var gate = ExpressionCommandGate(configuration: .init(minimumConfidence: 75, cooldown: 0))
+        let first = ExpressionObservation(timestamp: 1, stable: true, scores: [.init(kind: .happy, confidence: 90)])
+        let weakNeutral = ExpressionObservation(timestamp: 2, stable: true, scores: [.init(kind: .neutral, confidence: 30)])
+        let held = ExpressionObservation(timestamp: 3, stable: true, scores: [.init(kind: .happy, confidence: 95)])
+        XCTAssertEqual(gate.consume(first), .lift)
+        XCTAssertNil(gate.consume(weakNeutral))
+        XCTAssertNil(gate.consume(held))
+    }
+
+    func testInvalidSignalConfidenceIsRejected() {
+        let result = mapper.map(.init(
+            now: 10, pulseRate: .init(value: 110, timestamp: 9, confidence: .nan, stable: true),
+            breathingExpression: nil
+        ))
+        XCTAssertNil(result.grooveDensity)
     }
 
     func testCompositionIsDeterministicAndStructured() {
