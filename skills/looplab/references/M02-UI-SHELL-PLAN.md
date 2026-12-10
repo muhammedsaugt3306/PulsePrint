@@ -298,3 +298,7 @@ Repository: rahmon-tech/twxstars, main commit b4e6ba74b953cc1c3c055119319d570af5
 CircleCI is the planned primary CI. The project connection has not been verified yet. Do not claim an iOS build has passed until a macOS/Xcode executor runs it. A normal Linux VPS runner cannot build an iOS app. The existing GitHub Actions run validates only the platform-independent LoopLabCore package.
 
 No CircleCI configuration or Xcode project should be marked complete until the repository is connected, the actual macOS executor/toolchain is confirmed, and the first app build/test run succeeds.
+
+## First detailed page specification
+
+The first screen to implement is [SCREEN-01-HOME.md](SCREEN-01-HOME.md). It defines the Home / My Loops grayscale hierarchy, actual content rules, state ownership, navigation actions, M02/M07 boundaries and acceptance tests. Complete and verify this page before beginning the Sound Kit page.
