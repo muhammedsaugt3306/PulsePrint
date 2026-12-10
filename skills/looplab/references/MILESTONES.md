@@ -108,3 +108,7 @@ Every milestone follows: define → implement the smallest vertical slice → bu
 ## V1 exclusions
 
 No Loop Lab-owned backend, account system, admin dashboard, cloud sync, public gallery, social network, leaderboard, analytics, ads, external music-generation API or full professional DAW unless the user explicitly approves a later product change.
+
+## M02 screen-by-screen delivery
+
+The detailed six-screen grayscale shell and page-by-page acceptance gates are in [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md). Build one page at a time and do not proceed until its actions, navigation/state continuity, focused tests and accessibility/layout checks pass. Final styling remains blocked on the user's admired interface reference and explicit approval.
