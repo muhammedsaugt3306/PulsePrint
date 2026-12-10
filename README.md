@@ -8,7 +8,7 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-Product direction is approved. Milestone 01 (core music grammar and signal interpreter) is complete; Milestone 02 (native iOS foundation and app architecture) is now in progress.
+Product direction is approved. Milestone 01 (core music grammar and signal interpreter) is complete; Milestone 02 (native iOS foundation and app architecture) is next; implementation has not started yet.
 
 The platform-independent Swift package at LoopLabCore/ is committed and has 14 authored unit tests. The first GitHub Actions run failed during toolchain setup on Ubuntu 26.04; the workflow was pinned to Ubuntu 24.04. The follow-up run completed successfully: 14 tests executed, 0 failures. [View CI run](https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253). This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
 
