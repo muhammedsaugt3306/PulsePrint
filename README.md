@@ -49,6 +49,7 @@ The durable skill and references live in skills/looplab/:
 - [Music engine specification](skills/looplab/references/MUSIC-ENGINE.md)
 - [UI/UX craft standard](skills/looplab/references/UI-DESIGN-STANDARD.md)
 - [Screen architecture](skills/looplab/references/SCREEN-ARCHITECTURE.md)
+- [Milestone 00 — Product direction](skills/looplab/references/MILESTONE-00-PRODUCT-DIRECTION.md) — complete
 - [Milestone 01](skills/looplab/references/MILESTONE-01.md) — complete
 - [Milestone 02](skills/looplab/references/MILESTONE-02.md) — active
 - [Milestone 03](skills/looplab/references/MILESTONE-03.md)
