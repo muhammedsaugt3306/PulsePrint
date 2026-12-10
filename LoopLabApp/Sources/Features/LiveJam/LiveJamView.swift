@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 struct LiveJamView: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -50,6 +49,7 @@ struct LiveJamView: View {
                 .font(.largeTitle.weight(.semibold))
                 .tracking(-0.5)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("liveJam.title")
                 .accessibilityAddTraits(.isHeader)
 
             Text("Your kit is selected.")
@@ -58,11 +58,7 @@ struct LiveJamView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("liveJam.kitSelected")
 
-            Text("Live audio and camera sensing are not connected in this M02 build.")
-                .font(.body)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("liveJam.integrationPending")
+
         }
     }
 
@@ -85,11 +81,7 @@ struct LiveJamView: View {
             Divider()
             statusRow(title: "Camera sensing", value: "Not connected", identifier: "liveJam.cameraStatus")
 
-            Text("No music is playing and no camera session is running. Live playback and sensing will be introduced when their real integrations are ready.")
-                .font(.footnote)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 16)
+
         }
     }
 
