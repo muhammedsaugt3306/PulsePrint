@@ -36,8 +36,8 @@ A platform-independent Swift package exists at LoopLabCore/:
 - breathing modulation abstraction;
 - stable facial-expression command gate for LIFT/SPARK;
 - deterministic, authored Afro Groove composition model;
-- 14 unit tests authored.
-- GitHub Actions workflow added. Run 48439977737 failed before compilation because ubuntu-latest resolved to Ubuntu 26.04, unsupported by swift-actions/setup-swift@v2. Runner was pinned to ubuntu-24.04; run 48440278253 passed toolchain setup and was executing swift test at last check.
+- 14 unit tests passing in GitHub Actions.
+- GitHub Actions workflow added. The first run failed because ubuntu-latest resolved to Ubuntu 26.04, unsupported by swift-actions/setup-swift@v2. Runner was pinned to ubuntu-24.04; follow-up run 48440278253 passed: 14 tests executed, 0 failures. Evidence: https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253.
 
 This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectra integration or physical-device proof.
 
