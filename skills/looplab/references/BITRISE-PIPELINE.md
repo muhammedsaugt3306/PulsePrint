@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active; Build #25 passed all 30 core/app-unit/Home UI tests and the complete Bitrise workflow, including screenshot export and artifact deployment.**
+Status: **Active; Build #26 passed all 30 core/app-unit/Home UI tests and the complete Bitrise workflow. Four named screenshot PNGs are standalone private artifacts.**
 
 ## Provider and app
 
@@ -67,7 +67,7 @@ The workspace plan does not expose Bitrise's separate Test Reports API (403). Th
 
 ## Remaining verification
 
-- [x] Build #24 passes the complete expanded test suite (30/30).
+- [x] Build #26 passes the complete expanded test suite (30/30).
 - [x] Overall workflow status green after diagnostics-export script repair.
 - [ ] Home empty, populated and error/retry screenshots inspected.
 - [ ] Narrow iPhone and Dynamic Type review.
@@ -113,3 +113,16 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - [x] Bitrise artifact/test-report deployment succeeded; complete workflow status success.
 - [x] Credit cost: 0.
 - [ ] Copy the four named PNGs into the deploy root so they appear as individual downloadable artifacts, then complete visual review.
+
+
+### Build #26 — standalone screenshots and full CI success
+
+- [x] LoopLabCore: 14/14.
+- [x] Native app unit tests: 12/12.
+- [x] Home UI tests: 4/4.
+- [x] Diagnostics export and Bitrise artifact/test-report deployment succeeded.
+- [x] Four named PNGs published individually: empty, error, recovered and populated Home.
+- [x] .xcresult bundle, screenshot manifest and xcodebuild log uploaded.
+- [x] Complete workflow status success; credit cost: 0.
+- [ ] Build #27 adds automated AX3 Dynamic Type and 44-point target checks.
+- [ ] Screenshot visual review, VoiceOver, narrow-layout and physical-device review.

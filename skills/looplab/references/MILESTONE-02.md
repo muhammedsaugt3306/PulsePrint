@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Bitrise build #25 passed the complete workflow and all 30 core, app unit and Home UI tests. Screen 01 remains open for visual, accessibility and physical-device review; standalone screenshot artifact publishing is being polished.**
+Status: **Active — Bitrise build #26 passed the complete workflow and all 30 core, app unit and Home UI tests. Four named screenshot artifacts are published. Screen 01 remains open for Dynamic Type, VoiceOver, visual and physical-device review.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -123,3 +123,15 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [x] Bitrise artifact deployment and test-report attachment upload succeeded.
 - [x] Complete Bitrise workflow status: success; credit cost: 0.
 - [ ] Visual screenshot, Dynamic Type, VoiceOver, narrow-layout and physical-device review before Screen 01 closure.
+
+
+### Build #26 — screenshot artifacts published
+
+- [x] 14/14 LoopLabCore tests.
+- [x] 12/12 native app unit tests.
+- [x] 4/4 Home UI tests.
+- [x] Complete Bitrise workflow green, including diagnostics export and artifact deployment.
+- [x] Four named PNG screenshot artifacts published individually; .xcresult and xcodebuild log uploaded.
+- [x] Credit cost: 0.
+- [ ] Build #27 adds AX3 Dynamic Type and 44-point target assertions.
+- [ ] Visual screenshot, VoiceOver, narrow-layout and physical-device review before Screen 01 closure.

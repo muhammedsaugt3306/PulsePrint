@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Native SwiftUI Home shell and all four focused Home UI tests pass on Bitrise. Four named simulator screenshots are exported as standalone artifacts; visual, Dynamic Type, VoiceOver and physical-device review remain pending. Not final visual design.**
+Status: **Native SwiftUI Home shell and all four baseline Home UI tests pass on Bitrise build #26. Four named simulator screenshots are standalone artifacts. Build #27 adds AX3 Dynamic Type and 44-point target assertions; visual, VoiceOver and physical-device review remain pending. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -166,7 +166,7 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 - New Jam creates one JamSession and routes to Sound Kit. Repeated activation while that route is already active is ignored.
 - Saved-loop navigation carries only a LoopID into SavedLoopDestinationView and does not create a jam session or start camera capture.
 - Settings and Control Guide have temporary route shells so their Home actions can be exercised; they are not complete pages.
-- Bitrise build #24 passed 14 core + 12 app unit + 4 Home UI tests (30/30). Populated saved-loop selection and retry recovery both pass. The overall workflow was marked error only because the post-test diagnostics export shell script had a malformed find terminator; no app tests failed.
+- Bitrise build #26 passed 14 core + 12 app unit + 4 Home UI tests (30/30). Populated saved-loop selection and retry recovery both pass. The full workflow and screenshot artifact publishing succeeded.
 
 ### Design constraints applied
 
@@ -177,7 +177,7 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 
 ### Current gate
 
-XcodeGen generation, iOS Simulator compilation, all 14 core tests, 12 app unit tests and all 4 Home UI tests are verified on Bitrise build #24. The populated fixture opens its exact LoopID and retry recovery passes. The visual/accessibility gate remains open: inspect screenshots, check narrow-layout/Dynamic Type/VoiceOver/touch targets, and record a physical-device review. Do not mark Screen 01 complete or begin Sound Kit until these checks pass.
+XcodeGen generation, iOS Simulator compilation, all 14 core tests, 12 app unit tests and all 4 baseline Home UI tests are verified on Bitrise build #26. The populated fixture opens its exact LoopID and retry recovery passes. Build #27 adds automated AX3 Dynamic Type and 44-point hit-target checks. The visual/accessibility gate remains open: inspect screenshots, check narrow-layout/VoiceOver and record a physical-device review. Do not mark Screen 01 complete or begin Sound Kit until these checks pass.
 
 
 ## Build #23 diagnosis — Bitrise (2026-12-10)
@@ -215,3 +215,25 @@ Screen 01 automated tests are green. Keep the screen gate open for visual screen
 - Every Bitrise step succeeded; build cost: 0 credits.
 
 Automated acceptance is green. Screen 01 remains open for visual screenshot inspection, narrow-layout, Dynamic Type, VoiceOver and physical-iPhone review before Sound Kit work starts.
+
+
+## Build #26 — screenshot artifacts and reference audit (2026-12-10)
+
+- Full Bitrise workflow succeeded: 14 core + 12 app unit + 4 Home UI tests (30/30); 0 credits.
+- Four named PNGs are now standalone, private Bitrise artifacts. They are team-login-only:
+  - [Home empty](https://app.bitrise.io/artifact/2e12b0a7317c42a1/download)
+  - [Home library error](https://app.bitrise.io/artifact/d59aa0841c1a80b7/download)
+  - [Home library recovered](https://app.bitrise.io/artifact/28f930cb7dd26877/download)
+  - [Home populated](https://app.bitrise.io/artifact/c7d62a6692cc20ce/download)
+- Apple HIG review: Layout guidance calls for adaptation to display size, safe areas and text-size changes; Typography uses system text styles and supports larger accessibility categories; Accessibility guidance recommends support for at least 200% text enlargement; Buttons guidance sets a minimum 44 × 44 pt hit region and recommends one or two prominent actions per view.
+- The Home implementation uses system text styles, system colours, a single prominent New Jam action, a 44 × 44 pt Settings control, and scrollable one-column content. The UI tests now add explicit hit-target and AX3 checks.
+- TWXstars engineering review confirmed the transferable pattern: preserve the same presentation model across navigation and avoid reloading when returning Home. Loop Lab's coordinator owns one HomeViewModel; loadIfNeeded is one-shot, and request-generation tests protect against stale results. No TWXstars visual styling was copied.
+- No user-approved visual reference has been supplied, so the screen remains grayscale and no final palette/texture/motion work is started.
+
+### Build #27 accessibility checks
+
+- [ ] AX3 Dynamic Type keeps Home title within the screen and primary controls usable.
+- [ ] Settings, New Jam, Retry, Control Guide and saved-loop rows expose hit regions at least 44 × 44 pt.
+- [ ] The additional accessibility screenshot is exported as a standalone artifact.
+
+The Home visual gate remains open until screenshots are reviewed, VoiceOver is checked, a narrow simulator/device is checked and a physical-iPhone review is recorded.

@@ -46,7 +46,7 @@ The initial native iOS app target is scaffolded in LoopLabApp/ and imports LoopL
 - Saved-loop route now receives the selected LoopID and does not start camera capture.
 - UI test fixtures are compiled only in DEBUG and are selected through explicit test launch environment values.
 - Build #1 passed: 14 core + 8 app unit + 2 UI tests (24 total).
-- Build #25: the complete Bitrise workflow succeeded. 14/14 core tests, 12/12 native app unit tests and 4/4 Home UI tests passed (30/30). Populated saved-loop opening, retry recovery, Settings and Control Guide navigation are green. Four simulator screenshots were exported; .xcresult and test log were uploaded. Build cost: 0 Bitrise credits.
+- Build #26: the complete Bitrise workflow succeeded. 14/14 core tests, 12/12 native app unit tests and 4/4 Home UI tests passed (30/30). Populated saved-loop opening, retry recovery, Settings and Control Guide navigation are green. Four named screenshots were published as standalone private PNG artifacts; .xcresult and test log were uploaded. Build cost: 0 Bitrise credits.
 
 The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It does not yet prove SmartSpectra, AVAudioEngine, physical-device behaviour or final visual quality.
 
@@ -64,15 +64,15 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. Build #25 passed the complete Bitrise workflow and all 30 core, app-unit and Home UI tests. Screen 01 still needs screenshot, accessibility, narrow-layout and physical-device review before Sound Kit begins.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. Build #26 passed the complete Bitrise workflow and all 30 core, app-unit and Home UI tests. Screen 01 still needs screenshot, Dynamic Type, VoiceOver, narrow-layout and physical-device review before Sound Kit begins.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
 
-1. Publish the four named Home screenshots as standalone Bitrise artifacts for direct inspection.
+1. Complete Build #27 AX3 Dynamic Type and 44-point hit-target assertions.
 2. Inspect the Home empty, error, recovered and populated screenshots.
-3. Check narrow iPhone layout, Dynamic Type, VoiceOver and touch targets.
+3. Check narrow iPhone layout and VoiceOver on an actual device.
 4. Record remaining defects and complete the Home visual/accessibility gate.
 5. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
 7. Keep physical-iPhone SmartSpectra work for M03; Home must not request camera access.

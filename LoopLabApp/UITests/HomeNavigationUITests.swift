@@ -12,8 +12,15 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Your first loop will live here."].waitForExistence(timeout: 5))
         captureScreenshot(of: app, named: "Home-empty-library")
 
+        let settingsButton = app.buttons["home.settings"]
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
+        XCTAssertEqual(settingsButton.label, "Settings & Privacy")
+        assertMinimumHitTarget(settingsButton)
+
         let newJamButton = app.buttons["home.newJam"]
         XCTAssertTrue(newJamButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(newJamButton.label.contains("New Jam"))
+        assertMinimumHitTarget(newJamButton)
         newJamButton.tap()
 
         XCTAssertTrue(app.staticTexts["Choose the sound palette for your next jam."].waitForExistence(timeout: 5))
@@ -30,6 +37,8 @@ final class HomeNavigationUITests: XCTestCase {
             "Expected the populated fixture row to be exposed as a native Button. Accessibility tree:\n\(app.debugDescription)"
         )
         XCTAssertTrue(loopRow.isHittable, "The saved-loop row should be visible and tappable.")
+        XCTAssertTrue(loopRow.label.hasPrefix("First Loop, Afro Groove, 0:20"))
+        assertMinimumHitTarget(loopRow)
         captureScreenshot(of: app, named: "Home-populated-library")
 
         loopRow.tap()
@@ -57,6 +66,8 @@ final class HomeNavigationUITests: XCTestCase {
 
         let retryButton = app.buttons["home.retryLibrary"]
         XCTAssertTrue(retryButton.waitForExistence(timeout: 5))
+        XCTAssertEqual(retryButton.label, "Try again")
+        assertMinimumHitTarget(retryButton)
         retryButton.tap()
 
         let recoveredLoop = app.buttons["home.loop.\(fixtureLoopID)"]
@@ -65,6 +76,7 @@ final class HomeNavigationUITests: XCTestCase {
             "Retry should reveal the recovered saved-loop row as a native Button. Accessibility tree:\n\(app.debugDescription)"
         )
         XCTAssertTrue(recoveredLoop.isHittable, "The recovered saved-loop row should be visible and tappable.")
+        assertMinimumHitTarget(recoveredLoop)
         captureScreenshot(of: app, named: "Home-library-recovered")
     }
 
@@ -75,6 +87,8 @@ final class HomeNavigationUITests: XCTestCase {
 
         let settingsButton = app.buttons["home.settings"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
+        XCTAssertEqual(settingsButton.label, "Settings & Privacy")
+        assertMinimumHitTarget(settingsButton)
         settingsButton.tap()
         XCTAssertTrue(app.staticTexts["Camera consent, privacy information and app preferences will be added in their own implementation slice."].waitForExistence(timeout: 5))
 
@@ -82,14 +96,59 @@ final class HomeNavigationUITests: XCTestCase {
 
         let guideButton = app.buttons["home.controlGuide"]
         XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(guideButton.label.contains("Learn the controls"))
+        assertMinimumHitTarget(guideButton)
         guideButton.tap()
         XCTAssertTrue(app.staticTexts["Learn how pulse, breathing, LIFT, SPARK and touch can shape a loop."].waitForExistence(timeout: 5))
     }
 
     @MainActor
+    func testHomeSupportsAccessibilityTextSize() {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            fixtureMode: "populated",
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+
+        let window = app.windows.firstMatch
+        let heading = app.staticTexts["Make a new loop"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(heading.frame.height, CGFloat(44), "AX3 should visibly enlarge the large-title heading.")
+        XCTAssertGreaterThanOrEqual(heading.frame.minX, window.frame.minX)
+        XCTAssertLessThanOrEqual(heading.frame.maxX, window.frame.maxX)
+
+        let settingsButton = app.buttons["home.settings"]
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(settingsButton.isHittable)
+        assertMinimumHitTarget(settingsButton)
+
+        let newJamButton = app.buttons["home.newJam"]
+        XCTAssertTrue(newJamButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(newJamButton.isHittable)
+        assertMinimumHitTarget(newJamButton)
+        captureScreenshot(of: app, named: "Home-accessibility-xxxl")
+
+        let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
+        XCTAssertTrue(loopRow.waitForExistence(timeout: 10))
+        app.scrollViews.firstMatch.swipeUp()
+        XCTAssertTrue(loopRow.isHittable)
+        assertMinimumHitTarget(loopRow)
+
+        let guideButton = app.buttons["home.controlGuide"]
+        XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(guideButton.isHittable)
+        assertMinimumHitTarget(guideButton)
+    }
+
+    @MainActor
     private func launchFresh(
         _ app: XCUIApplication,
-        fixtureMode: String? = nil
+        fixtureMode: String? = nil,
+        additionalArguments: [String] = []
     ) {
         if app.state == .runningForeground
             || app.state == .runningBackground
@@ -97,8 +156,9 @@ final class HomeNavigationUITests: XCTestCase {
             app.terminate()
         }
 
+        app.launchArguments = additionalArguments
         if let fixtureMode {
-            app.launchArguments = [
+            app.launchArguments += [
                 "-LOOPLAB_UI_TEST_MODE",
                 fixtureMode
             ]
@@ -106,6 +166,28 @@ final class HomeNavigationUITests: XCTestCase {
         }
 
         app.launch()
+    }
+
+    @MainActor
+    private func assertMinimumHitTarget(
+        _ element: XCUIElement,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertGreaterThanOrEqual(
+            element.frame.width,
+            CGFloat(44),
+            "The accessible hit region must be at least 44 points wide.",
+            file: file,
+            line: line
+        )
+        XCTAssertGreaterThanOrEqual(
+            element.frame.height,
+            CGFloat(44),
+            "The accessible hit region must be at least 44 points high.",
+            file: file,
+            line: line
+        )
     }
 
     @MainActor
