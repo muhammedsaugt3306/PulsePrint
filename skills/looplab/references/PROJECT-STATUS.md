@@ -95,3 +95,6 @@ The first page has its own detailed specification: [SCREEN-01-HOME.md](SCREEN-01
 - Added CircleCI macOS Xcode 27.1.0 configuration. The current CircleCI docs list this image and the m4pro.medium resource class; the project itself is not yet connected or verified.
 - The generated Xcode project, iOS Simulator tests and real-iPhone review are still pending. No M02 acceptance gate is marked complete yet.
 - Final visual styling remains deferred until the user supplies and approves an admired interface reference. The first shell is deliberately grayscale and functional.
+
+
+- Additional static validation on the M02 branch: both YAML manifests parsed successfully, and the Swift app source passed swiftc syntax parsing on Linux. These checks do not type-check SwiftUI, generate an Xcode project, compile an iOS target or replace Simulator tests.
