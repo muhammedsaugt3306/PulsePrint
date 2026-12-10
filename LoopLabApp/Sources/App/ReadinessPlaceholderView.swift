@@ -64,7 +64,7 @@ struct ReadinessView: View {
 
             Text("Understand what the camera is for, then position yourself for a stable jam.")
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -93,7 +93,7 @@ struct ReadinessView: View {
 
             Text("This M02 build does not request iOS camera permission and does not start a camera session.")
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -142,14 +142,14 @@ struct ReadinessView: View {
             if readinessStore.state.usesUITestFixture {
                 Text("UI TEST FIXTURE — readiness is injected only for navigation testing. No camera or SmartSpectra session is running.")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 16)
                     .accessibilityIdentifier("readiness.fixtureNotice")
             } else {
                 Text("Camera sensing is not connected in this build. Continue stays unavailable until real permission and SmartSpectra readiness are implemented.")
                     .font(.footnote)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 16)
                     .accessibilityIdentifier("readiness.integrationPending")
@@ -165,7 +165,7 @@ struct ReadinessView: View {
 
             Text(detail)
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -193,7 +193,7 @@ struct ReadinessView: View {
         Text(text)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
-            .foregroundStyle(.primary)
+            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
@@ -236,7 +236,7 @@ struct ReadinessView: View {
 
             Text("Return to Home and start a new jam.")
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
 
             Spacer(minLength: 0)
         }
