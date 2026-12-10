@@ -136,6 +136,17 @@ Do not claim a save or playback feature exists in M02 merely because the route c
 
 ## Screen review record
 
+- Loop Lab references inspected: AGENTS.md, skills/looplab/SKILL.md, UI-DESIGN-STANDARD.md, SCREEN-ARCHITECTURE.md, M02-UI-SHELL-PLAN.md, this screen specification, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md and VISUAL-REFERENCE-PROTOCOL.md.
+- TWXstars sources/docs/tests inspected: influencer_home_screen.dart, for_you_screen.dart, for_you_navigation_test.dart, search_screen.dart, flutter-ui-phase1.md, flutter-ui-phase2.md and flutter-functional-ux-phase4.md.
+- Apple HIG/SwiftUI references inspected: Apple SwiftUI NavigationStack and Understanding the navigation stack; Apple Human Interface Guidelines navigation/layout principles.
+- Existing behaviour preserved: Home is the root route; saved-loop opening does not create a jam or activate camera; child navigation is owned by the app coordinator; library refresh failure preserves the previous snapshot.
+- Tests authored: six Home XCUITests; pending first macOS/Xcode run.
+- Simulator/iPhone review: pending.
+- Accessibility review: source-level labels/identifiers and 44-point Settings/Guide targets added; VoiceOver/Dynamic Type simulator review pending.
+- Performance observations: no device performance claim; Home contains only local metadata and low-frequency state.
+- Remaining defects: Xcode project/build/test verification pending; final visual direction waits for the user's admired reference.
+- Commit SHA: pending first green M02 CI run.
+
 To be completed after implementation:
 - Loop Lab references inspected:
 - TWXstars sources/docs/tests inspected:
