@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Build #61 passed the full M02 regression suite on standard iPhone 13 and compact iPhone 13 mini: all 14 UI tests passed on each simulator, alongside 14 core tests and 21 app unit tests per simulator. Home empty/populated/error/recovery, saved-loop navigation, retry and Apple accessibility audits passed. Screenshot approval, actual VoiceOver and physical-iPhone review remain open. Not final visual design.**
+Status: **Build #97 passed Home empty/populated/error/recovery, navigation and Apple accessibility checks on standard iPhone 13 and compact iPhone 13 mini. The overall M02 workflow remains blocked by separate Live Jam and Your Loop compact heading contrast findings. Screenshot approval, actual VoiceOver and physical-iPhone review remain open. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -427,3 +427,12 @@ Compact-device screenshot links:
 - [ ] User review/approval of the screenshots, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
 
 Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).
+
+
+## Build #97 — Home cross-device verification
+
+- [x] Empty and populated Home audits passed in light/dark appearances.
+- [x] New Jam navigation, library failure/retry recovery and populated saved-loop navigation passed on both simulator sizes.
+- [x] Home accessibility text-size coverage passed.
+- [x] Home has no reported Build #97 failure; the full M02 workflow remains blocked by Live Jam and Your Loop compact heading contrast findings.
+- [ ] Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
