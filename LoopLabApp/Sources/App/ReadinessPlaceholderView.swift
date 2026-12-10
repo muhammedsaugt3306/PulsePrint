@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 struct ReadinessView: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -29,26 +28,29 @@ struct ReadinessView: View {
     }
 
     private func readinessContent(selectedKit: SoundKit) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 30) {
-                introduction
-                selectedKitSection(selectedKit)
-                cameraExplanation
-                positioningGuidance
-                currentStatus
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 30) {
+                    introduction
+                    selectedKitSection(selectedKit)
+                    cameraExplanation
+                    positioningGuidance
+                    currentStatus
+                }
+                .frame(maxWidth: 560, alignment: .leading)
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+                .padding(.bottom, 24)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
             }
-            .frame(maxWidth: 560, alignment: .leading)
-            .padding(.horizontal, 24)
-            .padding(.top, 20)
-            .padding(.bottom, 24)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-        }
-        .background(AccessibleSemanticColors.background(for: colorScheme))
-        .scrollIndicators(.hidden)
-        .accessibilityIdentifier("readiness.scroll")
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+            .background(AccessibleSemanticColors.background(for: colorScheme))
+            .scrollIndicators(.hidden)
+            .accessibilityIdentifier("readiness.scroll")
+
             continueFooter
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 
     private var introduction: some View {
@@ -190,7 +192,7 @@ struct ReadinessView: View {
         Text(text)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
-            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+            .foregroundStyle(.primary)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
