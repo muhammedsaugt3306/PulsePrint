@@ -55,9 +55,9 @@ This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectr
 - Demo video and DEV submission.
 
 ## Current milestone
-**Milestone 01 — Live Jam feasibility and interaction contract. In progress.**
+**Milestone 02 — Native iOS foundation and app architecture. In progress. M01 core logic is complete and its 14-test GitHub Actions run is green.**
 
-See MILESTONE-01.md.
+See MILESTONE-02.md.
 
 ## Immediate next work
 1. Add an iOS app target consuming LoopLabCore.
