@@ -124,3 +124,13 @@ Each final screen spec must document:
 8. animation and haptics;
 9. data read/write and resource ownership;
 10. acceptance and performance tests.
+
+## M02 implementation contract
+
+The detailed M02 grayscale shell, exact six-screen count, supporting Settings & Privacy page, route/state ownership, per-screen actions/states and test acceptance criteria are in [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md). Use that document as the implementation contract.
+
+The user requires a strict page-by-page workflow: finish one page, verify its real actions/navigation/state transitions, pass focused unit/UI tests, accessibility/layout checks and record evidence before starting the next page. Do not implement six decorative placeholders in one batch. Do not proceed while the current page has a known reliability blocker.
+
+The M02 shell must not fake SmartSpectra readiness, live sensor values, audio playback, a moving playhead, saved loops or export success. Clearly mark integrations as pending until their later milestones deliver real implementations. Test fixtures may be injected into tests only and must not leak into production state.
+
+V1 has no cloud sync. Keep navigation, current jam state and local library synchronized through their single sources of truth; do not introduce a backend or remote synchronization feature.
