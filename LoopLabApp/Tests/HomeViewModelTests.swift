@@ -51,6 +51,29 @@ final class HomeViewModelTests: XCTestCase {
         XCTAssertFalse(model.isLoading)
     }
 
+    func testOlderRequestCannotOverwriteANewerRetry() async {
+        let repository = DeferredLoopLibraryRepository()
+        let model = HomeViewModel(repository: repository)
+
+        let firstLoad = Task { await model.loadIfNeeded() }
+        await repository.waitForPendingCount(1)
+
+        let retry = Task { await model.retry() }
+        await repository.waitForPendingCount(2)
+        XCTAssertEqual(repository.pendingCount, 2)
+
+        let newerLoop = makeLoop(title: "Newer result", createdAt: Date(timeIntervalSince1970: 200))
+        repository.resolve(1, with: .success([newerLoop]))
+        await retry.value
+
+        let olderLoop = makeLoop(title: "Older result", createdAt: Date(timeIntervalSince1970: 100))
+        repository.resolve(0, with: .success([olderLoop]))
+        await firstLoad.value
+
+        XCTAssertEqual(model.loops, [newerLoop])
+        XCTAssertFalse(model.isLoading)
+    }
+
     private func makeLoop(title: String, createdAt: Date) -> LoopSummary {
         LoopSummary(
             id: UUID(),
@@ -80,5 +103,32 @@ private final class StubLoopLibraryRepository: LoopLibraryRepository {
         let resultIndex = min(loadCount, results.count - 1)
         loadCount += 1
         return try results[resultIndex].get()
+    }
+}
+
+
+@MainActor
+private final class DeferredLoopLibraryRepository: LoopLibraryRepository {
+    private var continuations: [CheckedContinuation<[LoopSummary], any Error>] = []
+
+    var pendingCount: Int {
+        continuations.count
+    }
+
+    func loadRecentLoops() async throws -> [LoopSummary] {
+        try await withCheckedThrowingContinuation { continuation in
+            continuations.append(continuation)
+        }
+    }
+
+    func resolve(_ index: Int, with result: Result<[LoopSummary], any Error>) {
+        continuations[index].resume(with: result)
+    }
+
+    func waitForPendingCount(_ count: Int) async {
+        for _ in 0..<100 {
+            if pendingCount >= count { return }
+            await Task.yield()
+        }
     }
 }
