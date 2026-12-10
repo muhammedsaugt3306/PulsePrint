@@ -29,25 +29,33 @@ struct ReadinessView: View {
 
     private func readinessContent(selectedKit: SoundKit) -> some View {
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 30) {
-                    introduction
-                    selectedKitSection(selectedKit)
-                    cameraExplanation
-                    positioningGuidance
-                    currentStatus
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 30) {
+                        introduction
+                            .id("readiness.introduction")
+                        selectedKitSection(selectedKit)
+                        cameraExplanation
+                        positioningGuidance
+                        currentStatus
+                    }
+                    .frame(maxWidth: 560, alignment: .leading)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .background(AccessibleSemanticColors.background(for: colorScheme))
                 }
-                .frame(maxWidth: 560, alignment: .leading)
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-                .padding(.bottom, 24)
-                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .id(sessionID)
+                .task {
+                    await Task.yield()
+                    proxy.scrollTo("readiness.introduction", anchor: .top)
+                }
+                .frame(maxHeight: .infinity)
                 .background(AccessibleSemanticColors.background(for: colorScheme))
+                .scrollIndicators(.hidden)
+                .accessibilityIdentifier("readiness.scroll")
             }
-            .frame(maxHeight: .infinity)
-            .background(AccessibleSemanticColors.background(for: colorScheme))
-            .scrollIndicators(.hidden)
-            .accessibilityIdentifier("readiness.scroll")
 
             continueFooter
         }
@@ -61,6 +69,8 @@ struct ReadinessView: View {
                 .font(.largeTitle.weight(.semibold))
                 .tracking(-0.5)
                 .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .accessibilityIdentifier("readiness.introductionHeading")
                 .accessibilityAddTraits(.isHeader)
 
             Text("Understand what the camera is for, then position yourself for a stable jam.")

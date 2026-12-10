@@ -417,3 +417,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Screenshots, XCUITest result bundles and failure diagnostics were published.
 - Root difference: Live Jam gives its full scroll-content VStack an explicit semantic system-background surface; Your Loop did not. Build #99 adds the same surface to the full-width Your Loop content stack, then reruns both simulators.
 - M02 remains open pending full automated pass, screenshot approval, actual VoiceOver and physical-iPhone review.
+
+
+## Build #99 — cross-device M02 accessibility checkpoint (2026-12-10)
+
+- LoopLabCore 14/14; native app unit tests 27/27 on both simulator runs.
+- Standard iPhone 13 UI suite 22/22; compact iPhone 13 mini 20/22. Build #99 workflow status is ERROR.
+- The Build #98 Your Loop correction is verified: Your Loop AX3 passed light/dark on both standard and compact simulators.
+- The only compact failures are Readiness AX3 light/dark. The introduction heading “Before camera sensing starts” is reported at frame (24, -141, 217.33, 281.67), partly outside the viewport.
+- The UI test scrolls Sound Kit to reveal the kit option above its fixed Continue footer, then navigates to Readiness. The negative heading frame suggests the destination is retaining a previous scroll offset.
+- Build #100 resets Readiness to a named introduction anchor on appearance, assigns a session-specific scroll identity, uses explicit semantic label foreground, and asserts that the heading is fully within the viewport before auditing.
+- M02 remains open pending full automated pass, screenshot approval, actual VoiceOver and physical-iPhone review.

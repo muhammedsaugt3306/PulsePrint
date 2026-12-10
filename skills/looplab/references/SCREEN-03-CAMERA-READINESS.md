@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #97 passed Readiness AX3 in light/dark on standard iPhone 13 and compact iPhone 13 mini. The production shell remains truthful: camera/sensing integration is pending and Continue stays disabled. The full M02 workflow remains blocked by separate Live Jam and Your Loop compact heading contrast findings. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Build #99 passed Readiness AX3 in light/dark on standard iPhone 13, but compact iPhone 13 mini failed both appearances because “Before camera sensing starts” was reported at frame y=-141, partly outside the viewport. The compact test reaches Readiness after scrolling Sound Kit to expose its option above the fixed Continue footer; the destination appears to retain a non-top scroll position. The next patch gives Readiness a session-specific scroll identity, resets to a named introduction anchor on every appearance, uses explicit semantic label foreground and asserts that the heading is fully visible before auditing. Production camera/sensing integration remains pending and Continue stays disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.  
 Milestone: M02 — Native iOS foundation.
 
@@ -36,6 +36,8 @@ This screen does **not** implement camera capture or SmartSpectra.
    - Sensing readiness.
 8. Full-width safe-area-aware Continue action.
 9. Content scrolls under large Dynamic Type while the primary action remains in a fixed bottom safe-area inset.
+10. Every entry starts at the **Before camera sensing starts** introduction; the Readiness scroll position must not inherit the previous Sound Kit screen's offset.
+11. The introduction heading must be fully inside the scroll viewport at AX3 before the accessibility audit runs.
 
 ## State ownership
 
@@ -229,3 +231,14 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] Production state remains honest: no camera/SmartSpectra integration is claimed and Continue remains disabled.
 - [ ] Full M02 remains blocked by Live Jam and Your Loop compact heading contrast findings.
 - [ ] Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+
+## Build #99 — compact Readiness viewport finding
+
+- Standard iPhone 13 Readiness AX3 light/dark: passed.
+- Compact iPhone 13 mini Readiness AX3 light/dark: failed on the first heading, “Before camera sensing starts”.
+- Both failures report the same frame: (24, -141, 217.33, 281.67). This is a viewport-position issue, not an appearance-specific colour difference.
+- The UI test first scrolls Sound Kit to bring the kit option above the fixed Continue footer, then navigates to Readiness. The identical negative heading frame suggests the destination scroll view is not being reset to its own top position.
+- Build #100: wrap Readiness in ScrollViewReader, assign a named introduction anchor, reset to that anchor on appearance, use an explicit semantic label foreground and assert that the heading is fully inside the viewport before auditing.
+- Preserve the production truth boundary: camera/sensing remains not started, and Continue remains disabled.
+

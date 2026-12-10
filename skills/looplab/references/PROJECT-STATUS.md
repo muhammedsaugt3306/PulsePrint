@@ -4,17 +4,17 @@ As of: 2026-12-10.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Latest verified checkpoint — Build #98 (2026-12-10)
+## Latest verified checkpoint — Build #99 (2026-12-10)
 
 - Current milestone: **M02 — Native iOS foundation**. M03 has not started.
-- Tested commit: 89aa765a on codex/m02-native-ios-foundation-20261210; PR #1 remains open, draft and unmerged.
+- Tested commit: 154387ce on codex/m02-native-ios-foundation-20261210; PR #1 remains open, draft and unmerged.
 - LoopLabCore: 14/14. Native app unit tests: 27/27 on both simulator sizes.
 - Standard iPhone 13 UI suite: 22/22 passed.
 - Compact iPhone 13 mini UI suite: 20/22 passed; workflow status **ERROR**.
-- Home, Sound Kit, Readiness and Live Jam checks passed on both simulator sizes. Live Jam's corrected SELECTED KIT and CONNECTION STATUS viewports passed light/dark.
-- The only compact UI failures are Your Loop's visible ARRANGEMENT heading contrast audit in both light and dark appearances. The standard Your Loop light/dark audits passed.
-- XCUITest screenshots, result bundles and failure diagnostics were published. Build #98 is not green.
-- Next: give the entire Your Loop scroll-content VStack the same semantic system-background surface already used by Live Jam's scroll content; then rerun the complete standard/compact workflow. Do not lower Apple's audit threshold or filter visible findings.
+- The Build #98 Your Loop correction is successful: Your Loop AX3 passed light/dark on both standard iPhone 13 and compact iPhone 13 mini.
+- The only compact UI failures are Readiness AX3 in light and dark. Apple's audit reports the first heading, “Before camera sensing starts”, at frame (24, -141, 217.33, 281.67), partly above the viewport.
+- All other compact UI tests passed, including Home, Live Jam, Sound Kit, navigation and saved-loop states. XCUITest screenshots, result bundles and diagnostics were published.
+- Evidence points to a Readiness scroll-position reset issue after navigating from the scrolled Sound Kit screen. Next: give Readiness its own scroll identity, scroll to a named introduction anchor on appearance, use the explicit semantic label foreground, and assert the heading is fully inside the viewport before the AX3 audit. Do not filter or waive the visible finding.
 - M02 remains open. Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain outstanding. Do not start M03 yet.
 
 ## Product decisions
@@ -79,14 +79,14 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. Build #98 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulators and the standard iPhone 13 UI suite 22/22. Compact iPhone 13 mini passed 20/22; both remaining failures are Your Loop ARRANGEMENT contrast in light and dark. The next patch gives the entire Your Loop scroll-content stack the semantic system background used by Live Jam. Screenshot approval, actual VoiceOver and physical-iPhone review remain open. Do not start M03.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. Build #99 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulators and the standard iPhone 13 UI suite 22/22. Compact iPhone 13 mini passed 20/22; the only remaining failures are Readiness AX3 in light/dark because the introduction heading is partly above the viewport. The Your Loop fix now passes on both simulators and both appearances. The next patch resets Readiness to its own top anchor on appearance and adds a fully-visible heading assertion. Screenshot approval, actual VoiceOver and physical-iPhone review remain open. Do not start M03.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
 
-1. Run Build #99 after applying the semantic system-background surface to the full Your Loop scroll-content VStack; require both standard and compact suites to pass without suppressing any audit finding.
-2. Review the newest Build #99 screenshots for Home, Sound Kit, Readiness, Live Jam and Your Loop; approve the grayscale structure before final visual styling.
+1. Run Build #100 after resetting Readiness to its named introduction anchor on appearance and asserting that the first heading is fully inside the viewport; require both standard and compact suites to pass without suppressing any audit finding.
+2. Review the newest Build #100 screenshots for Home, Sound Kit, Readiness, Live Jam and Your Loop; approve the grayscale structure before final visual styling.
 3. Record actual VoiceOver spoken-navigation, labels, grouping and focus order on an iPhone.
 4. Complete the physical-iPhone M02 smoke review and record the device/build and observations. Simulator results do not prove physical-device behaviour.
 5. Only after all M02 automated and manual acceptance gates are genuinely closed, begin M03: verify the current official SmartSpectra iOS API, then implement explicit camera consent and one capture-session owner.

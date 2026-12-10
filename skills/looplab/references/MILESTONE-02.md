@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #98 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulator sizes and the standard iPhone 13 UI suite 22/22. Compact iPhone 13 mini passed 20/22; both remaining failures are the visible Your Loop ARRANGEMENT heading failing Apple's contrast audit in light and dark. Live Jam's previous contrast failures are now resolved on both devices and appearances. The source comparison shows that Live Jam gives its entire scroll-content VStack an explicit semantic system-background surface, while Your Loop only applies that surface to the ScrollView and individual heading. The next patch mirrors Live Jam's content-stack surface and reruns both simulators. M02 is not approved: screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
+Status: **Active — Build #99 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulator sizes and the standard iPhone 13 UI suite 22/22. Compact iPhone 13 mini passed 20/22. The Your Loop content-stack surface correction now passes AX3 in light/dark on both devices. The only remaining compact failures are Readiness AX3 in light/dark: “Before camera sensing starts” is reported at y=-141, partly outside the scroll viewport after navigating from the scrolled Sound Kit screen. The next patch gives Readiness a distinct scroll identity, resets to a named introduction anchor on appearance, and asserts full heading visibility before auditing. M02 is not approved: screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -467,3 +467,17 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Screenshots, XCUITest result bundles and failure diagnostics were published successfully.
 - Next correction: add `AccessibleSemanticColors.background(for: colorScheme)` to the full-width Your Loop scroll-content VStack after its final frame, matching the already passing Live Jam scroll-content surface. Keep Apple's audit strict.
 - M02 remains active pending Build #99 plus screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review.
+
+
+## Latest cross-device verification — Build #99 (2026-12-10)
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 27/27 passed on standard and compact simulator runs.
+- Standard iPhone 13 UI suite: 22/22 passed.
+- Compact iPhone 13 mini UI suite: 20/22 passed; workflow status is **ERROR**.
+- Your Loop AX3 passed in light/dark on both standard iPhone 13 and compact iPhone 13 mini; the Build #98 content-stack fix is verified.
+- The only compact failures are Readiness AX3 light and dark. The audit identifies “Before camera sensing starts” at frame (24, -141, 217.33, 281.67), partly outside the viewport.
+- The UI test scrolls Sound Kit to reveal the kit option above its fixed Continue footer, then navigates to Readiness. Evidence suggests the destination scroll position is retaining a previous offset.
+- Build #100 correction: give the Readiness ScrollView a session-specific identity, scroll to a named introduction anchor on every appearance, apply explicit semantic label foreground to the intro heading, and assert that the heading is fully inside the scroll viewport before auditing.
+- Do not suppress the contrast finding or treat a partly visible heading as acceptable.
+- M02 remains active pending full automated pass plus screenshot approval, actual VoiceOver and physical-iPhone review.

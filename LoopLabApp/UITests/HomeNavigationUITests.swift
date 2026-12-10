@@ -490,6 +490,12 @@ final class HomeNavigationUITests: XCTestCase {
 
         let scrollView = app.scrollViews["readiness.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        let introductionHeading = app.staticTexts["readiness.introductionHeading"]
+        XCTAssertTrue(introductionHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            waitForElementFullyVisible(introductionHeading, in: scrollView, timeout: 5),
+            "Readiness must open at its introduction, not inherit the previous screen's scroll offset. heading=\(introductionHeading.frame) scroll=\(scrollView.frame)"
+        )
 
         let continueButton = app.buttons["readiness.continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
@@ -550,6 +556,12 @@ final class HomeNavigationUITests: XCTestCase {
 
         let scrollView = app.scrollViews["readiness.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        let introductionHeading = app.staticTexts["readiness.introductionHeading"]
+        XCTAssertTrue(introductionHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            waitForElementFullyVisible(introductionHeading, in: scrollView, timeout: 5),
+            "Readiness must open at its introduction, not inherit the previous screen's scroll offset. heading=\(introductionHeading.frame) scroll=\(scrollView.frame)"
+        )
 
         let continueButton = app.buttons["readiness.continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
@@ -764,6 +776,28 @@ final class HomeNavigationUITests: XCTestCase {
             app.navigationBars["Camera Consent & Positioning"]
                 .waitForExistence(timeout: 5)
         )
+    }
+
+    @MainActor
+    private func waitForElementFullyVisible(
+        _ element: XCUIElement,
+        in scrollView: XCUIElement,
+        timeout: TimeInterval
+    ) -> Bool {
+        let predicate = NSPredicate { _, _ in
+            let elementFrame = element.frame
+            let viewportFrame = scrollView.frame
+            return element.isHittable
+                && elementFrame.minX >= viewportFrame.minX
+                && elementFrame.maxX <= viewportFrame.maxX
+                && elementFrame.minY >= viewportFrame.minY
+                && elementFrame.maxY <= viewportFrame.maxY
+        }
+        let expectation = XCTNSPredicateExpectation(
+            predicate: predicate,
+            object: element
+        )
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 
     @MainActor

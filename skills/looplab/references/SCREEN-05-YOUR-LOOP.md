@@ -1,6 +1,6 @@
 # Screen 05 — Your Loop
 
-Status: **Build #98 passed the Your Loop AX3 audit in light and dark on standard iPhone 13. On compact iPhone 13 mini, both light and dark AX3 tests fail contrast on the visible ARRANGEMENT heading. The heading already has a semantic foreground and its own background, but the enclosing scroll-content VStack does not have an explicit semantic system-background surface. The next fix adds that surface to the full-width content stack, matching Live Jam, then reruns every visible section audit. Replay, editing, remix, sharing and camera remain intentionally unavailable in M02. Manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #99 passed the Your Loop AX3 audits in light and dark on both standard iPhone 13 and compact iPhone 13 mini. The full-width scroll-content VStack now has the same explicit semantic system-background surface as Live Jam. The compact ARRANGEMENT contrast finding is resolved; the remaining M02 automated blocker is Readiness's initial AX3 viewport position. Replay, editing, remix, sharing and camera remain intentionally unavailable in M02. Manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -66,12 +66,10 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 
 **M04/M07:** real audio replay, arrangement data, editing, remix, persistence, export and sharing. Do not present those later features as working in M02.
 
-## Build #98 — cross-device accessibility result
+## Build #99 — cross-device accessibility result
 
 - Standard iPhone 13 Your Loop AX3 audit: passed in light and dark.
-- Compact iPhone 13 mini light AX3 audit: failed on the visible ARRANGEMENT heading.
-- Compact iPhone 13 mini dark AX3 audit: failed on the same visible ARRANGEMENT heading.
-- The compact failure is not off-screen: XCTest identifies the visible heading as the affected element. No finding is filtered or waived.
-- Source comparison: Live Jam's scroll-content VStack carries an explicit semantic system-background surface; Your Loop's scroll-content VStack did not. The next patch adds that same surface to the full-width content stack while retaining the heading-level semantic background and stable IDs.
-- Build #98 compact UI result: 20/22 passed; the only failures are these two appearance-specific Your Loop contrast audits.
-- Build #99 must pass both simulator sizes and every section viewport before the automated Your Loop gate can close.
+- Compact iPhone 13 mini Your Loop AX3 audit: passed in light and dark.
+- The full-width scroll-content VStack now carries the same semantic system-background surface as Live Jam, while each section heading retains its semantic foreground/background and stable identifier.
+- The previous compact ARRANGEMENT contrast findings are resolved. No Your Loop contrast finding remains in Build #99.
+- The automated Your Loop gate is closed for M02; user screenshot approval, actual VoiceOver and physical-iPhone review remain open.
