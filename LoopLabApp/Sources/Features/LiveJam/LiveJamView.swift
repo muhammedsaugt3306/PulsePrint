@@ -26,22 +26,27 @@ struct LiveJamView: View {
     }
 
     private func liveJamContent(selectedKit: SoundKit) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 30) {
-                introduction
-                selectedKitSection(selectedKit)
-                integrationStatus
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 30) {
+                    introduction
+                    selectedKitSection(selectedKit)
+                    integrationStatus
+                }
+                .frame(maxWidth: 560, alignment: .leading)
+                .padding(.horizontal, 24)
+                .padding(.top, 20)
+                .padding(.bottom, 24)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .background(AccessibleSemanticColors.background(for: colorScheme))
             }
-            .frame(maxWidth: 560, alignment: .leading)
-            .padding(.horizontal, 24)
-            .padding(.top, 20)
-            .padding(.bottom, 24)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(maxHeight: .infinity)
             .background(AccessibleSemanticColors.background(for: colorScheme))
+            .scrollIndicators(.hidden)
+            .accessibilityIdentifier("liveJam.scroll")
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AccessibleSemanticColors.background(for: colorScheme))
-        .scrollIndicators(.hidden)
-        .accessibilityIdentifier("liveJam.scroll")
     }
 
     private var introduction: some View {
@@ -50,7 +55,6 @@ struct LiveJamView: View {
             .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
             .tracking(-0.5)
             .fixedSize(horizontal: false, vertical: true)
-            .background(AccessibleSemanticColors.background(for: colorScheme), in: Rectangle())
             .accessibilityIdentifier("liveJam.title")
             .accessibilityAddTraits(.isHeader)
     }

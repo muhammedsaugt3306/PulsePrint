@@ -10,11 +10,11 @@ This is a transfer of engineering lessons and tested product behavior, not a sou
 ## What was inspected
 
 - Flutter app README, dependency manifest, app bootstrap and theme.
-- Home shell, For You feed, media cards, image cache, search, photo/reel viewers.
+- Home shell and `home_tab_navigation.dart`, For You feed, media cards, image cache, search, photo/reel viewers, video preloader and controller cache.
 - Feed/network/video services, cache and lifecycle helpers.
 - iOS AppDelegate, Info.plist, Podfile, Xcode project settings.
 - Codemagic iOS workflows.
-- UI/functional tests and the phased UI/UX, performance and release notes under `docs/`.
+- UI/functional tests including `for_you_navigation_test.dart` and `viewer_discovery_states_test.dart`, and the phased UI/UX, performance and release notes under `docs/`.
 
 The Flutter app contains the actual product UI in Dart. The iOS `AppDelegate.swift` is only the standard Flutter plugin registration bridge; it is not a separate native iOS UI implementation.
 
@@ -54,6 +54,8 @@ Transferable lessons:
 - Invalidate old work immediately when the user's intent changes, including when a field is cleared.
 - Debounce high-frequency user input, but do not confuse debounce with cancellation or stale-result protection.
 - Test races with controlled futures, not only happy-path screenshots.
+
+**Source-review caveat (current TWXstars main `b4e6ba74`):** `search_screen.dart` uses a per-edit `_searchGeneration` that increments on every edit, including clears, and rejects late success/error results unless the generation still matches. `for_you_screen.dart` uses `mounted` and loading-state guards plus a refresh snapshot, but does not implement the same per-request generation token. Do not treat its feed loader as a complete stale-response reference or port it wholesale; use the stronger generation/cancellation contract for Loop Lab.
 
 Loop Lab application:
 - Every capture session gets a unique session ID/generation.

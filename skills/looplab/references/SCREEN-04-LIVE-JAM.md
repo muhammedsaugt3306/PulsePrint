@@ -1,6 +1,6 @@
 # Screen 04 — Live Jam
 
-Status: **Live Jam's AX3 title audit is still not stable. Build #83 passed once after explicit semantic foreground, but Build #85 reproduced the same contrast failure on `liveJam.title` despite that foreground and the parent content/ScrollView backgrounds. Build #85 passed Readiness after its inner content surface, but the standard suite remained 13/14 and compact was skipped. The next targeted fix gives the title Text its own explicit system-background fill; no post-#61 full pass is claimed. Manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Live Jam's AX3 title audit remains unresolved. Build #83 passed once after explicit semantic foreground, but Builds #85 and #86 reproduced the same contrast failure. Build #86 also tried a direct system-background fill on the title Text; it did not help. Readiness passed in the same run. The Xcode test worker was aborted after standard UI results; compact was skipped. Source comparison found Live Jam lacks the full-height root `VStack`/background used by Readiness. The next targeted fix aligns that root container hierarchy; no post-#61 full pass is claimed. Manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -217,4 +217,16 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] Standard iPhone 13 UI suite: 13/14 passed; Live Jam title was the only reported failure.
 - [ ] Compact iPhone 13 mini suite was skipped after the standard failure.
 - [x] Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded; Bitrise credit cost was 0.
-- [ ] Next: give the title Text node its own explicit system-background fill (`background(_:in: Rectangle())`) and rerun both simulator sizes. Keep the audit unchanged.
+- [x] Build #86 tested a direct system-background fill on the title Text; the AX3 contrast audit still failed. The Xcode test worker was aborted after all standard UI results were emitted; compact did not run.
+- [ ] Next: wrap the Live Jam ScrollView in a full-height root `VStack(spacing: 0)` with the same explicit semantic background surface used by Readiness, then rerun both simulator sizes. Keep the audit unchanged.
+
+
+## Build #86 — title-level fill did not resolve contrast
+
+- [x] LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- [ ] `testLiveJamPassesAccessibilityAuditAtAX3` again reports contrast failure on `liveJam.title` despite the explicit semantic foreground and direct title background fill.
+- [x] Readiness AX3 passed in the same run.
+- [x] Standard iPhone 13 UI suite: 13/14; Live Jam title was the only reported failure.
+- [ ] Compact iPhone 13 mini did not run.
+- [x] Build #86 was aborted after the Xcode test step stopped emitting output; Bitrise cost 0 credits. The test log already contained the standard UI results, but no final screenshot/result-bundle deployment completed.
+- [ ] Next: align Live Jam's root/ScrollView container surfaces with Readiness; do not change the Apple audit or its thresholds.

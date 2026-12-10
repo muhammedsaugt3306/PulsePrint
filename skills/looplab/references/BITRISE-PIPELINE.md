@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Build #85 completed with 0 credits: LoopLabCore 14/14, app unit 27/27, standard UI 13/14. Readiness AX3 passed after its inner content surface fix; Live Jam title AX3 failed again despite explicit semantic foreground. Compact verification was skipped. The next targeted change gives the Live Jam title its own system-background fill. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Build #86: LoopLabCore 14/14, app unit 27/27, standard UI 13/14. Readiness AX3 passed; Live Jam title AX3 failed despite explicit semantic foreground and a direct title background fill. The Xcode test worker was aborted after it stopped emitting output; compact verification did not run. The next targeted change aligns Live Jam's root/ScrollView container surfaces with Readiness. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -320,3 +320,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Compact iPhone 13 mini suite was skipped after the standard failure.
 - Screenshot export, diagnostics and XCUITest result-bundle artifact deployment succeeded; Bitrise credit cost: 0.
 - The next targeted source change adds a direct system-background fill to the Live Jam title Text, then reruns both simulator sizes without weakening Apple's audit.
+
+
+### Build #86 — Live Jam title contrast persists
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14. Readiness AX3 passed; Live Jam AX3 failed on `liveJam.title` despite a direct system-background fill on the title Text.
+- The Xcode test step stopped emitting output after standard UI test results; the worker was aborted. Compact iPhone 13 mini did not run. Bitrise credit cost: 0.
+- No Build #86 screenshot/result-bundle artifact deployment completed. The test log retained the failure detail.
+- Next: give Live Jam the same full-height root `VStack`/semantic background structure used by Readiness and rerun the strict standard and compact suites.

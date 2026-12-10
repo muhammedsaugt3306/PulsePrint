@@ -350,3 +350,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Compact iPhone 13 mini suite was skipped after the standard failure.
 - Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded. Bitrise credit cost: 0.
 - Next: add a direct system-background fill to the Live Jam title Text node, then rerun both simulator sizes. Keep M02 open; PR #1 remains draft.
+
+
+### Build #86 — Readiness passes; Live Jam title still fails (2026-12-10)
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14. Readiness AX3 passed; Live Jam title AX3 failed despite the direct title-background candidate.
+- The Xcode test worker stopped emitting output after the standard UI results and was aborted to release it. Compact iPhone 13 mini did not run. Bitrise credit cost: 0.
+- The direct Text background did not resolve the contrast finding. Readiness's content is wrapped in a full-height root `VStack` with semantic background; Live Jam returns the ScrollView directly. The next candidate aligns that root container structure without weakening the audit.
+- PR #1 remains open and draft; M02 remains active.

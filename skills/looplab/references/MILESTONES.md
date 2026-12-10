@@ -18,7 +18,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 |---|---|---|---|
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
-| M02 | Native iOS foundation and app architecture | Active — Screens 01–04 automated gates passed in Build #61 (84 executions across iPhone 13 and 13 mini); screenshot, VoiceOver and physical-iPhone review open | M01 |
+| M02 | Native iOS foundation and app architecture | Active — Build #61 remains the last complete cross-screen pass. Build #86: core 14/14, app unit 27/27, standard UI 13/14; Readiness passed, Live Jam AX3 failed; compact skipped. Manual review and remaining M02 page gates open | M01 |
 | M03 | SmartSpectra live integration and signal proof | Planned | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
@@ -40,7 +40,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 Detailed plan: [MILESTONE-01.md](MILESTONE-01.md).
 
 ### M02 — Native app foundation
-**Active — Screens 01–04 automated gates passed; manual review and remaining page gates remain.** The native SwiftUI shell, navigation/session ownership, Home library boundary, Sound Kit, Readiness and Live Jam shells, tests and Bitrise workflow are implemented. Build #61 passed 84 successful test executions across standard iPhone 13 and compact iPhone 13 mini, with successful screenshot/result/log artifact publishing and 0 credits. Next: user screenshot approval, actual VoiceOver and physical-iPhone review, then close any remaining M02 page gate before M03.
+**Active — M02 remains open.** Build #61 is the last complete automated cross-screen pass (84 successful test executions across iPhone 13 and iPhone 13 mini). Build #86 passed LoopLabCore 14/14, native app unit 27/27 and 13/14 standard UI tests; Readiness AX3 passed, but Live Jam title AX3 failed despite a direct title-background candidate. The Xcode test worker stopped emitting output after the UI results and was aborted; compact verification did not run. The first four screen shells exist, but automated acceptance is not stable and remaining M02 page gates, screenshot approval, actual VoiceOver and physical-iPhone review remain open. Do not start M03 until M02 closes.
 
 Detailed plan: [MILESTONE-02.md](MILESTONE-02.md).
 
@@ -142,3 +142,11 @@ The detailed six-screen grayscale shell and page-by-page acceptance gates are in
 - [ ] Physical-iPhone M02 smoke review remains open; simulator results do not substitute for device evidence.
 
 Build #61 verifies the current M02 code. It does not prove real SmartSpectra sensing, camera permission/lifecycle, AVAudioEngine playback or physical-device behaviour. Keep production readiness and audio states disconnected until M03/M04 implement their real owners.
+
+
+### Build #86 follow-up — Live Jam root surface investigation
+
+- LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14. Readiness AX3 passed; Live Jam title AX3 failed again despite semantic foreground and a direct title background fill.
+- The Xcode test step stopped emitting output after the standard UI results; the worker was aborted to release it. Bitrise credit cost: 0. Compact iPhone 13 mini did not run.
+- Source comparison: Readiness's content is wrapped in a full-height root `VStack` with a semantic background; Live Jam returned the `ScrollView` directly. The next targeted change aligns Live Jam's root/scroll container structure with Readiness without changing typography, copy or audit thresholds.
