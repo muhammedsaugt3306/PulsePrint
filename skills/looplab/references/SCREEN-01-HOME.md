@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Grayscale structural specification for M02. Not final visual design.**
+Status: **Grayscale structural specification with an initial SwiftUI implementation scaffolded on the M02 branch. Xcode build, UI-test and device review pending. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -147,3 +147,34 @@ To be completed after implementation:
 - Performance observations:
 - Remaining defects:
 - Commit SHA:
+
+
+## Implementation and review record — 2026-12-10
+
+### References inspected before implementation
+
+- Loop Lab project skill, M02 milestone, M02 UI shell plan, screen architecture, UI design standard, visual-reference protocol and UI/UX quality gate.
+- TWXstars phases 1–5, including the Home screen, home-tab navigation helper, animated indexed stack, functional navigation tests, loading/recovery tests and discovery widget accessibility tests.
+- Apple Human Interface Guidelines for layout, typography and buttons; SwiftUI NavigationStack and navigation-state guidance.
+
+TWXstars was used for engineering lessons about navigation ownership, state continuity, stale work, error recovery and accessibility. No Flutter source or TWXstars visual styling was copied.
+
+### Initial implementation
+
+- Native SwiftUI Home view and HomeViewModel are in LoopLabApp/Sources/Features/Home/.
+- The view reads from an injected LoopLibraryRepository; the current production implementation returns an empty list rather than invented sample loops.
+- New Jam creates one JamSession and routes to Sound Kit. Repeated activation while that route is already active is ignored.
+- Saved-loop navigation carries only a LoopID and does not create a jam session or start camera capture.
+- Settings and Control Guide have temporary route shells so their Home actions can be exercised; they are not complete pages.
+- Unit and UI tests have been authored. They have not yet run on macOS.
+
+### Design constraints applied
+
+- Grayscale structure only; no final palette, custom typeface, texture or motion has been selected.
+- Native system typography, SF Symbols, system button behaviour and a 44-point settings hit area.
+- No fake saved loops, fabricated artwork, decorative waveforms, signal charts, gradients or floating dashboard cards.
+- The user's admired visual reference remains pending and must be approved before final visual design.
+
+### Current gate
+
+The XcodeGen manifest and SwiftUI source are committed on branch codex/m02-native-ios-foundation-20261210. The generated Xcode project, iOS Simulator build, UI tests, screenshot review and physical-iPhone check remain pending CircleCI/macOS access. Do not mark Screen 01 complete until those checks pass.
