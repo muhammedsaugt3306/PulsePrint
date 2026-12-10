@@ -341,6 +341,11 @@ final class HomeNavigationUITests: XCTestCase {
         let continueButton = app.buttons["readiness.continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
         assertMinimumHitTarget(continueButton)
+        XCTAssertLessThanOrEqual(
+            scrollView.frame.maxY,
+            continueButton.frame.minY + 1,
+            "The Readiness scroll viewport must end above the fixed Continue footer at AX3."
+        )
         captureScreenshot(of: app, named: "Readiness-accessibility-xxxl")
 
         try assertAccessibilityAudit(app)

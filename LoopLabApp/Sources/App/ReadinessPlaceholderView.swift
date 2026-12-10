@@ -43,6 +43,7 @@ struct ReadinessView: View {
                 .padding(.bottom, 24)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             }
+            .frame(maxHeight: .infinity)
             .background(AccessibleSemanticColors.background(for: colorScheme))
             .scrollIndicators(.hidden)
             .accessibilityIdentifier("readiness.scroll")
