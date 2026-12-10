@@ -12,7 +12,7 @@ Create a clean native iOS application foundation that can own camera capture, au
 - Define protocols around hardware/services so logic can be tested without a camera or audio device.
 - Establish concurrency ownership: SDK lifecycle on its required actor; audio scheduling off the SwiftUI render path; UI state updates coalesced and main-actor safe.
 - Add a session-generation identifier so late SDK/audio events from an old session cannot mutate a new jam.
-- Add CircleCI macOS build/test workflow, pin Swift package versions and commit Package.resolved.
+- Add Bitrise macOS build/test workflow, keep LoopLabCore and app unit/UI tests in the same verification path, and pin external Swift package versions when introduced.
 - Build a grayscale navigation shell, not polished final screens.
 
 ## App navigation foundation
@@ -30,7 +30,7 @@ Home / My Loops → New Jam → Sound Kit → Consent → Position & Readiness �
 ## Acceptance criteria
 - [ ] Xcode project opens and builds for iOS 17+.
 - [ ] LoopLabCore is imported as a package dependency.
-- [ ] CircleCI runs core tests and an iOS build.
+- [ ] Bitrise runs LoopLabCore tests and builds/runs the native iOS unit and UI tests.
 - [ ] App launches to a native Home shell.
 - [ ] Navigation between the planned stages works.
 - [ ] Camera and audio services have one owner each.
@@ -68,14 +68,20 @@ M02 screens must not pretend later features already work: no fake camera preview
 
 - [x] Source scaffold and project manifest committed to the M02 working branch.
 - [x] Focused unit and UI tests authored.
-- [x] CircleCI macOS configuration authored.
-- [x] Project and CircleCI YAML syntax parsed locally.
+- [x] Bitrise macOS Xcode workflow authored and validated with no YAML/schema errors or warnings.
+- [x] Bitrise app configured for Xcode 27.2 and default branch main.
+- [x] Project YAML syntax parsed locally.
 - [x] Swift app source passed a compiler syntax-parse check (syntax only; not SwiftUI type-checking).
 - [ ] XcodeGen project generation verified.
 - [ ] Xcode build for iOS Simulator verified.
 - [ ] Unit and UI tests executed on macOS.
-- [ ] CircleCI project connected and first run inspected.
+- [ ] First Bitrise build completed and logs/test reports inspected.
 - [ ] Home screenshot reviewed at narrow and standard iPhone sizes.
 - [ ] Physical iPhone launch recorded.
 
 This is an implementation start, not a completed M02 gate. The current Linux environment can run the platform-independent LoopLabCore tests but cannot compile SwiftUI or run an iOS Simulator. Do not claim those checks passed until the macOS job provides evidence.
+
+
+## CI handoff — 2026-12-10
+
+The existing Bitrise app for PulsePrint was discovered in the connected workspace and finished as an iOS project. The app default branch is main and the stable Xcode 27.2 macOS stack is selected. A repository-root bitrise.yml now runs LoopLabCore tests, generates the Xcode project with XcodeGen, runs the app unit/UI tests on Bitrise's prewarmed Simulator, and publishes test reports. Bitrise's YAML validator returned no errors or warnings. The first actual build is still pending; no iOS compile or Simulator pass is claimed.
