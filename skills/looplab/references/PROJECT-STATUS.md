@@ -252,3 +252,16 @@ Build #57 confirms the Live Jam explanatory text now passes its AX3 audit. The s
 - Next correction: use explicit dynamic Color(uiColor: .label) on the Live Jam explanatory paragraph; keep the accessibility audit enabled and rerun both simulators.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/477fdc9e-f5de-4015-9a11-5cb5fb0ccfc7.
+
+
+### Build #59 — Readiness semantic colour follow-up
+
+- 14/14 LoopLabCore and 21/21 native app unit tests passed.
+- Live Jam AX3 audit passed on standard iPhone 13 after its main explanatory paragraph switched to explicit dynamic Color(uiColor: .label).
+- Home and populated-library checks passed.
+- Readiness AX3 audit again flagged the “WHY THE CAMERA” heading; prior SwiftUI .primary treatment was not stable across runs.
+- Remaining UI cases were aborted after the known failure to conserve CI time; compact suite did not run.
+- Readiness section labels now use explicit dynamic Color(uiColor: .label), matching the Live Jam treatment.
+- Next: full standard and compact simulator verification.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/9ba545cd-dc90-46b3-a131-761fd153c0f6.

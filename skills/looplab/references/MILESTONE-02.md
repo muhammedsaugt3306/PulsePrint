@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Screen 04 Live Jam shell is implemented. Build #58 passed 21/21 app unit tests and 13/14 standard iPhone UI tests; its remaining failure is an AX3 contrast issue on the Live Jam integration-pending explanation. A direct semantic-label colour correction is committed; standard + compact rerun pending. Production camera, SmartSpectra and audio remain intentionally disconnected until their later milestones. Manual screenshot, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Active — Screen 04 Live Jam shell is implemented. Build #59 passed 21/21 app unit tests and the Live Jam AX3 audit on standard iPhone 13. The same run then exposed a repeated AX3 contrast issue on Readiness's “WHY THE CAMERA” heading; both screens now use explicit dynamic UIColor.label colours. Full standard + compact rerun pending. Production camera, SmartSpectra and audio remain intentionally disconnected until their later milestones. Manual screenshot, actual VoiceOver and physical-iPhone review remain open.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -337,3 +337,17 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] Rerun on standard iPhone 13 and compact iPhone 13 mini.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/477fdc9e-f5de-4015-9a11-5cb5fb0ccfc7.
+
+
+### Build #59 — semantic colour consistency
+
+- [x] 14/14 LoopLabCore tests passed.
+- [x] 21/21 native app unit tests passed.
+- [x] Live Jam AX3 audit passed on standard iPhone 13 using explicit dynamic Color(uiColor: .label).
+- [x] Home and populated-library tests passed.
+- [ ] Readiness AX3 audit again flagged the “WHY THE CAMERA” heading after the previous hierarchical .primary treatment.
+- [x] Stopped remaining redundant cases after the known failure to conserve CI time; compact suite did not run.
+- [x] Readiness section labels now use the same explicit dynamic Color(uiColor: .label) treatment as Live Jam.
+- [ ] Rerun full standard iPhone 13 and compact iPhone 13 mini suites.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/9ba545cd-dc90-46b3-a131-761fd153c0f6.

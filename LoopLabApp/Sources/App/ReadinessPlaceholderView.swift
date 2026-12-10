@@ -195,7 +195,7 @@ struct ReadinessView: View {
         Text(text)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
-            .foregroundStyle(.primary)
+            .foregroundStyle(Color(uiColor: .label))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }

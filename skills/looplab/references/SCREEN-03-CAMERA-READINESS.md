@@ -142,3 +142,16 @@ Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/bu
 - [ ] Compact iPhone 13 mini verification was skipped because the overall standard suite stopped on the separate Live Jam AX3 paragraph contrast failure.
 
 Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/477fdc9e-f5de-4015-9a11-5cb5fb0ccfc7.
+
+
+## Build #59 — repeated AX3 contrast finding
+
+- [x] 21/21 native app unit tests passed.
+- [x] Live Jam AX3 audit passed on standard iPhone 13 after the paragraph switched to explicit dynamic Color(uiColor: .label).
+- [x] Home and populated-library checks passed.
+- [ ] The Readiness AX3 audit again flagged the “WHY THE CAMERA” section heading; the prior hierarchical .primary treatment was not sufficiently stable across runs.
+- [x] Aborted the remaining standard UI cases after the known failure to conserve CI time; compact verification did not run.
+- [x] Updated Readiness section labels to explicit dynamic Color(uiColor: .label), matching the successful Live Jam treatment.
+- [ ] Full standard and compact verification pending.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/9ba545cd-dc90-46b3-a131-761fd153c0f6.
