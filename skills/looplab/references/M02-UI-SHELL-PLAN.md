@@ -314,3 +314,8 @@ The user has not yet supplied an admired app reference. That does not block the 
 ## Latest Home gate status — 2026-12-10
 
 Build #33 is the latest full successful verification. All 31 tests pass and screenshot publishing succeeds. Home is not yet complete: user visual review, compact-width layout, actual VoiceOver spoken-navigation and physical-iPhone review remain mandatory before Sound Kit implementation. The assistant cannot access private Bitrise screenshot bytes under the current workspace plan; links are recorded in SCREEN-01-HOME.md.
+
+
+### Narrow-width verification extension
+
+The M02 Bitrise workflow now includes a second Xcode Test pass targeting iPhone 13 mini at 375 pt logical width, in addition to the standard iPhone 13 run. This is intended to catch narrow layout failures before Screen 01 closure. Build verification is pending; a simulator pass does not replace physical-iPhone review.

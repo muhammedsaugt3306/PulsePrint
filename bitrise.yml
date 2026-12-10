@@ -50,6 +50,16 @@ workflows:
             - collect_simulator_diagnostics: on_failure
             - test_repetition_mode: none
             - log_formatter: xcbeautify
+      - xcode-test@6.6.1:
+          title: Xcode Test on compact iPhone 13 mini
+          inputs:
+            - project_path: $BITRISE_SOURCE_DIR/LoopLabApp/LoopLab.xcodeproj
+            - scheme: LoopLab
+            - destination: platform=iOS Simulator,name=iPhone 13 mini,OS=latest
+            - cache_level: swift_packages
+            - collect_simulator_diagnostics: on_failure
+            - test_repetition_mode: none
+            - log_formatter: xcbeautify
       - script@1.2.1:
           title: Export XCUITest screenshots and failure diagnostics
           is_always_run: true

@@ -177,3 +177,11 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 - [x] Five standalone private screenshot artifacts published.
 - [x] Complete Bitrise workflow green; 0 credits.
 - [ ] User visual review, compact-width simulator, actual VoiceOver and physical-iPhone review before Screen 01 closure.
+
+
+### Compact-width simulator gate — queued
+
+- [x] Added a second Xcode Test step targeting iPhone 13 mini (375 pt logical width).
+- [ ] Confirm the compact simulator destination exists on the Xcode 27.2 stack and all 31 tests pass there.
+- [ ] Review compact-width screenshots and confirm no clipping or hidden primary actions.
+- [ ] Physical-iPhone and actual VoiceOver review remain mandatory.

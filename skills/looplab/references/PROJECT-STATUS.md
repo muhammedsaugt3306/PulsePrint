@@ -71,7 +71,7 @@ See MILESTONE-02.md and SCREEN-01-HOME.md.
 ## Immediate next work
 
 1. User reviews the five Build #33 Home screenshots (empty, error, recovered, populated and AX3).
-2. Add and run a compact-iPhone Simulator test for narrow-width layout.
+2. Run the new second Bitrise test pass on the compact iPhone 13 mini simulator (375 pt logical width).
 3. Check VoiceOver navigation and focus order on an actual iPhone.
 4. Record remaining defects and close the Home visual/accessibility gate with the user's approval.
 5. Only then implement Sound Kit, preserving the build → test → harden → verify cycle.
@@ -122,3 +122,8 @@ The current page must build, work, pass focused tests and accessibility/layout r
 - Full Bitrise workflow and screenshot artifact publishing succeeded; 0 credits.
 - Builds #31/#32 were aborted before completion while tests were still progressing; Build #33 reran the full suite successfully.
 - Private screenshot links are in SCREEN-01-HOME.md. Visual review, compact-width, actual VoiceOver and physical-iPhone checks remain open.
+
+
+### Compact-width CI extension
+
+The Bitrise workflow now runs the same iOS test suite on both the standard iPhone 13 simulator and a compact iPhone 13 mini simulator. This adds automated coverage for 375 pt logical width. Build verification is pending; physical-iPhone and actual VoiceOver review remain manual.

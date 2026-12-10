@@ -303,3 +303,8 @@ All links require membership in the Bitrise project. The assistant cannot retrie
 3. Verify actual VoiceOver focus and spoken order on iPhone.
 4. Complete physical-iPhone review and record observations.
 5. Only then close Home and begin Sound Kit. Do not add final colours, typefaces or decorative styling before the user's visual reference is approved.
+
+
+## Compact-width simulator verification — queued
+
+The next CI workflow now runs the same 31-test Home suite twice: first on the standard Bitrise iPhone 13 simulator, then on the narrower iPhone 13 mini (375 pt logical width). The compact run is intended to catch wrapping, clipping, hidden actions and hit-target issues that AX3 alone cannot prove. The compact run must pass before the narrow-layout portion of Screen 01 can be closed. Physical-iPhone and actual VoiceOver review remain separate gates.

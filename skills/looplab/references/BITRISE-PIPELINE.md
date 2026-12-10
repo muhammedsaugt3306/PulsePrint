@@ -168,3 +168,11 @@ Do not mark M02 or Screen 01 complete until the relevant build, test and review 
 - [x] Complete workflow success; 0 credits.
 - [ ] Compact-width Simulator, user screenshot review, actual VoiceOver and physical-iPhone review.
 - Builds #31 and #32 were aborted before the full suite completed; Build #33 reran and passed the complete suite.
+
+
+### Compact-width CI extension — pending Build #35
+
+- [x] Standard iPhone 13 simulator run remains unchanged.
+- [x] Added second Xcode Test step for iPhone 13 mini (375 pt logical width).
+- [ ] Confirm destination availability and run all 31 tests on the compact simulator.
+- [ ] Publish compact screenshots and review clipping/wrapping/hit targets.
