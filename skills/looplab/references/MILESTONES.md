@@ -17,8 +17,8 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | Milestone | Name | Status | Depends on |
 |---|---|---|---|
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
-| M01 | Live Jam core logic and composition prototype | In progress | M00 |
-| M02 | Native iOS foundation and app architecture | Planned | M01 |
+| M01 | Core music grammar and signal interpreter | Complete | M00 |
+| M02 | Native iOS foundation and app architecture | In progress — next active milestone | M01 |
 | M03 | SmartSpectra live integration and signal proof | Planned | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
@@ -35,12 +35,12 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 Approved decisions: Live Jam, authored musical grammar, Afro Groove, three instrument roles, signal mappings, optional LIFT/SPARK expression commands, touch editing, local-first V1 and no external music-generation API or Loop Lab-owned backend.
 
 ### M01 — Core logic
-Platform-independent Swift package for timestamped signal handling, confidence/freshness gates, expression-command gating and deterministic authored composition. The initial code and tests exist. GitHub Actions run 48440278253 passed: 14 tests executed, 0 failures. This verifies the pure Swift core package on Linux only; it does not prove iOS, AVAudioEngine, SmartSpectra or physical-device behaviour.
+**Complete.** Platform-independent Swift package for timestamped signal handling, confidence/freshness gates, expression-command gating and deterministic authored composition. GitHub Actions run 48440278253 passed: 14 tests executed, 0 failures. This verifies the pure Swift core package on Linux only; it does not prove iOS, AVAudioEngine, SmartSpectra or physical-device behaviour.
 
 Detailed plan: [MILESTONE-01.md](MILESTONE-01.md).
 
 ### M02 — Native app foundation
-Create the Xcode/SwiftUI app, package integration, service boundaries, navigation shell, session ownership, cancellation/stale-event protection and CircleCI macOS build/test.
+**Next active milestone.** Create the Xcode/SwiftUI app, package integration, service boundaries, navigation shell, session ownership, cancellation/stale-event protection and CircleCI macOS build/test.
 
 Detailed plan: [MILESTONE-02.md](MILESTONE-02.md).
 
