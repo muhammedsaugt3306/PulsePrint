@@ -24,7 +24,7 @@ struct HomeView: View {
 
                         Text("Start with a sound kit, then shape the groove as it plays.")
                             .font(.body)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(HomeTextContrast.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -103,7 +103,7 @@ struct HomeView: View {
             Text("YOUR LOOPS")
                 .font(.caption.weight(.semibold))
                 .tracking(1.1)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(HomeTextContrast.secondary)
                 .accessibilityAddTraits(.isHeader)
 
             if viewModel.isLoading && viewModel.loops.isEmpty {
@@ -111,7 +111,7 @@ struct HomeView: View {
                     ProgressView()
                     Text("Loading your loops…")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(HomeTextContrast.secondary)
                 }
                 .frame(minHeight: 52, alignment: .leading)
                 .accessibilityElement(children: .combine)
@@ -120,19 +120,24 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(errorMessage)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(HomeTextContrast.secondary)
 
-                        Button("Try again") {
+                        Button {
                             Task { await viewModel.retry() }
+                        } label: {
+                            Text("Try again")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .accessibilityHint("Retries loading your saved loops.")
                         .accessibilityIdentifier("home.retryLibrary")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     Text("Your first loop will live here.")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(HomeTextContrast.secondary)
                         .frame(minHeight: 44, alignment: .leading)
                 }
             } else {
@@ -145,11 +150,16 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(refreshError)
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
-                        Button("Try again") {
+                            .foregroundStyle(HomeTextContrast.secondary)
+                        Button {
                             Task { await viewModel.retry() }
+                        } label: {
+                            Text("Try again")
+                                .font(.footnote.weight(.semibold))
+                                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
-                        .font(.footnote.weight(.semibold))
+                        .accessibilityHint("Retries loading your saved loops.")
                         .accessibilityIdentifier("home.retryLibrary")
                     }
                 }
@@ -184,18 +194,18 @@ private struct SavedLoopRow: View {
 
                     Text("\(loop.kitName) · \(loop.formattedDuration)")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(HomeTextContrast.secondary)
 
                     Text("Created \(loop.createdAt.formatted(date: .abbreviated, time: .omitted))")
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(HomeTextContrast.tertiary)
                 }
 
                 Spacer(minLength: 8)
 
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(HomeTextContrast.tertiary)
             }
             .padding(.vertical, 14)
             .contentShape(Rectangle())
@@ -206,4 +216,12 @@ private struct SavedLoopRow: View {
         .accessibilityHint("Opens this saved loop without starting camera capture.")
         .accessibilityIdentifier("home.savedLoop.\(loop.id.uuidString)")
     }
+}
+
+
+/// Semantic grayscale text levels with enough contrast in both appearances.
+/// This is an accessibility correction, not the final visual palette.
+private enum HomeTextContrast {
+    static let secondary = Color.primary.opacity(0.68)
+    static let tertiary = Color.primary.opacity(0.58)
 }

@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — native app foundation and first Home slice authored; LoopLabCore CI green; Home UI fixture configuration fixed, hosted rerun pending.**
+Status: **Active — native app foundation and Home functional flows verified; accessibility hardening is in progress after pipeline 57 found contrast and Retry hit-region defects.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -63,7 +63,7 @@ The first M02 implementation slice is now on branch m02-native-ios-foundation:
 - First grayscale Home / My Loops view.
 - Honest route placeholders for Sound Kit, Your Loop, Settings & Privacy and Control Guide; these are not accepted as completed screens.
 - Debug-only UI-test repositories, excluded from Release builds.
-- Six Home UI acceptance tests covering empty state, New Jam navigation, Settings/Guide navigation, saved-loop navigation without camera, retry and return-state continuity.
+- Eleven Home UI acceptance tests covering empty state, New Jam navigation, Settings/Guide navigation, saved-loop navigation without camera, retry and return-state continuity, three appearance-state accessibility audits, dark appearance and largest Dynamic Type.
 - Three additional core workspace tests for session ownership and saved-loop duration formatting.
 
 The Home screen's final visual identity is still deferred. The user has not yet supplied the admired interface reference. The current view is a functional grayscale structure only.
@@ -74,7 +74,7 @@ The first hosted iOS build and test execution completed in CircleCI pipeline 55 
 
 The uploaded `.xcresult` bundle confirmed that all three failures saw the empty-library accessibility tree (only Settings, New Jam and Control Guide controls); the expected retry and saved-loop controls were absent. The app selects its fixture-backed `DebugLoopLibraryRepository` only inside `#if DEBUG`, but the Xcode project Debug configuration did not explicitly set `SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG`. As a result, the UI-test app fell back to `EmptyLoopLibraryRepository` for every launch scenario. The failure was not caused by the 30-minute no-output timeout: the Xcode test action completed and recorded the six individual results.
 
-Commit `981377a` adds the DEBUG compilation condition to the project Debug configuration only (Release remains unchanged) and marks `HomeScreenUITests` as `@MainActor`. CircleCI pipeline 56 passed both jobs: LoopLabCore #79 and iOS #80. The iOS result bundle confirms all six functional Home tests passed, with zero test issues and zero recorded build issues. The page gate is still open for the final automated accessibility audits (empty, error and populated states), largest Dynamic Type interaction, and recorded layout/safe-area review. Do not begin Sound Kit until those checks are green and the Home screen has been reviewed.
+Commit `981377a` adds the DEBUG compilation condition to the project Debug configuration only (Release remains unchanged) and marks `HomeScreenUITests` as `@MainActor`. Pipeline 56 passed both jobs: LoopLabCore #79 and iOS #80; all six functional Home tests passed. Pipeline 57 on commit `a1a2bd9` passed core job #82 but iOS job #81 failed three of ten tests. The three failing tests were the empty, error and populated accessibility audits; the other seven tests passed, including largest Dynamic Type. The uploaded result bundle recorded eleven low-contrast text findings and one Retry hit-region finding. The current patch uses dynamic grayscale text contrast, increases both Retry targets to at least 44 points, adds a dark-appearance audit and runs Smarter Testing doctor on macOS. Home is not accepted until the next hosted run has eleven passing tests and zero accessibility issues. Do not begin Sound Kit before that gate and the Simulator review pass.
 
 The Xcode project uses the temporary simulator bundle identifier app.looplab.mobile; it must be confirmed/replaced before signing or distribution. No signing credentials are configured.
 

@@ -137,24 +137,13 @@ Do not claim a save or playback feature exists in M02 merely because the route c
 ## Screen review record
 
 - Loop Lab references inspected: AGENTS.md, skills/looplab/SKILL.md, UI-DESIGN-STANDARD.md, SCREEN-ARCHITECTURE.md, M02-UI-SHELL-PLAN.md, this screen specification, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md and VISUAL-REFERENCE-PROTOCOL.md.
-- TWXstars sources/docs/tests inspected: influencer_home_screen.dart, for_you_screen.dart, for_you_navigation_test.dart, search_screen.dart, flutter-ui-phase1.md, flutter-ui-phase2.md and flutter-functional-ux-phase4.md.
-- Apple HIG/SwiftUI references inspected: Apple SwiftUI NavigationStack and Understanding the navigation stack; Apple Human Interface Guidelines navigation/layout principles.
+- TWXstars sources/docs/tests inspected: `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `custom_bottom_nav_bar.dart`, `for_you_navigation_test.dart`, `for_you_media_cards_test.dart`, `ui_fixture.dart`, `flutter-ui-phase1.md`, `flutter-ui-phase2.md`, `flutter-functional-ux-phase4.md` and `cache-cleanup-and-performance.md`. The relevant transfer is preserving state on return, keeping retries explicit, protecting async state with generations and testing actual hit targets rather than only widget presence.
+- Apple HIG/SwiftUI references inspected: Apple NavigationStack guidance; Accessibility HIG (4.5:1 for text up to 17 pt, with dark/light appearance review); Buttons HIG (44×44 pt hit region); Performing accessibility audits for your app; Typography guidance.
 - Existing behaviour preserved: Home is the root route; saved-loop opening does not create a jam or activate camera; child navigation is owned by the app coordinator; library refresh failure preserves the previous snapshot.
-- Tests authored: six Home XCUITests; pending first macOS/Xcode run.
-- Simulator/iPhone review: pending.
-- Accessibility review: source-level labels/identifiers and 44-point Settings/Guide targets added; VoiceOver/Dynamic Type simulator review pending.
-- Performance observations: no device performance claim; Home contains only local metadata and low-frequency state.
-- Remaining defects: Xcode project/build/test verification pending; final visual direction waits for the user's admired reference.
-- Commit SHA: pending first green M02 CI run.
+- Tests authored: eleven Home XCUITests. Pipeline 56 passed the six functional tests. Pipeline 57 executed ten tests: seven passed and three accessibility audits failed with eleven contrast findings and one undersized Retry target. The current change adds a dark-appearance audit and explicit 44-point Retry assertions; hosted verification is pending.
+- Simulator review: iPhone 17 Pro Simulator / iOS 26.5 screenshots from pipeline 57 inspected for empty, error and populated states. No physical iPhone review yet.
+- Accessibility review: current findings are secondary/tertiary text contrast and the Retry hit region. The targeted correction preserves the grayscale hierarchy and uses dynamic semantic foreground values; final acceptance requires zero audit issues and a manual VoiceOver check.
+- Performance observations: no device performance claim; Home contains only local metadata and low-frequency state. No media, camera or audio work is introduced by this fix.
+- Remaining defects: accessibility correction and dark-appearance audit await hosted macOS verification; safe-area review and user visual review remain pending; final visual direction waits for the user's admired reference.
+- Commit SHA: current code fix pending commit; previous test baseline `a1a2bd9`.
 
-To be completed after implementation:
-- Loop Lab references inspected:
-- TWXstars sources/docs/tests inspected:
-- Apple HIG/SwiftUI references inspected:
-- Existing behaviour preserved:
-- Tests run and results:
-- Simulator/iPhone review:
-- Accessibility review:
-- Performance observations:
-- Remaining defects:
-- Commit SHA:

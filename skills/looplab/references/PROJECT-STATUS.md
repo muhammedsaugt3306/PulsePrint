@@ -49,22 +49,23 @@ The LoopLabCore package does not yet include AVAudioEngine playback, SmartSpectr
 - Real signal-to-audio mapping.
 - Expression command reliability/coexistence tests.
 - Final screen-by-screen visual design.
-- Complete Home accessibility audits for empty/error/populated states, largest Dynamic Type interaction and layout/safe-area review. The six functional Home UI tests now pass in CircleCI pipeline 56.
+- Complete Home accessibility audits and Simulator review. Pipeline 56 passed all six functional Home tests. Pipeline 57 ran ten tests: seven passed and three accessibility-audit tests failed with eleven contrast findings and one undersized Retry hit region. The current fix is pending hosted verification.
 - Audio export, local library and remix.
 - Code-verified privacy disclosure.
 - Demo video and DEV submission.
 
 ## Current milestone
-**Milestone 02 — Native iOS foundation and app architecture. Active; LoopLabCore and hosted iOS jobs are green. The corrected Home functional suite passed 6/6 in pipeline 56; accessibility audits and largest Dynamic Type checks are now the remaining Home gate.**
+**Milestone 02 — Native iOS foundation and app architecture. Active; LoopLabCore and the six functional Home tests are green. Pipeline 57 passed the core job but failed three Home accessibility-audit tests (eleven contrast findings and one Retry hit-region finding). The targeted grayscale contrast/44-point fix and dark-mode audit are committed in the current change; hosted verification is pending.**
 
 See MILESTONE-02.md.
 
 ## Immediate next work
-1. Add and run automated accessibility audits for empty, error and populated Home states plus largest Dynamic Type interaction.
-2. Fix any real accessibility, contrast, hit-region or text-clipping issues the audits identify.
-3. Record Simulator layout/safe-area evidence and review the Home screen with the user; keep final styling deferred until the admired reference is supplied.
-4. Continue with Sound Kit only after Home's full page acceptance gate passes.
-5. Add camera/audio owners and the remaining app service boundaries in their appropriate M02 vertical slices.
+1. Run the Home UI Smarter Testing doctor on the managed macOS/Xcode executor, then rerun all functional and accessibility tests.
+2. Require all 11 Home UI tests to pass, including empty/error/populated audits, Retry target assertions, dark appearance and largest Dynamic Type.
+3. Inspect the new .xcresult screenshots and confirm zero accessibility issues; review safe areas and the actual iPhone 17 Pro Simulator screen with the user.
+4. Keep the grayscale structure and defer final styling until the admired interface reference is supplied.
+5. Continue with Sound Kit only after Home's full page acceptance gate passes.
+6. Add camera/audio owners and the remaining app service boundaries in their appropriate M02 vertical slices.
 
 ## Backend decision
 No first-party backend is needed for local-only V1. Presage's own authentication/service traffic remains external. Reassess only if accounts, cloud sync, server-side processing or remote sharing become real requirements.
@@ -88,7 +89,7 @@ A starter CircleCI pipeline has been implemented on branch `circleci-project-set
 
 The user's VPS has CircleCI CLI 1.22.0 and the published function list works. No Swift setup function or `cimg/swift` image exists, so the starter uses the official `swift:6.2.1` image. No functions, orbs, external dependencies, lockfile, linter, secrets or services are needed.
 
-The CircleCI CLI on the VPS has no API token, so the detailed CircleCI failure-report command is unavailable there. However, the job's uploaded `.xcresult` artifact was retrieved and its SQLite test database inspected directly. Pipeline 55 core job #77 passed. iOS job #78 ran on CircleCI's managed macOS/Xcode 27.1.0 executor, built the app and executed six UI tests (3 passed, 3 failed). The result bundle showed the Debug-only fixture repository was excluded because the Xcode Debug project configuration lacked an explicit DEBUG Swift compilation condition. This has been corrected in the latest commit; hosted verification is pending.
+The CircleCI CLI on the VPS has no API token, so the detailed failure-report command is unavailable there. Hosted evidence is retrieved through the CircleCI v2 API and job artifacts. Pipeline 55 iOS job #78 exposed the missing Debug compilation condition; commit `981377a` fixed it and pipeline 56 passed all six functional Home tests. Pipeline 57 core job #82 passed; iOS job #81 failed three accessibility-audit tests. Its `.xcresult` bundle was downloaded and inspected: eleven contrast findings and one Retry hit-region finding. The Linux VPS cannot execute the XCUITest doctor command because `xcrun` is macOS-only; the current CircleCI config now runs the doctor on the managed macOS executor before the suite.
 
 
 ## M02 first implementation slice

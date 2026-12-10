@@ -305,3 +305,12 @@ No CircleCI configuration or Xcode project should be marked complete until the r
 ## First detailed page specification
 
 The first screen to implement is [SCREEN-01-HOME.md](SCREEN-01-HOME.md). It defines the Home / My Loops grayscale hierarchy, actual content rules, state ownership, navigation actions, M02/M07 boundaries and acceptance tests. Complete and verify this page before beginning the Sound Kit page.
+
+
+## Home acceptance gate update — 2026-12-10
+
+Home remains the only active page. Pipeline 56 passed all six functional Home tests. Pipeline 57 added empty/error/populated accessibility audits and largest-Dynamic-Type interaction: seven of ten tests passed, while the three audits reported eleven low-contrast text elements and one undersized Retry target. The exact affected content and evidence are recorded in [SCREEN-01-HOME.md](SCREEN-01-HOME.md) and [CIRCLECI-PIPELINE.md](CIRCLECI-PIPELINE.md).
+
+The correction is intentionally restrained: dynamic grayscale text levels for secondary/tertiary copy, 44×44 pt Retry targets, explicit Retry hit-region assertions and a dark-appearance audit. No screen hierarchy, navigation, state ownership, library behavior, sound-kit design or visual identity is changed. The macOS pipeline now runs the Smarter Testing doctor in the correct Xcode environment before the full UI suite.
+
+**Do not begin Sound Kit until all eleven Home UI tests pass with zero accessibility issues and the Simulator safe-area/layout review is recorded.**

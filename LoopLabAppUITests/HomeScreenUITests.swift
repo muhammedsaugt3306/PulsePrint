@@ -99,11 +99,27 @@ final class HomeScreenUITests: XCTestCase {
         let app = launch(arguments: ["--library-fail-once"])
 
         XCTAssertTrue(app.staticTexts["Your loops couldn't be loaded."].waitForExistence(timeout: 5))
+        let retryButton = app.buttons["home.retryLibrary"]
+        XCTAssertTrue(retryButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(retryButton.isHittable)
+        XCTAssertGreaterThanOrEqual(retryButton.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(retryButton.frame.height, 44)
         try app.performAccessibilityAudit()
     }
 
     func testHomePopulatedStatePassesAccessibilityAudit() throws {
         let app = launch(arguments: ["--library-populated"])
+
+        XCTAssertTrue(app.buttons[fixtureLoopIdentifier].waitForExistence(timeout: 5))
+        try app.performAccessibilityAudit()
+    }
+
+    func testHomeDarkAppearancePassesAccessibilityAudit() throws {
+        let app = launch(arguments: [
+            "-uiUserInterfaceStyle",
+            "Dark",
+            "--library-populated"
+        ])
 
         XCTAssertTrue(app.buttons[fixtureLoopIdentifier].waitForExistence(timeout: 5))
         try app.performAccessibilityAudit()

@@ -43,6 +43,10 @@ jobs:
             circleci version
             circleci testsuite --help >/dev/null
       - run:
+          name: Validate Home UI Smarter Testing suite on macOS
+          command: circleci testsuite doctor "LoopLab Home UI tests"
+          no_output_timeout: 30m
+      - run:
           name: Run Home XCUITests with Smarter Testing
           command: circleci testsuite run "LoopLab Home UI tests"
           # Xcode Simulator startup/build/test can be quiet for long stretches.

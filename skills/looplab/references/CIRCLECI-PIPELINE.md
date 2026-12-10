@@ -1,6 +1,6 @@
 # Loop Lab — CircleCI build and test strategy
 
-Status: CircleCI project connection, LoopLabCore CI and the managed macOS/Xcode executor are verified. Pipeline 56 passed both jobs; the corrected Home functional UI suite is green at 6/6 with zero recorded build issues. The next hosted suite adds accessibility audits for empty/error/populated states and a largest-Dynamic-Type interaction check before Home acceptance.
+Status: CircleCI project connection, LoopLabCore CI and the managed macOS/Xcode executor are verified. Pipeline 56 passed the six functional Home UI tests. Pipeline 57 passed core job #82 but iOS job #81 failed three accessibility-audit tests; the result bundle identified eleven contrast findings and one undersized Retry target. The current patch addresses those findings, adds a dark-appearance audit and runs the Smarter Testing doctor on macOS before the full UI suite.
 
 ## Decision
 
@@ -77,7 +77,8 @@ Do not start an Android port or add a second platform architecture without an ex
 - [x] Add the LoopLabCore starter `.circleci/config.yml` and Smarter Testing suite; local config validation and doctor passed.
 - [x] Add the native iOS/Xcode 27.1.0 job and Home UI Smarter Testing suite on `m02-native-ios-foundation`.
 - [x] Run the macOS job and inspect the Xcode build, simulator tests and uploaded `.xcresult` artifact; the six-test Home suite completed with 3 passing and 3 fixture-dependent failures.
-- [ ] Re-run the corrected Home suite and require all six tests to pass.
+- [x] Re-run the Home suite with accessibility audits and inspect the .xcresult bundle; pipeline 57 executed ten tests, seven passed and three accessibility audits failed with eleven contrast findings and one Retry hit-region finding.
+- [ ] Run `circleci testsuite doctor "LoopLab Home UI tests"` on the managed macOS executor and require the corrected eleven-test suite to pass.
 - [ ] Verify all required checks are green before making them branch-protection gates.
 - [ ] Decide whether the interim GitHub Actions core-test workflow should be retired.
 
@@ -143,3 +144,15 @@ Official macOS executor and supported Xcode/resource-class reference: https://ci
 CircleCI's configuration reference documents the `no_output_timeout` run-step setting and its 10-minute default: https://circleci.com/docs/reference/configuration-reference/
 
 Hosted iOS verification is still pending the corrected rerun.
+
+
+### Hosted M02 accessibility run evidence — 2026-12-10
+
+- Pipeline 57 / commit `a1a2bd9`: LoopLabCore job #82 passed; managed macOS/Xcode job #81 failed after executing ten Home UI tests on the arm64 iPhone 17 Pro simulator (iOS 26.5).
+- Seven tests passed: first-launch empty state, largest Dynamic Type interaction, library retry recovery, New Jam navigation, Home return-state continuity, saved-loop navigation without camera, and Settings/Control Guide navigation.
+- Three tests failed only because `performAccessibilityAudit()` found issues in the empty, error and populated library states. The result bundle recorded eleven low-contrast text elements and one undersized Retry hit region. The created-date metadata was the only contrast issue classified as a full failure; other text findings were near the threshold.
+- The issue screenshots showed the affected elements were secondary/tertiary grayscale text (Home subtitle, YOUR LOOPS label, empty/error copy, loop metadata and created date) and the text-only Retry control. No route, repository, camera or state-continuity regression was reported.
+- Apple HIG guidance: text up to 17 pt requires at least 4.5:1 contrast; iOS buttons should have 44×44 pt hit regions. References: https://developer.apple.com/design/human-interface-guidelines/accessibility and https://developer.apple.com/design/human-interface-guidelines/buttons
+- Corrective change: replace system secondary/tertiary text styles in Home with dynamic `Color.primary.opacity(0.68)` and `Color.primary.opacity(0.58)` semantic grayscale levels. This preserves the existing monochrome hierarchy and adapts to light/dark appearance; it is not a final brand palette. Both Retry actions receive a minimum 44×44 pt label hit region and a descriptive accessibility hint. Add a dark-appearance accessibility audit and explicit Retry frame assertions.
+- `circleci testsuite doctor "LoopLab Home UI tests"` was attempted on the Ubuntu VPS and reported `xcrun: command not found`. This is an executor mismatch, not a missing package: the suite requires Xcode and must be checked on macOS. The current config runs doctor on the managed macOS executor before the suite.
+- The new pipeline must pass all eleven UI tests with zero audit issues. Do not accept Home or begin Sound Kit until the result bundle is inspected and the user reviews the Simulator layout/safe areas.
