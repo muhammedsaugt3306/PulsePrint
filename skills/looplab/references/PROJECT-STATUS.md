@@ -82,3 +82,11 @@ The user requires one-page-at-a-time implementation: the current page must build
 No native app or SwiftUI screen has been created by this update. M02 remains active and implementation is still pending. The CircleCI project connection and macOS executor remain unverified.
 
 The first page has its own detailed specification: [SCREEN-01-HOME.md](SCREEN-01-HOME.md). It is a grayscale structural contract only; no native SwiftUI implementation has started. Home must pass its own interaction, state continuity, empty/error, navigation and accessibility tests before Sound Kit work begins.
+
+## CircleCI starter pipeline
+
+A starter CircleCI pipeline has been implemented on branch `circleci-project-setup` (main remains unchanged). It builds and tests the currently existing `LoopLabCore` Swift package with Swift 6.2.1, uses CircleCI Smarter Testing through a custom XCTest adapter, and uploads JUnit results. The config validates locally, Smarter Testing doctor has no action items, and all 14 XCTest cases pass locally.
+
+The user's VPS has CircleCI CLI 1.22.0 and the published function list works. No Swift setup function or `cimg/swift` image exists, so the starter uses the official `swift:6.2.1` image. No functions, orbs, external dependencies, lockfile, linter, secrets or services are needed.
+
+The CircleCI CLI on the VPS has no API token; the CircleCI project connection and first hosted pipeline run are not yet verified. The native iOS app/Xcode/macOS pipeline remains pending because the app target has not yet been created.
