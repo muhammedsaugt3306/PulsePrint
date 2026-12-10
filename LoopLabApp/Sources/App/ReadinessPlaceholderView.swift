@@ -50,6 +50,5 @@ struct ReadinessPlaceholderView: View {
         .background(Color(uiColor: .systemBackground))
         .navigationTitle("Camera Consent & Positioning")
         .navigationBarTitleDisplayMode(.inline)
-        .accessibilityIdentifier("readiness.destination")
     }
 }

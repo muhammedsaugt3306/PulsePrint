@@ -79,10 +79,10 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(
             app.navigationBars["Camera Consent & Positioning"].waitForExistence(timeout: 5)
         )
-        let selectedKit = app.staticTexts["readiness.selectedKit"]
+        let selectedKit = app.staticTexts["Afro Groove"]
         XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
         XCTAssertEqual(selectedKit.label, "Afro Groove")
-        XCTAssertTrue(app.staticTexts["readiness.cameraNotStarted"].exists)
+        XCTAssertTrue(app.staticTexts["Camera access has not started."].exists)
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(kitOption.waitForExistence(timeout: 5))
@@ -128,6 +128,7 @@ final class HomeNavigationUITests: XCTestCase {
         captureScreenshot(of: app, named: "SoundKit-accessibility-xxxl")
 
         kitOption.tap()
+        XCTAssertEqual(kitOption.value as? String, "Selected")
         let continueButton = app.buttons["soundKit.continue"]
         XCTAssertTrue(continueButton.isHittable)
         assertMinimumHitTarget(continueButton)

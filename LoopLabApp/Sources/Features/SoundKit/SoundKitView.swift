@@ -104,6 +104,7 @@ struct SoundKitView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 18)
                 .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(SoundKitOptionButtonStyle(isSelected: selectedKit == .afroGroove))
             .accessibilityLabel(SoundKit.afroGroove.rawValue)
@@ -176,12 +177,11 @@ struct SoundKitView: View {
 
             Button(action: onContinue) {
                 Text("Continue")
+                    .font(.headline)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 48)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(.primary)
+            .buttonStyle(SoundKitContinueButtonStyle(isEnabled: isEnabled))
             .disabled(!isEnabled)
             .accessibilityIdentifier("soundKit.continue")
             .accessibilityHint(
@@ -230,5 +230,31 @@ private struct SoundKitOptionButtonStyle: ButtonStyle {
                         lineWidth: isSelected ? 1.5 : 1
                     )
             }
+    }
+}
+
+private struct SoundKitContinueButtonStyle: ButtonStyle {
+    let isEnabled: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(
+                isEnabled
+                    ? Color(uiColor: .systemBackground)
+                    : Color(uiColor: .label)
+            )
+            .background(
+                isEnabled
+                    ? Color(uiColor: .label)
+                    : Color(uiColor: .label).opacity(0.08)
+            )
+            .overlay {
+                Rectangle()
+                    .strokeBorder(
+                        Color(uiColor: .label).opacity(isEnabled ? 1.0 : 0.46),
+                        lineWidth: 1
+                    )
+            }
+            .opacity(configuration.isPressed ? 0.78 : 1.0)
     }
 }
