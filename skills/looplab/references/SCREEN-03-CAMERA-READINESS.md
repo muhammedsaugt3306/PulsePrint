@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Readiness's standard iPhone 13 AX3 audit passed in both Builds #85 and #86 after the inner scroll-content surface was added. Build #86's overall standard suite still failed on the separate Live Jam title, and its Xcode worker was aborted after the UI results; compact verification remains skipped. Build #61 is the last complete standard/compact pass. Screen 03 still needs compact verification and manual screenshot, VoiceOver and physical-device review. Production remains integration-pending.**
+Status: **Readiness's standard iPhone 13 AX3 audit passed in Builds #85, #86 and #87 after the inner scroll-content surface was added. Build #87's overall standard suite still failed on the separate Live Jam title; its Xcode worker was aborted after all 14 UI test methods emitted results, so compact verification remains skipped. Build #61 is the last complete standard/compact pass. Screen 03 still needs compact verification and manual screenshot, VoiceOver and physical-device review. Production remains integration-pending.**
 Date: 2026-12-10.  
 Milestone: M02 — Native iOS foundation.
 
@@ -209,3 +209,13 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [ ] The standard UI suite's only failure was the separate Live Jam title contrast audit; compact iPhone 13 mini did not run.
 - [ ] Xcode test worker stopped emitting output after UI results and was aborted; no Build #86 screenshot/result bundle deployment was completed.
 - [ ] Screen 03 still needs compact-device verification after the full M02 standard/compact workflow is green.
+
+
+## Build #87 — Readiness AX3 passed again
+
+- [x] LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- [x] Readiness AX3 passed on standard iPhone 13.
+- [x] Readiness production-state and DEBUG-fixture navigation checks passed.
+- [ ] The standard UI suite's only failure was the Live Jam title contrast audit; compact iPhone 13 mini did not run.
+- [ ] All 14 UI test methods emitted results, but the Xcode worker did not finalize; it was aborted. No final artifact deployment was completed.
+- [ ] Screen 03 still needs compact-device verification as part of the full M02 gate.

@@ -52,7 +52,7 @@ struct LiveJamView: View {
     private var introduction: some View {
         Text("Live Jam is not active yet")
             .font(.largeTitle.weight(.semibold))
-            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+            .foregroundStyle(.primary)
             .tracking(-0.5)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("liveJam.title")

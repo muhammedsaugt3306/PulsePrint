@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Build #86 confirms Readiness AX3 passes, but the standard UI suite remains 13/14 because Live Jam title contrast still fails even after the direct title-background candidate. The Xcode test worker was aborted after it stopped emitting output; compact verification was skipped. Build #61 remains the last complete standard/compact cross-screen pass. The next targeted change gives Live Jam the same full-height root background surface used by Readiness. Do not close M02 or claim a full pass yet. User screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
+Status: **Active — Screens 01–04 (Home, Sound Kit, Camera Consent/Readiness and Live Jam) are implemented as truthful M02 shells. Build #87 confirms Readiness AX3 passes, but the standard UI suite remains 13/14 because Live Jam title contrast still fails even after the full-height root surface was aligned with Readiness. The Xcode worker did not finalize after emitting all 14 UI test results and was aborted; compact verification was skipped. Build #61 remains the last complete standard/compact cross-screen pass. The next targeted experiment uses SwiftUI `.primary` for the large Live Jam heading instead of the UIKit `UIColor.label` bridge. Do not close M02 or claim a full pass yet. User screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -430,3 +430,11 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Standard iPhone 13 UI suite: 13/14. Readiness AX3 passed; Live Jam title AX3 failed despite explicit semantic foreground and a direct title background fill.
 - The Xcode test step stopped emitting output after all standard UI test results were emitted and was aborted. Bitrise credit cost: 0; compact iPhone 13 mini did not run.
 - The direct title fill did not resolve the audit. Readiness differs structurally: its content uses a full-height root `VStack` and semantic background, while Live Jam returns the `ScrollView` directly. The next change aligns this container hierarchy; do not weaken the audit.
+
+
+### Build #87 — Live Jam remains the only standard UI failure
+
+- LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14. Readiness AX3 passed; Live Jam title AX3 failed despite the full-height root/ScrollView surface matching Readiness.
+- All 14 UI test methods emitted results; the Xcode worker did not finalize and was aborted. Bitrise cost 0 credits; compact verification did not run.
+- The next isolated experiment changes only the large title's foreground from the UIKit semantic-color bridge to SwiftUI `.primary`; preserve all layout/background changes and do not weaken the Apple audit.

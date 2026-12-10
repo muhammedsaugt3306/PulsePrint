@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Build #86: LoopLabCore 14/14, app unit 27/27, standard UI 13/14. Readiness AX3 passed; Live Jam title AX3 failed despite explicit semantic foreground and a direct title background fill. The Xcode test worker was aborted after it stopped emitting output; compact verification did not run. The next targeted change aligns Live Jam's root/ScrollView container surfaces with Readiness. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Build #87: LoopLabCore 14/14, app unit 27/27, standard UI 13/14. Readiness AX3 passed; Live Jam title AX3 failed despite semantic foreground and root/ScrollView surfaces aligned with Readiness. All 14 UI test methods emitted results, but the Xcode worker did not finalize and was aborted; compact verification did not run. The next isolated change uses SwiftUI `.primary` for the large title. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -330,3 +330,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - The Xcode test step stopped emitting output after standard UI test results; the worker was aborted. Compact iPhone 13 mini did not run. Bitrise credit cost: 0.
 - No Build #86 screenshot/result-bundle artifact deployment completed. The test log retained the failure detail.
 - Next: give Live Jam the same full-height root `VStack`/semantic background structure used by Readiness and rerun the strict standard and compact suites.
+
+
+### Build #87 — Live Jam contrast remains unresolved
+
+- LoopLabCore: 14/14 passed; native app unit: 27/27 passed.
+- Standard iPhone 13 UI suite: 13/14. Readiness AX3 passed; Live Jam AX3 failed on `liveJam.title` after the full-height root surface alignment.
+- All 14 UI test methods emitted results; Xcode test step did not finalize and was aborted. Compact iPhone 13 mini did not run. Bitrise cost: 0 credits.
+- No final screenshot/result-bundle artifact deployment completed for Build #87.
+- Next: switch only the large Live Jam title from the UIKit semantic label bridge to SwiftUI `.primary`, then rerun strict standard + compact suites.

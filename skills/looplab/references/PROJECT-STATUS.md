@@ -360,3 +360,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - The Xcode test worker stopped emitting output after the standard UI results and was aborted to release it. Compact iPhone 13 mini did not run. Bitrise credit cost: 0.
 - The direct Text background did not resolve the contrast finding. Readiness's content is wrapped in a full-height root `VStack` with semantic background; Live Jam returns the ScrollView directly. The next candidate aligns that root container structure without weakening the audit.
 - PR #1 remains open and draft; M02 remains active.
+
+
+### Build #87 — Live Jam title contrast persists (2026-12-10)
+
+- LoopLabCore 14/14; native app unit tests 27/27.
+- Standard iPhone 13 UI: 13/14. Readiness AX3 passed; Live Jam title AX3 failed again after the full-height root surface alignment.
+- All 14 standard UI test methods emitted results, but the Xcode worker did not finalize; it was aborted to release the runner. Compact did not run. Bitrise cost: 0 credits; no final artifact deployment.
+- Next isolated experiment: use SwiftUI `.primary` for the large Live Jam title instead of the `UIColor.label` bridge, without changing the background or audit threshold.
+- PR #1 remains open and draft; M02 remains active.
