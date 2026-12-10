@@ -39,17 +39,17 @@ A platform-independent Swift package exists at LoopLabCore/:
 - 14 unit tests passing in GitHub Actions.
 - GitHub Actions workflow added. The first run failed because ubuntu-latest resolved to Ubuntu 26.04, unsupported by swift-actions/setup-swift@v2. Runner was pinned to ubuntu-24.04; follow-up run 48440278253 passed: 14 tests executed, 0 failures. Evidence: https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253.
 
-This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectra integration or physical-device proof.
+The native SwiftUI app target is now scaffolded and imports LoopLabCore. The Xcode project still needs to be generated and compiled on macOS. This does not yet include AVAudioEngine playback, SmartSpectra integration or physical-device proof.
 
 ## Not completed
-- Native SwiftUI app and Xcode project.
+- Verified XcodeGen project generation, iOS Simulator build and app unit/UI test run.
 - Pinned SmartSpectra dependency in app.
 - Physical-device SmartSpectra proof.
 - Audio renderer and original sound assets.
 - Real signal-to-audio mapping.
 - Expression command reliability/coexistence tests.
 - Final screen-by-screen visual design.
-- CircleCI macOS workflow and iOS build/test evidence.
+- First Bitrise macOS build, iOS Simulator test evidence and physical-device handoff.
 - Audio export, local library and remix.
 - Code-verified privacy disclosure.
 - Demo video and DEV submission.
@@ -63,9 +63,10 @@ See MILESTONE-02.md.
 1. Create the native Xcode project and SwiftUI app target for iOS 17+.
 2. Add LoopLabCore as a local Swift package dependency.
 3. Define app/service boundaries, navigation state, camera/audio ownership and session-generation protection.
-4. Add CircleCI macOS build/test for the iOS app while keeping the GitHub Actions core test workflow green.
-5. Build the grayscale app shell and verify navigation in Simulator.
-6. Record the physical-iPhone handoff for the later SmartSpectra milestone.
+4. Run the Bitrise m02_ios_test workflow for LoopLabCore and the native iOS app; fix any compile/test failures.
+5. Complete the Home / My Loops acceptance gate with populated, empty, loading and failure/retry UI coverage; review the actual Simulator build.
+6. Only then implement the Sound Kit page, preserving the page-by-page gate.
+7. Record the physical-iPhone handoff for the later SmartSpectra milestone.
 
 ## Backend decision
 No first-party backend is needed for local-only V1. Presage's own authentication/service traffic remains external. Reassess only if accounts, cloud sync, server-side processing or remote sharing become real requirements.
