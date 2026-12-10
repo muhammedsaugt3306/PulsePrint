@@ -52,5 +52,5 @@ A screen is not complete because it compiles or resembles a mockup. It is comple
 
 - Audit every meaningful viewport, not only the first screenful. Before each audit, assert that the target section heading is visible/hittable; scroll to the next section and audit again.
 - A contrast issue may be deferred as off-screen only when XCTest supplies a concrete element that is not hittable and the test explicitly scrolls that same section into view for a separate audit. A nil-element issue or a visible-element issue remains a failure.
-- When Apple's audit cannot reliably resolve an inherited parent surface, apply the same semantic system-background surface directly to the heading Text node. This must match the existing screen surface and must not introduce a visible card or decorative panel.
+- When Apple's audit cannot reliably resolve an inherited parent surface, apply the same semantic system-background surface to the scroll-content container itself (after its final width/frame/padding), matching the working screen's content hierarchy. A heading-level background may also be needed, but is not a substitute for the content surface. This must not introduce a visible card or decorative panel.
 - Never lower Apple's contrast threshold, disable the audit, or ignore a visible contrast finding.

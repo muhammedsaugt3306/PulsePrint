@@ -406,3 +406,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Home, Sound Kit and Readiness passed their relevant checks on both simulators. Readiness AX3 passed in light/dark on both.
 - Compact blockers: Live Jam SELECTED KIT contrast in light/dark; Your Loop ARRANGEMENT contrast in light.
 - The next patch is limited to explicit semantic surfaces and stable IDs for section headings, plus visible-viewport assertions. M02 remains open pending a complete standard/compact pass and manual review.
+
+
+## Build #98 — cross-device accessibility checkpoint (2026-12-10)
+
+- LoopLabCore 14/14; native app unit tests 27/27 on both simulator runs.
+- Standard iPhone 13 UI suite 22/22; compact iPhone 13 mini UI suite 20/22. Build #98 workflow status is ERROR.
+- The previous compact Live Jam SELECTED KIT failures are resolved in light/dark. Home, Sound Kit and Readiness checks passed on both simulators.
+- Both compact Your Loop AX3 tests fail contrast on the visible ARRANGEMENT heading, in light and dark. Standard Your Loop light/dark tests pass.
+- Screenshots, XCUITest result bundles and failure diagnostics were published.
+- Root difference: Live Jam gives its full scroll-content VStack an explicit semantic system-background surface; Your Loop did not. Build #99 adds the same surface to the full-width Your Loop content stack, then reruns both simulators.
+- M02 remains open pending full automated pass, screenshot approval, actual VoiceOver and physical-iPhone review.

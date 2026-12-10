@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #97 passed the full 22-test standard iPhone 13 UI suite. Compact iPhone 13 mini passed 19/22 UI tests; the only failures are contrast on Live Jam's visible SELECTED KIT heading in light/dark and Your Loop's visible ARRANGEMENT heading in light. LoopLabCore passed 14/14 and native app unit tests passed 27/27 on both simulators. The next targeted patch adds explicit semantic system-background surfaces and stable identifiers to those headings, then reruns the complete standard/compact suite. M02 is not approved: screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
+Status: **Active — Build #98 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulator sizes and the standard iPhone 13 UI suite 22/22. Compact iPhone 13 mini passed 20/22; both remaining failures are the visible Your Loop ARRANGEMENT heading failing Apple's contrast audit in light and dark. Live Jam's previous contrast failures are now resolved on both devices and appearances. The source comparison shows that Live Jam gives its entire scroll-content VStack an explicit semantic system-background surface, while Your Loop only applies that surface to the ScrollView and individual heading. The next patch mirrors Live Jam's content-stack surface and reruns both simulators. M02 is not approved: screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -453,3 +453,17 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Screenshot, XCUITest result and failure-diagnostic artifacts were published successfully. Bitrise cost: 0 credits.
 - Next: attach the existing semantic system-background surface directly to the Live Jam and Your Loop section-heading Text nodes, add stable identifiers, and explicitly scroll/audit each section in both appearances. Keep all visible contrast findings fatal.
 - M02 remains active; manual screenshot approval, VoiceOver and physical-iPhone review are not complete.
+
+
+## Latest cross-device verification — Build #98 (2026-12-10)
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 27/27 passed on standard and compact simulator runs.
+- Standard iPhone 13 UI suite: 22/22 passed.
+- Compact iPhone 13 mini UI suite: 20/22 passed; workflow status is **ERROR**.
+- Compact UI tests passed for Home (empty/populated), Live Jam light/dark AX3, Readiness light/dark AX3, Sound Kit light/dark AX3, kit selection continuity, hit targets/Dynamic Type, Settings/Control Guide navigation and saved-loop navigation/retry.
+- The two compact failures are the same contrast finding on Your Loop's visible **ARRANGEMENT** heading, once in light and once in dark appearance.
+- The standard Your Loop light/dark AX3 tests passed.
+- Screenshots, XCUITest result bundles and failure diagnostics were published successfully.
+- Next correction: add `AccessibleSemanticColors.background(for: colorScheme)` to the full-width Your Loop scroll-content VStack after its final frame, matching the already passing Live Jam scroll-content surface. Keep Apple's audit strict.
+- M02 remains active pending Build #99 plus screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review.

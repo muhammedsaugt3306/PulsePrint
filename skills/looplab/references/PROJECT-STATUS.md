@@ -4,17 +4,17 @@ As of: 2026-12-10.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Latest verified checkpoint — Build #97 (2026-12-10)
+## Latest verified checkpoint — Build #98 (2026-12-10)
 
 - Current milestone: **M02 — Native iOS foundation**. M03 has not started.
-- Tested commit: 6cb3d335 on codex/m02-native-ios-foundation-20261210; PR #1 remains open, draft and unmerged.
+- Tested commit: 89aa765a on codex/m02-native-ios-foundation-20261210; PR #1 remains open, draft and unmerged.
 - LoopLabCore: 14/14. Native app unit tests: 27/27 on both simulator sizes.
 - Standard iPhone 13 UI suite: 22/22 passed.
-- Compact iPhone 13 mini UI suite: 19/22 passed.
-- Home, Sound Kit and Readiness checks passed on both simulator sizes. Readiness AX3 passed in light/dark on both.
-- Compact Live Jam AX3: the visible SELECTED KIT heading failed contrast in light and dark. Compact Your Loop AX3: the visible ARRANGEMENT heading failed contrast in light; the dark appearance passed.
-- XCUITest screenshots, result bundles and failure diagnostics were successfully published. Bitrise cost: 0 credits.
-- Next: apply explicit matching semantic system-background surfaces to Live Jam and Your Loop section headings, add stable accessibility identifiers, and audit each section while it is visible. Do not lower Apple's audit threshold or filter visible findings.
+- Compact iPhone 13 mini UI suite: 20/22 passed; workflow status **ERROR**.
+- Home, Sound Kit, Readiness and Live Jam checks passed on both simulator sizes. Live Jam's corrected SELECTED KIT and CONNECTION STATUS viewports passed light/dark.
+- The only compact UI failures are Your Loop's visible ARRANGEMENT heading contrast audit in both light and dark appearances. The standard Your Loop light/dark audits passed.
+- XCUITest screenshots, result bundles and failure diagnostics were published. Build #98 is not green.
+- Next: give the entire Your Loop scroll-content VStack the same semantic system-background surface already used by Live Jam's scroll content; then rerun the complete standard/compact workflow. Do not lower Apple's audit threshold or filter visible findings.
 - M02 remains open. Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain outstanding. Do not start M03 yet.
 
 ## Product decisions
@@ -65,7 +65,7 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Not completed
 
-- M02 manual review: user approval of the Build #61 grayscale screenshots for Home, Sound Kit, Readiness and Live Jam.
+- M02 manual review: user approval of the latest Build #98 grayscale screenshots for Home, Sound Kit, Readiness, Live Jam and Your Loop.
 - M02 actual VoiceOver spoken-navigation and focus-order review on an iPhone.
 - M02 physical-iPhone smoke review and observations.
 - Any remaining M02 page gate not yet implemented/accepted, including Your Loop / Arrange.
@@ -79,17 +79,17 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. Screens 01–04 are implemented as truthful grayscale shells. Build #61 passed 84 automated test executions across standard iPhone 13 and compact iPhone 13 mini, including all four screens' Apple accessibility audits; screenshot export and artifact publishing succeeded at 0 credits. Manual screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open. Remaining M02 page gates must be closed before M03.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. Build #98 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulators and the standard iPhone 13 UI suite 22/22. Compact iPhone 13 mini passed 20/22; both remaining failures are Your Loop ARRANGEMENT contrast in light and dark. The next patch gives the entire Your Loop scroll-content stack the semantic system background used by Live Jam. Screenshot approval, actual VoiceOver and physical-iPhone review remain open. Do not start M03.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
 ## Immediate next work
 
-1. User reviews the Build #61 screenshots in the Bitrise report and confirms the grayscale structure for Home, Sound Kit, Readiness and Live Jam. Final visual styling remains blocked until the admired interface reference is supplied and approved.
-2. Record actual VoiceOver spoken-navigation, labels, grouping and focus order on an iPhone.
-3. Complete the physical-iPhone M02 smoke review and record the device/build and observations. Do not imply that simulator tests prove physical-device behaviour.
-4. Close any remaining M02 page gate, including Your Loop / Arrange, and reconcile the manual acceptance record.
-5. Only after M02 acceptance is genuinely closed, begin M03: verify the current official SmartSpectra iOS API, then implement explicit camera consent and one capture-session owner.
+1. Run Build #99 after applying the semantic system-background surface to the full Your Loop scroll-content VStack; require both standard and compact suites to pass without suppressing any audit finding.
+2. Review the newest Build #99 screenshots for Home, Sound Kit, Readiness, Live Jam and Your Loop; approve the grayscale structure before final visual styling.
+3. Record actual VoiceOver spoken-navigation, labels, grouping and focus order on an iPhone.
+4. Complete the physical-iPhone M02 smoke review and record the device/build and observations. Simulator results do not prove physical-device behaviour.
+5. Only after all M02 automated and manual acceptance gates are genuinely closed, begin M03: verify the current official SmartSpectra iOS API, then implement explicit camera consent and one capture-session owner.
 6. Keep AVAudioEngine playback and sound rendering in M04; do not introduce fake playback into the M02 shell.
 
 ## Backend decision
