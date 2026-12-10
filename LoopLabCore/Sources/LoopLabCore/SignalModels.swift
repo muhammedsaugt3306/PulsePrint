@@ -23,7 +23,9 @@ public struct ExpressionObservation: Equatable, Sendable {
         self.scores = scores
     }
     public var topScore: ExpressionScore? {
-        scores.max { $0.confidence < $1.confidence }
+        scores
+            .filter { $0.confidence.isFinite && (0...100).contains($0.confidence) }
+            .max { $0.confidence < $1.confidence }
     }
 }
 
@@ -57,13 +59,16 @@ public struct ExpressionCommandGate: Sendable {
             return nil
         }
         lastTimestamp = observation.timestamp
-        guard observation.stable, let top = observation.topScore else { return nil }
-
+        guard observation.stable,
+              let top = observation.topScore,
+              top.confidence >= configuration.minimumConfidence else {
+            return nil
+        }
         if top.kind == .neutral {
             isArmed = true
             return nil
         }
-        guard isArmed, top.confidence >= configuration.minimumConfidence else { return nil }
+        guard isArmed else { return nil }
 
         let command: ExpressionCommand
         switch top.kind {
@@ -71,7 +76,6 @@ public struct ExpressionCommandGate: Sendable {
         case .surprise: command = .spark
         default: return nil
         }
-
         if let lastCommandTime,
            observation.timestamp - lastCommandTime < configuration.cooldown {
             return nil
@@ -102,8 +106,11 @@ public struct TimedSignalSample<Value: Equatable & Sendable>: Equatable, Sendabl
     public func isUsable(at now: TimeInterval, maximumAge: TimeInterval, minimumConfidence: Double? = nil) -> Bool {
         guard stable, timestamp.isFinite, now.isFinite, timestamp <= now,
               now - timestamp <= maximumAge else { return false }
+        if let confidence {
+            guard confidence.isFinite, (0...100).contains(confidence) else { return false }
+        }
         if let minimumConfidence {
-            guard let confidence, confidence.isFinite, confidence >= minimumConfidence else { return false }
+            guard let confidence, confidence >= minimumConfidence else { return false }
         }
         return true
     }
@@ -114,7 +121,6 @@ public struct LiveSignalFrame: Equatable, Sendable {
     public let pulseRate: TimedSignalSample<Double>?
     /// Normalized by the SDK adapter into 0...1 after signal-quality checks.
     public let breathingExpression: TimedSignalSample<Double>?
-
     public init(now: TimeInterval, pulseRate: TimedSignalSample<Double>?, breathingExpression: TimedSignalSample<Double>?) {
         self.now = now
         self.pulseRate = pulseRate
@@ -129,17 +135,13 @@ public struct SignalMappingConfiguration: Equatable, Sendable {
     public let minimumPulseConfidence: Double?
     public let minimumBreathingConfidence: Double?
 
-    public init(
-        lowerPulseBPM: Double,
-        upperPulseBPM: Double,
-        maximumSampleAge: TimeInterval,
-        minimumPulseConfidence: Double? = nil,
-        minimumBreathingConfidence: Double? = nil
-    ) {
+    public init(lowerPulseBPM: Double, upperPulseBPM: Double, maximumSampleAge: TimeInterval,
+                minimumPulseConfidence: Double? = nil, minimumBreathingConfidence: Double? = nil) {
         precondition(lowerPulseBPM.isFinite && upperPulseBPM.isFinite && upperPulseBPM > lowerPulseBPM)
         self.lowerPulseBPM = lowerPulseBPM
         self.upperPulseBPM = upperPulseBPM
-        self.maximumSampleAge = max(maximumSampleAge, 0)
+        precondition(maximumSampleAge.isFinite && maximumSampleAge >= 0)
+        self.maximumSampleAge = maximumSampleAge
         self.minimumPulseConfidence = minimumPulseConfidence
         self.minimumBreathingConfidence = minimumBreathingConfidence
     }
