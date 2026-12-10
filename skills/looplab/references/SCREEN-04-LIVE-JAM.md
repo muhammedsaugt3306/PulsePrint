@@ -1,0 +1,101 @@
+# Screen 04 — Live Jam
+
+Status: **Grayscale functional shell in implementation; automated verification pending.**
+Date: 2026-12-10.
+Milestone: M02 — Native iOS foundation.
+
+## User goal
+
+Arrive at the selected musical session and understand whether Live Jam is actually active, without confusing a navigation placeholder for real music or live sensing.
+
+## M02 truth boundary
+
+This screen is a truthful shell only.
+
+- Production cannot navigate here while camera/SmartSpectra readiness is integration-pending.
+- The DEBUG-only readiness fixture may enter the screen to verify route and session continuity.
+- Audio engine state is **Not connected**.
+- Camera sensing state is **Not connected**.
+- No AVAudioEngine, AVAudioUnitSampler, AVFoundation capture session or SmartSpectra service is created by this screen.
+- No music is playing in M02.
+- Do not display play/pause/finish controls, a playhead, waveform, track meters, BPM, pulse/breath values, expression commands or any other invented live state.
+- Real audio and sensing ownership belongs to their later implementation milestones, not to this SwiftUI view.
+
+## Layout contract
+
+1. Native navigation title: **Live Jam**.
+2. A clear heading states that Live Jam is not active yet in this build.
+3. A concise explanation says the kit is selected but live audio and camera sensing are not connected in M02.
+4. The selected Sound Kit remains visible from the same JamSession.
+5. A plain connection-status section:
+   - Audio engine — Not connected.
+   - Camera sensing — Not connected.
+6. A concise statement that no music is playing and no camera session is running.
+7. Native Back returns to the previous Readiness route; no custom transport or bottom action is shown.
+8. Content scrolls naturally at large Dynamic Type sizes.
+
+## State ownership and navigation
+
+- JamSessionStore remains the only owner of current jam identity and selected kit.
+- LiveJamView receives only the lightweight session ID and derives the selected kit from the current session.
+- A stale session ID or missing selected kit displays an unavailable state; it cannot display another session's kit.
+- AppCoordinator remains the navigation owner.
+- The route is reached only through continueToLiveJam(sessionID:), which requires the current session, the matching topmost Readiness route and an eligible readiness state.
+- No camera or audio resource is owned or created by this screen.
+
+## Accessibility
+
+- System typography and Dynamic Type.
+- Semantic system colours with the proven accessible secondary-text treatment.
+- Headings expose header traits.
+- Status labels and values remain readable in VoiceOver and are not communicated by colour alone.
+- ScrollView keeps all content available at AX3.
+- Apple accessibility audit must pass on standard iPhone 13 and compact iPhone 13 mini at AX3.
+- There are no interactive controls on this M02 shell; the native navigation Back action remains system-owned.
+
+## Acceptance tests
+
+### Unit
+
+- Production integration-pending readiness cannot enter Live Jam.
+- The explicit DEBUG fixture can enter Live Jam only once for the current session.
+- A stale readiness route cannot advance a replaced/newer session.
+- The Live Jam route retains the same session ID established at New Jam and selected in Sound Kit.
+
+### UI
+
+- The DEBUG fixture enters Live Jam with the selected Afro Groove kit.
+- Audio engine and camera sensing both display **Not connected**.
+- The screen explicitly states that no music is playing and no camera session is running.
+- No Play, Pause or Finish control is exposed.
+- Back returns to Readiness and preserves the selected kit.
+- AX3 Dynamic Type and Apple's accessibility audit pass on both simulator sizes.
+- A named AX3 screenshot is exported.
+
+## References inspected for this slice
+
+### Loop Lab
+
+- AGENTS.md and skills/looplab/SKILL.md.
+- UI-DESIGN-STANDARD.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md and UI-UX-QUALITY-GATE.md.
+- M02-UI-SHELL-PLAN.md, LIVE-JAM-INTERACTION.md and MUSIC-ENGINE.md.
+- SCREEN-03-CAMERA-READINESS.md, AppRootView.swift, AppCoordinator.swift, JamSession.swift and the existing app/UI tests.
+
+### TWXstars engineering references
+
+- influencer_home_screen.dart and for_you_screen.dart for preserving the existing navigation shell and state when returning.
+- search_screen.dart and its functional tests for rejecting stale asynchronous work.
+- custom_bottom_nav_bar.dart and for_you_navigation_test.dart for accessible hit areas, selected semantics and tests of actual actions.
+- flutter-ui-phase1.md, flutter-ui-phase2.md and flutter-functional-ux-phase4.md for continuity, accessibility and deterministic fixture-based testing.
+
+These are engineering lessons only; no Flutter implementation or TWXstars styling is copied.
+
+### Apple guidance
+
+- HIG Privacy: request protected-resource access only when the user invokes the feature that needs it, and explain the purpose clearly before the system prompt.
+- HIG Designing for iOS and Layout: prioritize the main task, adapt to Dynamic Type and respect safe areas.
+- SwiftUI ScrollView guidance: allow content that exceeds the display to remain accessible through scrolling.
+
+## Remaining review
+
+This is an M02 shell, not a claim that the Live Jam experience works. The user's screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain separate acceptance evidence. Real playback and sensor proof belong to later milestones.

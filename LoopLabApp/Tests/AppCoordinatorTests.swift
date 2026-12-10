@@ -134,6 +134,29 @@ final class AppCoordinatorTests: XCTestCase {
         )
     }
 
+    func testStaleReadinessRouteCannotAdvanceANewerSession() {
+        let coordinator = AppCoordinator(readinessState: .uiTestReady)
+        coordinator.beginNewJam()
+        guard let staleSessionID = coordinator.sessionStore.currentSession?.id else {
+            XCTFail("New Jam should create a session.")
+            return
+        }
+
+        XCTAssertTrue(coordinator.sessionStore.selectKit(.afroGroove, for: staleSessionID))
+        XCTAssertTrue(coordinator.continueToReadiness(sessionID: staleSessionID))
+
+        _ = coordinator.sessionStore.beginNewJam()
+
+        XCTAssertFalse(coordinator.continueToLiveJam(sessionID: staleSessionID))
+        XCTAssertEqual(
+            coordinator.path,
+            [
+                .soundKit(sessionID: staleSessionID),
+                .readiness(sessionID: staleSessionID)
+            ]
+        )
+    }
+
     func testOpeningSavedLoopDoesNotCreateAJamSession() {
         let coordinator = AppCoordinator()
         let loopID = UUID()

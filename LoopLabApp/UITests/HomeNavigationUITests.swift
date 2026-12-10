@@ -206,10 +206,52 @@ final class HomeNavigationUITests: XCTestCase {
         continueButton.tap()
 
         XCTAssertTrue(app.navigationBars["Live Jam"].waitForExistence(timeout: 5))
+        let selectedKit = app.staticTexts["liveJam.selectedKit"]
+        XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
+        XCTAssertEqual(selectedKit.label, "Afro Groove")
+        XCTAssertEqual(app.staticTexts["liveJam.audioStatus"].label, "Not connected")
+        XCTAssertEqual(app.staticTexts["liveJam.cameraStatus"].label, "Not connected")
+        XCTAssertTrue(app.staticTexts["liveJam.integrationPending"].exists)
+        XCTAssertFalse(app.buttons["liveJam.play"].exists)
+        XCTAssertFalse(app.buttons["liveJam.pause"].exists)
+        XCTAssertFalse(app.buttons["liveJam.finish"].exists)
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(
-            app.staticTexts["Live sensing and audio are not connected in this M02 shell."]
-                .waitForExistence(timeout: 5)
+            app.staticTexts["Before camera sensing starts"].waitForExistence(timeout: 5)
         )
+        XCTAssertEqual(app.staticTexts["readiness.selectedKit"].label, "Afro Groove")
+    }
+
+    @MainActor
+    func testLiveJamPassesAccessibilityAuditAtAX3() throws {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            fixtureMode: "readiness-ready",
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+        openReadiness(in: app)
+
+        let continueButton = app.buttons["readiness.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(continueButton.isEnabled)
+        continueButton.tap()
+
+        let scrollView = app.scrollViews["liveJam.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["liveJam.integrationPending"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["liveJam.selectedKit"].exists)
+        XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)
+        XCTAssertTrue(app.staticTexts["liveJam.cameraStatus"].exists)
+        captureScreenshot(of: app, named: "LiveJam-accessibility-xxxl")
+
+        try assertAccessibilityAudit(app)
+        scrollView.swipeUp()
+        try assertAccessibilityAudit(app)
     }
 
     @MainActor

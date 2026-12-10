@@ -31,10 +31,10 @@ struct AppRootView: View {
                             _ = coordinator.continueToLiveJam(sessionID: sessionID)
                         }
                     )
-                case .liveJam(_):
-                    PlaceholderDestinationView(
-                        title: "Live Jam",
-                        message: "Live sensing and audio are not connected in this M02 shell."
+                case .liveJam(let sessionID):
+                    LiveJamView(
+                        sessionStore: coordinator.sessionStore,
+                        sessionID: sessionID
                     )
                 case .savedLoop(let loopID):
                     SavedLoopDestinationView(loopID: loopID)

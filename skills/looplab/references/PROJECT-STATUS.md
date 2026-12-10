@@ -64,7 +64,7 @@ The first build is real macOS/Xcode evidence, not a Linux syntax-only check. It 
 
 ## Current milestone
 
-**Milestone 02 — Native iOS foundation and app architecture. Active. Build #37 passed all 48 test executions across standard iPhone 13 and compact iPhone 13 mini: 14 core tests plus 12 app unit and 5 Home UI tests on each simulator. Automated compact-width, AX3, hit-target, navigation and recovery checks are green. Home still needs screenshot approval, actual VoiceOver and physical-iPhone review before Sound Kit begins.**
+**Milestone 02 — Native iOS foundation and app architecture. Active. Build #54 passed Screen 03's automated gate on standard iPhone 13 and compact iPhone 13 mini: 20 app unit and 13 UI tests on each simulator, including AX3 accessibility audit. Screen 04 Live Jam shell is now being implemented. Home, Sound Kit and Readiness still carry manual screenshot, actual VoiceOver and physical-iPhone review debt.**
 
 See MILESTONE-02.md and SCREEN-01-HOME.md.
 
@@ -221,3 +221,11 @@ The Bitrise workflow runs the same iOS test suite on standard iPhone 13 and comp
 - M02 must not request iOS camera permission, start AVFoundation, initialize SmartSpectra, show a fake preview or claim real readiness.
 - A DEBUG-only XCUITest fixture may inject a clearly labeled ready state solely to verify navigation into the Live Jam shell.
 - Release builds remain locked to the integration-pending readiness state until M03 introduces the verified camera/SmartSpectra owner.
+
+
+## Latest continuation — 2026-12-10
+
+- Screen 02 Sound Kit automated gate: Builds #53 and #54 both succeeded on standard iPhone 13 and compact iPhone 13 mini. The compact AX3 selection regression was fixed in the app/test flow and verified with real selected-state propagation.
+- Screen 03 Consent / Position & Readiness automated gate: Build #54 succeeded. Production remains truthfully blocked; no camera or SmartSpectra session is started in M02. The explicit DEBUG fixture is visibly labelled and only exercises route mechanics.
+- Screen 04 Live Jam: implementing a truthful M02 shell that shows the selected kit and disconnected audio/camera states. No fake transport, playhead, sensor values or active capture/playback.
+- Manual review debt remains open for Home, Sound Kit and Readiness: user screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review.

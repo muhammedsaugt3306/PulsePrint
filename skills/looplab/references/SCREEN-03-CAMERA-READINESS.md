@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Grayscale functional implementation in progress.**  
+Status: **Automated simulator gate passed in Bitrise Build #54; screenshot approval, actual VoiceOver and physical-iPhone review remain open.**  
 Date: 2026-12-10.  
 Milestone: M02 — Native iOS foundation.
 
@@ -106,3 +106,17 @@ Continue becomes enabled only so XCUITest can prove the same-session route into 
 - Live audio, signals, playhead or musical output.
 
 Those are introduced only when their real owners exist in M03/M04.
+
+
+## Build #54 — automated acceptance (2026-12-10)
+
+- [x] Production remains integration-pending: no camera permission request, AVFoundation session or SmartSpectra initialization.
+- [x] Production Continue remains disabled; only the visibly labelled DEBUG fixture can enter the Live Jam shell.
+- [x] Same-session selected-kit continuity and duplicate/stale route guards pass.
+- [x] Standard iPhone 13: 20/20 app unit tests and 13/13 UI tests passed.
+- [x] Compact iPhone 13 mini: 20/20 app unit tests and 13/13 UI tests passed.
+- [x] Apple accessibility audit at AX3 passed on both simulators.
+- [x] Production-pending and AX3 screenshots were exported; artifact deployment succeeded.
+- [ ] User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/87189d1b-d78a-4cdd-9a62-bf2bc357c397.

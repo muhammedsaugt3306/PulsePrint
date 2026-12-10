@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #53 passed the Screen 02 Sound Kit automated gate on iPhone 13 and iPhone 13 mini. Screen 03 Consent / Position & Readiness is now active, with production camera and SmartSpectra state intentionally disconnected until M03. Manual screenshot, real VoiceOver and physical-iPhone review remain open.**
+Status: **Active — Build #54 passed the Screen 03 Consent / Position & Readiness automated gate on iPhone 13 and iPhone 13 mini. Screen 04 Live Jam shell is now active. Production camera, SmartSpectra and audio remain intentionally disconnected until their later milestones. Manual screenshot, actual VoiceOver and physical-iPhone review remain open.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -278,3 +278,25 @@ The existing Bitrise app for PulsePrint was discovered in the connected workspac
 ### Screen 03 implementation rule
 
 The M02 Consent / Position & Readiness page is a truthful shell only. Production must not request camera permission, create an AVFoundation session, initialize SmartSpectra, render a fake preview or claim sensing is ready. The production readiness state stays integration-pending and its Continue action stays disabled. DEBUG XCUITest builds may inject a visibly labeled ready fixture only to verify route/state mechanics. Real permission, camera ownership, SDK authentication/validation and physical-device proof belong to M03.
+
+
+### Build #54 — Screen 03 automated acceptance
+
+- [x] LoopLabCore and native app unit tests: 20/20 on standard iPhone 13 and 20/20 on compact iPhone 13 mini.
+- [x] Screen UI suite: 13/13 on standard iPhone 13 and 13/13 on compact iPhone 13 mini.
+- [x] Production readiness stays integration-pending and cannot enter Live Jam.
+- [x] DEBUG readiness fixture is visibly labelled and can enter the truthful M02 Live Jam shell once.
+- [x] AX3 accessibility audit passes on both simulator sizes.
+- [x] Screenshot export and artifact deployment succeeded.
+- [ ] Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain manual gates.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/87189d1b-d78a-4cdd-9a62-bf2bc357c397.
+
+### Screen 04 — Live Jam shell implementation
+
+- [x] Written Screen 04 contract at SCREEN-04-LIVE-JAM.md.
+- [x] Live Jam route receives the same session ID and derives the selected kit from JamSessionStore.
+- [x] Production cannot reach the route while Readiness remains integration-pending.
+- [x] No playback controls, playhead, signal values, camera session or audio engine are represented as active.
+- [ ] Build and focused unit/UI/accessibility verification pending.
+- [ ] Screenshot approval and actual VoiceOver review remain manual gates.
