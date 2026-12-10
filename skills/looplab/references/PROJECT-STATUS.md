@@ -16,6 +16,8 @@ Product name: **Loop Lab**.
 - Native Swift + SwiftUI + AVAudioEngine.
 
 ## Documentation completed
+- Full M00–M11 roadmap with separate milestone briefs for M02–M10 and a deferred post-V1 backlog.
+- Mandatory TWXstars-derived UI/UX rules and per-screen quality gate.
 - Loop Lab project skill and product definition.
 - Approved output direction.
 - Live Jam input semantics and proposed signal mappings.
@@ -35,7 +37,7 @@ A platform-independent Swift package exists at LoopLabCore/:
 - stable facial-expression command gate for LIFT/SPARK;
 - deterministic, authored Afro Groove composition model;
 - 14 unit tests authored.
-- GitHub Actions workflow added; run 48439977737 was queued at last check. Test pass/fail remains unverified until the run completes.
+- GitHub Actions workflow added. Run 48439977737 failed before compilation because ubuntu-latest resolved to Ubuntu 26.04, unsupported by swift-actions/setup-swift@v2. Runner was pinned to ubuntu-24.04; run 48440278253 passed toolchain setup and was executing swift test at last check.
 
 This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectra integration or physical-device proof.
 
@@ -47,7 +49,7 @@ This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectr
 - Real signal-to-audio mapping.
 - Expression command reliability/coexistence tests.
 - Final screen-by-screen visual design.
-- CircleCI workflow and test evidence.
+- CircleCI macOS workflow and iOS build/test evidence.
 - Audio export, local library and remix.
 - Code-verified privacy disclosure.
 - Demo video and DEV submission.
@@ -64,7 +66,7 @@ See MILESTONE-01.md.
 4. Implement AVAudioEngine playback for one authored Afro Groove kit.
 5. Connect real signals to audible variations.
 6. Test facial expressions during body measurement and choose concurrent or phased control.
-7. Add CircleCI build/test workflow and harden on device.
+7. Verify the current GitHub Actions test run; fix any compiler/test failures. Then proceed to the native app foundation milestone and CircleCI macOS iOS-build workflow.
 
 ## Backend decision
 No first-party backend is needed for local-only V1. Presage's own authentication/service traffic remains external. Reassess only if accounts, cloud sync, server-side processing or remote sharing become real requirements.
