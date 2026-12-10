@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — native app foundation and first Home slice authored; LoopLabCore CI green, iOS Simulator verification unresolved.**
+Status: **Active — native app foundation and first Home slice authored; LoopLabCore CI green; Home UI fixture configuration fixed, hosted rerun pending.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -70,9 +70,11 @@ The Home screen's final visual identity is still deferred. The user has not yet 
 
 ### Current verification gate
 
-The hosted LoopLabCore job is green on commit 96e4ac5. The first iOS run exposed a module-architecture mismatch: LoopLabCore's simulator module was built for arm64 while the app compile targeted x86_64. Commit 96e4ac5 aligns the simulator destination and Xcode build architecture to arm64; VPS checks for CircleCI config validity and shell syntax passed. Two post-fix hosted iOS attempts still failed after approximately 12 minutes. GitHub received only a generic CircleCI failure status. The detailed CircleCI failure report requires an API token, which is not configured on the VPS, so the exact cause of those later failures remains unverified.
+The first hosted iOS build and test execution completed in CircleCI pipeline 55 on commit 4c478eb. LoopLabCore job #77 passed. The managed macOS/Xcode 27.1.0 job #78 built the app and executed all six Home UI tests on an arm64 iPhone 17 Pro simulator (iOS 26.5); three passed and three failed. The passing tests covered first-launch empty state, New Jam navigation and Settings/Control Guide navigation. The failing tests covered retry after a library read failure, populated saved-loop navigation and preserving a loaded library snapshot when returning from a child route.
 
-The diagnostic follow-up sets a 30-minute no-output timeout for the Xcode UI-test step and adds explicit simulator/build/JUnit phase markers. This is a diagnostic mitigation, not proof that the previous failures were caused by the default no-output timeout. No Xcode build, simulator run or XCUITest pass is claimed until the next hosted job completes and its result is inspected. The CircleCI configuration now adds a managed macOS/Xcode 27.1.0 job and a second Smarter Testing suite for Home XCUITests. The next gate is a successful hosted Xcode build and Home UI test run. Fix any project, compiler, navigation or test failure before treating Home as accepted.
+The uploaded `.xcresult` bundle confirmed that all three failures saw the empty-library accessibility tree (only Settings, New Jam and Control Guide controls); the expected retry and saved-loop controls were absent. The app selects its fixture-backed `DebugLoopLibraryRepository` only inside `#if DEBUG`, but the Xcode project Debug configuration did not explicitly set `SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG`. As a result, the UI-test app fell back to `EmptyLoopLibraryRepository` for every launch scenario. The failure was not caused by the 30-minute no-output timeout: the Xcode test action completed and recorded the six individual results.
+
+The corrective commit adds the DEBUG compilation condition to the project Debug configuration only (Release remains unchanged) and marks `HomeScreenUITests` as `@MainActor` to resolve the test target's XCTest actor-isolation warnings. The CircleCI configuration still retains the 30-minute no-output timeout and phase markers. Re-run the hosted suite and inspect its result bundle; Home is not accepted until all six tests pass. Do not begin Sound Kit until Home's route, fixture, retry and return-state gates are green.
 
 The Xcode project uses the temporary simulator bundle identifier app.looplab.mobile; it must be confirmed/replaced before signing or distribution. No signing credentials are configured.
 

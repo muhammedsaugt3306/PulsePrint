@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class HomeScreenUITests: XCTestCase {
     private let fixtureLoopIdentifier = "home.savedLoop.7A7F2B14-0F6A-4B2C-9F8A-1C2D3E4F5A60"
 

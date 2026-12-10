@@ -39,7 +39,7 @@ A platform-independent Swift package exists at LoopLabCore/:
 - 14 original unit tests passed in GitHub Actions; 3 workspace/session tests have now been added and await the next CI run.
 - GitHub Actions workflow added. The first run failed because ubuntu-latest resolved to Ubuntu 26.04, unsupported by swift-actions/setup-swift@v2. Runner was pinned to ubuntu-24.04; follow-up run 48440278253 passed: 14 tests executed, 0 failures. Evidence: https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253.
 
-This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectra integration or physical-device proof.
+The LoopLabCore package does not yet include AVAudioEngine playback, SmartSpectra integration or physical-device proof. The native iOS app target is tracked separately under M02.
 
 ## Not completed
 - Verify the new native SwiftUI app and Xcode project on CircleCI macOS/Xcode and in Simulator.
@@ -49,23 +49,23 @@ This does not yet include AVAudioEngine playback, an iOS app target, SmartSpectr
 - Real signal-to-audio mapping.
 - Expression command reliability/coexistence tests.
 - Final screen-by-screen visual design.
-- First successful CircleCI macOS/Xcode build and Home UI test evidence.
+- A fully passing Home UI acceptance suite; the latest hosted run completed six tests with three passing and three fixture-dependent failures, now diagnosed and fixed pending rerun.
 - Audio export, local library and remix.
 - Code-verified privacy disclosure.
 - Demo video and DEV submission.
 
 ## Current milestone
-**Milestone 02 — Native iOS foundation and app architecture. Active; Xcode project, app composition, Home screen and UI tests are authored on m02-native-ios-foundation. LoopLabCore CI is green; hosted iOS Simulator verification remains unresolved.**
+**Milestone 02 — Native iOS foundation and app architecture. Active; LoopLabCore CI is green and the hosted iOS build/test runner works. Home UI suite #78 completed six tests (3 passed, 3 fixture-dependent failures); the missing DEBUG compilation condition has been fixed and awaits hosted rerun.**
 
 See MILESTONE-02.md.
 
 ## Immediate next work
-1. Inspect the latest CircleCI iOS failure report; do not guess at a compiler or test cause.
-2. Run the Xcode UI-test job with the 30-minute no-output timeout and explicit phase markers; inspect JUnit and xcresult output.
-3. Fix the verified build/test failure and rerun until the hosted iOS job is green.
-4. Complete Home's remaining navigation, retry, state-continuity and accessibility checks.
+1. Run the hosted iOS job with the explicit DEBUG compilation condition and @MainActor UI tests; inspect JUnit and xcresult output.
+2. Require all six Home UI tests to pass, including populated library, retry and return-state continuity.
+3. Fix any remaining verified failures; do not mask or skip the fixture-dependent tests.
+4. Complete Home's accessibility, Dynamic Type, safe-area and layout checks and record Simulator evidence.
 5. Review the Home screen build with the user; keep final styling deferred until the admired reference is supplied.
-6. Continue with the next page only after Home's acceptance gate passes.
+6. Continue with Sound Kit only after Home's acceptance gate passes.
 7. Add camera/audio owners and the remaining app service boundaries in their appropriate M02 vertical slices.
 
 ## Backend decision
@@ -90,13 +90,13 @@ A starter CircleCI pipeline has been implemented on branch `circleci-project-set
 
 The user's VPS has CircleCI CLI 1.22.0 and the published function list works. No Swift setup function or `cimg/swift` image exists, so the starter uses the official `swift:6.2.1` image. No functions, orbs, external dependencies, lockfile, linter, secrets or services are needed.
 
-The CircleCI CLI on the VPS has no API token, so detailed hosted job failure reports cannot currently be fetched from the VPS. CircleCI project connectivity is verified, the LoopLabCore hosted job is green, and the managed macOS/Xcode executor has run the native iOS job. The iOS job has failed twice after approximately 12 minutes; the exact post-fix failure cause is not yet known. The native app target and Xcode job exist, but a successful hosted iOS build and Home UI test run remain outstanding.
+The CircleCI CLI on the VPS has no API token, so the detailed CircleCI failure-report command is unavailable there. However, the job's uploaded `.xcresult` artifact was retrieved and its SQLite test database inspected directly. Pipeline 55 core job #77 passed. iOS job #78 ran on CircleCI's managed macOS/Xcode 27.1.0 executor, built the app and executed six UI tests (3 passed, 3 failed). The result bundle showed the Debug-only fixture repository was excluded because the Xcode Debug project configuration lacked an explicit DEBUG Swift compilation condition. This has been corrected in the latest commit; hosted verification is pending.
 
 
 ## M02 first implementation slice
 
-The m02-native-ios-foundation branch now contains a native Xcode project, shared scheme, SwiftUI app entry/composition root, typed navigation coordinator, actor-isolated jam session store, local loop-library contract, first grayscale Home screen and six XCUITests. Other routes are explicitly labelled placeholders. Three additional core tests cover session ownership and loop metadata. No iOS build or UI test result is claimed until the macOS CircleCI job passes.
+The m02-native-ios-foundation branch contains a native Xcode project, shared scheme, SwiftUI app entry/composition root, typed navigation coordinator, actor-isolated jam session store, local loop-library contract, first grayscale Home screen and six XCUITests. Other routes are explicitly labelled placeholders. Three additional core tests cover session ownership and loop metadata.
 
-CircleCI project connectivity is verified. On commit 96e4ac5, the LoopLabCore hosted status passed and the managed macOS/Xcode 27.1.0 job executed. The first iOS run exposed an arm64/x86_64 module mismatch; the same commit pins the simulator and app build architecture to arm64. Two post-fix iOS attempts then failed after about 12 minutes with generic status messages. The detailed failure report cannot be fetched from the VPS without a CircleCI API token. The next run adds a 30-minute no-output timeout and explicit progress markers. No iOS pass is claimed yet.
+CircleCI pipeline 55 on commit 4c478eb passed the LoopLabCore job (#77). The managed macOS/Xcode 27.1.0 job (#78) built the app and ran the six Home UI tests on iPhone 17 Pro Simulator / iOS 26.5 / arm64: 3 passed and 3 failed. The result bundle established that the failure was test-fixture configuration, not app navigation: the fixture repository is guarded by `#if DEBUG`, but the project Debug configuration omitted `SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG`. The app therefore used the production empty repository in every test scenario. The current fix enables DEBUG in project Debug only, leaves Release unchanged, and marks the XCTest class @MainActor to remove actor-isolation warnings. The next hosted run must confirm 6/6 before Home can be accepted.
 
 Architecture rationale: ADR 0001 (docs/decisions/0001-native-ios-app-foundation.md).

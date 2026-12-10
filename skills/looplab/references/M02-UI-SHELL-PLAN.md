@@ -57,6 +57,7 @@ Each screen is described at the level of user purpose, grayscale hierarchy, acti
 - Returning from a child route preserves the Home scroll position and loaded local list.
 - Opening the library never starts the camera, requests Presage authentication or requires a network connection.
 - No fake sample loops or fabricated artwork in production. UI tests may inject clearly identified fixtures.
+- The fixture repository is guarded by Swift's `#if DEBUG`; the Xcode project Debug configuration must explicitly include `DEBUG` in `SWIFT_ACTIVE_COMPILATION_CONDITIONS`. Keep Release free of that condition so fixture code is absent from production builds.
 
 **State owner:** LoopLibraryRepository owns saved-loop data; a narrow Home presentation model owns display/loading/error state. The view does not fetch or persist directly.
 
