@@ -10,12 +10,13 @@ Read:
 1. Repository AGENTS.md.
 2. skills/looplab/SKILL.md.
 3. references/UI-DESIGN-STANDARD.md.
-4. references/IMPECCABLE-NATIVE-IOS-REFERENCE.md and the relevant Impeccable native playbooks.
-5. references/SCREEN-ARCHITECTURE.md.
-6. references/TWXSTARS-ENGINEERING-REFERENCE.md.
-7. references/TWXSTARS-UIUX-RULES.md.
-8. The current screen's spec, implementation and relevant TWXstars source/tests.
-9. Apple's Human Interface Guidelines relevant to the screen.
+4. references/LIVE-JAM-EXPERIENCE.md for the Live Jam screen and any shared signal-feedback components.
+5. references/IMPECCABLE-NATIVE-IOS-REFERENCE.md and the relevant Impeccable native playbooks.
+6. references/SCREEN-ARCHITECTURE.md.
+7. references/TWXSTARS-ENGINEERING-REFERENCE.md.
+8. references/TWXSTARS-UIUX-RULES.md.
+9. The current screen's spec, implementation and relevant TWXstars source/tests.
+10. Apple's Human Interface Guidelines relevant to the screen.
 
 Do not begin screen code until this review is done. Record the applicable TWXstars lessons and any behaviour that must be preserved in the screen's implementation/review notes.
 
