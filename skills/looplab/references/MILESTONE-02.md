@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #105 tested candidate `33f26862`: LoopLabCore 14/14 and app unit tests 27/27 passed; standard iPhone 13 UI was 20/22. Both failures are the new Readiness AX3 light/dark assertions that incorrectly require the full introduction explanation to fit in the initial viewport. They fail before Apple's audit, so paragraph contrast remains unverified. The screen contract requires the heading visible on entry; explanation content may scroll at AX3 and must receive its own strict audit when visible. Compact iPhone 13 mini was skipped. Next: adjust only the test viewport sequence, keep the Apple audit strict, and rerun standard + compact. M02 remains unapproved pending automated and manual screenshot, VoiceOver and physical-iPhone review.**
+Status: **Active — Build #108 on `56b37b4c` passed LoopLabCore 14/14, app unit tests 27/27, and Readiness AX3 light/dark on standard iPhone 13. The remaining standard-device blocker is Your Loop: Apple's contrast audit flags `yourLoop.arrangementUnavailable` during later section viewports. Compact iPhone 13 mini was skipped. The next isolated candidate adds local semantic system-background surfaces to Your Loop's three truthful explanatory paragraphs and audits each exact text node fully visible. M02 remains unapproved pending a complete standard + compact pass and manual screenshot, VoiceOver and physical-iPhone review.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -534,3 +534,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Compact iPhone 13 mini was skipped after the standard UI suite failed. Bitrise cost: 0 credits.
 - The screen specification requires the introduction heading fully visible on entry, not the full heading and explanation simultaneously at AX3. Keep normal scrolling; verify the explanation is reachable, then audit it in its own visible viewport. Keep Apple's contrast audit strict.
 - Next run will test this corrected viewport sequence on both standard and compact simulators.
+
+## Build #108 — Readiness green, Your Loop exact-node blocker (2026-12-11)
+
+- Exact commit: `56b37b4c92e206bb86293313b81c5383d24f452c`.
+- LoopLabCore 14/14; app unit 27/27.
+- Standard Readiness AX3 light/dark both passed.
+- Standard Your Loop failed on `yourLoop.arrangementUnavailable` during later viewport audits. No camera/audio/product-state regression was involved.
+- Compact simulator skipped after the standard failure. Bitrise cost: 0.
+- Next: explicit local semantic backgrounds on the three Your Loop explanatory paragraphs plus exact-node full-viewport assertions; keep Apple's audit strict.
+

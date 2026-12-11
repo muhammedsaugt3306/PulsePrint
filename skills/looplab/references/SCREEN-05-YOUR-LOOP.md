@@ -1,6 +1,6 @@
 # Screen 05 — Your Loop
 
-Status: **Build #99 passed the Your Loop AX3 audits in light and dark on both standard iPhone 13 and compact iPhone 13 mini. The full-width scroll-content VStack now has the same explicit semantic system-background surface as Live Jam. The compact ARRANGEMENT contrast finding is resolved; the remaining M02 automated blocker is Readiness's initial AX3 viewport position. Replay, editing, remix, sharing and camera remain intentionally unavailable in M02. Manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #108 passed LoopLabCore 14/14, native app unit tests 27/27 and both Readiness AX3 light/dark audits on standard iPhone 13. The remaining standard-device failure is isolated to Your Loop: Apple's audit reports `yourLoop.arrangementUnavailable` contrast while that long AX3 paragraph is partially visible during later section audits. Build #99 used the same secondary-text treatment and passed, so the next correction is limited to explicit local semantic system-background surfaces on the three truthful Your Loop explanatory paragraphs plus exact-node viewport audits. Compact iPhone 13 mini was skipped after the standard failure. Manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -30,7 +30,7 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 5. **PLAYBACK & SHARING** explains that replay, editing, remix and sharing are not connected in this build.
 6. **CAMERA** states that viewing a saved loop does not start camera sensing.
 7. Content remains vertically scrollable at AX3; no section may be clipped behind the navigation bar or safe-area insets.
-8. Section headings use semantic label foreground and the same semantic system-background surface as the page. Stable accessibility identifiers support viewport-specific tests.
+8. Section headings use semantic label foreground and the same semantic system-background surface as the page. The three explanatory paragraphs keep their secondary semantic foreground and receive an explicit matching system-background surface. Stable accessibility identifiers support exact-node viewport-specific tests.
 
 ## State ownership and lifecycle
 
@@ -57,7 +57,7 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 - [x] Missing-loop state does not fabricate metadata.
 - [x] Viewing a saved loop does not start camera sensing or create a JamSession.
 - [ ] Apple AX3 contrast audit passes in light/dark on standard iPhone 13 and compact iPhone 13 mini.
-- [ ] Every section heading is explicitly brought into view and audited at AX3.
+- [ ] Every section heading and its associated long explanatory text node are explicitly brought into a valid viewport and audited at AX3.
 - [ ] User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
 
 ## M02 versus later milestones
@@ -73,3 +73,13 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 - The full-width scroll-content VStack now carries the same semantic system-background surface as Live Jam, while each section heading retains its semantic foreground/background and stable identifier.
 - The previous compact ARRANGEMENT contrast findings are resolved. No Your Loop contrast finding remains in Build #99.
 - The automated Your Loop gate is closed for M02; user screenshot approval, actual VoiceOver and physical-iPhone review remain open.
+
+## Build #108 — standard-device Your Loop follow-up (2026-12-11)
+
+- LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- Readiness AX3 light and dark both passed on standard iPhone 13, validating the corrected exact-node viewport strategy there.
+- Your Loop remained the only reported standard-device blocker: `yourLoop.arrangementUnavailable` (“Arrangement details aren't available in this build.”) was flagged for contrast during later section audits while its 249 pt AX3 text frame remained partially visible.
+- Build #99 had passed Your Loop with the same secondary-text treatment, so this is handled as surface-resolution and viewport-targeting hardening, not a feature or visual-hierarchy redesign.
+- Next candidate gives the Arrangement, Playback & Sharing and Camera explanatory paragraphs the same local semantic system-background surface as the page and audits each exact paragraph fully visible in light/dark.
+- Compact iPhone 13 mini was skipped after the standard failure. Bitrise cost: 0 credits.
+

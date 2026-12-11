@@ -51,6 +51,7 @@ A screen is not complete because it compiles or resembles a mockup. It is comple
 ## Scrollable-screen accessibility audit rules
 
 - Audit every meaningful viewport, not only the first screenful. Before each audit, assert that the target section heading is visible/hittable; scroll to the next section and audit again.
+- When Apple's audit identifies a specific long text node, bring that exact element fully into the scroll viewport and run a dedicated audit while it is visible. A nearby heading being `isHittable` is not sufficient evidence that the flagged text is in a valid audit viewport.
 - A contrast issue may be deferred as off-screen only when XCTest supplies a concrete element that is not hittable and the test explicitly scrolls that same section into view for a separate audit. A nil-element issue or a visible-element issue remains a failure.
 - When Apple's audit cannot reliably resolve an inherited parent surface, apply the same semantic system-background surface to the scroll-content container itself (after its final width/frame/padding), matching the working screen's content hierarchy. A heading-level background may also be needed, but is not a substitute for the content surface. This must not introduce a visible card or decorative panel.
 - Never lower Apple's contrast threshold, disable the audit, or ignore a visible contrast finding.

@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #105 on candidate `33f26862` passed LoopLabCore 14/14 and app unit tests 27/27, but standard iPhone 13 UI was 20/22. Both failures came from a test assertion that the entire introduction explanation fit inside the initial AX3 viewport; they occurred before Apple's audit, so paragraph contrast remains unverified. The contract requires the introduction heading fully visible on entry; the explanation may scroll and must be audited in its own visible viewport. Next: correct the test sequence only, keep the semantic paragraph surface and strict audit, then rerun both simulator sizes. Production camera/sensing remains pending and Continue stays disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Build #108 verifies the corrected Readiness AX3 strategy on standard iPhone 13: both light and dark accessibility audits passed. LoopLabCore 14/14 and app unit tests 27/27 also passed. Compact iPhone 13 mini was skipped because the later Your Loop test failed, so Readiness is not yet re-closed cross-device. Production camera/sensing remains pending and Continue stays disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
@@ -276,3 +276,12 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - This does not establish a contrast failure. The assertion was stronger than the screen contract: at AX3, the introduction heading must be visible on entry, while explanatory content is allowed to extend below the initial viewport and be reached through scrolling.
 - Keep the semantic system-background surface and identifier on the explanation. Correct the tests to verify the heading at entry, then scroll until the explanation is visible and run a separate strict audit. Do not weaken or skip Apple's audit.
 - Compact iPhone 13 mini was skipped. Bitrise cost: 0 credits.
+
+## Build #108 — standard Readiness verification (2026-12-11)
+
+- The exact-node AX3 viewport correction is verified on standard iPhone 13.
+- `testReadinessPassesAccessibilityAuditAtAX3`: passed.
+- `testReadinessPassesAccessibilityAuditAtAX3InDarkAppearance`: passed.
+- Core 14/14 and app unit 27/27 passed.
+- Compact Readiness verification did not run because the standard suite later failed in Your Loop; cross-device acceptance remains open.
+

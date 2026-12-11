@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Builds #102/#103 tested `d7c9d33c`; Build #105 tested `33f26862`. #102: core 14/14, app unit 27/27, standard UI 21/22 (one intermittent XCUITest app-termination error). #103: core 14/14, standard UI 21/22 (dark-mode Readiness explanation contrast finding; app unit execution not shown). #105: core 14/14, app unit 27/27, standard UI 20/22; both failures were new AX3 assertions requiring the entire explanation to fit the initial viewport before the audit. Compact runs were skipped after standard failures. #104 was aborted before results. All used 0 credits. Next: audit the explanation after normal scrolling, retain strict Apple audits, then rerun standard + compact. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #108 on `56b37b4c` passed core 14/14, app unit 27/27 and Readiness AX3 light/dark on standard iPhone 13. The standard suite remains red because Your Loop's `yourLoop.arrangementUnavailable` paragraph is reported for contrast during later viewports; compact was skipped. Build #99 had passed the same screen with the same secondary foreground, so the next candidate hardens paragraph surfaces and exact-node viewport tests rather than weakening Apple's audit. Build #108 cost 0 credits. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -373,3 +373,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Standard iPhone 13 UI 20/22. Two Readiness AX3 failures: the explanation was required to fit entirely in the initial viewport. Both failures occurred before Apple's audit.
 - Compact iPhone 13 mini skipped after standard failure. Bitrise cost: 0 credits.
 - Next: keep the first heading fully visible on entry, scroll to the explanation, audit it in its own viewport, and rerun standard + compact. No accessibility audit or contrast threshold is to be weakened.
+
+### Build #108 — standard iPhone 13 (2026-12-11)
+
+- Exact commit `56b37b4c92e206bb86293313b81c5383d24f452c`.
+- LoopLabCore 14/14; native app unit tests 27/27.
+- Readiness AX3 light/dark passed.
+- Standard Your Loop reported contrast on `yourLoop.arrangementUnavailable` during later section audits. Compact iPhone 13 mini skipped.
+- Screenshots, xcodebuild log, result bundle and diagnostics deployed. Cost: 0 credits.
+- Next run keeps Apple's audit unchanged and tests exact Your Loop explanatory nodes in fully visible viewports with local semantic background surfaces.
+

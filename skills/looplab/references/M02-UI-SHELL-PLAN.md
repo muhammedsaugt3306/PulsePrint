@@ -456,3 +456,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Next isolated change: preserve the heading fully visible on entry; verify the explanation's exact text and that it becomes hittable after normal scrolling; run a separate strict accessibility audit when it is visible in light and dark. Keep the paragraph's semantic background and identifier. Do not lower the audit threshold or suppress findings.
 - Build #104 was aborted before results and is not a test finding. Build #105 compact iPhone 13 mini was skipped after the standard suite failed. Bitrise cost: 0 credits.
 - References re-read: `AGENTS.md`, `CONTRIBUTING.md`, `SKILL.md`, `UI-DESIGN-STANDARD.md`, `SCREEN-ARCHITECTURE.md`, `TWXSTARS-ENGINEERING-REFERENCE.md`, `TWXSTARS-UIUX-RULES.md`, `UI-UX-QUALITY-GATE.md`, `SCREEN-03-CAMERA-READINESS.md`, `M02-UI-SHELL-PLAN.md`; TWXstars `influencer_home_screen.dart`, `for_you_navigation_test.dart`, `flutter-ui-phase3.md`; Apple HIG Scroll Views and SwiftUI ScrollView/Dynamic Type documentation.
+
+### Build #108 — Your Loop exact-node preflight (2026-12-11)
+
+- Build #108 verified the Readiness AX3 correction on standard iPhone 13 in both appearances; core 14/14 and app unit 27/27 also passed.
+- The remaining standard failure is `yourLoop.arrangementUnavailable`, reported while later Your Loop section audits run. The existing test guaranteed only the nearby section heading was hittable, not that the exact flagged paragraph had a dedicated fully visible viewport.
+- Documentation-first correction: the global quality gate now requires the exact flagged long text node to be fully visible for a dedicated audit; section-heading visibility remains required.
+- Planned source correction: give Arrangement, Playback & Sharing and Camera explanatory paragraphs explicit local system-background surfaces matching the already-proven scroll-content surface. Foreground hierarchy remains unchanged.
+- Planned test correction: bring each exact paragraph fully into view and audit it independently in both light and dark. Do not reduce contrast thresholds, ignore findings or change feature behavior.
+- References reviewed: Loop Lab screen/quality/design/architecture rules; TWXstars continuity/test guidance and phase-4 functional UX notes; Apple HIG Accessibility, Typography, Color and Scroll Views guidance.
+

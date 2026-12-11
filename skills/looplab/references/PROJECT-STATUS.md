@@ -38,6 +38,17 @@ Product name: **Loop Lab**.
 - Build #104 was aborted before test results and is not a product/CI failure finding. Build #105 completed normally and surfaced the test assertion issue.
 - Next: retain the fully visible entry-heading assertion; verify the explanation text and scroll reachability; after scrolling it into view, run a separate strict Apple audit in light and dark. Do not lower audit thresholds or suppress contrast findings.
 - M02 remains open. Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain outstanding. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.
+## Latest verification attempt — Build #108 (2026-12-11)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started. PR #1 remains open, draft and unmerged.
+- Exact tested commit: `56b37b4c92e206bb86293313b81c5383d24f452c`.
+- LoopLabCore: 14/14 passed. Native app unit tests: 27/27 passed.
+- Standard iPhone 13 Readiness AX3: light and dark both passed. This verifies the corrected strategy of keeping the introduction heading anchored on entry and auditing the explanation in its own visible viewport.
+- Standard Your Loop remains the blocker. Apple's audit reports contrast on `yourLoop.arrangementUnavailable` (“Arrangement details aren't available in this build.”) during later section audits; the element frame is `(24, 668.33, 342, 249.33)`.
+- Build #99 had passed Your Loop with the same secondary foreground; current source already gives the full scroll-content container a semantic system-background. The next isolated candidate adds the same local semantic background directly to the three explanatory text nodes and makes UI tests bring each exact node fully into view before auditing.
+- Compact iPhone 13 mini was skipped after the standard failure. Bitrise cost: 0 credits.
+- Screenshot artifacts and diagnostics were published. M02 remains open; manual screenshot approval, VoiceOver and physical-iPhone review remain outstanding.
+
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.
