@@ -119,3 +119,14 @@ The verified unsigned IPA was transferred from Bitrise to the LivePersona produc
 - nginx now has a generic immutable route for future `LoopLab-iOS-Build[0-9]+-unsigned.ipa` files.
 
 Future device-bootstrap builds must use the same VPS delivery flow after verification.
+
+## M03.1 — linked SDK boundary (implementation started)
+
+Pinned dependency:
+- SmartSpectra unified latest stable: **v3.5.0** (2026-11-10).
+- v3.6.0-rc.1 is a prerelease and is not used.
+- Swift package: `https://github.com/Presage-Security/SmartSpectra-Swift/`, exact 3.5.0.
+- Tag commit: `92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d`.
+- Binary checksum declared by Presage: `6ddbccaa3b4f30ec109b3f137f601ea6f5b056fce6026e72e70d0fddb7b1a451`.
+
+First slice links the SDK, adds the camera usage description, adds one app-owned SmartSpectra lifecycle/translation service, keeps telemetry and preview output disabled, requests only breathing + pulse + expressions, and keeps `start(apiKey:)` disconnected from production UI until physical device-bootstrap smoke is confirmed. Credentials remain out of Git. CI captures the generated SwiftPM lockfile for commit after successful resolution.

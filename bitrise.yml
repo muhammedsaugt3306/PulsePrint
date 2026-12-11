@@ -36,6 +36,17 @@ workflows:
                 cd "$BITRISE_SOURCE_DIR/LoopLabApp"
                 xcodegen generate --spec project.yml
                 test -d LoopLab.xcodeproj
+
+                lock_dir="LoopLab.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"
+                mkdir -p "$lock_dir" "$BITRISE_DEPLOY_DIR"
+                if [ -f "$BITRISE_SOURCE_DIR/LoopLabApp/Package.resolved" ]; then
+                  cp "$BITRISE_SOURCE_DIR/LoopLabApp/Package.resolved" "$lock_dir/Package.resolved"
+                fi
+                xcodebuild -resolvePackageDependencies -project LoopLab.xcodeproj -scheme LoopLab
+                test -f "$lock_dir/Package.resolved"
+                cp "$lock_dir/Package.resolved" "$BITRISE_DEPLOY_DIR/LoopLab-Package.resolved"
+                echo "Resolved package lock:"
+                cat "$lock_dir/Package.resolved"
                 scheme_path="LoopLab.xcodeproj/xcshareddata/xcschemes/LoopLab.xcscheme"
                 test -f "$scheme_path"
                 echo "Generated LoopLab.xcodeproj successfully."
@@ -205,6 +216,17 @@ workflows:
                 cd "$BITRISE_SOURCE_DIR/LoopLabApp"
                 xcodegen generate --spec project.yml
                 test -d LoopLab.xcodeproj
+
+                lock_dir="LoopLab.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"
+                mkdir -p "$lock_dir" "$BITRISE_DEPLOY_DIR"
+                if [ -f "$BITRISE_SOURCE_DIR/LoopLabApp/Package.resolved" ]; then
+                  cp "$BITRISE_SOURCE_DIR/LoopLabApp/Package.resolved" "$lock_dir/Package.resolved"
+                fi
+                xcodebuild -resolvePackageDependencies -project LoopLab.xcodeproj -scheme LoopLab
+                test -f "$lock_dir/Package.resolved"
+                cp "$lock_dir/Package.resolved" "$BITRISE_DEPLOY_DIR/LoopLab-Package.resolved"
+                echo "Resolved package lock:"
+                cat "$lock_dir/Package.resolved"
       - script@1.2.1:
           title: Build unsigned ARM64 iPhone app
           inputs:

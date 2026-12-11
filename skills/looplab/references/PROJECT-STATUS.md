@@ -562,3 +562,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Public link: `https://livepersona.app/downloads/LoopLab-iOS-Build142-unsigned.ipa`.
 - End-to-end public SHA-256 matches CI: `b883374771c2c8604d60cbe377d1eba6937001eaa6c7312b9924ff093570d60c`.
 - Future verified Loop Lab device builds should be delivered through this VPS downloads path automatically.
+
+## M03.1 linked-SDK slice started (2026-12-11)
+
+- Pin target: SmartSpectra Swift 3.5.0 stable, not 3.6.0-rc.1.
+- Package URL: official `Presage-Security/SmartSpectra-Swift`; current docs/samples are in the unified SmartSpectra repo.
+- SDK is linked/configured but camera capture is not wired to production UI and no credential is embedded.
+- Telemetry off; SDK preview conversion off.
+- Requested metrics: breathing bundle + pulse rate + expressions only.
+- SDK payloads are adapted into Loop Lab-owned timestamped models.
+- Next: full standard/compact simulator regression + SwiftPM lock capture, then ARM64 device build and VPS delivery.

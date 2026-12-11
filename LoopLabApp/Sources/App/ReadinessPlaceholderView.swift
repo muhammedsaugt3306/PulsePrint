@@ -105,7 +105,7 @@ struct ReadinessView: View {
                 .font(.body.weight(.medium))
                 .accessibilityIdentifier("readiness.cameraNotStarted")
 
-            Text("This M02 build does not request iOS camera permission and does not start a camera session.")
+            Text("Camera permission has not been requested and no camera session is running.")
                 .font(.body)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
@@ -161,7 +161,7 @@ struct ReadinessView: View {
                     .padding(.top, 16)
                     .accessibilityIdentifier("readiness.fixtureNotice")
             } else {
-                Text("Camera sensing is not connected in this build. Continue stays unavailable until real permission and SmartSpectra readiness are implemented.")
+                Text("SmartSpectra is linked, but capture remains off. Continue stays unavailable until real permission and physical-device sensing readiness are verified.")
                     .font(.footnote)
                     .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
