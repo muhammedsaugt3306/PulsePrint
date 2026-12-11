@@ -13,7 +13,7 @@ Understand the first sound palette, choose it for the current jam, and continue 
 - The first and only available M02 kit is **Afro Groove**.
 - The kit contains three understandable instrument roles: drums/percussion, bass, and keys/melody.
 - The current JamSessionStore is the only owner of the selected kit. The view must not keep a second selected-kit copy.
-- The M02 screen is a functional grayscale shell. The user's admired visual reference has not been supplied; do not invent a final palette, typeface, texture or decorative style.
+- The M02 screen is a functional shell whose grayscale appearance is historical scaffolding. Apply the working blue-and-white tokens from FACEBOOK-INSPIRED-VISUAL-DIRECTION.md when this screen reaches its M06 styling slice; preserve the M02 state/navigation and audio-preview truth boundaries.
 - Sound preview is not available until M04 implements actual audio playback. Do not show a preview button, fake waveform, playback animation or claim that audio is playing.
 - Do not request camera permission or start camera/audio resources from this screen.
 
