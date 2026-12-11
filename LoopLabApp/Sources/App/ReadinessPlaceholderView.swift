@@ -76,7 +76,7 @@ struct ReadinessView: View {
 
             Text("Understand what the camera is for, then position yourself for a stable jam.")
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .background(AccessibleSemanticColors.background(for: colorScheme))
                 .accessibilityIdentifier("readiness.introductionExplanation")
