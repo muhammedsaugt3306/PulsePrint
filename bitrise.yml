@@ -50,6 +50,20 @@ workflows:
             - collect_simulator_diagnostics: on_failure
             - test_repetition_mode: none
             - log_formatter: xcbeautify
+      - script@1.2.1:
+          title: Remember standard iPhone 13 result bundle
+          is_always_run: true
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                current="${BITRISE_XCRESULT_PATH:-}"
+                if [ -n "$current" ] && [ -d "$current" ]; then
+                  envman add --key M02_STANDARD_XCRESULT_PATH --value "$current"
+                  echo "Saved standard result bundle: $current"
+                else
+                  echo "No standard result bundle path available."
+                fi
       - xcode-test@6.6.1:
           title: Xcode Test on compact iPhone 13 mini
           inputs:
@@ -61,6 +75,21 @@ workflows:
             - test_repetition_mode: none
             - log_formatter: xcbeautify
       - script@1.2.1:
+          title: Remember compact iPhone 13 mini result bundle
+          is_always_run: true
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                current="${BITRISE_XCRESULT_PATH:-}"
+                standard="${M02_STANDARD_XCRESULT_PATH:-}"
+                if [ -n "$current" ] && [ -d "$current" ] && [ "$current" != "$standard" ]; then
+                  envman add --key M02_COMPACT_XCRESULT_PATH --value "$current"
+                  echo "Saved compact result bundle: $current"
+                else
+                  echo "No distinct compact result bundle path available."
+                fi
+      - script@1.2.1:
           title: Export XCUITest screenshots and failure diagnostics
           is_always_run: true
           inputs:
@@ -68,26 +97,34 @@ workflows:
             - content: |-
                 set -euo pipefail
                 mkdir -p "$BITRISE_DEPLOY_DIR/ui-screenshots" "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments"
-                xcresult_path="${BITRISE_XCRESULT_PATH:-}"
-                if [ -z "$xcresult_path" ] || [ ! -d "$xcresult_path" ]; then
-                  xcresult_path="$(find /var/folders -type d -name 'Test-LoopLab.xcresult' -print -quit 2>/dev/null || true)"
-                fi
-                if [ -n "$xcresult_path" ] && [ -d "$xcresult_path" ]; then
-                  echo "Exporting XCUITest attachments from: $xcresult_path"
-                  if ! xcrun xcresulttool export attachments --path "$xcresult_path" --output-path "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments"; then
-                    echo "Warning: attachment export failed; the original .xcresult remains available in the test report."
+
+                export_bundle() {
+                  label="$1"
+                  xcresult_path="$2"
+                  if [ -z "$xcresult_path" ] || [ ! -d "$xcresult_path" ]; then
+                    echo "No result bundle for $label; skipping."
+                    return 0
                   fi
-                else
-                  echo "No XCUITest result bundle found; skipping extra attachment export."
-                fi
-                python3 - "$BITRISE_DEPLOY_DIR" <<'PY'
+
+                  attachment_dir="$BITRISE_DEPLOY_DIR/test-diagnostics/attachments/$label"
+                  rm -rf "$attachment_dir"
+                  mkdir -p "$attachment_dir"
+
+                  echo "Exporting $label XCUITest attachments from: $xcresult_path"
+                  if ! xcrun xcresulttool export attachments --path "$xcresult_path" --output-path "$attachment_dir"; then
+                    echo "Warning: $label attachment export failed; original .xcresult remains in the test report."
+                    return 0
+                  fi
+
+                  python3 - "$BITRISE_DEPLOY_DIR" "$attachment_dir" "$label" <<'PY'
                 import json
                 import shutil
                 import sys
                 from pathlib import Path
 
                 deploy = Path(sys.argv[1])
-                attachment_dir = deploy / "test-diagnostics" / "attachments"
+                attachment_dir = Path(sys.argv[2])
+                label = sys.argv[3]
                 manifest = attachment_dir / "manifest.json"
                 copied = 0
 
@@ -99,16 +136,38 @@ workflows:
                             if not source.is_file():
                                 continue
                             filename = attachment.get("suggestedHumanReadableName") or source.name
-                            shutil.copy2(source, deploy / filename)
+                            target = deploy / f"{label}--{filename}"
+                            shutil.copy2(source, target)
                             copied += 1
-                    shutil.copy2(manifest, deploy / "XCUITest-screenshot-manifest.json")
+                    shutil.copy2(
+                        manifest,
+                        deploy / f"XCUITest-screenshot-manifest--{label}.json"
+                    )
 
-                print(f"Copied {copied} named XCUITest screenshot(s) to the deploy root.")
+                print(f"Copied {copied} named {label} XCUITest screenshot(s) to the deploy root.")
                 PY
+                }
+
+                standard_path="${M02_STANDARD_XCRESULT_PATH:-}"
+                compact_path="${M02_COMPACT_XCRESULT_PATH:-}"
+
+                export_bundle "standard-iphone13" "$standard_path"
+                export_bundle "compact-iphone13mini" "$compact_path"
+
+                if [ -z "$standard_path" ] && [ -z "$compact_path" ]; then
+                  latest_path="${BITRISE_XCRESULT_PATH:-}"
+                  if [ -z "$latest_path" ] || [ ! -d "$latest_path" ]; then
+                    latest_path="$(find /var/folders -type d -name 'Test-LoopLab.xcresult' -print -quit 2>/dev/null || true)"
+                  fi
+                  export_bundle "latest-unlabeled" "$latest_path"
+                fi
+
                 echo "Standalone screenshot artifacts:"
-                find "$BITRISE_DEPLOY_DIR" -maxdepth 1 -type f -name '*.png' -print
+                find "$BITRISE_DEPLOY_DIR" -maxdepth 1 -type f -name '*.png' -print | sort
+                echo "Exported manifests:"
+                find "$BITRISE_DEPLOY_DIR" -maxdepth 1 -type f -name 'XCUITest-screenshot-manifest--*.json' -print | sort
                 echo "Exported diagnostic files:"
-                find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -print
+                find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -print | sort
                 while IFS= read -r -d '' file; do
                   echo "=== $file ==="
                   sed -n '1,200p' "$file" || true
