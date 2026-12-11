@@ -203,3 +203,14 @@ This is the current M03.1 sideload artifact. It still intentionally contains no 
 - Bitrise workflow m02_ios_test: SUCCESS, 0 credits.
 - This is simulator regression evidence only. It does not prove camera capture, real SmartSpectra signals, audio playback or physical-iPhone behaviour.
 - Next: rebuild the unsigned ARM64 IPA with the version metadata assertions, then re-sign/sideload and complete the physical-device smoke gate.
+
+
+## Build #173 — build passed but stale Bitrise configuration skipped the new version gate (2026-12-11)
+
+- Build #173 completed the unsigned ARM64 compilation and IPA packaging steps successfully.
+- Independent inspection showed CFBundleShortVersionString=0.1.0 but CFBundleVersion=1, not the Bitrise build number 173.
+- The IPA manifest also lacked the marketing/build version fields and the build log did not show the new version assertions.
+- Root cause: the GitHub repository's bitrise.yml had the new override/assertions, but the Bitrise app was using a separately stored, older YAML configuration. The successful build therefore did not run the new checks.
+- The Build #173 IPA was inspected in private staging only and was not published.
+- Corrective action: validate the repository YAML (no errors or warnings) and synchronize it into the Bitrise app's stored configuration. The stored configuration was re-read and confirmed to contain the build-number override, Info.plist assertions and manifest fields.
+- Build #179 is the first retry against the corrected stored configuration. Its result remains pending; do not publish until CFBundleVersion equals the actual Bitrise build number and the manifest agrees.
