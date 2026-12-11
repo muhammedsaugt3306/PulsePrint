@@ -1,6 +1,6 @@
 # Screen 05 — Your Loop
 
-Status: **Build #108 passed LoopLabCore 14/14, native app unit tests 27/27 and both Readiness AX3 light/dark audits on standard iPhone 13. The remaining standard-device failure is isolated to Your Loop: Apple's audit reports `yourLoop.arrangementUnavailable` contrast while that long AX3 paragraph is partially visible during later section audits. Build #99 used the same secondary-text treatment and passed, so the next correction is limited to explicit local semantic system-background surfaces on the three truthful Your Loop explanatory paragraphs plus exact-node viewport audits. Compact iPhone 13 mini was skipped after the standard failure. Manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #111 tested candidate `7f116a81`: the semantic paragraph surfaces compiled, but the standard iPhone 13 Your Loop AX3 tests failed before Apple's audit because the new test loop repeatedly used full `swipeUp()` gestures and overscrolled past the exact targets. Arrangement heading/explanation ended at y = -435 / -373.67; Playback heading reached y = -71.33. This is a test-positioning defect, not a new contrast result. Compact iPhone 13 mini was skipped. Next: replace coarse swipes with a bounded bidirectional positioning helper, retain the semantic surfaces and strict Apple audits, then rerun both simulators. Manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -82,4 +82,14 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 - Build #99 had passed Your Loop with the same secondary-text treatment, so this is handled as surface-resolution and viewport-targeting hardening, not a feature or visual-hierarchy redesign.
 - Next candidate gives the Arrangement, Playback & Sharing and Camera explanatory paragraphs the same local semantic system-background surface as the page and audits each exact paragraph fully visible in light/dark.
 - Compact iPhone 13 mini was skipped after the standard failure. Bitrise cost: 0 credits.
+
+## Build #111 — exact-node positioning overshoot (2026-12-11)
+
+- Exact commit: `7f116a81e3c1b81a62fd207a36400f4bdcdc9826`.
+- The source candidate compiled and the standard Xcode test step reached both Your Loop AX3 methods.
+- Both light/dark tests failed on test geometry before the relevant Apple audit: repeated full `swipeUp()` gestures moved Arrangement to negative Y coordinates and also overscrolled Playback.
+- Reported geometry included Arrangement heading `y=-435`, Arrangement explanation `y=-373.67`, and Playback heading `y=-71.33` in a `844 pt` scroll frame.
+- Therefore Build #111 does **not** establish a new contrast failure for the locally surfaced paragraphs.
+- Compact iPhone 13 mini was skipped. Bitrise cost: 0 credits.
+- Next: use small bounded up/down drags to converge the exact paragraph into the viewport; require the associated heading to remain hittable and the paragraph fully visible, then run the unchanged Apple audit.
 

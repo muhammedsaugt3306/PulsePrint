@@ -49,6 +49,16 @@ Product name: **Loop Lab**.
 - Compact iPhone 13 mini was skipped after the standard failure. Bitrise cost: 0 credits.
 - Screenshot artifacts and diagnostics were published. M02 remains open; manual screenshot approval, VoiceOver and physical-iPhone review remain outstanding.
 
+## Latest verification attempt — Build #111 (2026-12-11)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started. PR #1 remains open, draft and unmerged.
+- Exact tested commit: `7f116a81e3c1b81a62fd207a36400f4bdcdc9826`.
+- Your Loop semantic paragraph surfaces compiled. The standard AX3 tests failed before the relevant Apple contrast audit because repeated full `swipeUp()` gestures overscrolled the target paragraphs.
+- Geometry proves the overshoot: Arrangement heading `(24, -435, 330.33, 51.33)`; Arrangement explanation `(24, -373.67, 342, 249.33)`; Playback heading `(24, -71.33, 235.67, 102.33)`; reported scroll frame `(0, 0, 390, 844)`.
+- This is a test-positioning failure, not evidence that the new semantic surfaces fail contrast. Keep the surfaces and Apple's audit unchanged.
+- Compact iPhone 13 mini was skipped after the standard failure. Bitrise cost: 0 credits.
+- Next isolated correction: replace full-page swipe loops with a bounded bidirectional drag helper that converges the exact AX3 target into the viewport without overshooting; then rerun standard + compact.
+
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.

@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #108 on `56b37b4c` passed LoopLabCore 14/14, app unit tests 27/27, and Readiness AX3 light/dark on standard iPhone 13. The remaining standard-device blocker is Your Loop: Apple's contrast audit flags `yourLoop.arrangementUnavailable` during later section viewports. Compact iPhone 13 mini was skipped. The next isolated candidate adds local semantic system-background surfaces to Your Loop's three truthful explanatory paragraphs and audits each exact text node fully visible. M02 remains unapproved pending a complete standard + compact pass and manual screenshot, VoiceOver and physical-iPhone review.**
+Status: **Active — Build #111 on `7f116a81` compiled the Your Loop semantic-surface candidate but failed the standard AX3 tests before Apple's audit because repeated full-page swipes overscrolled the exact targets to negative Y coordinates. This is a test-positioning defect, not a new contrast result. Compact iPhone 13 mini was skipped. Next: retain the local semantic surfaces and strict audits, replace coarse swipes with bounded bidirectional positioning, and rerun standard + compact. M02 remains unapproved pending automated and manual screenshot, VoiceOver and physical-iPhone gates.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -543,4 +543,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Standard Your Loop failed on `yourLoop.arrangementUnavailable` during later viewport audits. No camera/audio/product-state regression was involved.
 - Compact simulator skipped after the standard failure. Bitrise cost: 0.
 - Next: explicit local semantic backgrounds on the three Your Loop explanatory paragraphs plus exact-node full-viewport assertions; keep Apple's audit strict.
+
+## Build #111 — Your Loop viewport overshoot (2026-12-11)
+
+- Exact commit `7f116a81e3c1b81a62fd207a36400f4bdcdc9826`.
+- Standard AX3 tests overscrolled Arrangement/Playback before the intended audits; no new contrast conclusion is claimed.
+- Representative frames: Arrangement heading y=-435, Arrangement explanation y=-373.67, Playback heading y=-71.33; scroll frame height 844.
+- Compact simulator skipped. Cost: 0 credits.
+- Correct the test positioning with bounded bidirectional drags; do not remove local backgrounds or weaken Apple audits.
 

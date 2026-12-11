@@ -466,3 +466,11 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Planned test correction: bring each exact paragraph fully into view and audit it independently in both light and dark. Do not reduce contrast thresholds, ignore findings or change feature behavior.
 - References reviewed: Loop Lab screen/quality/design/architecture rules; TWXstars continuity/test guidance and phase-4 functional UX notes; Apple HIG Accessibility, Typography, Color and Scroll Views guidance.
 
+### Build #111 — bounded AX3 positioning preflight (2026-12-11)
+
+- The exact-node strategy remains correct, but the implementation used repeated full `swipeUp()` gestures. On AX3 this overshot Arrangement and Playback above the scroll viewport before their assertions.
+- Do not change the product layout or semantic surface candidate based on this run; Apple's relevant paragraph audit was not reached.
+- Next test-only hardening: introduce a reusable helper that compares the element frame with the scroll viewport and uses a small upward drag when the element is below the viewport or a small downward drag when it is above. Stop as soon as the entire element is inside the viewport and hittable.
+- Use that helper for Arrangement, Playback & Sharing and Camera paragraphs in both appearances. Keep each associated section heading hittable and retain strict `performAccessibilityAudit`.
+- This follows the same continuity principle used in TWXstars tests: manipulate only the state/position required for the assertion and avoid large gestures that destroy the state being measured.
+

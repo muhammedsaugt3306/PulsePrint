@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #108 on `56b37b4c` passed core 14/14, app unit 27/27 and Readiness AX3 light/dark on standard iPhone 13. The standard suite remains red because Your Loop's `yourLoop.arrangementUnavailable` paragraph is reported for contrast during later viewports; compact was skipped. Build #99 had passed the same screen with the same secondary foreground, so the next candidate hardens paragraph surfaces and exact-node viewport tests rather than weakening Apple's audit. Build #108 cost 0 credits. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #111 on `7f116a81` compiled the Your Loop semantic-surface candidate but the standard AX3 tests failed before the intended Apple audits because repeated full swipes overscrolled the target text above the viewport. Compact was skipped; cost 0 credits. This run is a test-positioning failure, not a new contrast verdict. Next: bounded bidirectional positioning helper, unchanged semantic surfaces and strict audits, then standard + compact rerun. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -382,4 +382,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Standard Your Loop reported contrast on `yourLoop.arrangementUnavailable` during later section audits. Compact iPhone 13 mini skipped.
 - Screenshots, xcodebuild log, result bundle and diagnostics deployed. Cost: 0 credits.
 - Next run keeps Apple's audit unchanged and tests exact Your Loop explanatory nodes in fully visible viewports with local semantic background surfaces.
+
+### Build #111 — standard iPhone 13 (2026-12-11)
+
+- Exact commit `7f116a81e3c1b81a62fd207a36400f4bdcdc9826`.
+- Source compiled; standard Your Loop AX3 tests failed on overscroll geometry before the intended paragraph audits.
+- Arrangement heading/explanation were moved to negative Y coordinates; Playback heading was also above the viewport.
+- Compact step skipped after standard failure. Artifacts/diagnostics exported. Cost: 0 credits.
+- Next: small bidirectional coordinate drags instead of full-page swipes; semantic paragraph surfaces and Apple audit thresholds remain unchanged.
 
