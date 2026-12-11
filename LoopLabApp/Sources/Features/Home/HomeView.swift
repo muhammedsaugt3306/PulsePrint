@@ -32,10 +32,22 @@ struct HomeView: View {
 
     private var header: some View {
         HStack(alignment: .center) {
-            Text("Loop Lab")
-                .font(.headline.weight(.semibold))
-                .foregroundStyle(LoopLabTheme.primaryText)
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 10) {
+                Image(systemName: "music.note")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(
+                        LoopLabTheme.actionBlue,
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
+                    .accessibilityHidden(true)
+
+                Text("Loop Lab")
+                    .font(.headline.weight(.semibold))
+                    .foregroundStyle(LoopLabTheme.primaryText)
+                    .accessibilityAddTraits(.isHeader)
+            }
 
             Spacer()
 
@@ -63,7 +75,7 @@ struct HomeView: View {
 
             Text("Start with a sound kit, then shape the groove as it plays.")
                 .font(.body)
-                .foregroundStyle(LoopLabTheme.secondaryText)
+                .foregroundStyle(LoopLabTheme.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button(action: onNewJam) {
