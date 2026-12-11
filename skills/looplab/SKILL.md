@@ -94,7 +94,7 @@ Read references/MUSIC-ENGINE.md.
 
 ## UI and UX non-negotiables
 
-Read references/UI-DESIGN-STANDARD.md and references/SCREEN-ARCHITECTURE.md.
+Read references/UI-DESIGN-STANDARD.md, references/SCREEN-ARCHITECTURE.md and references/LIVE-JAM-EXPERIENCE.md before changing the Live Jam experience.
 
 The UI must look hand-designed and production-ready, not AI-generated.
 
@@ -153,6 +153,7 @@ The repository may still be named PulsePrint until the user manually renames it.
 
 - references/PRODUCT.md
 - references/LIVE-JAM-INTERACTION.md
+- references/LIVE-JAM-EXPERIENCE.md
 - references/MUSIC-ENGINE.md
 - references/UI-DESIGN-STANDARD.md
 - references/IMPECCABLE-NATIVE-IOS-REFERENCE.md
