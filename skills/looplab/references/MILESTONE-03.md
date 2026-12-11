@@ -147,3 +147,28 @@ Exact app/test commit: `6ed7772ddce598b2ae999a9a1ea0be0966bb5bb6`.
 - Production truth is unchanged: the SDK is linked/configured, but the app does not call `start(apiKey:)`, does not request camera permission on launch/readiness, embeds no API key, and does not claim live sensing.
 
 The generated `Package.resolved` is now committed so later builds reproduce the same SmartSpectra binary dependency.
+
+## Build #147 — locked ARM64 device IPA + VPS delivery GREEN (2026-12-11)
+
+Exact commit: `3b51778a2de9f5881913d2007940f952d8c8529b`.
+
+This commit changes only the Xcode-generated SwiftPM lockfile and documentation from Build #146's fully tested app/test source.
+
+Verified:
+- committed `LoopLabApp/Package.resolved` resolves SmartSpectra 3.5.0 revision `92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d`;
+- LoopLabCore step passed;
+- generic `iphoneos` build passed;
+- bundle ID `com.looplab.ios`;
+- minimum iOS 17.0;
+- architecture arm64;
+- unsigned IPA and delivery ZIP validation passed;
+- Bitrise Build #147 SUCCESS; 0 credits;
+- IPA SHA-256: `77b9980c61557de5011437cae67a2dcf1ffd816736ff929bf2cf807c098d520d`.
+
+VPS delivery:
+- server path: `/srv/livepersona-downloads/LoopLab-iOS-Build147-unsigned.ipa`;
+- public URL: `https://livepersona.app/downloads/LoopLab-iOS-Build147-unsigned.ipa`;
+- public response HTTP 200;
+- CI, server and public-download SHA-256 are identical.
+
+This is the current M03.1 sideload artifact. It still intentionally contains no API key and does not auto-start camera or SmartSpectra capture.

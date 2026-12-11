@@ -503,3 +503,13 @@ Before product-owner screenshot approval:
 - Cost 0 credits.
 
 The next build uses the committed Xcode-generated lockfile. Since that commit changes only dependency lock/docs and preserves the exact resolved 3.5.0 revision already tested in #146, a device bootstrap build is sufficient before VPS publication; no app/test-source delta is introduced.
+
+### Build #147 — locked device package GREEN (2026-12-11)
+
+- Exact commit `3b51778a2de9f5881913d2007940f952d8c8529b`.
+- Uses committed Xcode-generated `LoopLabApp/Package.resolved`.
+- SmartSpectra 3.5.0 / revision `92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d` re-resolved successfully.
+- ARM64 generic iPhone build, unsigned IPA inspection/package and deploy all succeeded.
+- IPA SHA-256 `77b9980c61557de5011437cae67a2dcf1ffd816736ff929bf2cf807c098d520d`.
+- Build SUCCESS; cost 0 credits.
+- Published through the verified VPS convention as `LoopLab-iOS-Build147-unsigned.ipa`, with public SHA matching CI.

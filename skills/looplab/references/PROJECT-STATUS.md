@@ -583,3 +583,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Build #146 proves the same commit preserves the complete standard/compact simulator regression.
 - Camera capture remains intentionally dormant; no credential is embedded and no physical sensing claim is made.
 - Xcode-generated `LoopLabApp/Package.resolved` is being committed, followed by one device build from the locked state and VPS publication.
+
+## Current sideload baseline — Build #147 GREEN + public (2026-12-11)
+
+- Exact locked head: `3b51778a2de9f5881913d2007940f952d8c8529b`.
+- Build #146 verified the underlying app/test source at **118/118** across core + standard/compact simulators.
+- Build #147 verified the committed SmartSpectra 3.5.0 lock in an unsigned ARM64 iPhone package.
+- Public IPA: `https://livepersona.app/downloads/LoopLab-iOS-Build147-unsigned.ipa`.
+- IPA SHA-256: `77b9980c61557de5011437cae67a2dcf1ffd816736ff929bf2cf807c098d520d`.
+- End-to-end VPS/public integrity check passed.
+- Physical install/cold-launch/background-resume evidence is still not claimed until the product owner actually sideloads the artifact.
+- SmartSpectra is linked but dormant: no API key in the IPA, no automatic camera permission prompt and no live-signal claim.
