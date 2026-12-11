@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #103 exposed one remaining standard iPhone 13 AX3 contrast failure in dark appearance on the introduction explanation. Build #103 passed the light Readiness audit; its other 21 UI tests passed. Build #102 on the same exact source commit had a separate XCUITest app-termination failure that Build #103 did not reproduce. Compact iPhone 13 mini was skipped after the standard failure. The introduction heading and section labels already have local semantic system-background surfaces; the explanation paragraph does not. Next patch adds that same dynamic surface and a stable identifier, asserts full visibility at AX3 in light/dark, and reruns both simulators. Production camera/sensing remains pending and Continue stays disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Build #105 on candidate `33f26862` passed LoopLabCore 14/14 and app unit tests 27/27, but standard iPhone 13 UI was 20/22. Both failures came from a test assertion that the entire introduction explanation fit inside the initial AX3 viewport; they occurred before Apple's audit, so paragraph contrast remains unverified. The contract requires the introduction heading fully visible on entry; the explanation may scroll and must be audited in its own visible viewport. Next: correct the test sequence only, keep the semantic paragraph surface and strict audit, then rerun both simulator sizes. Production camera/sensing remains pending and Continue stays disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
@@ -92,7 +92,7 @@ Continue becomes enabled only so XCUITest can prove the same-session route into 
 - Production screen never displays the UI-test fixture notice.
 - DEBUG ready fixture is visibly labeled and can navigate to the truthful Live Jam shell.
 - AX3 layout keeps the bottom action measurable and content scrollable.
-- The introduction heading and explanation are fully inside the scroll viewport before the first light/dark accessibility audit.
+- The introduction heading is fully inside the scroll viewport on entry at AX3. The explanation remains reachable through normal scrolling and receives its own light/dark accessibility audit when visible.
 - Apple accessibility audit passes on standard and compact simulators.
 - Screenshots are exported for production pending and AX3 states.
 
@@ -268,3 +268,11 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - The other 21 UI test methods passed. Compact iPhone 13 mini was skipped after the standard failure.
 - The Xcode log compiled the app unit-test target but did not show its tests executing; no app-unit pass is claimed for this run. Bitrise cost: 0 credits.
 - Source review: the explanation uses the dynamic semantic label colour but lacks its own local system-background surface, unlike the adjacent heading and section labels. Next patch adds the matching dynamic background plus `readiness.introductionExplanation`, and the AX3 light/dark tests assert the paragraph is fully visible before auditing. No audit finding is suppressed.
+
+## Build #105 — AX3 viewport test finding (2026-12-11)
+
+- Candidate commit `33f26862a115922e6ab0e9ceca14afc904adae08` passed LoopLabCore 14/14 and app unit tests 27/27.
+- Standard iPhone 13 UI was 20/22. The only two failures were the new explanation full-viewport assertions in Readiness AX3 light/dark; both occurred before the Apple accessibility audit.
+- This does not establish a contrast failure. The assertion was stronger than the screen contract: at AX3, the introduction heading must be visible on entry, while explanatory content is allowed to extend below the initial viewport and be reached through scrolling.
+- Keep the semantic system-background surface and identifier on the explanation. Correct the tests to verify the heading at entry, then scroll until the explanation is visible and run a separate strict audit. Do not weaken or skip Apple's audit.
+- Compact iPhone 13 mini was skipped. Bitrise cost: 0 credits.

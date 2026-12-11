@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Exact-head Builds #102 and #103 on commit d7c9d33c are not green: #102 passed core 14/14 and app unit 27/27 but standard UI was 21/22 due to one intermittent XCUITest app-termination error; #103 passed core 14/14 and standard UI 21/22, with one dark-mode Readiness introduction-explanation contrast failure. Compact iPhone 13 mini was skipped after each standard failure. Build #103's log compiled but did not show app-unit test execution. Both builds cost 0 credits. Next: fix the single Readiness text surface, keep Apple audits strict, and rerun standard + compact. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Builds #102/#103 tested `d7c9d33c`; Build #105 tested `33f26862`. #102: core 14/14, app unit 27/27, standard UI 21/22 (one intermittent XCUITest app-termination error). #103: core 14/14, standard UI 21/22 (dark-mode Readiness explanation contrast finding; app unit execution not shown). #105: core 14/14, app unit 27/27, standard UI 20/22; both failures were new AX3 assertions requiring the entire explanation to fit the initial viewport before the audit. Compact runs were skipped after standard failures. #104 was aborted before results. All used 0 credits. Next: audit the explanation after normal scrolling, retain strict Apple audits, then rerun standard + compact. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -361,3 +361,15 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Credit cost: 0.
 - The Build #102 launch/termination error did not reproduce. Keep it as a separate intermittent runner finding; do not bundle a launch-helper change into the Readiness contrast correction.
 - Next: add a local semantic system-background surface and stable identifier to the Readiness introduction explanation, keep the Apple audit strict, and rerun standard + compact.
+
+### Build #104 — aborted before test results (2026-12-11)
+
+- Candidate commit `33f26862`; aborted before test completion. No test result is attributed to this run. Operator error; 0 credits.
+
+### Build #105 — standard iPhone 13 (2026-12-11)
+
+- Exact commit `33f26862a115922e6ab0e9ceca14afc904adae08`.
+- LoopLabCore 14/14; native app unit tests 27/27.
+- Standard iPhone 13 UI 20/22. Two Readiness AX3 failures: the explanation was required to fit entirely in the initial viewport. Both failures occurred before Apple's audit.
+- Compact iPhone 13 mini skipped after standard failure. Bitrise cost: 0 credits.
+- Next: keep the first heading fully visible on entry, scroll to the explanation, audit it in its own viewport, and rerun standard + compact. No accessibility audit or contrast threshold is to be weakened.

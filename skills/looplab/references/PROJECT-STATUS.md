@@ -27,6 +27,17 @@ Product name: **Loop Lab**.
 - Build #103 did not reproduce Build #102's launch/termination error. Keep the two findings separate; do not change the launch helper unless that failure reproduces.
 - Source review found that the Readiness introduction heading and section labels have local semantic system-background surfaces, but the introduction explanation does not. Next: add the same dynamic system-background surface and a stable accessibility identifier to that paragraph, assert it is fully visible at AX3 in both appearances, and rerun the complete standard + compact workflow. Keep Apple's audit and contrast thresholds unchanged.
 - M02 remains open. Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain outstanding. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.
+## Latest verification attempt — Build #105 (2026-12-11)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started. PR #1 remains open, draft and unmerged.
+- Tested exact candidate commit `33f26862a115922e6ab0e9ceca14afc904adae08` on `codex/m02-native-ios-foundation-20261210`.
+- LoopLabCore: 14/14. Native app unit tests: 27/27.
+- Standard iPhone 13 UI suite: 20/22. Both failures are the newly added Readiness AX3 light/dark assertions requiring the entire introduction explanation to fit inside the initial scroll viewport. The failures occur before `performAccessibilityAudit`, so Build #105 does not yet verify whether the paragraph's contrast correction passes.
+- The screen contract requires the introduction heading to be fully visible on entry; at AX3, subsequent explanatory content may extend below the initial viewport and remain reachable through normal scrolling. The test must audit the paragraph in its own visible viewport rather than require it to fit alongside the heading.
+- Compact iPhone 13 mini was skipped after the standard suite failed. Bitrise cost: 0 credits.
+- Build #104 was aborted before test results and is not a product/CI failure finding. Build #105 completed normally and surfaced the test assertion issue.
+- Next: retain the fully visible entry-heading assertion; verify the explanation text and scroll reachability; after scrolling it into view, run a separate strict Apple audit in light and dark. Do not lower audit thresholds or suppress contrast findings.
+- M02 remains open. Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain outstanding. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.

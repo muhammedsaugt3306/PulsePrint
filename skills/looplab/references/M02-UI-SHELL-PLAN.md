@@ -448,3 +448,11 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Build #103 artifacts include the AX3 Readiness screenshots, XCUITest result bundle, simulator diagnostics, screen recording and xcodebuild log. Both runs cost 0 Bitrise credits.
 - Next isolated UI slice: add a local dynamic system-background surface and stable accessibility identifier to the introduction explanation; assert its full visibility before both light/dark audits. Do not modify the test launch helper in this slice; the Build #102 termination error did not reproduce in #103.
 - No backend change is required. M02 remains open pending both simulator sizes and manual screenshot, VoiceOver and physical-iPhone review.
+
+### Build #105 — AX3 introduction viewport test correction (2026-12-11)
+
+- Candidate commit `33f26862` passed LoopLabCore 14/14 and app unit tests 27/27; standard iPhone 13 UI was 20/22. The two failures were both new assertions requiring the complete Readiness introduction explanation to fit inside the initial viewport at AX3, before Apple's audit ran.
+- The screen contract and Apple scroll-view guidance allow content that does not fit at larger text sizes to remain in a scroll view. The initial entry gate is the introduction heading; it is not necessary for the entire explanation to fit simultaneously.
+- Next isolated change: preserve the heading fully visible on entry; verify the explanation's exact text and that it becomes hittable after normal scrolling; run a separate strict accessibility audit when it is visible in light and dark. Keep the paragraph's semantic background and identifier. Do not lower the audit threshold or suppress findings.
+- Build #104 was aborted before results and is not a test finding. Build #105 compact iPhone 13 mini was skipped after the standard suite failed. Bitrise cost: 0 credits.
+- References re-read: `AGENTS.md`, `CONTRIBUTING.md`, `SKILL.md`, `UI-DESIGN-STANDARD.md`, `SCREEN-ARCHITECTURE.md`, `TWXSTARS-ENGINEERING-REFERENCE.md`, `TWXSTARS-UIUX-RULES.md`, `UI-UX-QUALITY-GATE.md`, `SCREEN-03-CAMERA-READINESS.md`, `M02-UI-SHELL-PLAN.md`; TWXstars `influencer_home_screen.dart`, `for_you_navigation_test.dart`, `flutter-ui-phase3.md`; Apple HIG Scroll Views and SwiftUI ScrollView/Dynamic Type documentation.
