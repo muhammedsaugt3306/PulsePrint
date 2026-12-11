@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Home functional/state gate is green from the M02 regression suite. The product owner rejected the grayscale appearance after opening the physical-device build. Home is the first bounded Facebook-inspired blue-and-white visual prototype and is implemented; Bitrise Build #201 is in progress, with fresh visual/accessibility verification pending.**
+Status: **Home functional/state gate is green from the M02 regression suite. The product owner rejected the grayscale appearance after opening the physical-device build. Home is the first bounded Facebook-inspired blue-and-white visual prototype and is implemented; Bitrise Build #201 exposed one supporting-copy contrast defect in the Home accessibility audits. The copy was corrected and the audit rerun is pending.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Working visual reference: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md).
 
@@ -519,3 +519,17 @@ The first native SwiftUI prototype is now implemented on the active M03 branch.
 - Inspect exported Home screenshots; do not infer visual quality from a green test alone.
 - User reviews the new appearance on the physical iPhone.
 - Actual VoiceOver focus/spoken order and background/resume remain separate manual checks.
+
+
+### Build #201 — first blue-and-white Home verification
+
+- Repository checkout, LoopLabCore test/install and XcodeGen generation succeeded.
+- Standard iPhone 13 Xcode test step compiled and executed 22 UI tests.
+- Navigation, saved-loop, Sound Kit, Readiness and Your Loop checks passed.
+- Six contrast assertions failed across the empty/populated Home accessibility audits in light and dark appearance. All findings pointed to the supporting sentence “Start with a sound kit, then shape the groove as it plays.” using the system secondary-label colour.
+- The standard test step therefore failed and the compact iPhone 13 mini suite was correctly skipped.
+- Corrective source change: supporting body copy now uses the semantic primary label colour. The Home header also gained a restrained blue music mark; no extra card, border or decorative illustration was introduced.
+- Retry wording is now consistently “Try again”.
+- Accessibility tests were not weakened, skipped or removed.
+- Workspace plan does not expose Bitrise test-report API data; the Xcode step log is the source of the failure diagnosis.
+- Next: rerun the complete standard and compact workflow on the corrected source. The Home visual gate remains open until that run passes and the physical-device appearance is reviewed.
