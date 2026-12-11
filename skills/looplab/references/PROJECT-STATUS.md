@@ -544,3 +544,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Next: CI-only patch to preserve/export both standard iPhone 13 and compact iPhone 13 mini result-bundle attachments with device-prefixed names.
 - Manual review procedure is documented in `M02-MANUAL-ACCEPTANCE.md`.
 - M03 remains blocked.
+
+## M03.0 device-package checkpoint — Build #142 GREEN (2026-12-11)
+
+- Branch: `codex/m03-device-bootstrap-smartspectra-20261211`.
+- Exact commit: `d6c725876d8d0e915fbaebf4f827dddbfd5070c6`.
+- ARM64 device build and unsigned IPA package are verified.
+- Bundle ID `com.looplab.ios`; minimum iOS 17.0; architecture arm64.
+- IPA SHA-256 `b883374771c2c8604d60cbe377d1eba6937001eaa6c7312b9924ff093570d60c`.
+- Private artifact `LoopLab-M03-DeviceBootstrap-unsigned-IPA.zip` contains the IPA + manifest.
+- Build #142 SUCCESS, 0 credits.
+- Next gate: re-sign/sideload inner IPA on a physical iPhone and verify cold launch/navigation/background-resume. SmartSpectra remains intentionally unintegrated until this device-bootstrap gate passes.

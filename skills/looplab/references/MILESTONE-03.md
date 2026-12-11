@@ -84,3 +84,25 @@ Build #140 on commit `9ce6683b` proved:
 - The deploy step failed only because Bitrise treats a root-level `.ipa` as an installable and requires `Payload/*.app/embedded.mobileprovision`.
 
 Correction: keep the unsigned IPA outside `BITRISE_DEPLOY_DIR`, wrap it with its manifest in a generic ZIP artifact, and deploy that ZIP. The inner file remains a real `.ipa` for Sideloadly/AltStore to re-sign.
+
+## Build #142 — M03.0 CI device-bootstrap GREEN (2026-12-11)
+
+Exact commit: `d6c725876d8d0e915fbaebf4f827dddbfd5070c6`.
+
+Verified:
+- LoopLabCore test step passed.
+- Xcode project generation passed.
+- Unsigned generic `iphoneos` build passed.
+- App bundle inspection passed.
+- Bundle identifier: `com.looplab.ios`.
+- Minimum iOS: `17.0`.
+- Executable architecture: `arm64`.
+- App is intentionally unsigned.
+- Inner IPA archive validation passed.
+- Generic delivery ZIP validation passed.
+- IPA SHA-256: `b883374771c2c8604d60cbe377d1eba6937001eaa6c7312b9924ff093570d60c`.
+- Private Bitrise artifact: `LoopLab-M03-DeviceBootstrap-unsigned-IPA.zip`.
+- Manifest artifact: `LoopLab-M03-DeviceBootstrap-manifest.txt`.
+- Bitrise status SUCCESS; cost 0 credits.
+
+M03.0 CI/package acceptance is complete. Remaining M03.0 evidence must come from a physical iPhone after re-signing/sideloading the inner IPA: install, cold launch, basic navigation, background/resume and crash/no-crash result.
