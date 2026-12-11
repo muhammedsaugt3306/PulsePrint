@@ -1,6 +1,6 @@
 # Milestone 06 — Product UI/UX design and native SwiftUI screens
 
-Status: **Design planning ACTIVE. The user has selected a Facebook-inspired blue-and-white working direction and rejected the grayscale M02 appearance. Home is the first bounded visual prototype; full screen rollout remains staged behind the relevant M03–M07 functional owners.**
+Status: **Home prototype IMPLEMENTED; CI Build #201 is in progress. The user selected a Facebook-inspired blue-and-white working direction and rejected the grayscale M02 appearance. Home is the first bounded visual prototype; simulator/accessibility/physical-device review remains open. Full screen rollout stays staged behind the relevant M03–M07 functional owners.**
 
 ## Objective
 Deliver a distinctive, carefully crafted native iOS experience that feels like a real musical instrument, not a generic AI-generated interface.
@@ -76,3 +76,12 @@ M06 owns screen-by-screen visual design, product-owner screenshot approval, prod
 - See [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md) for central tokens and [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md) for every screen.
 - First implementation slice: Home only. Preserve HomeViewModel, AppCoordinator, JamSessionStore, LoopLibraryRepository, routes and all current accessibility identifiers.
 - Review the actual native Home build before propagating the theme to other screens.
+
+
+## Home prototype implementation update — 2026-12-11
+
+The first blue-and-white Home prototype has been implemented:
+- Shared dynamic brand tokens in LoopLabApp/Sources/Shared/LoopLabTheme.swift.
+- Updated Home presentation in LoopLabApp/Sources/Features/Home/HomeView.swift.
+- Existing navigation, local-library state ownership, session creation and saved-loop routing remain unchanged by design.
+- Bitrise Build #201 is currently the first verification run for this source. Do not mark the Home visual gate complete until the test workflow, screenshot inspection and physical-device review pass.
