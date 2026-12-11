@@ -115,8 +115,7 @@ struct SavedLoopDestinationView: View {
 
                 Text(loop.kitName)
                     .font(.headline)
-                    .foregroundStyle(.primary)
-                    .background(AccessibleSemanticColors.background(for: colorScheme))
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .accessibilityIdentifier("yourLoop.kit")
             }
 
@@ -138,7 +137,6 @@ struct SavedLoopDestinationView: View {
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
-                    .background(AccessibleSemanticColors.background(for: colorScheme))
                     .accessibilityIdentifier("yourLoop.arrangementUnavailable")
             }
 
@@ -150,7 +148,6 @@ struct SavedLoopDestinationView: View {
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
-                    .background(AccessibleSemanticColors.background(for: colorScheme))
                     .accessibilityIdentifier("yourLoop.capabilitiesUnavailable")
             }
 
@@ -162,7 +159,6 @@ struct SavedLoopDestinationView: View {
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
-                    .background(AccessibleSemanticColors.background(for: colorScheme))
                     .accessibilityIdentifier("yourLoop.cameraStatus")
             }
         }

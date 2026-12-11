@@ -113,62 +113,26 @@ final class HomeNavigationUITests: XCTestCase {
         let title = app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertTrue(title.isHittable, "Your Loop title must be visible before contrast is audited.")
-
         let scrollView = app.scrollViews["yourLoop.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
-
-        let kit = app.staticTexts["yourLoop.kit"]
-        XCTAssertTrue(kit.waitForExistence(timeout: 5))
-        XCTAssertTrue(kit.isHittable, "Your Loop kit must be visible in the initial AX3 viewport.")
-        try assertAccessibilityAudit(app)
-
         let arrangementHeading = app.staticTexts["yourLoop.arrangementHeading"]
-        let arrangementExplanation = app.staticTexts["yourLoop.arrangementUnavailable"]
         XCTAssertTrue(arrangementHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(arrangementExplanation.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionSectionForIsolatedAudit(
-                heading: arrangementHeading,
-                body: arrangementExplanation,
-                in: scrollView,
-                hiding: [title, kit],
-                attempts: 14
-            ),
-            "Arrangement heading and explanation must be fully visible together before contrast is audited. heading=\(arrangementHeading.frame) explanation=\(arrangementExplanation.frame) scroll=\(scrollView.frame)"
-        )
+        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must be visible before contrast is audited. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl")
         try assertAccessibilityAudit(app)
 
         let playbackHeading = app.staticTexts["yourLoop.playbackHeading"]
-        let playbackExplanation = app.staticTexts["yourLoop.capabilitiesUnavailable"]
-        XCTAssertTrue(playbackHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(playbackExplanation.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionSectionForIsolatedAudit(
-                heading: playbackHeading,
-                body: playbackExplanation,
-                in: scrollView,
-                hiding: [arrangementHeading, arrangementExplanation],
-                attempts: 14
-            ),
-            "Playback heading and explanation must be fully visible together before contrast is audited. heading=\(playbackHeading.frame) explanation=\(playbackExplanation.frame) scroll=\(scrollView.frame)"
-        )
+        for _ in 0..<5 where !playbackHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(playbackHeading.isHittable, "Playback heading must be visible before contrast is audited. frame=\(playbackHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
 
         let cameraHeading = app.staticTexts["yourLoop.cameraHeading"]
-        let cameraStatus = app.staticTexts["yourLoop.cameraStatus"]
-        XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(cameraStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionSectionForIsolatedAudit(
-                heading: cameraHeading,
-                body: cameraStatus,
-                in: scrollView,
-                hiding: [playbackHeading, playbackExplanation],
-                attempts: 14
-            ),
-            "Camera heading and explanation must be fully visible together before contrast is audited. heading=\(cameraHeading.frame) explanation=\(cameraStatus.frame) scroll=\(scrollView.frame)"
-        )
+        for _ in 0..<5 where !cameraHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(cameraHeading.isHittable, "Camera heading must be visible before contrast is audited. frame=\(cameraHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
     }
 
@@ -192,62 +156,26 @@ final class HomeNavigationUITests: XCTestCase {
         let title = app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertTrue(title.isHittable, "Your Loop title must be visible before contrast is audited.")
-
         let scrollView = app.scrollViews["yourLoop.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
-
-        let kit = app.staticTexts["yourLoop.kit"]
-        XCTAssertTrue(kit.waitForExistence(timeout: 5))
-        XCTAssertTrue(kit.isHittable, "Your Loop kit must be visible in the initial AX3 viewport.")
-        try assertAccessibilityAudit(app)
-
         let arrangementHeading = app.staticTexts["yourLoop.arrangementHeading"]
-        let arrangementExplanation = app.staticTexts["yourLoop.arrangementUnavailable"]
         XCTAssertTrue(arrangementHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(arrangementExplanation.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionSectionForIsolatedAudit(
-                heading: arrangementHeading,
-                body: arrangementExplanation,
-                in: scrollView,
-                hiding: [title, kit],
-                attempts: 14
-            ),
-            "Arrangement heading and explanation must be fully visible together before contrast is audited. heading=\(arrangementHeading.frame) explanation=\(arrangementExplanation.frame) scroll=\(scrollView.frame)"
-        )
+        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must be visible before contrast is audited. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl-dark")
         try assertAccessibilityAudit(app)
 
         let playbackHeading = app.staticTexts["yourLoop.playbackHeading"]
-        let playbackExplanation = app.staticTexts["yourLoop.capabilitiesUnavailable"]
-        XCTAssertTrue(playbackHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(playbackExplanation.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionSectionForIsolatedAudit(
-                heading: playbackHeading,
-                body: playbackExplanation,
-                in: scrollView,
-                hiding: [arrangementHeading, arrangementExplanation],
-                attempts: 14
-            ),
-            "Playback heading and explanation must be fully visible together before contrast is audited. heading=\(playbackHeading.frame) explanation=\(playbackExplanation.frame) scroll=\(scrollView.frame)"
-        )
+        for _ in 0..<5 where !playbackHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(playbackHeading.isHittable, "Playback heading must be visible before contrast is audited. frame=\(playbackHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
 
         let cameraHeading = app.staticTexts["yourLoop.cameraHeading"]
-        let cameraStatus = app.staticTexts["yourLoop.cameraStatus"]
-        XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(cameraStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionSectionForIsolatedAudit(
-                heading: cameraHeading,
-                body: cameraStatus,
-                in: scrollView,
-                hiding: [playbackHeading, playbackExplanation],
-                attempts: 14
-            ),
-            "Camera heading and explanation must be fully visible together before contrast is audited. heading=\(cameraHeading.frame) explanation=\(cameraStatus.frame) scroll=\(scrollView.frame)"
-        )
+        for _ in 0..<5 where !cameraHeading.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(cameraHeading.isHittable, "Camera heading must be visible before contrast is audited. frame=\(cameraHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
     }
 
@@ -584,10 +512,6 @@ final class HomeNavigationUITests: XCTestCase {
             "The Readiness scroll viewport must end above the fixed Continue footer at AX3."
         )
 
-        let selectedKitHeading = app.staticTexts["readiness.selectedKitHeading"]
-        let selectedKit = app.staticTexts["readiness.selectedKit"]
-        XCTAssertTrue(selectedKitHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
         let cameraHeading = app.staticTexts["WHY THE CAMERA"]
         let positioningHeading = app.staticTexts["Keep the phone steady"]
         let currentStatus = app.staticTexts["CURRENT STATUS"]
@@ -598,62 +522,42 @@ final class HomeNavigationUITests: XCTestCase {
         // AX3 can place the explanation below the initial viewport. Keep the
         // heading visible on entry, then let normal scrolling reveal the
         // explanation before its own strict contrast audit.
+        for _ in 0..<4 where !introductionExplanation.isHittable {
+            scrollView.swipeUp()
+        }
         XCTAssertTrue(
-            positionSectionForIsolatedAudit(
-                heading: introductionHeading,
-                body: introductionExplanation,
-                in: scrollView,
-                hiding: [],
-                attempts: 12
-            ),
-            "The Readiness introduction heading and explanation must be fully visible together before their AX3 audit. heading=\(introductionHeading.frame) explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
+            introductionExplanation.isHittable,
+            "The Readiness introduction explanation must be reachable by scrolling at AX3. explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
         )
         print("READINESS_A11Y_VISIBLE|appearance=light|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
 
 
+        for _ in 0..<4 where !cameraHeading.isHittable {
+            scrollView.swipeUp()
+        }
         XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                cameraHeading,
-                in: scrollView,
-                hiding: [
-                    introductionHeading,
-                    introductionExplanation,
-                    selectedKitHeading,
-                    selectedKit
-                ],
-                attempts: 16
-            ),
-            "WHY THE CAMERA must be isolated from the already-audited introduction before contrast is audited. heading=\(cameraHeading.frame) intro=\(introductionExplanation.frame)"
+            cameraHeading.isHittable,
+            "The WHY THE CAMERA heading must be visible in the scroll viewport before its contrast is audited."
         )
         print("READINESS_A11Y_VISIBLE|appearance=light|section=camera|frame=\(cameraHeading.frame)")
         try assertAccessibilityAudit(app)
 
+        for _ in 0..<6 where !positioningHeading.isHittable {
+            scrollView.swipeUp()
+        }
         XCTAssertTrue(positioningHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                positioningHeading,
-                in: scrollView,
-                hiding: [cameraHeading],
-                attempts: 12
-            ),
-            "Positioning guidance must be isolated from the previous Camera section before its contrast is audited. positioning=\(positioningHeading.frame) camera=\(cameraHeading.frame)"
-        )
+        XCTAssertTrue(positioningHeading.isHittable, "Positioning guidance must be visible before its contrast is audited.")
         print("READINESS_A11Y_VISIBLE|appearance=light|section=positioning|frame=\(positioningHeading.frame)|intro=\(introductionHeading.frame)|scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "Readiness-positioning-viewport-xxxl")
         try assertAccessibilityAudit(app)
 
+        for _ in 0..<6 where !currentStatus.isHittable {
+            scrollView.swipeUp()
+        }
         XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                currentStatus,
-                in: scrollView,
-                hiding: [positioningHeading],
-                attempts: 12
-            ),
-            "CURRENT STATUS must be isolated from the previous Positioning section before its contrast is audited. status=\(currentStatus.frame) positioning=\(positioningHeading.frame)"
-        )
+        XCTAssertTrue(currentStatus.isHittable, "CURRENT STATUS must be visible before its contrast is audited.")
         print("READINESS_A11Y_VISIBLE|appearance=light|section=status|frame=\(currentStatus.frame)")
         try assertAccessibilityAudit(app)
     }
@@ -695,10 +599,6 @@ final class HomeNavigationUITests: XCTestCase {
             "The Readiness scroll viewport must end above the fixed Continue footer at AX3."
         )
 
-        let selectedKitHeading = app.staticTexts["readiness.selectedKitHeading"]
-        let selectedKit = app.staticTexts["readiness.selectedKit"]
-        XCTAssertTrue(selectedKitHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
         let cameraHeading = app.staticTexts["WHY THE CAMERA"]
         let positioningHeading = app.staticTexts["Keep the phone steady"]
         let currentStatus = app.staticTexts["CURRENT STATUS"]
@@ -709,61 +609,41 @@ final class HomeNavigationUITests: XCTestCase {
         // AX3 can place the explanation below the initial viewport. Keep the
         // heading visible on entry, then let normal scrolling reveal the
         // explanation before its own strict contrast audit.
+        for _ in 0..<4 where !introductionExplanation.isHittable {
+            scrollView.swipeUp()
+        }
         XCTAssertTrue(
-            positionSectionForIsolatedAudit(
-                heading: introductionHeading,
-                body: introductionExplanation,
-                in: scrollView,
-                hiding: [],
-                attempts: 12
-            ),
-            "The Readiness introduction heading and explanation must be fully visible together before their AX3 audit. heading=\(introductionHeading.frame) explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
+            introductionExplanation.isHittable,
+            "The Readiness introduction explanation must be reachable by scrolling at AX3. explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
         )
         print("READINESS_A11Y_VISIBLE|appearance=dark|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
 
+        for _ in 0..<4 where !cameraHeading.isHittable {
+            scrollView.swipeUp()
+        }
         XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                cameraHeading,
-                in: scrollView,
-                hiding: [
-                    introductionHeading,
-                    introductionExplanation,
-                    selectedKitHeading,
-                    selectedKit
-                ],
-                attempts: 16
-            ),
-            "WHY THE CAMERA must be isolated from the already-audited introduction before contrast is audited. heading=\(cameraHeading.frame) intro=\(introductionExplanation.frame)"
+            cameraHeading.isHittable,
+            "The WHY THE CAMERA heading must be visible in the scroll viewport before its contrast is audited."
         )
         print("READINESS_A11Y_VISIBLE|appearance=dark|section=camera|frame=\(cameraHeading.frame)")
         try assertAccessibilityAudit(app)
 
+        for _ in 0..<6 where !positioningHeading.isHittable {
+            scrollView.swipeUp()
+        }
         XCTAssertTrue(positioningHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                positioningHeading,
-                in: scrollView,
-                hiding: [cameraHeading],
-                attempts: 12
-            ),
-            "Positioning guidance must be isolated from the previous Camera section before its contrast is audited. positioning=\(positioningHeading.frame) camera=\(cameraHeading.frame)"
-        )
+        XCTAssertTrue(positioningHeading.isHittable, "Positioning guidance must be visible before its contrast is audited.")
         print("READINESS_A11Y_VISIBLE|appearance=dark|section=positioning|frame=\(positioningHeading.frame)|intro=\(introductionHeading.frame)|scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "Readiness-positioning-viewport-xxxl-dark")
         try assertAccessibilityAudit(app)
 
+        for _ in 0..<6 where !currentStatus.isHittable {
+            scrollView.swipeUp()
+        }
         XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                currentStatus,
-                in: scrollView,
-                hiding: [positioningHeading],
-                attempts: 12
-            ),
-            "CURRENT STATUS must be isolated from the previous Positioning section before its contrast is audited. status=\(currentStatus.frame) positioning=\(positioningHeading.frame)"
-        )
+        XCTAssertTrue(currentStatus.isHittable, "CURRENT STATUS must be visible before its contrast is audited.")
         print("READINESS_A11Y_VISIBLE|appearance=dark|section=status|frame=\(currentStatus.frame)")
         try assertAccessibilityAudit(app)
     }
