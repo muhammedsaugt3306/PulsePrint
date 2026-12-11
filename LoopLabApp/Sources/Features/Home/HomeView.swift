@@ -1,12 +1,4 @@
 import SwiftUI
-import UIKit
-
-private enum HomeTextStyle {
-    // Keep secondary hierarchy while maintaining strong contrast at body and caption sizes.
-    static var secondary: Color {
-        Color(uiColor: .label).opacity(0.72)
-    }
-}
 
 struct HomeView: View {
     @Bindable var viewModel: HomeViewModel
@@ -18,7 +10,7 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 30) {
+            VStack(alignment: .leading, spacing: 26) {
                 header
                 introduction
                 loopLibrary
@@ -26,11 +18,11 @@ struct HomeView: View {
             }
             .frame(maxWidth: 560, alignment: .leading)
             .padding(.horizontal, 24)
-            .padding(.top, 14)
+            .padding(.top, 12)
             .padding(.bottom, 32)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .background(Color(uiColor: .systemBackground))
+        .background(LoopLabTheme.canvas)
         .scrollIndicators(.hidden)
         .toolbar(.hidden, for: .navigationBar)
         .task {
@@ -40,14 +32,17 @@ struct HomeView: View {
 
     private var header: some View {
         HStack(alignment: .center) {
-            Text("LOOP LAB")
+            Text("Loop Lab")
                 .font(.headline.weight(.semibold))
-                .tracking(1.4)
+                .foregroundStyle(LoopLabTheme.primaryText)
                 .accessibilityAddTraits(.isHeader)
+
             Spacer()
+
             Button(action: onOpenSettings) {
                 Image(systemName: "gearshape")
                     .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -59,40 +54,47 @@ struct HomeView: View {
     }
 
     private var introduction: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("Make a new loop")
-                .font(.largeTitle.weight(.semibold))
-                .tracking(-0.5)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(LoopLabTheme.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+
             Text("Start with a sound kit, then shape the groove as it plays.")
                 .font(.body)
-                .foregroundStyle(HomeTextStyle.secondary)
+                .foregroundStyle(LoopLabTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
+
             Button(action: onNewJam) {
                 Label("New Jam", systemImage: "plus")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 4)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 48)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .tint(.primary)
+            .tint(LoopLabTheme.actionBlue)
             .accessibilityIdentifier("home.newJam")
             .accessibilityHint("Opens the Sound Kit to start a new jam.")
         }
     }
 
     private var loopLibrary: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("YOUR LOOPS")
-                    .font(.caption.weight(.semibold))
-                    .tracking(1.1)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center) {
+                Text("Your loops")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(LoopLabTheme.primaryText)
                     .accessibilityAddTraits(.isHeader)
+
                 Spacer()
+
                 if viewModel.isLoading && !viewModel.loops.isEmpty {
                     ProgressView()
                         .controlSize(.small)
+                        .tint(LoopLabTheme.interactiveBlue)
                         .accessibilityLabel("Refreshing loops")
                 }
             }
@@ -100,9 +102,10 @@ struct HomeView: View {
             if viewModel.isLoading && viewModel.loops.isEmpty {
                 HStack(spacing: 10) {
                     ProgressView()
+                        .tint(LoopLabTheme.interactiveBlue)
                     Text("Loading your loops")
                         .font(.subheadline)
-                        .foregroundStyle(HomeTextStyle.secondary)
+                        .foregroundStyle(LoopLabTheme.secondaryText)
                 }
                 .frame(minHeight: 44, alignment: .leading)
             } else if viewModel.loops.isEmpty {
@@ -110,17 +113,30 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(errorMessage)
                             .font(.body)
-                            .foregroundStyle(HomeTextStyle.secondary)
+                            .foregroundStyle(LoopLabTheme.secondaryText)
                         retryButton(title: "Try again", controlSize: .regular)
                     }
                 } else {
-                    Text("Your first loop will live here.")
-                        .font(.body)
-                        .foregroundStyle(HomeTextStyle.secondary)
-                        .frame(minHeight: 44, alignment: .leading)
+                    HStack(alignment: .center, spacing: 12) {
+                        Image(systemName: "music.note")
+                            .font(.system(size: 19, weight: .medium))
+                            .foregroundStyle(LoopLabTheme.interactiveBlue)
+                            .frame(width: 42, height: 42)
+                            .background(
+                                LoopLabTheme.brandTint,
+                                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            )
+                            .accessibilityHidden(true)
+
+                        Text("Your first loop will live here.")
+                            .font(.body)
+                            .foregroundStyle(LoopLabTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(minHeight: 48, alignment: .leading)
                 }
             } else {
-                VStack(spacing: 0) {
+                VStack(spacing: 8) {
                     ForEach(viewModel.loops) { loop in
                         Button {
                             onOpenLoop(loop.id)
@@ -130,14 +146,14 @@ struct HomeView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel(loop.accessibilityDescription)
                         .accessibilityIdentifier("home.loop.\(loop.id.uuidString)")
-                        Divider()
                     }
                 }
+
                 if let errorMessage = viewModel.errorMessage {
                     HStack(alignment: .center, spacing: 12) {
                         Text(errorMessage)
                             .font(.footnote)
-                            .foregroundStyle(HomeTextStyle.secondary)
+                            .foregroundStyle(LoopLabTheme.secondaryText)
                         Spacer(minLength: 4)
                         retryButton(title: "Retry", controlSize: .small)
                     }
@@ -152,6 +168,7 @@ struct HomeView: View {
         }
         .buttonStyle(.bordered)
         .controlSize(controlSize)
+        .tint(LoopLabTheme.interactiveBlue)
         .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityIdentifier("home.retryLibrary")
@@ -160,14 +177,21 @@ struct HomeView: View {
 
     private var controlGuideLink: some View {
         Button(action: onOpenControlGuide) {
-            HStack {
+            HStack(spacing: 10) {
+                Image(systemName: "questionmark.circle")
+                    .font(.system(size: 17, weight: .medium))
+                    .accessibilityHidden(true)
+
                 Text("Learn the controls")
                     .font(.subheadline.weight(.medium))
+
                 Spacer()
-                Image(systemName: "arrow.up.right")
-                    .font(.footnote.weight(.medium))
+
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
                     .accessibilityHidden(true)
             }
+            .foregroundStyle(LoopLabTheme.interactiveBlue)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -182,26 +206,40 @@ private struct LoopRow: View {
     let loop: LoopSummary
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: "music.note")
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .frame(width: 48, height: 48)
+                .background(
+                    LoopLabTheme.brandTint,
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                )
+                .accessibilityHidden(true)
+
             VStack(alignment: .leading, spacing: 4) {
                 Text(loop.title)
                     .font(.headline)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(LoopLabTheme.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
+
                 Text("\(loop.kitName) · \(loop.formattedDuration)")
                     .font(.subheadline)
-                    .foregroundStyle(HomeTextStyle.secondary)
+                    .foregroundStyle(LoopLabTheme.secondaryText)
+
                 Text(loop.createdAt.formatted(date: .abbreviated, time: .omitted))
                     .font(.caption)
-                    .foregroundStyle(HomeTextStyle.secondary)
+                    .foregroundStyle(LoopLabTheme.secondaryText)
             }
+
             Spacer(minLength: 8)
+
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(LoopLabTheme.secondaryText)
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, 8)
         .contentShape(Rectangle())
     }
 }
