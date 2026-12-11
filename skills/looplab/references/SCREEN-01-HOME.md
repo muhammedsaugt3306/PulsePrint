@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Home functional/state gate is green from the M02 regression suite. The product owner rejected the grayscale appearance after opening the physical-device build. Home is the first bounded Facebook-inspired blue-and-white visual prototype; implementation and fresh visual/accessibility verification remain pending.**
+Status: **Home functional/state gate is green from the M02 regression suite. The product owner rejected the grayscale appearance after opening the physical-device build. Home is the first bounded Facebook-inspired blue-and-white visual prototype and is implemented; Bitrise Build #201 is in progress, with fresh visual/accessibility verification pending.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Working visual reference: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md).
 
