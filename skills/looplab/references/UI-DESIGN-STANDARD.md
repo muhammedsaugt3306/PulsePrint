@@ -141,7 +141,7 @@ The user explicitly wants Loop Lab to avoid the recognisable look of generic AI-
 - Avoid template-like gradients, gratuitous glassmorphism, floating dashboard cards, oversized decorative pills, meaningless charts, fake waveforms, particle effects and status badges without a real function.
 - Do not add a visible element merely to make a screen look busy. Every element must support listening, composing, understanding a real state or taking an action.
 - Prefer native system typography, controls and accessibility behaviour. Apply the approved blue-and-white theme through central dynamic tokens.
-- The user may provide an admired app reference; inspect it and confirm the transferable qualities before choosing the final visual system. Its absence does not block functional grayscale implementation.
+- The user has supplied a Facebook-inspired blue-and-white working direction. Inspect any additional screenshots if provided, but use FACEBOOK-INSPIRED-VISUAL-DIRECTION.md and M06-SCREEN-BY-SCREEN-PLAN.md as the current source of truth. Do not treat the M02 grayscale shell as the final visual identity.
 - Review actual SwiftUI screenshots and interactions on an iPhone. Generated mockups alone are never acceptance evidence.
 
 
