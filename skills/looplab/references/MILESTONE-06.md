@@ -1,6 +1,6 @@
 # Milestone 06 — Product UI/UX design and native SwiftUI screens
 
-Status: **Home prototype IMPLEMENTED; CI Build #201 is in progress. The user selected a Facebook-inspired blue-and-white working direction and rejected the grayscale M02 appearance. Home is the first bounded visual prototype; the first CI run exposed a supporting-copy contrast issue, now corrected; simulator/accessibility retest and physical-device review remain open. Full screen rollout stays staged behind the relevant M03–M07 functional owners.**
+Status: **Home prototype IMPLEMENTED; the first two CI runs found Home text-contrast issues. Both findings have been corrected in source; the next full standard/compact accessibility retest is pending. Physical-device review remains open. Full screen rollout stays staged behind the relevant M03–M07 functional owners.**
 
 ## Objective
 Deliver a distinctive, carefully crafted native iOS experience that feels like a real musical instrument, not a generic AI-generated interface.
@@ -90,3 +90,8 @@ The first blue-and-white Home prototype has been implemented:
 ### First Home accessibility result — Build #201
 
 Build #201 found a real contrast defect in the Home supporting sentence. Six audit assertions failed across light/dark empty/populated Home states; the remaining UI tests passed. The body copy now uses the primary semantic label colour, and the compact blue brand mark is in place. All accessibility checks remain enabled. Rerun standard and compact iPhone suites before visual acceptance.
+
+
+### Build #216 — Home contrast follow-up
+
+The first correction removed the supporting-sentence audit finding. Build #216 then identified the empty-library sentence and populated-loop kit/duration metadata as remaining low-contrast nodes in light and dark appearances. All Home secondary-label uses have now been switched to the primary semantic text token while preserving native text styles, spacing, controls and state ownership. No accessibility test was relaxed. Full standard and compact rerun is required.
