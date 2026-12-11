@@ -1,7 +1,7 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #99 passed Readiness AX3 in light/dark on standard iPhone 13, but compact iPhone 13 mini failed both appearances because “Before camera sensing starts” was reported at frame y=-141, partly outside the viewport. The compact test reaches Readiness after scrolling Sound Kit to expose its option above the fixed Continue footer; the destination appears to retain a non-top scroll position. The next patch gives Readiness a session-specific scroll identity, resets to a named introduction anchor on every appearance, uses explicit semantic label foreground and asserts that the heading is fully visible before auditing. Production camera/sensing integration remains pending and Continue stays disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
-Date: 2026-12-10.  
+Status: **Build #101 confirms the Readiness entry reset works: the AX3 introduction heading is fully inside the viewport on entry, and standard iPhone 13 light/dark audits pass. Compact iPhone 13 mini still fails Readiness AX3 in light/dark after scrolling to the positioning section; the same heading is partly clipped at (24, -141, 217.33, 281.67). The earlier inherited-Sound-Kit-offset hypothesis is not the remaining cause. The next patch adds a local semantic system-background surface to the introduction heading and section labels, matching the proven Your Loop heading treatment, and captures the positioning viewport. Production camera/sensing integration remains pending and Continue stays disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
 ## User goal
@@ -69,7 +69,7 @@ Continue becomes enabled only so XCUITest can prove the same-session route into 
 ## Accessibility
 
 - System text styles and Dynamic Type.
-- Semantic system foreground/background colours; the inner scroll-content stack, ScrollView, root container and fixed footer use explicit system-background surfaces.
+- Semantic system foreground/background colours; the inner scroll-content stack, ScrollView, root container and fixed footer use explicit system-background surfaces. The introduction heading and section labels also use local system-background surfaces matching the page; these are not cards or decorative panels.
 - Native Button for Continue with at least a 44 × 44 pt accessible region.
 - Fixed bottom action must not obscure scroll content.
 - Headings expose header traits.
@@ -242,3 +242,13 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - Build #100: wrap Readiness in ScrollViewReader, assign a named introduction anchor, reset to that anchor on appearance, use an explicit semantic label foreground and assert that the heading is fully inside the viewport before auditing.
 - Preserve the production truth boundary: camera/sensing remains not started, and Continue remains disabled.
 
+
+
+## Build #101 — compact positioning-viewport finding (2026-12-11)
+
+- LoopLabCore: 14/14; native app unit tests: 27/27 on both simulator sizes.
+- Standard iPhone 13 UI suite: 22/22. Readiness AX3 light/dark passed.
+- Compact iPhone 13 mini UI suite: 20/22. The only failures are Readiness AX3 light/dark after scrolling to the positioning section.
+- The entry test proves the introduction heading is fully visible when Readiness opens. The later audit reports the same heading partly clipped at (24, -141, 217.33, 281.67). This is no longer explained by the previous Sound Kit scroll offset alone.
+- Your Loop and Live Jam AX3 light/dark audits pass on both simulator sizes. Production Readiness remains camera Not started, sensing Not connected and Continue disabled.
+- Next: apply the local semantic system-background surface to the introduction heading and section labels, capture the positioning viewport and rerun the complete workflow. Keep the audit strict.

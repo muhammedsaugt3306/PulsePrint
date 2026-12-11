@@ -428,3 +428,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - The UI test scrolls Sound Kit to reveal the kit option above its fixed Continue footer, then navigates to Readiness. The negative heading frame suggests the destination is retaining a previous scroll offset.
 - Build #100 resets Readiness to a named introduction anchor on appearance, assigns a session-specific scroll identity, uses explicit semantic label foreground, and asserts that the heading is fully within the viewport before auditing.
 - M02 remains open pending full automated pass, screenshot approval, actual VoiceOver and physical-iPhone review.
+
+
+### Reference preflight — Readiness AX3 continuation (2026-12-11)
+
+- Repository rules and current scope re-read: `AGENTS.md`, `CONTRIBUTING.md`, `skills/looplab/SKILL.md`, `MILESTONES.md`, `MILESTONE-02.md`, `SCREEN-03-CAMERA-READINESS.md`, `M02-UI-SHELL-PLAN.md`, `CODE-ORGANIZATION-STANDARD.md` and the retired `CIRCLECI-PIPELINE.md` note. Bitrise remains the only approved iOS CI provider.
+- Mandatory screen standards reviewed: `UI-DESIGN-STANDARD.md`, `SCREEN-ARCHITECTURE.md`, `TWXSTARS-ENGINEERING-REFERENCE.md`, `TWXSTARS-UIUX-RULES.md`, `UI-UX-QUALITY-GATE.md` and `VISUAL-REFERENCE-PROTOCOL.md`.
+- Current Loop Lab source/state/tests inspected: `ReadinessPlaceholderView.swift`, `ReadinessState.swift`, `AccessibleSemanticColors.swift`, `AppRootView.swift` and the AX3 Readiness tests in `HomeNavigationUITests.swift`.
+- TWXstars source/tests inspected in `rahmon-tech/twxstars`: `home_tab_navigation.dart`, `animated_indexed_stack.dart`, `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `video_controller_cache.dart`, `for_you_navigation_test.dart`, `viewer_discovery_states_test.dart`, plus the phase 1–4 UI/functional notes and phase-8 scroll/filter recovery note. Transfer only state-continuity, route ownership, scroll ownership and test discipline; no Flutter source or visual styling is copied.
+- Apple guidance checked: HIG Accessibility (system-defined colours, Dynamic Type and contrast in light/dark) and SwiftUI `ScrollView` / `ScrollViewReader` documentation.
+- Build #101 proves the Readiness entry anchor is correct; the remaining audit failure occurs after scrolling, when the page heading is partially clipped. The test helper still treats a partially hittable element as visible and does not waive its contrast finding. The targeted change gives the heading and section labels an explicit local system-background surface, following the already verified Your Loop heading pattern; no visible card or visual-theme change is introduced.
+- No backend work is part of this screen fix. Loop Lab V1 remains local-first with no first-party backend per `PRODUCT.md` and `PROJECT-STATUS.md`; Presage traffic remains external.

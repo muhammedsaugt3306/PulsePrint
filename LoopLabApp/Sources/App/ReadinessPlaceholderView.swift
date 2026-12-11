@@ -70,6 +70,7 @@ struct ReadinessView: View {
                 .tracking(-0.5)
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .background(AccessibleSemanticColors.background(for: colorScheme))
                 .accessibilityIdentifier("readiness.introductionHeading")
                 .accessibilityAddTraits(.isHeader)
 
@@ -204,7 +205,8 @@ struct ReadinessView: View {
         Text(text)
             .font(.caption.weight(.semibold))
             .tracking(1.1)
-            .foregroundStyle(.primary)
+            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+            .background(AccessibleSemanticColors.background(for: colorScheme))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }

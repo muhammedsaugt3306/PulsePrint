@@ -529,7 +529,8 @@ final class HomeNavigationUITests: XCTestCase {
         }
         XCTAssertTrue(positioningHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(positioningHeading.isHittable, "Positioning guidance must be visible before its contrast is audited.")
-        print("READINESS_A11Y_VISIBLE|appearance=light|section=positioning|frame=\(positioningHeading.frame)")
+        print("READINESS_A11Y_VISIBLE|appearance=light|section=positioning|frame=\(positioningHeading.frame)|intro=\(introductionHeading.frame)|scroll=\(scrollView.frame)")
+        captureScreenshot(of: app, named: "Readiness-positioning-viewport-xxxl")
         try assertAccessibilityAudit(app)
 
         for _ in 0..<6 where !currentStatus.isHittable {
@@ -595,7 +596,8 @@ final class HomeNavigationUITests: XCTestCase {
         }
         XCTAssertTrue(positioningHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(positioningHeading.isHittable, "Positioning guidance must be visible before its contrast is audited.")
-        print("READINESS_A11Y_VISIBLE|appearance=dark|section=positioning|frame=\(positioningHeading.frame)")
+        print("READINESS_A11Y_VISIBLE|appearance=dark|section=positioning|frame=\(positioningHeading.frame)|intro=\(introductionHeading.frame)|scroll=\(scrollView.frame)")
+        captureScreenshot(of: app, named: "Readiness-positioning-viewport-xxxl-dark")
         try assertAccessibilityAudit(app)
 
         for _ in 0..<6 where !currentStatus.isHittable {

@@ -1,6 +1,6 @@
 # Loop Lab — complete milestone roadmap
 
-Last updated: 2026-12-10.  
+Last updated: 2026-12-11.  
 Product: **Loop Lab**.  
 Repository currently named: muhammedsaugt3306/PulsePrint (the user plans to rename it manually).
 
@@ -18,7 +18,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 |---|---|---|---|
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
-| M02 | Native iOS foundation and app architecture | Active — Build #61 remains the last complete cross-screen pass. Build #87: core 14/14, app unit 27/27, standard UI 13/14; Readiness passed, Live Jam AX3 failed despite root-surface alignment; compact skipped. Manual review and remaining M02 page gates open | M01 |
+| M02 | Native iOS foundation and app architecture | Active — Build #101: core 14/14, app unit 27/27 on both simulators, standard UI 22/22, compact UI 20/22. The only compact failures are Readiness AX3 light/dark after scrolling to Positioning; its entry scroll reset passes. Manual screenshot approval, VoiceOver and physical-iPhone review remain open | M01 |
 | M03 | SmartSpectra live integration and signal proof | Planned | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
@@ -40,7 +40,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 Detailed plan: [MILESTONE-01.md](MILESTONE-01.md).
 
 ### M02 — Native app foundation
-**Active — M02 remains open.** Build #61 is the last complete automated cross-screen pass (84 successful test executions across iPhone 13 and iPhone 13 mini). Build #87 passed LoopLabCore 14/14, native app unit 27/27 and 13/14 standard UI tests; Readiness AX3 passed, but Live Jam title AX3 failed again despite the full-height root surface. The Xcode test worker stopped emitting output after the UI results and was aborted; compact verification did not run. The first four screen shells exist, but automated acceptance is not stable and remaining M02 page gates, screenshot approval, actual VoiceOver and physical-iPhone review remain open. Do not start M03 until M02 closes.
+**Active — M02 remains open.** Build #101 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulator sizes and standard iPhone 13 UI 22/22. Compact iPhone 13 mini passed 20/22; both failures are Readiness AX3 light/dark after scrolling to the positioning section. The initial heading visibility assertion now passes, so the earlier inherited-Sound-Kit-offset hypothesis is not the remaining cause. The next patch adds local semantic system-background surfaces to the introduction heading and section labels while keeping Apple's audit strict. Screenshot approval, actual VoiceOver and physical-iPhone review remain open. Do not start M03 until M02 closes.
 
 Detailed plan: [MILESTONE-02.md](MILESTONE-02.md).
 
@@ -158,3 +158,15 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Standard iPhone 13 UI suite: 13/14. Readiness AX3 passed; Live Jam title AX3 failed despite the full-height root/ScrollView surface alignment.
 - All 14 UI test methods emitted results; the Xcode worker did not finalize the test step and was aborted. Bitrise credit cost: 0. Compact iPhone 13 mini did not run.
 - The next targeted experiment uses SwiftUI's native `.primary` foreground for the large Live Jam heading instead of bridging `UIColor.label` through the shared helper. Keep the semantic background and strict audit unchanged.
+
+
+### Build #101 — Readiness scroll-viewport follow-up (2026-12-11)
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 27/27 passed on standard iPhone 13 and compact iPhone 13 mini.
+- Standard iPhone 13 UI suite: 22/22 passed.
+- Compact iPhone 13 mini UI suite: 20/22 passed; workflow status **ERROR**.
+- Your Loop and Live Jam AX3 light/dark audits pass on both simulator sizes. Home, Sound Kit, navigation, saved-loop recovery and readiness state/route tests pass.
+- The only failures are Readiness AX3 light and dark at the positioning viewport. The entry check confirms the introduction heading is fully inside the scroll viewport on entry; after scrolling to Positioning, the same heading is partly clipped at (24, -141, 217.33, 281.67) and Apple's contrast audit flags it.
+- This narrows the remaining defect beyond the prior inherited-scroll-offset hypothesis. The next patch adds local semantic system-background surfaces to the page heading and section labels, following the proven Your Loop heading treatment, and captures the positioning viewport. The accessibility audit and contrast thresholds remain unchanged.
+- M02 remains active pending a full automated pass, user screenshot approval, actual VoiceOver and physical-iPhone review. M03 must not start yet.

@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #99 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulator sizes and the standard iPhone 13 UI suite 22/22. Compact iPhone 13 mini passed 20/22. The Your Loop content-stack surface correction now passes AX3 in light/dark on both devices. The only remaining compact failures are Readiness AX3 in light/dark: “Before camera sensing starts” is reported at y=-141, partly outside the scroll viewport after navigating from the scrolled Sound Kit screen. The next patch gives Readiness a distinct scroll identity, resets to a named introduction anchor on appearance, and asserts full heading visibility before auditing. M02 is not approved: screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
+Status: **Active — Build #101 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulator sizes and the standard iPhone 13 UI suite 22/22. Compact iPhone 13 mini passed 20/22. The Readiness entry reset now works: the AX3 introduction heading is fully inside the viewport on entry, and standard light/dark audits pass. The only remaining compact failures are Readiness AX3 in light/dark after scrolling to the positioning section; Apple reports the large “Before camera sensing starts” heading partly clipped at (24, -141, 217.33, 281.67). The earlier inherited-Sound-Kit-offset hypothesis is no longer the remaining cause. The next patch adds a local semantic system-background surface to the page heading and section labels, matching the proven Your Loop heading pattern, keeps the audit strict and captures the positioning viewport. M02 is not approved: screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -481,3 +481,19 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Build #100 correction: give the Readiness ScrollView a session-specific identity, scroll to a named introduction anchor on every appearance, apply explicit semantic label foreground to the intro heading, and assert that the heading is fully inside the scroll viewport before auditing.
 - Do not suppress the contrast finding or treat a partly visible heading as acceptable.
 - M02 remains active pending full automated pass plus screenshot approval, actual VoiceOver and physical-iPhone review.
+
+
+## Build #101 — Readiness positioning-viewport finding (2026-12-11)
+
+- [x] LoopLabCore: 14/14.
+- [x] Native app unit tests: 27/27 on standard and compact simulators.
+- [x] Standard iPhone 13 UI suite: 22/22.
+- [ ] Compact iPhone 13 mini UI suite: 20/22; workflow status ERROR.
+- [x] The session-specific Readiness scroll identity and named introduction anchor work on entry: the AX3 heading is fully visible before the first audit.
+- [x] Readiness AX3 passed in light/dark on standard iPhone 13.
+- [ ] Readiness AX3 passes in light/dark on compact iPhone 13 mini. Both failures occur after scrolling to the positioning section; the introduction heading is partly clipped at (24, -141, 217.33, 281.67).
+- [x] Your Loop and Live Jam AX3 light/dark audits pass on both simulator sizes.
+- [x] Production Readiness remains honest: camera Not started, sensing Not connected, Continue disabled; no camera/SmartSpectra integration is claimed.
+- The previous theory that the destination simply inherited Sound Kit's scroll offset is no longer sufficient: the test's initial full-visibility assertion passes. The remaining contrast finding is on the same heading when it is partially clipped in a later viewport.
+- Next: add the local semantic system-background surface to the page heading and section labels, matching the proven Your Loop heading treatment; keep Apple's audit strict and capture the positioning viewport. Then rerun the full standard/compact workflow.
+- M02 remains open pending automated and manual acceptance. Do not start M03.
