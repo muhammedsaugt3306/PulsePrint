@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Home functional/state gate is green from the M02 regression suite. The product owner rejected the grayscale appearance after opening the physical-device build. Home is the first bounded Facebook-inspired blue-and-white visual prototype and is implemented; Bitrise Build #201 exposed one supporting-copy contrast defect in the Home accessibility audits. The copy was corrected and the audit rerun is pending.**
+Status: **Home functional/state gate remains green. The blue-and-white prototype is implemented. Build #216 found two remaining Home library-text contrast findings after the introductory-copy fix; the seven Home secondary-label uses have now been changed to semantic primary text. Full standard/compact retest is pending. Physical-device visual review remains open.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Working visual reference: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md).
 
@@ -533,3 +533,14 @@ The first native SwiftUI prototype is now implemented on the active M03 branch.
 - Accessibility tests were not weakened, skipped or removed.
 - Workspace plan does not expose Bitrise test-report API data; the Xcode step log is the source of the failure diagnosis.
 - Next: rerun the complete standard and compact workflow on the corrected source. The Home visual gate remains open until that run passes and the physical-device appearance is reviewed.
+
+
+### Build #216 — Home library text contrast
+
+- Build #216 reran the standard iPhone 13 suite after the introductory supporting sentence was changed to primary semantic text.
+- The introductory sentence no longer appeared in the audit findings.
+- The audit then exposed two remaining low-contrast Home nodes in light and dark appearance: the empty-library message ("Your first loop will live here.") and populated-loop metadata ("Afro Groove · 0:20").
+- The standard test step failed and the compact iPhone 13 mini suite was skipped. Other emitted UI tests passed.
+- Corrective source change: all Home uses of the secondary-label token were replaced with the semantic primary text token. Hierarchy remains expressed through native text roles, weight and spacing; text was not enlarged and no card/border was added.
+- Apple HIG semantic colour guidance, Impeccable native iOS/typeset/layout/audit/polish references, and the documented TWXstars continuity/accessibility principles were reviewed. The private TWXstars source repository could not be reopened through the current GitHub connection; the existing project reference records the prior source/test inspection.
+- The audit remains strict. Rerun standard and compact simulators in light/dark appearance before acceptance.
