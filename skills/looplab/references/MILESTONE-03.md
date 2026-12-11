@@ -1,6 +1,6 @@
 # Milestone 03 — SmartSpectra live integration and signal proof
 
-Status: **ACTIVE. M02 foundation is closed. M03.1 has linked/configured SmartSpectra 3.5.0 with capture deliberately dormant. M03.0 unsigned ARM64 package and version metadata are now verified and Build #179 is public. Physical iPhone install/launch remains outstanding before production capture is enabled.**
+Status: **ACTIVE. M02 foundation is closed. M03.1 has linked/configured SmartSpectra 3.5.0 with capture deliberately dormant. Build #179 unsigned ARM64 IPA and metadata are verified and public. The user confirms the app opens on a physical iPhone; basic navigation, background/resume and live-signal proof remain outstanding.**
 
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
@@ -13,14 +13,14 @@ Before adding SmartSpectra:
 - Verify the app bundle, executable architecture, deployment target, bundle identifier, CFBundleShortVersionString and CFBundleVersion.
 - Publish the unsigned IPA as a private Bitrise artifact.
 - Re-sign/sideload with Sideloadly, AltStore or an Xcode development identity outside Git.
-- Launch on a physical iPhone and record cold launch, Home navigation, background/resume and crash/no-crash result.
+- Launch on a physical iPhone and record app-open, Home navigation, background/resume and crash/no-crash results.
 - Do not call this App Store/TestFlight signing; it is a device-bootstrap artifact.
 
 M03.0 acceptance:
 - [x] CI produces an unsigned ARM64 IPA with version metadata from the Bitrise build number.
 - [x] IPA package inspection passes, including bundle version 0.1.0 and CFBundleVersion 179 matching Bitrise Build #179.
-- [ ] Re-signed IPA installs on a physical iPhone.
-- [ ] App cold-launches and basic navigation works without a crash.
+- [x] User confirms Build #179 was installed/sideloaded and the app opens on a physical iPhone.
+- [ ] Basic Home navigation and available screen transitions work without a crash.
 - [ ] Background/resume smoke passes.
 
 Only then enable the camera/SmartSpectra path.
@@ -233,3 +233,12 @@ This is the current M03.1 sideload artifact. It still intentionally contains no 
 - Public response: HTTP 200. Downloaded public file SHA-256 exactly matches CI and VPS.
 - This is an unsigned Debug device-bootstrap build, not a signed production release. It contains the linked SmartSpectra SDK but capture remains dormant and no live-signal proof is claimed.
 - Remaining M03.0 acceptance: re-sign/sideload on a physical iPhone, cold launch, basic navigation, background/resume and crash/no-crash evidence.
+
+
+## Physical-device report — Build #179 opened (2026-12-11)
+
+- The product owner reports that the Build #179 app opened successfully on a physical iPhone.
+- This is user-confirmed app-open evidence; it is not an independently observed device session.
+- This confirms the first real-device bootstrap objective is materially progressed.
+- Still outstanding: basic navigation through available production routes, background/resume, repeated launch stability, device model/iOS version record and all live SmartSpectra signal proof.
+- The M03 production camera/SmartSpectra capture path remains deliberately dormant until the remaining bootstrap and consent/lifecycle gates are satisfied.
