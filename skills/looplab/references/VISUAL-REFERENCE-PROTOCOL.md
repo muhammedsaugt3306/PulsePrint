@@ -44,3 +44,10 @@ Before M06 visual implementation, record:
 - accessibility and real-device validation results.
 
 Until the user provides and approves the reference, keep the UI at functional wireframe / grayscale structure level. Do not pretend the final aesthetic is known.
+
+
+## Additional user-approved quality constraints — 2026-12-11
+
+The user explicitly requests a more restrained interface: fewer unnecessary hairline borders/dividers, smaller and more deliberate typography, appropriately proportioned buttons/elements, and carefully aligned button labels, symbols and supporting text. The result must feel naturally designed for iOS rather than like a generic AI template.
+
+Treat these as approved layout and craft constraints during the grayscale shell and M06 design. They do not select the final palette, typeface, texture, icon style or visual metaphor. Preserve Dynamic Type and the 44 × 44 pt minimum hit area even when the visible control is visually compact. See [IMPECCABLE-NATIVE-IOS-REFERENCE.md](IMPECCABLE-NATIVE-IOS-REFERENCE.md).
