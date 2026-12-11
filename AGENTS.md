@@ -34,6 +34,7 @@ Work in small vertical slices. For each milestone: define acceptance criteria, i
 
 Before creating, editing or reviewing any screen, form, sheet, component, navigation flow or interaction, you MUST read:
 - skills/looplab/references/UI-DESIGN-STANDARD.md
+- skills/looplab/references/IMPECCABLE-NATIVE-IOS-REFERENCE.md
 - skills/looplab/references/SCREEN-ARCHITECTURE.md
 - skills/looplab/references/TWXSTARS-ENGINEERING-REFERENCE.md
 - skills/looplab/references/TWXSTARS-UIUX-RULES.md
