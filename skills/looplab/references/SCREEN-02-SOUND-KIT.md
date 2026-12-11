@@ -54,6 +54,16 @@ Understand the first sound palette, choose it for the current jam, and continue 
 
 There is no loading, offline, permission or audio-preview state on this screen because the screen performs no network, camera, persistence or audio work.
 
+## Future M04 instrument-audition contract
+
+The M02 shell remains non-interactive for audio: do not add preview buttons until M04 provides real playback. Once M04 is available, each of the three Afro Groove roles must have a clearly labelled audition action that plays actual local audio:
+
+- Drums / percussion: a representative original hit or short groove.
+- Bass: a short note aligned to the authored progression.
+- Keys / melody: a short scale-safe motif or chord.
+
+Preview state must remain separate from the selected-kit state. Preview audio must stop cleanly on completion, route exit, replacement preview or interruption. Use a consistent instrument symbol plus visible name and accessible action label; never use icon-only meaning or fake waveforms. The first kit does not include guitar. See [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
+
 ## Accessibility and platform behaviour
 
 - Use system text styles so Dynamic Type changes the layout naturally.
