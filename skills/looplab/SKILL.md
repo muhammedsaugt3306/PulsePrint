@@ -179,3 +179,18 @@ Before any UI/UX or screen work, always read references/UI-DESIGN-STANDARD.md, r
 ## Page-by-page UI quality gate
 
 Follow references/M02-UI-SHELL-PLAN.md. Build one screen/interaction at a time; do not start the next page until the current page's actual actions, navigation, state continuity, failure/empty/recovery paths, focused tests and accessibility/layout checks pass and evidence is recorded. The M02 shell is grayscale only until the user's admired interface reference is inspected and approved. Never expose fake sensor/audio states or test fixtures in production.
+
+## Device-build delivery convention
+
+For Loop Lab iPhone device builds, do not make the product owner retrieve the IPA from Bitrise manually.
+
+After a device IPA is built and verified:
+1. obtain the verified Bitrise artifact;
+2. transfer/extract the IPA on the LivePersona production VPS through Termalin;
+3. store it under `/srv/livepersona-downloads`;
+4. use immutable numbered filenames: `LoopLab-iOS-Build<bitrise-build-number>-unsigned.ipa` for unsigned bootstrap builds;
+5. verify the server-side SHA-256 against CI;
+6. verify the public URL by downloading it back and comparing SHA-256;
+7. give the product owner the direct `https://livepersona.app/downloads/<filename>` URL.
+
+The VPS nginx download rules include the generic Loop Lab unsigned-IPA pattern. Do not expose a build publicly until its CI/package verification passes.

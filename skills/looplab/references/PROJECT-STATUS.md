@@ -555,3 +555,10 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Private artifact `LoopLab-M03-DeviceBootstrap-unsigned-IPA.zip` contains the IPA + manifest.
 - Build #142 SUCCESS, 0 credits.
 - Next gate: re-sign/sideload inner IPA on a physical iPhone and verify cold launch/navigation/background-resume. SmartSpectra remains intentionally unintegrated until this device-bootstrap gate passes.
+
+## Build #142 public delivery checkpoint
+
+- Verified IPA uploaded to LivePersona VPS: `/srv/livepersona-downloads/LoopLab-iOS-Build142-unsigned.ipa`.
+- Public link: `https://livepersona.app/downloads/LoopLab-iOS-Build142-unsigned.ipa`.
+- End-to-end public SHA-256 matches CI: `b883374771c2c8604d60cbe377d1eba6937001eaa6c7312b9924ff093570d60c`.
+- Future verified Loop Lab device builds should be delivered through this VPS downloads path automatically.

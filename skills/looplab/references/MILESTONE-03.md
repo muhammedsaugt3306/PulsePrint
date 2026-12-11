@@ -106,3 +106,16 @@ Verified:
 - Bitrise status SUCCESS; cost 0 credits.
 
 M03.0 CI/package acceptance is complete. Remaining M03.0 evidence must come from a physical iPhone after re-signing/sideloading the inner IPA: install, cold launch, basic navigation, background/resume and crash/no-crash result.
+
+## Build #142 — VPS delivery verified
+
+The verified unsigned IPA was transferred from Bitrise to the LivePersona production VPS through Termalin.
+
+- Server path: `/srv/livepersona-downloads/LoopLab-iOS-Build142-unsigned.ipa`
+- Public URL: `https://livepersona.app/downloads/LoopLab-iOS-Build142-unsigned.ipa`
+- Public response: HTTP 200, attachment filename set correctly.
+- Public-download SHA-256: `b883374771c2c8604d60cbe377d1eba6937001eaa6c7312b9924ff093570d60c`
+- CI IPA SHA-256: same value.
+- nginx now has a generic immutable route for future `LoopLab-iOS-Build[0-9]+-unsigned.ipa` files.
+
+Future device-bootstrap builds must use the same VPS delivery flow after verification.
