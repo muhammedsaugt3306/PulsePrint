@@ -245,7 +245,11 @@ workflows:
                 mkdir -p "$package_root/Payload"
                 cp -R "$app_path" "$package_root/Payload/LoopLab.app"
 
-                ipa="$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-unsigned.ipa"
+                unsigned_dir="$BITRISE_SOURCE_DIR/.unsigned-artifact"
+                rm -rf "$unsigned_dir"
+                mkdir -p "$unsigned_dir"
+
+                ipa="$unsigned_dir/LoopLab-M03-DeviceBootstrap-unsigned.ipa"
                 (
                   cd "$package_root"
                   zip -qry "$ipa" Payload
@@ -253,7 +257,8 @@ workflows:
                 unzip -tq "$ipa"
 
                 sha256="$(shasum -a 256 "$ipa" | awk '{print $1}')"
-                cat > "$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-manifest.txt" <<EOF
+                manifest="$unsigned_dir/LoopLab-M03-DeviceBootstrap-manifest.txt"
+                cat > "$manifest" <<EOF
                 product=Loop Lab
                 artifact=unsigned-device-bootstrap
                 bundle_id=$bundle_id
@@ -265,11 +270,20 @@ workflows:
                 signing=unsigned-requires-resign-before-install
                 EOF
 
+                delivery="$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-unsigned-IPA.zip"
+                (
+                  cd "$unsigned_dir"
+                  zip -qry "$delivery" LoopLab-M03-DeviceBootstrap-unsigned.ipa LoopLab-M03-DeviceBootstrap-manifest.txt
+                )
+                unzip -tq "$delivery"
+                cp "$manifest" "$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-manifest.txt"
+
                 echo "Bundle ID: $bundle_id"
                 echo "Minimum OS: $minimum_os"
                 echo "Architectures: $archs"
                 echo "IPA SHA-256: $sha256"
-                ls -lh "$ipa"
+                echo "Delivery wrapper: $delivery"
+                ls -lh "$ipa" "$delivery"
       - deploy-to-bitrise-io@3.0.0:
           inputs:
             - is_enable_public_page: "false"

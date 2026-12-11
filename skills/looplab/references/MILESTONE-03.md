@@ -73,3 +73,14 @@ The first implementation slice is intentionally independent of SmartSpectra:
 - validate the zip and publish a SHA-256/package manifest.
 
 This proves device compilation and packaging only. Installation/launch remains a physical-iPhone gate.
+
+## Build #140 — ARM64/package proof passed; artifact deploy format failed
+
+Build #140 on commit `9ce6683b` proved:
+- LoopLabCore tests passed.
+- Xcode project generation passed.
+- Generic `iphoneos` build with signing disabled passed.
+- Unsigned app bundle inspection and IPA packaging passed.
+- The deploy step failed only because Bitrise treats a root-level `.ipa` as an installable and requires `Payload/*.app/embedded.mobileprovision`.
+
+Correction: keep the unsigned IPA outside `BITRISE_DEPLOY_DIR`, wrap it with its manifest in a generic ZIP artifact, and deploy that ZIP. The inner file remains a real `.ipa` for Sideloadly/AltStore to re-sign.
