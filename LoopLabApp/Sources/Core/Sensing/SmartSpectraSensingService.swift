@@ -11,6 +11,8 @@ import SmartSpectra
 @Observable
 final class SmartSpectraSensingService {
     private let sdk: SmartSpectraSDK
+    private var activeCaptureSessionID: UUID?
+    private var snapshotAccumulator = SensingSnapshotAccumulator()
 
     private(set) var phase: SensingServicePhase = .configured
     private(set) var lastFailure: SensingFailure?
@@ -73,19 +75,40 @@ final class SmartSpectraSensingService {
             return false
         }
 
+        let sessionID = UUID()
+        activeCaptureSessionID = sessionID
+        snapshotAccumulator.beginSession(sessionID)
+
         applyPrivacyFirstConfiguration()
         sdk.config.apiKey = trimmedKey
 
         do {
+            // reset() clears any retained SDK output from a previous run while
+            // preserving configuration and the selected input source.
+            try await sdk.reset()
+            guard activeCaptureSessionID == sessionID else { return false }
+
             try sdk.useCamera(.front)
+            observeSDKState(for: sessionID)
             phase = .starting
+
             try await sdk.start()
+            guard activeCaptureSessionID == sessionID else { return false }
+
+            consumeCurrentMetrics(for: sessionID)
             refreshLifecycleFromSDK()
+            if phase == .running {
+                lastFailure = nil
+            }
             return phase == .running
         } catch let error as SmartSpectraError {
+            guard activeCaptureSessionID == sessionID else { return false }
+            endCaptureSession(sessionID)
             record(error)
             return false
         } catch {
+            guard activeCaptureSessionID == sessionID else { return false }
+            endCaptureSession(sessionID)
             record(
                 SensingFailure(
                     code: .unknown,
@@ -98,7 +121,11 @@ final class SmartSpectraSensingService {
     }
 
     func stop() async {
+        let sessionID = activeCaptureSessionID
         guard sdk.processingStatus != .idle else {
+            if let sessionID {
+                endCaptureSession(sessionID)
+            }
             phase = .configured
             lastFailure = nil
             return
@@ -107,11 +134,24 @@ final class SmartSpectraSensingService {
         phase = .stopping
         do {
             try await sdk.stop()
+            if let sessionID {
+                endCaptureSession(sessionID)
+            }
             phase = .configured
             lastFailure = nil
         } catch let error as SmartSpectraError {
+            refreshLifecycleFromSDK()
+            if let sessionID,
+               sdk.processingStatus == .idle || sdk.processingStatus == .error {
+                endCaptureSession(sessionID)
+            }
             record(error)
         } catch {
+            refreshLifecycleFromSDK()
+            if let sessionID,
+               sdk.processingStatus == .idle || sdk.processingStatus == .error {
+                endCaptureSession(sessionID)
+            }
             record(
                 SensingFailure(
                     code: .unknown,
@@ -145,26 +185,74 @@ final class SmartSpectraSensingService {
     }
 
     func latestSnapshot() -> SensingSignalSnapshot {
-        let validation = validationSnapshot()
-        guard let metrics = sdk.metrics else {
-            return SensingSignalSnapshot(
-                pulseRate: nil,
-                breathingRate: nil,
-                chestTrace: nil,
-                abdomenTrace: nil,
-                expression: nil,
-                validation: validation
-            )
+        if let sessionID = activeCaptureSessionID {
+            consumeCurrentMetrics(for: sessionID)
+        }
+        return snapshotAccumulator.snapshot(validation: validationSnapshot())
+    }
+
+    private func observeSDKState(for sessionID: UUID) {
+        // SmartSpectraSDK is @Observable. Outside a SwiftUI View, observation is
+        // one-shot, so re-arm it after every change as Presage documents.
+        withObservationTracking {
+            _ = sdk.metrics
+            _ = sdk.validationStatus
+            _ = sdk.processingStatus
+            _ = sdk.error
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, self.activeCaptureSessionID == sessionID else { return }
+                self.consumeCurrentMetrics(for: sessionID)
+                self.refreshLifecycleFromSDK()
+                self.observeSDKState(for: sessionID)
+            }
+        }
+    }
+
+    private func consumeCurrentMetrics(for sessionID: UUID) {
+        guard activeCaptureSessionID == sessionID,
+              let metrics = sdk.metrics else {
+            return
         }
 
-        return SensingSignalSnapshot(
-            pulseRate: metrics.cardio.pulseRate.last.map(mapMeasurementWithConfidence),
-            breathingRate: metrics.breathing.rate.last.map(mapMeasurementWithConfidence),
-            chestTrace: metrics.breathing.upperTrace.last.map(mapMeasurement),
-            abdomenTrace: metrics.breathing.lowerTrace.last.map(mapMeasurement),
-            expression: metrics.face.expression.last.map(mapExpression),
-            validation: validation
-        )
+        // The SDK publishes incremental payloads. Process every sample in each
+        // delivered array and retain the latest accepted timestamp per metric.
+        for sample in metrics.cardio.pulseRate {
+            snapshotAccumulator.consume(
+                for: sessionID,
+                pulseRate: mapMeasurementWithConfidence(sample)
+            )
+        }
+        for sample in metrics.breathing.rate {
+            snapshotAccumulator.consume(
+                for: sessionID,
+                breathingRate: mapMeasurementWithConfidence(sample)
+            )
+        }
+        for sample in metrics.breathing.upperTrace {
+            snapshotAccumulator.consume(
+                for: sessionID,
+                chestTrace: mapMeasurement(sample)
+            )
+        }
+        for sample in metrics.breathing.lowerTrace {
+            snapshotAccumulator.consume(
+                for: sessionID,
+                abdomenTrace: mapMeasurement(sample)
+            )
+        }
+        for sample in metrics.face.expression {
+            snapshotAccumulator.consume(
+                for: sessionID,
+                expression: mapExpression(sample)
+            )
+        }
+    }
+
+    private func endCaptureSession(_ sessionID: UUID) {
+        guard activeCaptureSessionID == sessionID else { return }
+        snapshotAccumulator.endSession(sessionID)
+        activeCaptureSessionID = nil
     }
 
     private func applyPrivacyFirstConfiguration() {
@@ -236,6 +324,7 @@ final class SmartSpectraSensingService {
         )
     }
 
+    /// SmartSpectra v3.5.0 timestamps are microseconds since the Unix epoch.
     private func timestampSeconds(_ microseconds: Int64) -> TimeInterval {
         TimeInterval(microseconds) / 1_000_000
     }
