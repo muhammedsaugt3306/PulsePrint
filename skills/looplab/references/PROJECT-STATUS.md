@@ -8,9 +8,9 @@ Product name: **Loop Lab**.
 
 - Product owner explicitly deferred visual/UI approval until the functional app can be packaged, sideloaded and booted correctly.
 - **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across core + standard/compact simulators.
-- The grayscale M02 shell is structural scaffolding, not final product UI. Product-owner visual approval and full VoiceOver design acceptance move to M06/M08.
-- **M03 is active.** M03.1 has linked/configured SmartSpectra 3.5.0 with telemetry and preview output disabled; production capture remains dormant. M03.0's unsigned ARM64 package and version metadata are now verified in Build #179: marketing version 0.1.0, CFBundleVersion 179, ARM64, unsigned. The IPA is publicly available at https://livepersona.app/downloads/LoopLab-iOS-Build179-unsigned.ipa with an end-to-end SHA-256 match. Physical iPhone install/launch remains outstanding.
-- Builds #142 and #147 previously proved the unsigned ARM64 IPA packaging and VPS delivery path. Build #161 also compiled an unsigned ARM64 IPA, but independent Info.plist inspection found missing version fields, so that artifact was staged privately and not published. Build #173 exposed that Bitrise was still using an older stored YAML, so the build-number override/assertion had not run. The repository YAML was validated and synchronized to Bitrise's stored configuration; Build #179 is the corrected package retry and remains pending.
+- The grayscale M02 shell is structural scaffolding, not final product UI. The user has now rejected its appearance and requested a Facebook-inspired blue-and-white direction. M06 design planning is active; Home is the first bounded visual prototype.
+- **M03 is active.** M03.1 has linked/configured SmartSpectra 3.5.0 with telemetry and preview output disabled; production capture remains dormant. M03.0's unsigned ARM64 package and version metadata are now verified in Build #179: marketing version 0.1.0, CFBundleVersion 179, ARM64, unsigned. The IPA is publicly available at https://livepersona.app/downloads/LoopLab-iOS-Build179-unsigned.ipa with an end-to-end SHA-256 match. The user confirms Build #179 opens on a physical iPhone. Basic navigation, background/resume and live-signal proof remain outstanding.
+- Builds #142 and #147 previously proved the unsigned ARM64 IPA packaging and VPS delivery path. Build #161 also compiled an unsigned ARM64 IPA, but independent Info.plist inspection found missing version fields, so that artifact was staged privately and not published. Build #173 exposed that Bitrise was still using an older stored YAML, so the build-number override/assertion had not run. The repository YAML was validated and synchronized to Bitrise's stored configuration; Build #179 is the corrected package retry and is verified/public.
 - Build #163 is now the exact-head cross-device regression gate: LoopLabCore 14/14; app unit 37/37 and UI 22/22 on both iPhone 13 and iPhone 13 mini; 132/132 total, zero failures. Build #162's two compact simulator launch failures did not reproduce.
 - UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy and regression testing remain mandatory.
 - PR #1 is merged as commit `50f4c39d`. PR #2 remains open and draft on dedicated branch `codex/m03-device-bootstrap-smartspectra-20261211`. The branch now contains the M03.1 SDK boundary and the documented Live Jam experience contract; capture remains dormant.
@@ -627,7 +627,7 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build179-unsigned.ipa.
 - CI, VPS and public-download SHA-256 all match: 59117e9bbf8332350c0a0e05a774890509575433f8e1c997d1df688f0cb4c832.
 - Next gate: run the corrected device-bootstrap workflow, verify its manifest and IPA, then publish only after the package checks pass.
-- Physical iPhone sideload, cold launch, navigation and background/resume remain outstanding.
+- The user has confirmed Build #179 opens on a physical iPhone. Basic navigation and background/resume remain outstanding.
 
 
 ## Live Jam experience direction — 2026-12-11
@@ -639,3 +639,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - A large face preview is not the main screen. A small optional mirror may be tested through SmartSpectra's SDK-owned imageOutput; current M03 keeps preview output disabled.
 - The proposed interaction contract is documented now; final visual approval and screen implementation remain deferred to M06 after M03–M05 functional proof.
 - The contest rules were rechecked against the official Round Two and general rules pages. Best Game or Interactive Experience remains the strongest category fit only if real live signals visibly and audibly change the experience.
+
+
+## Latest user feedback — physical app opened; grayscale rejected (2026-12-11)
+
+- The user confirms the Build #179 app opens successfully on a physical iPhone.
+- Do not overstate this as full physical-device acceptance: Home navigation, background/resume, repeated lifecycle and live SmartSpectra capture are not yet verified.
+- The user explicitly rejected the grayscale appearance and requested a Facebook-inspired blue-and-white visual direction.
+- The working visual tokens are in skills/looplab/references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md.
+- The complete screen plan is in skills/looplab/references/M06-SCREEN-BY-SCREEN-PLAN.md.
+- M06 planning is now active. The Home screen is the first bounded visual prototype; all existing Home state, navigation, library and accessibility behaviour must remain intact.
+- The grayscale M02 shell remains a historical engineering baseline only. It is not the target visual identity.
