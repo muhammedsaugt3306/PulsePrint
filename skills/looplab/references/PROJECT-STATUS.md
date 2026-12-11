@@ -4,6 +4,18 @@ As of: 2026-12-11.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
+## Latest acceptance-artifact verification — Build #136 GREEN (2026-12-11)
+
+- Build #130 remains the first complete automated M02 gate on source/test commit `3b4d429b`: 112/112 executions passed.
+- Build #136 tested commit `762653748ba85509281b6ae6170c8c3bcf9ed57b`; app source and UI-test behavior are unchanged from the Build #130 green baseline. The intervening changes are documentation plus Bitrise artifact preservation.
+- Build #136: LoopLabCore **14/14**; standard iPhone 13 app unit **27/27** + UI **22/22**; compact iPhone 13 mini app unit **27/27** + UI **22/22**. Total **112/112**, 0 failures.
+- Both result-bundle capture scripts, dual-device screenshot export and artifact deployment passed.
+- Private Bitrise artifacts now contain separate `standard-iphone13--...` and `compact-iphone13mini--...` PNG sets plus separate manifests.
+- Build #135's compact `Failed to terminate com.looplab.ios` launch error did not reproduce on exact-head Build #136; do not change the launch helper from that one transient run.
+- Bitrise status SUCCESS; cost **0 credits**.
+- Remaining M02 work is manual only: product-owner screenshot approval, physical-iPhone VoiceOver review and physical-iPhone smoke review.
+- PR #1 remains draft/unmerged. M03 remains blocked.
+
 ## Latest verification — Build #130 GREEN (2026-12-11)
 
 - Current milestone: **M02 — Native iOS foundation**. Automated simulator gate is green; M02 is still open for manual acceptance. M03 has not started.

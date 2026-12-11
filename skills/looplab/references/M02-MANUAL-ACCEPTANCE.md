@@ -1,6 +1,6 @@
 # M02 manual acceptance packet
 
-Status: **Pending product-owner visual review, physical-iPhone VoiceOver review and physical-iPhone smoke review. Automated simulator acceptance is green on Build #130.**
+Status: **Ready for product-owner visual review. Automated simulator acceptance is green on Build #130, and Build #136 verifies the dual-device private screenshot export. Physical-iPhone VoiceOver and physical-iPhone smoke review remain pending.**
 
 ## Purpose
 
@@ -22,9 +22,7 @@ This document closes the manual portion of M02 without confusing automated simul
 
 Product-owner screenshot approval must use artifacts from the same source/test commit that passed both simulator sizes.
 
-Build #130 exposed an artifact-export limitation: the final export script reads only the last `BITRISE_XCRESULT_PATH`, so the deploy root preserves only the final simulator's named PNG set even though both Xcode steps passed. Do **not** mark the screenshot gate complete from stale standard-device images.
-
-Next CI-only change: preserve the standard and compact result-bundle paths separately, export both attachment sets, and prefix the deployed filenames by device. No app source or test behavior should change.
+Build #136 closes the artifact-export limitation. It reran the same app/test baseline successfully and preserves both result bundles separately. The private artifact list contains device-prefixed standard and compact screenshot sets plus separate manifests. Use Build #136 for product-owner visual review.
 
 ## Visual review matrix
 
@@ -167,3 +165,14 @@ M02 may close only when all three are recorded:
 - [ ] Physical-iPhone smoke PASS.
 
 After those three pass, update this file, MILESTONE-02.md, PROJECT-STATUS.md and PR #1. Only then may PR #1 be considered for merge and M03 begin.
+
+## Build #136 artifact-review baseline
+
+- Build URL: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/f17cf6c0-b399-4ace-83b0-33062107770c
+- Commit: `762653748ba85509281b6ae6170c8c3bcf9ed57b`.
+- Tests: 112/112 passed.
+- Artifacts are private and must remain private.
+- Standard screenshot names begin `standard-iphone13--`.
+- Compact screenshot names begin `compact-iphone13mini--`.
+- Separate manifests are present for both device sets.
+- Build #135's compact launch/termination failure did not reproduce on #136.

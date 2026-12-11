@@ -623,3 +623,15 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 Use [M02-MANUAL-ACCEPTANCE.md](M02-MANUAL-ACCEPTANCE.md) for the remaining product-owner screenshot, VoiceOver and physical-iPhone smoke gates.
 
 Build #130 is the automated baseline. A CI-only artifact-export correction is required before screenshot approval so the same green revision exposes both standard iPhone 13 and compact iPhone 13 mini named screenshots.
+
+## Build #136 — dual-device acceptance artifacts verified (2026-12-11)
+
+- Exact commit `762653748ba85509281b6ae6170c8c3bcf9ed57b`.
+- App source/test behavior is unchanged from Build #130; changes are documentation + CI artifact preservation.
+- LoopLabCore 14/14.
+- Standard iPhone 13: app unit 27/27; UI 22/22.
+- Compact iPhone 13 mini: app unit 27/27; UI 22/22.
+- Total 112/112 passed; Bitrise SUCCESS; cost 0 credits.
+- Separate private standard/compact screenshot sets and manifests are now preserved in the same successful build.
+- Build #135's compact launch/termination error did not reproduce and is not treated as a product failure.
+- The automated + artifact-preparation gates are closed. Manual screenshot approval, VoiceOver and physical-iPhone smoke remain open.

@@ -10,7 +10,7 @@ The music is composed locally from authored musical patterns and original/licens
 
 Product direction is approved and Milestone 01 (music engine core) is complete. Milestone 02 (native iOS foundation and app architecture) remains active on branch `codex/m02-native-ios-foundation-20261210`; PR #1 is open, draft and unmerged. M03 has not started.
 
-Build #130 is the current complete automated M02 checkpoint. Exact source/test commit `3b4d429b` passed LoopLabCore 14/14, standard iPhone 13 app-unit 27/27 + UI 22/22, and compact iPhone 13 mini app-unit 27/27 + UI 22/22: **112 successful test executions, 0 failures**. The one-audit-per-screen contract removed the repeated-audit nondeterminism while preserving strict Apple accessibility audits and later AX3 scroll/reachability checks. Bitrise completed successfully and cost 0 credits.
+Build #130 first closed the automated M02 simulator gate on source/test commit `3b4d429b` with **112/112 successful executions**. Build #136 then reran the same app/test source under the hardened artifact workflow and also passed core 14/14, standard iPhone 13 app-unit 27/27 + UI 22/22, and compact iPhone 13 mini app-unit 27/27 + UI 22/22. Build #136 additionally preserves separate private screenshot/manifests for both simulator sizes. Both builds cost 0 Bitrise credits.
 
 M02 is **not yet manually approved**. Product-owner screenshot approval, actual VoiceOver spoken-navigation/focus-order review, and a physical-iPhone M02 smoke review remain required. PR #1 stays draft/unmerged and M03 must not start until those manual gates close.
 

@@ -473,3 +473,18 @@ Before product-owner screenshot approval:
 - prefix named PNG and manifest artifacts with the device label;
 - keep artifacts private;
 - do not change app source, UI tests or audit behavior for this artifact-only hardening.
+
+### Build #136 — dual-device artifact workflow GREEN (2026-12-11)
+
+- Exact commit `762653748ba85509281b6ae6170c8c3bcf9ed57b`.
+- Stored Bitrise app YAML was synced to the repository workflow before this run.
+- Standard result bundle captured successfully after the standard Xcode step.
+- Compact result bundle captured successfully after the compact Xcode step.
+- Export produced separate device-prefixed private PNGs and separate manifests:
+  - `standard-iphone13--...`
+  - `compact-iphone13mini--...`
+  - `XCUITest-screenshot-manifest--standard-iphone13.json`
+  - `XCUITest-screenshot-manifest--compact-iphone13mini.json`
+- Full tests also passed: core 14/14; standard 27/27 + 22/22; compact 27/27 + 22/22.
+- Build #135 had one transient compact app-termination failure; exact-head Build #136 passed without a launch-helper change.
+- Bitrise SUCCESS; cost 0 credits.
