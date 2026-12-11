@@ -180,3 +180,100 @@ workflows:
     triggers:
       push:
         - branch: codex/m02-native-ios-foundation-20261210
+
+  m03_device_bootstrap:
+    description: Build and package an unsigned ARM64 Loop Lab IPA for real-device sideload bootstrap.
+    steps:
+      - git-clone@8.5.4: {}
+      - script@1.2.1:
+          title: Run LoopLabCore tests and install XcodeGen
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                cd "$BITRISE_SOURCE_DIR/LoopLabCore"
+                swift test
+                if ! command -v xcodegen >/dev/null 2>&1; then
+                  brew install xcodegen
+                fi
+      - script@1.2.1:
+          title: Generate native Xcode project
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                cd "$BITRISE_SOURCE_DIR/LoopLabApp"
+                xcodegen generate --spec project.yml
+                test -d LoopLab.xcodeproj
+      - script@1.2.1:
+          title: Build unsigned ARM64 iPhone app
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                derived="$BITRISE_SOURCE_DIR/.derived-device"
+                rm -rf "$derived"
+                cd "$BITRISE_SOURCE_DIR/LoopLabApp"
+                xcodebuild                   -project LoopLab.xcodeproj                   -scheme LoopLab                   -configuration Debug                   -sdk iphoneos                   -destination 'generic/platform=iOS'                   -derivedDataPath "$derived"                   CODE_SIGNING_ALLOWED=NO                   CODE_SIGNING_REQUIRED=NO                   CODE_SIGN_IDENTITY=""                   DEVELOPMENT_TEAM=""                   build
+      - script@1.2.1:
+          title: Inspect and package unsigned IPA
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                derived="$BITRISE_SOURCE_DIR/.derived-device"
+                app_path="$derived/Build/Products/Debug-iphoneos/LoopLab.app"
+                executable="$app_path/LoopLab"
+                test -d "$app_path"
+                test -f "$executable"
+
+                bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app_path/Info.plist")"
+                minimum_os="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app_path/Info.plist")"
+                executable_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_path/Info.plist")"
+                archs="$(lipo -archs "$executable")"
+
+                test "$bundle_id" = "com.looplab.ios"
+                test "$executable_name" = "LoopLab"
+                echo "$archs" | grep -qw arm64
+                if codesign --verify "$app_path" >/dev/null 2>&1; then
+                  echo "Expected an unsigned bootstrap app, but codesign verification succeeded."
+                  exit 1
+                fi
+
+                package_root="$BITRISE_SOURCE_DIR/.device-package"
+                rm -rf "$package_root"
+                mkdir -p "$package_root/Payload"
+                cp -R "$app_path" "$package_root/Payload/LoopLab.app"
+
+                ipa="$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-unsigned.ipa"
+                (
+                  cd "$package_root"
+                  zip -qry "$ipa" Payload
+                )
+                unzip -tq "$ipa"
+
+                sha256="$(shasum -a 256 "$ipa" | awk '{print $1}')"
+                cat > "$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-manifest.txt" <<EOF
+                product=Loop Lab
+                artifact=unsigned-device-bootstrap
+                bundle_id=$bundle_id
+                minimum_os=$minimum_os
+                executable=$executable_name
+                architectures=$archs
+                sha256=$sha256
+                commit=$BITRISE_GIT_COMMIT
+                signing=unsigned-requires-resign-before-install
+                EOF
+
+                echo "Bundle ID: $bundle_id"
+                echo "Minimum OS: $minimum_os"
+                echo "Architectures: $archs"
+                echo "IPA SHA-256: $sha256"
+                ls -lh "$ipa"
+      - deploy-to-bitrise-io@3.0.0:
+          inputs:
+            - is_enable_public_page: "false"
+            - notify_user_groups: none
+    triggers:
+      push:
+        - branch: codex/m03-device-bootstrap-smartspectra-20261211

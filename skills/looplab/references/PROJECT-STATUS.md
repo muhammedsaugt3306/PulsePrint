@@ -12,7 +12,7 @@ Product name: **Loop Lab**.
 - **M03.0 Device Bootstrap is now active.** First target: reproducible unsigned ARM64 IPA, CI package validation, then re-sign/sideload and cold-launch on a physical iPhone.
 - After device bootstrap passes, M03 continues with the current supported SmartSpectra Swift SDK, real camera lifecycle, signal adapter and physical-device signal proof.
 - UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy and regression testing remain mandatory.
-- PR #1 should be merged as the M02 foundation before a dedicated M03 branch is opened.
+- PR #1 is merged as commit `50f4c39d`. Dedicated branch `codex/m03-device-bootstrap-smartspectra-20261211` is active. The first M03 code slice adds an unsigned ARM64 IPA packaging workflow before any SmartSpectra dependency is introduced.
 
 ## Latest acceptance-artifact verification — Build #136 GREEN (2026-12-11)
 

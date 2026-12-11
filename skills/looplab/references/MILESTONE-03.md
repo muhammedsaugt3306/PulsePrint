@@ -59,3 +59,17 @@ Only then enable the camera/SmartSpectra path.
 
 ## Out of scope
 Music playback and musical effects are M04/M05. Do not infer a medical value or actual emotion from any SDK output.
+
+## M03.0 implementation slice A — CI device package
+
+The first implementation slice is intentionally independent of SmartSpectra:
+- add Bitrise workflow `m03_device_bootstrap`;
+- run LoopLabCore tests;
+- generate the Xcode project;
+- build Debug for generic `iphoneos` with signing disabled;
+- assert bundle ID `com.looplab.ios`, executable name and ARM64 architecture;
+- assert the app remains unsigned;
+- package `Payload/LoopLab.app` into `LoopLab-M03-DeviceBootstrap-unsigned.ipa`;
+- validate the zip and publish a SHA-256/package manifest.
+
+This proves device compilation and packaging only. Installation/launch remains a physical-iPhone gate.
