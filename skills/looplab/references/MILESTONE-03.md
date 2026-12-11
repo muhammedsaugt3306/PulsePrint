@@ -130,3 +130,20 @@ Pinned dependency:
 - Binary checksum declared by Presage: `6ddbccaa3b4f30ec109b3f137f601ea6f5b056fce6026e72e70d0fddb7b1a451`.
 
 First slice links the SDK, adds the camera usage description, adds one app-owned SmartSpectra lifecycle/translation service, keeps telemetry and preview output disabled, requests only breathing + pulse + expressions, and keeps `start(apiKey:)` disconnected from production UI until physical device-bootstrap smoke is confirmed. Credentials remain out of Git. CI captures the generated SwiftPM lockfile for commit after successful resolution.
+
+## Build #146 — M03.1 full cross-device regression GREEN (2026-12-11)
+
+Exact app/test commit: `6ed7772ddce598b2ae999a9a1ea0be0966bb5bb6`.
+
+- SmartSpectra resolved from the official Swift package at exact version **3.5.0**, revision `92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d`.
+- LoopLabCore: **14/14**.
+- Standard iPhone 13: app unit **30/30**, UI **22/22**.
+- Compact iPhone 13 mini: app unit **30/30**, UI **22/22**.
+- Total: **118/118 successful test executions, 0 failures**.
+- The three new `SmartSpectraSensingServiceTests` passed on both simulator sizes.
+- Both Xcode test steps, dual-device screenshot export and artifact deployment passed.
+- SwiftPM lock artifact was generated from Xcode and matches the exact 3.5.0 revision above.
+- Bitrise workflow SUCCESS; cost 0 credits.
+- Production truth is unchanged: the SDK is linked/configured, but the app does not call `start(apiKey:)`, does not request camera permission on launch/readiness, embeds no API key, and does not claim live sensing.
+
+The generated `Package.resolved` is now committed so later builds reproduce the same SmartSpectra binary dependency.

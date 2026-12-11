@@ -572,3 +572,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Requested metrics: breathing bundle + pulse rate + expressions only.
 - SDK payloads are adapted into Loop Lab-owned timestamped models.
 - Next: full standard/compact simulator regression + SwiftPM lock capture, then ARM64 device build and VPS delivery.
+
+## M03.1 cross-device checkpoint — Build #146 GREEN (2026-12-11)
+
+- Exact app/test commit: `6ed7772ddce598b2ae999a9a1ea0be0966bb5bb6`.
+- SmartSpectra 3.5.0 successfully resolves, links and compiles.
+- Core 14/14; standard app unit 30/30 + UI 22/22; compact app unit 30/30 + UI 22/22.
+- **118/118 total, 0 failures.**
+- Build #145 already proved the same app/test commit builds as an unsigned ARM64 device IPA.
+- Build #146 proves the same commit preserves the complete standard/compact simulator regression.
+- Camera capture remains intentionally dormant; no credential is embedded and no physical sensing claim is made.
+- Xcode-generated `LoopLabApp/Package.resolved` is being committed, followed by one device build from the locked state and VPS publication.

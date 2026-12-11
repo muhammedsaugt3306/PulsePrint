@@ -1,0 +1,15 @@
+{
+  "originHash" : "d73a6bd9f2b07602db7d30b64bc28a07fab5fd6383b7a31905526a9358d77b80",
+  "pins" : [
+    {
+      "identity" : "smartspectra-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Presage-Security/SmartSpectra-Swift/",
+      "state" : {
+        "revision" : "92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d",
+        "version" : "3.5.0"
+      }
+    }
+  ],
+  "version" : 3
+}
