@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Automated simulator acceptance is GREEN on Build #130 (`3b4d429b`): LoopLabCore 14/14; iPhone 13 app unit 27/27 + UI 22/22; iPhone 13 mini app unit 27/27 + UI 22/22; 112 successful executions total, 0 failures. Strict screen-level Apple accessibility audits and AX3 scroll/reachability checks pass on both simulator sizes. M02 remains open only for product-owner screenshot approval, actual VoiceOver spoken-navigation/focus-order review and physical-iPhone smoke review. PR #1 stays draft/unmerged; do not start M03 yet.**
+Status: **COMPLETE at engineering-foundation scope. Build #130 and exact-head Build #136 each passed 112/112 automated executions across LoopLabCore, standard iPhone 13 and compact iPhone 13 mini. The native architecture, navigation/state, truthful placeholder boundaries, accessibility automation and CI artifact flow are verified. The grayscale shell is explicitly not final product UI: visual approval and full VoiceOver design acceptance move to M06/M08. Physical-iPhone launch moves to M03.0 Device Bootstrap.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -635,3 +635,19 @@ Build #130 is the automated baseline. A CI-only artifact-export correction is re
 - Separate private standard/compact screenshot sets and manifests are now preserved in the same successful build.
 - Build #135's compact launch/termination error did not reproduce and is not treated as a product failure.
 - The automated + artifact-preparation gates are closed. Manual screenshot approval, VoiceOver and physical-iPhone smoke remain open.
+
+## Closure decision — 2026-12-11
+
+The product owner explicitly chose not to block functional engineering on placeholder-shell visual approval.
+
+M02 closes because its foundation scope is verified:
+- Build #130: 112/112 automated executions passed.
+- Build #136: 112/112 passed again with the hardened dual-device artifact workflow.
+- Navigation, state continuity, recovery paths, Dynamic Type and strict screen-level Apple accessibility audits are automated across standard and compact simulators.
+- Production camera/SmartSpectra and production audio remain disconnected; no fake integration claim is made.
+
+Deferred, not waived:
+- Final screen design and product-owner visual approval -> M06.
+- Full VoiceOver/product accessibility acceptance -> M06/M08.
+- Real-device launch -> M03.0.
+- Release-candidate physical-device matrix -> M08/M09.

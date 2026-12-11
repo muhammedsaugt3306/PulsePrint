@@ -4,6 +4,16 @@ As of: 2026-12-11.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
+## Current milestone transition — M02 CLOSED, M03.0 ACTIVE (2026-12-11)
+
+- Product owner explicitly deferred visual/UI approval until the functional app can be packaged, sideloaded and booted correctly.
+- **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across core + standard/compact simulators.
+- The grayscale M02 shell is structural scaffolding, not final product UI. Product-owner visual approval and full VoiceOver design acceptance move to M06/M08.
+- **M03.0 Device Bootstrap is now active.** First target: reproducible unsigned ARM64 IPA, CI package validation, then re-sign/sideload and cold-launch on a physical iPhone.
+- After device bootstrap passes, M03 continues with the current supported SmartSpectra Swift SDK, real camera lifecycle, signal adapter and physical-device signal proof.
+- UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy and regression testing remain mandatory.
+- PR #1 should be merged as the M02 foundation before a dedicated M03 branch is opened.
+
 ## Latest acceptance-artifact verification — Build #136 GREEN (2026-12-11)
 
 - Build #130 remains the first complete automated M02 gate on source/test commit `3b4d429b`: 112/112 executions passed.

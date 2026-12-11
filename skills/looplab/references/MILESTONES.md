@@ -18,8 +18,8 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 |---|---|---|---|
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
-| M02 | Native iOS foundation and app architecture | Active — automated gate GREEN on Build #130: 112/112 executions passed across core, iPhone 13 and iPhone 13 mini. Manual screenshot approval, VoiceOver and physical-iPhone review remain open; PR stays draft/unmerged | M01 |
-| M03 | SmartSpectra live integration and signal proof | Planned | M02; physical iPhone |
+| M02 | Native iOS foundation and app architecture | **Complete** — Build #130/#136: 112/112 automated executions green; architecture/state/accessibility shell verified. Placeholder visual approval deferred to M06 | M01 |
+| M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active** — first gate is unsigned ARM64 IPA + real-iPhone launch, then pinned SmartSpectra integration | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
 | M06 | Product UI/UX design and native SwiftUI screens | Planned | M02; final interaction design informed by M03–M05 |
@@ -40,12 +40,12 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 Detailed plan: [MILESTONE-01.md](MILESTONE-01.md).
 
 ### M02 — Native app foundation
-**Active — automated simulator gate green; manual acceptance pending.** Build #130 on exact commit `3b4d429b` passed LoopLabCore 14/14, standard iPhone 13 app unit 27/27 + UI 22/22, and compact iPhone 13 mini app unit 27/27 + UI 22/22 (112/112 total). Screenshot approval, actual VoiceOver and physical-iPhone review remain open. PR #1 stays draft; do not start M03 until M02 closes.
+**Complete at engineering scope.** Build #130 first passed 112/112 across core + both simulator sizes; Build #136 repeated 112/112 while also verifying dual-device artifact preservation. The shell remains grayscale and is not the approved final product UI. Product-owner visual approval and full VoiceOver design acceptance are intentionally deferred to M06/M08. Real-device launch moves into M03.0 instead of blocking the foundation milestone.
 
 Detailed plan: [MILESTONE-02.md](MILESTONE-02.md).
 
-### M03 — Real SmartSpectra proof
-Pin the SDK, implement consent/camera lifecycle and adapter, verify real pulse/breathing/expression data on a physical iPhone, and record honest evidence and privacy/network behaviour.
+### M03 — Device bootstrap + real SmartSpectra proof
+First produce and validate a sideloadable ARM64 device build from the verified M02 foundation. Then pin the current supported SmartSpectra Swift package, implement consent/camera lifecycle and the app-owned adapter, and verify real pulse/breathing/expression data on a physical iPhone with honest privacy/network evidence.
 
 Detailed plan: [MILESTONE-03.md](MILESTONE-03.md).
 
