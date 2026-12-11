@@ -1,23 +1,22 @@
 # Loop Lab — user-led visual reference protocol
 
-Status: Mandatory. Final visual identity is intentionally not selected yet.
+Status: Mandatory. A Facebook-inspired blue-and-white direction has been selected as the working visual reference; final screen approval follows the native Home prototype.
 
 ## Principle
 
-Do not invent Loop Lab's meaning of "traditional", "special", tactile, editorial or musical from generic AI design patterns. The user has an interface they genuinely admire and will provide its name, URL, screenshots or screen recording when visual design begins.
+Do not invent Loop Lab's visual identity from generic AI design patterns. On 2026-12-11 the user rejected the grayscale app and requested a Facebook-inspired blue-and-white direction.
 
-The supplied reference is the starting evidence for visual direction. It is not permission to clone the reference, copy protected assets, reproduce its exact screens or imitate its brand identity.
+The user's verbal reference is sufficient to begin a bounded native prototype. No exact Facebook screenshot or screen recording has been supplied, so treat the translation as a working direction and obtain approval from the real Home prototype. The reference is not permission to clone Facebook, copy protected assets, reproduce exact screens or imitate its brand identity.
 
 ## Required process before visual design
 
-1. Ask the user to share the interface they admire (app/site name, URL, screenshots or a short screen recording).
-2. Inspect the actual reference, not a vague description or a generated approximation.
-3. Record the specific qualities the user likes: information hierarchy, navigation, typography, spacing, surfaces/materials, colour, motion, tactile feedback, density, rhythm and interaction details.
-4. Ask the user to confirm the interpretation before committing to a visual direction.
-5. Separate transferable design principles from distinctive brand assets or proprietary layouts.
-6. Translate the approved principles into a Loop Lab design brief, tokens and grayscale screen structures.
-7. Prototype one representative native SwiftUI screen and test the real interaction on iPhone.
-8. Review with the user and refine before applying the system across other screens.
+1. Record the supplied reference and the qualities explicitly requested.
+2. Inspect available source material when the user provides a URL or screenshots; do not invent details that were not inspected.
+3. Separate transferable design principles from brand assets, proprietary layouts and unrelated product features.
+4. Record the interpretation as a working direction when the user gives a verbal reference.
+5. Translate it into a Loop Lab design brief, central tokens and screen-by-screen plan.
+6. Prototype one representative native SwiftUI screen and test the real interaction on iPhone.
+7. Review the actual build with the user and refine before applying the system across other screens.
 
 ## Do not
 
@@ -43,7 +42,7 @@ Before M06 visual implementation, record:
 - one representative screen approved by the user;
 - accessibility and real-device validation results.
 
-Until the user provides and approves the reference, keep the UI at functional wireframe / grayscale structure level. Do not pretend the final aesthetic is known.
+The M02 grayscale shell remains a historical engineering baseline, not the intended final identity. New visual work must follow FACEBOOK-INSPIRED-VISUAL-DIRECTION.md and M06-SCREEN-BY-SCREEN-PLAN.md. Exact visual approval remains pending the real Home prototype.
 
 
 ## Additional user-approved quality constraints — 2026-12-11
@@ -51,3 +50,13 @@ Until the user provides and approves the reference, keep the UI at functional wi
 The user explicitly requests a more restrained interface: fewer unnecessary hairline borders/dividers, smaller and more deliberate typography, appropriately proportioned buttons/elements, and carefully aligned button labels, symbols and supporting text. The result must feel naturally designed for iOS rather than like a generic AI template.
 
 Treat these as approved layout and craft constraints during the grayscale shell and M06 design. They do not select the final palette, typeface, texture, icon style or visual metaphor. Preserve Dynamic Type and the 44 × 44 pt minimum hit area even when the visible control is visually compact. See [IMPECCABLE-NATIVE-IOS-REFERENCE.md](IMPECCABLE-NATIVE-IOS-REFERENCE.md).
+
+
+## User-supplied visual direction — 2026-12-11
+
+- The user opened the Build #179 app on a physical iPhone and explicitly rejected the grayscale visual appearance.
+- Requested direction: Facebook-inspired blue and white.
+- Transferable qualities: clean light surfaces, familiar blue action emphasis, strong hierarchy, readable content rows and simple interaction feedback.
+- Not requested: Facebook branding, social feed, profiles, reactions, comments, follower systems or a social navigation model.
+- Working token and screen plan: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md) and [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md).
+- Final approval is obtained from the real native Home prototype, not from a static mockup.
