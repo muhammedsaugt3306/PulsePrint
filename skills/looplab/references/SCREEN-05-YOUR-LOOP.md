@@ -1,6 +1,6 @@
 # Screen 05 — Your Loop
 
-Status: **Build #111 tested candidate `7f116a81`: the semantic paragraph surfaces compiled, but the standard iPhone 13 Your Loop AX3 tests failed before Apple's audit because the new test loop repeatedly used full `swipeUp()` gestures and overscrolled past the exact targets. Arrangement heading/explanation ended at y = -435 / -373.67; Playback heading reached y = -71.33. This is a test-positioning defect, not a new contrast result. Compact iPhone 13 mini was skipped. Next: replace coarse swipes with a bounded bidirectional positioning helper, retain the semantic surfaces and strict Apple audits, then rerun both simulators. Manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #114 passed LoopLabCore 14/14 and app unit tests 27/27. Bounded positioning eliminated Build #111's overscroll assertion failures and reached the real Your Loop audits. Two issues remain on standard iPhone 13: the visible `yourLoop.kit` (“Afro Groove”) is flagged in light/dark, and the Arrangement explanation—already clean in its dedicated audit—is re-flagged during the later Playback audit while still hittable. Next: add a direct semantic system-background surface to the kit label, add an explicit initial top-viewport audit, and isolate each later section so the previously audited paragraph is non-hittable before the next audit. Compact iPhone 13 mini was skipped. Manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -30,7 +30,7 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 5. **PLAYBACK & SHARING** explains that replay, editing, remix and sharing are not connected in this build.
 6. **CAMERA** states that viewing a saved loop does not start camera sensing.
 7. Content remains vertically scrollable at AX3; no section may be clipped behind the navigation bar or safe-area insets.
-8. Section headings use semantic label foreground and the same semantic system-background surface as the page. The three explanatory paragraphs keep their secondary semantic foreground and receive an explicit matching system-background surface. Stable accessibility identifiers support exact-node viewport-specific tests.
+8. Section headings use semantic label foreground and the same semantic system-background surface as the page. The kit label and the three explanatory paragraphs keep their existing hierarchy but receive explicit matching system-background surfaces. Stable accessibility identifiers support initial-viewport and exact-node section audits.
 
 ## State ownership and lifecycle
 
@@ -92,4 +92,12 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 - Therefore Build #111 does **not** establish a new contrast failure for the locally surfaced paragraphs.
 - Compact iPhone 13 mini was skipped. Bitrise cost: 0 credits.
 - Next: use small bounded up/down drags to converge the exact paragraph into the viewport; require the associated heading to remain hittable and the paragraph fully visible, then run the unchanged Apple audit.
+
+## Build #114 — visible kit + sequential viewport findings (2026-12-11)
+
+- Core 14/14, native app unit 27/27; standard UI executed 22 methods.
+- The bounded positioning helper removed the Build #111 geometry failures.
+- The first Your Loop section audit flags visible `yourLoop.kit` (“Afro Groove”) in both light and dark. Treat this as a real visible finding: next source candidate adds an explicit local system-background surface and the test audits the initial title/kit viewport before scrolling.
+- The Arrangement explanation is not reported during its dedicated audit, but is reported during the later Playback audit at frame `(24, 668.33, 342, 249.33)`. Treat this as a sequential-viewport isolation problem: move Playback far enough that Arrangement is no longer hittable before auditing Playback.
+- Compact iPhone 13 mini was skipped after standard failure; Bitrise cost 0.
 

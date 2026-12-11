@@ -59,6 +59,18 @@ Product name: **Loop Lab**.
 - Compact iPhone 13 mini was skipped after the standard failure. Bitrise cost: 0 credits.
 - Next isolated correction: replace full-page swipe loops with a bounded bidirectional drag helper that converges the exact AX3 target into the viewport without overshooting; then rerun standard + compact.
 
+## Latest verification attempt — Build #114 (2026-12-11)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started. PR #1 remains open, draft and unmerged.
+- Exact tested commit: `915ce64582d7c8d8776990e29c49edcd35fce4f5`.
+- LoopLabCore 14/14 passed; native app unit tests 27/27 passed.
+- Standard UI executed 22 methods with five assertion failures, all inside three AX3 methods: Readiness dark and Your Loop light/dark. Readiness light passed.
+- Build #111's overscroll assertions are resolved; the bounded helper reached the actual audits.
+- Readiness dark: the introduction explanation passes its dedicated audit, then is re-reported at the later Camera audit while still hittable. Next: isolate Camera so the already-verified intro is non-hittable.
+- Your Loop light/dark: visible `yourLoop.kit` is a real contrast finding; add a direct semantic background and an initial top-viewport audit. Arrangement passes its dedicated audit but is re-reported at the later Playback audit while still hittable; isolate sequential section viewports instead of suppressing the finding.
+- Compact iPhone 13 mini was skipped after standard failure. Bitrise cost: 0 credits.
+- Next candidate changes only these semantic surfaces/test viewport contracts; no feature behavior, camera/audio ownership or audit threshold changes.
+
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.

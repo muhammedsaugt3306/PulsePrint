@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #111 on `7f116a81` compiled the Your Loop semantic-surface candidate but the standard AX3 tests failed before the intended Apple audits because repeated full swipes overscrolled the target text above the viewport. Compact was skipped; cost 0 credits. This run is a test-positioning failure, not a new contrast verdict. Next: bounded bidirectional positioning helper, unchanged semantic surfaces and strict audits, then standard + compact rerun. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #114 on `915ce645` passed core 14/14 and app unit 27/27. Standard UI ran 22 methods with five assertion failures across Readiness dark and Your Loop light/dark; bounded positioning eliminated Build #111's geometry failures and exposed the actual audit state. Remaining candidate work: local semantic background for the visible Your Loop kit label plus isolated sequential section viewports so previously verified paragraphs are non-hittable before later audits. Compact was skipped; cost 0 credits. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -390,4 +390,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Arrangement heading/explanation were moved to negative Y coordinates; Playback heading was also above the viewport.
 - Compact step skipped after standard failure. Artifacts/diagnostics exported. Cost: 0 credits.
 - Next: small bidirectional coordinate drags instead of full-page swipes; semantic paragraph surfaces and Apple audit thresholds remain unchanged.
+
+### Build #114 — standard iPhone 13 (2026-12-11)
+
+- Exact commit `915ce64582d7c8d8776990e29c49edcd35fce4f5`.
+- Core 14/14; app unit 27/27.
+- Standard UI executed 22 methods; five assertion failures in three AX3 methods.
+- Readiness light passed. Readiness dark re-reported the already dedicated-audited intro during the later Camera audit.
+- Your Loop kit was visibly flagged in light/dark; Arrangement was re-reported during the later Playback audit.
+- Compact iPhone 13 mini skipped. Artifacts/diagnostics deployed; cost 0.
+- Next: explicit kit surface, initial top viewport audit, and sequential section isolation with bounded drags. Apple audits remain strict.
 

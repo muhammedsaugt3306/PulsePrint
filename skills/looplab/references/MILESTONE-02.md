@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #111 on `7f116a81` compiled the Your Loop semantic-surface candidate but failed the standard AX3 tests before Apple's audit because repeated full-page swipes overscrolled the exact targets to negative Y coordinates. This is a test-positioning defect, not a new contrast result. Compact iPhone 13 mini was skipped. Next: retain the local semantic surfaces and strict audits, replace coarse swipes with bounded bidirectional positioning, and rerun standard + compact. M02 remains unapproved pending automated and manual screenshot, VoiceOver and physical-iPhone gates.**
+Status: **Active — Build #114 on `915ce645` passed LoopLabCore 14/14 and app unit 27/27; standard UI ran 22 methods with five assertion failures confined to Readiness dark and Your Loop light/dark. The bounded positioning fix reached the real audits. Remaining work: give the visible Your Loop kit label a local semantic background and isolate sequential AX3 viewports so a previously verified long paragraph is non-hittable before the next section audit. Compact iPhone 13 mini was skipped. M02 remains unapproved pending a complete standard + compact pass and manual screenshot, VoiceOver and physical-iPhone review.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -551,4 +551,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Representative frames: Arrangement heading y=-435, Arrangement explanation y=-373.67, Playback heading y=-71.33; scroll frame height 844.
 - Compact simulator skipped. Cost: 0 credits.
 - Correct the test positioning with bounded bidirectional drags; do not remove local backgrounds or weaken Apple audits.
+
+## Build #114 — actual audit findings after bounded positioning (2026-12-11)
+
+- Exact commit `915ce64582d7c8d8776990e29c49edcd35fce4f5`.
+- LoopLabCore 14/14; app unit 27/27.
+- Standard UI: 22 methods, five assertion failures across Readiness dark and Your Loop light/dark.
+- Readiness light passed. Dark intro explanation passed its dedicated audit and was re-reported during the later Camera audit.
+- Your Loop kit is visibly flagged in light/dark. Arrangement is clean in its dedicated audit and re-reported during the later Playback audit.
+- Next: local kit background + initial viewport audit; sequential viewport isolation using bounded positioning. Strict Apple audits remain enabled.
+- Compact skipped; cost 0 credits.
 

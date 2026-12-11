@@ -474,3 +474,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Use that helper for Arrangement, Playback & Sharing and Camera paragraphs in both appearances. Keep each associated section heading hittable and retain strict `performAccessibilityAudit`.
 - This follows the same continuity principle used in TWXstars tests: manipulate only the state/position required for the assertion and avoid large gestures that destroy the state being measured.
 
+### Build #114 — isolated-section audit preflight (2026-12-11)
+
+- Bounded bidirectional positioning fixed Build #111's overscroll and reached the real Apple audits.
+- Evidence separates two classes: (1) a real visible top-level Your Loop kit finding; (2) previously verified long paragraphs being re-reported during a later section audit because they remain hittable in the same viewport.
+- Source correction: add the same semantic system-background surface directly to `yourLoop.kit`; keep its secondary-text hierarchy otherwise unchanged.
+- Test correction: audit Your Loop's initial title/kit viewport before scrolling. For later sections, use bounded positioning that requires the previous verified paragraph to become non-hittable while the new target remains fully visible/hittable.
+- Apply the same isolation to Readiness dark Camera/Positioning/Status progression; the introduction explanation already passes its dedicated audit and must not remain active in Camera's audit viewport.
+- No audit identifier is ignored, no threshold is changed and no later M03/M04 behavior is introduced.
+

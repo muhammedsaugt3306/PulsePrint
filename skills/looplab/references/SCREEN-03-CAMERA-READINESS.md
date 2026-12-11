@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #108 verifies the corrected Readiness AX3 strategy on standard iPhone 13: both light and dark accessibility audits passed. LoopLabCore 14/14 and app unit tests 27/27 also passed. Compact iPhone 13 mini was skipped because the later Your Loop test failed, so Readiness is not yet re-closed cross-device. Production camera/sensing remains pending and Continue stays disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Build #114 passed LoopLabCore 14/14, app unit tests 27/27 and the light Readiness AX3 test. In the dark Readiness test, the introduction explanation passed its dedicated audit, then was re-flagged at the later Camera-section audit while it remained hittable. That is now treated as a viewport-isolation defect, not a reason to weaken contrast. Next: position Camera far enough that the already-verified introduction explanation is no longer hittable before auditing Camera, then do the same for later sections. Compact iPhone 13 mini was skipped after standard failures. Production camera/sensing remains pending; manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
@@ -284,4 +284,12 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - `testReadinessPassesAccessibilityAuditAtAX3InDarkAppearance`: passed.
 - Core 14/14 and app unit 27/27 passed.
 - Compact Readiness verification did not run because the standard suite later failed in Your Loop; cross-device acceptance remains open.
+
+## Build #114 — dark sequential-audit isolation finding (2026-12-11)
+
+- Core 14/14 and app unit 27/27 passed.
+- Light Readiness AX3 passed.
+- In dark appearance, the introduction explanation passed the dedicated audit at line 652, then was reported again at the later Camera audit (line 663) while still hittable at frame `(24, 184.67, 302.33, 373.33)`.
+- No contrast threshold is changed. Next test correction moves Camera into an isolated viewport where the already-verified introduction explanation is no longer hittable before the Camera audit.
+- Compact simulator was skipped after the standard suite failed elsewhere. Build cost: 0 credits.
 
