@@ -1,6 +1,6 @@
 # Presage SmartSpectra Challenge — Round Two compliance
 
-Last checked: 2026-12-10 against official DEV challenge and rules pages.
+Last checked: 2026-12-11 against the official DEV challenge page, Round Two contest-specific rules and general MLH contest rules.
 
 ## Dates
 - Entry period starts: December 9, 2026 at 6:00 AM Pacific Time.
@@ -32,12 +32,14 @@ Last checked: 2026-12-10 against official DEV challenge and rules pages.
 Public hosting of the app is optional; demo video is not.
 
 ## Product fit
-Loop Lab's strongest category is **Best Game or Interactive Experience**: live physiological signals and optional facial-expression commands influence a musical experience in real time. This is valid only if the live SDK inputs actually change the music/experience; decorative visualizations or mocked signals do not count.
+Loop Lab's strongest category is **Best Game or Interactive Experience**: live human signals must meaningfully change what happens on screen, and Loop Lab should make that change audible through its music. A status-only dashboard, decorative visualizations or mocked signals do not count. The Live Jam screen must show the actual musical consequence of a valid live signal; the demo video must make the SDK integration and live signal-to-effect relationship easy to verify.
 
 Overall judging:
 - use of underlying technology;
 - usability and user experience;
 - originality and creativity.
+
+The contest-specific rules require an individual entry (no teams), one entry per participant, a new project whose development starts during the entry period, a public code repository with setup instructions, a demo video showing live Presage signal(s), a DEV post using the template and #presagechallenge, and a Consent and Data Handling section. AI assistance is allowed. The public hosting of the app is optional; the demo video is required.
 
 Do not claim Accessibility/Wellbeing category without a genuine qualifying use case. One submission may be considered for overall and both categories but can win only one prize.
 
