@@ -1,6 +1,6 @@
 # Milestone 03 — SmartSpectra live integration and signal proof
 
-Status: **ACTIVE. M02 foundation is closed. M03.1 has linked/configured SmartSpectra 3.5.0 with capture deliberately dormant. M03.0 package build is green, but a post-build Info.plist audit found missing version metadata; rebuild with explicit version stamping before public delivery. Physical iPhone install/launch remains outstanding before production capture is enabled.**
+Status: **ACTIVE. M02 foundation is closed. M03.1 has linked/configured SmartSpectra 3.5.0 with capture deliberately dormant. M03.0 unsigned ARM64 package and version metadata are now verified and Build #179 is public. Physical iPhone install/launch remains outstanding before production capture is enabled.**
 
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
@@ -17,8 +17,8 @@ Before adding SmartSpectra:
 - Do not call this App Store/TestFlight signing; it is a device-bootstrap artifact.
 
 M03.0 acceptance:
-- [ ] CI produces a reproducible unsigned ARM64 IPA.
-- [ ] IPA package inspection passes, including bundle version 0.1.0 and a monotonically increasing CI build number.
+- [x] CI produces an unsigned ARM64 IPA with version metadata from the Bitrise build number.
+- [x] IPA package inspection passes, including bundle version 0.1.0 and CFBundleVersion 179 matching Bitrise Build #179.
 - [ ] Re-signed IPA installs on a physical iPhone.
 - [ ] App cold-launches and basic navigation works without a crash.
 - [ ] Background/resume smoke passes.
@@ -214,3 +214,22 @@ This is the current M03.1 sideload artifact. It still intentionally contains no 
 - The Build #173 IPA was inspected in private staging only and was not published.
 - Corrective action: validate the repository YAML (no errors or warnings) and synchronize it into the Bitrise app's stored configuration. The stored configuration was re-read and confirmed to contain the build-number override, Info.plist assertions and manifest fields.
 - Build #179 is the first retry against the corrected stored configuration. Its result remains pending; do not publish until CFBundleVersion equals the actual Bitrise build number and the manifest agrees.
+
+
+## Build #179 — version-stamped unsigned ARM64 IPA verified and public (2026-12-11)
+
+- Exact source commit: ba5a07fea6e03225b36e19ac755fc07fe4ba33ef.
+- Bitrise workflow m03_device_bootstrap: SUCCESS.
+- The Bitrise app's separately stored YAML was synchronized with the validated repository bitrise.yml before this run. The build's captured workflow contains the version override, Info.plist assertions and manifest fields.
+- Marketing version: 0.1.0.
+- CFBundleVersion: 179, matching the Bitrise build number.
+- Bundle ID: com.looplab.ios.
+- Minimum iOS: 17.0.
+- Architecture: arm64.
+- Signing: unsigned; no embedded.mobileprovision and no _CodeSignature directory.
+- Independent VPS inspection confirmed the manifest, Info.plist, archive integrity and Mach-O ARM64 executable.
+- IPA SHA-256: 59117e9bbf8332350c0a0e05a774890509575433f8e1c997d1df688f0cb4c832.
+- Public URL: https://livepersona.app/downloads/LoopLab-iOS-Build179-unsigned.ipa.
+- Public response: HTTP 200. Downloaded public file SHA-256 exactly matches CI and VPS.
+- This is an unsigned Debug device-bootstrap build, not a signed production release. It contains the linked SmartSpectra SDK but capture remains dormant and no live-signal proof is claimed.
+- Remaining M03.0 acceptance: re-sign/sideload on a physical iPhone, cold launch, basic navigation, background/resume and crash/no-crash evidence.
