@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #114 on `915ce645` passed core 14/14 and app unit 27/27. Standard UI ran 22 methods with five assertion failures across Readiness dark and Your Loop light/dark; bounded positioning eliminated Build #111's geometry failures and exposed the actual audit state. Remaining candidate work: local semantic background for the visible Your Loop kit label plus isolated sequential section viewports so previously verified paragraphs are non-hittable before later audits. Compact was skipped; cost 0 credits. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #117 on `425c0261` passed core 14/14 and app unit 27/27. Standard UI remains red, but the blocker is narrowed: Your Loop kit is the only genuine visible contrast finding; Readiness failures are clipped prior content; Your Loop Playback/Camera failures are whole-section geometry/isolation assertions. Compact was skipped; cost 0 credits. Next candidate uses native `.primary` only for the kit label plus frame-based whole-section positioning and Readiness prior-block isolation. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -401,3 +401,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Compact iPhone 13 mini skipped. Artifacts/diagnostics deployed; cost 0.
 - Next: explicit kit surface, initial top viewport audit, and sequential section isolation with bounded drags. Apple audits remain strict.
 
+### Build #117 — standard iPhone 13 (2026-12-11)
+
+- Exact commit `425c0261924d6edefd8252c36c26a74599e27e5e`.
+- LoopLabCore 14/14; app unit 27/27.
+- Your Loop kit contrast fails light/dark; Arrangement contrast no longer appears.
+- Readiness intro heading is partially clipped during explanation audit; `SELECTED KIT` remains visible during later Camera audit.
+- Playback heading and Camera section assertions expose body-only/isHittable-based positioning weaknesses.
+- Compact skipped after standard failure. Cost 0 credits.
+- Next: targeted kit `.primary`, frame-based prior-content isolation and heading+body section positioning.

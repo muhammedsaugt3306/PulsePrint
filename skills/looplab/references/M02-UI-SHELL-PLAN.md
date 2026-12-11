@@ -483,3 +483,11 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Apply the same isolation to Readiness dark Camera/Positioning/Status progression; the introduction explanation already passes its dedicated audit and must not remain active in Camera's audit viewport.
 - No audit identifier is ignored, no threshold is changed and no later M03/M04 behavior is introduced.
 
+### Build #117 — whole-section audit preflight (2026-12-11)
+
+- Core 14/14 and app unit 27/27 are green; Build #117 further narrows the M02 blocker.
+- Your Loop kit is the only remaining visible contrast failure. A direct background did not resolve it; use native SwiftUI `.primary` only on that label, preserving its headline font and supporting role.
+- Arrangement's dedicated audit is clean. Playback fails because the body target is positioned without protecting its heading; Camera demonstrates that `isHittable` may remain true even when frame geometry should decide isolation.
+- Introduce a section-positioning helper that requires heading and body to be fully inside the viewport together and previous audited elements to be fully outside the viewport by frame, not only non-hittable.
+- Readiness intro-explanation audit must hide the intro heading by frame. Before Camera, hide intro heading, intro explanation, selected-kit heading and selected-kit value; add a stable selected-kit-heading identifier.
+- No feature behavior, camera/audio ownership, visual styling or Apple audit threshold changes.

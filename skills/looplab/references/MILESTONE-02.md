@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #114 on `915ce645` passed LoopLabCore 14/14 and app unit 27/27; standard UI ran 22 methods with five assertion failures confined to Readiness dark and Your Loop light/dark. The bounded positioning fix reached the real audits. Remaining work: give the visible Your Loop kit label a local semantic background and isolate sequential AX3 viewports so a previously verified long paragraph is non-hittable before the next section audit. Compact iPhone 13 mini was skipped. M02 remains unapproved pending a complete standard + compact pass and manual screenshot, VoiceOver and physical-iPhone review.**
+Status: **Active — Build #117 on `425c0261` passed LoopLabCore 14/14 and app unit 27/27. Remaining standard-device work is now narrow: `yourLoop.kit` is the only genuine visible contrast finding; Readiness failures are prior-content viewport isolation; Your Loop Playback/Camera failures are whole-section geometry assertions. Next: native `.primary` for the kit label, frame-based prior-content isolation, and heading+body section positioning. Compact iPhone 13 mini was skipped. M02 remains unapproved pending a complete standard + compact pass and manual screenshot, VoiceOver and physical-iPhone review.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -562,3 +562,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Next: local kit background + initial viewport audit; sequential viewport isolation using bounded positioning. Strict Apple audits remain enabled.
 - Compact skipped; cost 0 credits.
 
+## Build #117 — narrowed M02 blocker (2026-12-11)
+
+- Exact commit `425c0261924d6edefd8252c36c26a74599e27e5e`.
+- Core 14/14; app unit 27/27.
+- Real visible contrast defect: Your Loop kit label in light/dark.
+- Readiness: previous intro/selected-kit content remains partially visible in later audits.
+- Your Loop: Playback/Camera failures are section geometry/isolation assertions; Arrangement contrast is clean.
+- Compact skipped; cost 0 credits.
+- Next: targeted kit foreground + frame-based whole-section audit positioning. Strict Apple audits remain enabled.

@@ -1,6 +1,6 @@
 # Screen 05 — Your Loop
 
-Status: **Build #114 passed LoopLabCore 14/14 and app unit tests 27/27. Bounded positioning eliminated Build #111's overscroll assertion failures and reached the real Your Loop audits. Two issues remain on standard iPhone 13: the visible `yourLoop.kit` (“Afro Groove”) is flagged in light/dark, and the Arrangement explanation—already clean in its dedicated audit—is re-flagged during the later Playback audit while still hittable. Next: add a direct semantic system-background surface to the kit label, add an explicit initial top-viewport audit, and isolate each later section so the previously audited paragraph is non-hittable before the next audit. Compact iPhone 13 mini was skipped. Manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #117 passed LoopLabCore 14/14 and app unit tests 27/27. Your Loop has one remaining genuine visible contrast finding: `yourLoop.kit` (“Afro Groove”) still fails in light/dark even with a local system-background surface, so its foreground will move to native SwiftUI `.primary`. Arrangement no longer reports contrast. The remaining Playback/Camera failures are section-positioning assertions: Playback body positioning pushes its heading to y=-71, and Camera body is fully on-screen but the isolation helper still returns false. Next: position each heading+body pair as one section and decide previous-section visibility from frame geometry rather than `isHittable`. Compact iPhone 13 mini was skipped; manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -101,3 +101,12 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 - The Arrangement explanation is not reported during its dedicated audit, but is reported during the later Playback audit at frame `(24, 668.33, 342, 249.33)`. Treat this as a sequential-viewport isolation problem: move Playback far enough that Arrangement is no longer hittable before auditing Playback.
 - Compact iPhone 13 mini was skipped after standard failure; Bitrise cost 0.
 
+## Build #117 — kit color + whole-section geometry (2026-12-11)
+
+- Exact commit: `425c0261924d6edefd8252c36c26a74599e27e5e`.
+- Core 14/14 and app unit 27/27 passed.
+- `yourLoop.kit` remains a real contrast finding in both appearances despite its direct system-background surface. Next: native SwiftUI `.primary` foreground for that one label.
+- Arrangement's dedicated audit no longer reports contrast.
+- Playback fails because body-focused positioning pushes the section heading to y=-71.33.
+- Camera body is within the 844 pt viewport at y=466.67...778 but the old helper still returns false, showing that `isHittable` is not a reliable previous-section-hidden predicate.
+- Next: position heading + body together as a section and judge previous content hidden from frame intersection with the viewport.

@@ -71,6 +71,16 @@ Product name: **Loop Lab**.
 - Compact iPhone 13 mini was skipped after standard failure. Bitrise cost: 0 credits.
 - Next candidate changes only these semantic surfaces/test viewport contracts; no feature behavior, camera/audio ownership or audit threshold changes.
 
+## Latest verification attempt — Build #117 (2026-12-11)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started. PR #1 remains open, draft and unmerged.
+- Exact tested commit: `425c0261924d6edefd8252c36c26a74599e27e5e`.
+- LoopLabCore 14/14 passed; native app unit tests 27/27 passed.
+- Readiness failures are viewport isolation: clipped intro heading during the intro-explanation audit (y=-109) and `SELECTED KIT` still visible during the later Camera audit.
+- Your Loop has one genuine visible contrast defect: `yourLoop.kit` still fails light/dark despite a local background. Arrangement contrast is no longer reported.
+- Your Loop Playback/Camera failures are geometry assertions: body-only positioning can push a heading offscreen, and `isHittable` is too weak as the only prior-section-hidden signal.
+- Next docs-first candidate: `yourLoop.kit` -> native SwiftUI `.primary`; add stable selected-kit heading ID; isolate Readiness intro/selected-kit block by frame; position Your Loop heading+body pairs as whole sections and use frame-based previous-section isolation.
+- Compact iPhone 13 mini was skipped after standard failure. Build #117 cost 0 credits. M02 remains open.
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.

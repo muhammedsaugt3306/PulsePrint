@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #114 passed LoopLabCore 14/14, app unit tests 27/27 and the light Readiness AX3 test. In the dark Readiness test, the introduction explanation passed its dedicated audit, then was re-flagged at the later Camera-section audit while it remained hittable. That is now treated as a viewport-isolation defect, not a reason to weaken contrast. Next: position Camera far enough that the already-verified introduction explanation is no longer hittable before auditing Camera, then do the same for later sections. Compact iPhone 13 mini was skipped after standard failures. Production camera/sensing remains pending; manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #117 passed LoopLabCore 14/14 and app unit tests 27/27. Standard Readiness now fails only because earlier content remains partially visible during later audits: the introduction heading is clipped to y=-109 during the introduction-explanation audit in light/dark, and `SELECTED KIT` remains visible during the later Camera audit in light appearance. These are viewport-isolation defects, not new color findings. Next: isolate the intro explanation from its heading, give `SELECTED KIT` a stable identifier, and require the entire intro/selected-kit block to be outside the viewport before Camera is audited. Compact iPhone 13 mini was skipped after standard failure. Production camera/sensing remains pending; manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
@@ -293,3 +293,11 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - No contrast threshold is changed. Next test correction moves Camera into an isolated viewport where the already-verified introduction explanation is no longer hittable before the Camera audit.
 - Compact simulator was skipped after the standard suite failed elsewhere. Build cost: 0 credits.
 
+## Build #117 — prior-content isolation finding (2026-12-11)
+
+- Exact commit: `425c0261924d6edefd8252c36c26a74599e27e5e`.
+- LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- Readiness light/dark both re-report the introduction heading during the dedicated explanation audit because the heading is partially clipped at y=-109 rather than fully outside the viewport.
+- Light Readiness later re-reports `SELECTED KIT` while Camera is being audited.
+- Next test contract: intro explanation must be fully visible while the intro heading is fully outside the viewport; Camera must be audited only after intro heading, intro explanation, selected-kit heading and selected-kit value are fully outside the viewport.
+- Add a stable identifier to the selected-kit heading. Keep all Apple audits and production truth boundaries unchanged.
