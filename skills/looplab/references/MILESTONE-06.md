@@ -10,11 +10,12 @@ Read:
 1. Repository AGENTS.md.
 2. skills/looplab/SKILL.md.
 3. references/UI-DESIGN-STANDARD.md.
-4. references/SCREEN-ARCHITECTURE.md.
-5. references/TWXSTARS-ENGINEERING-REFERENCE.md.
-6. references/TWXSTARS-UIUX-RULES.md.
-7. The current screen's spec, implementation and relevant TWXstars source/tests.
-8. Apple's Human Interface Guidelines relevant to the screen.
+4. references/IMPECCABLE-NATIVE-IOS-REFERENCE.md and the relevant Impeccable native playbooks.
+5. references/SCREEN-ARCHITECTURE.md.
+6. references/TWXSTARS-ENGINEERING-REFERENCE.md.
+7. references/TWXSTARS-UIUX-RULES.md.
+8. The current screen's spec, implementation and relevant TWXstars source/tests.
+9. Apple's Human Interface Guidelines relevant to the screen.
 
 Do not begin screen code until this review is done. Record the applicable TWXstars lessons and any behaviour that must be preserved in the screen's implementation/review notes.
 
@@ -32,6 +33,9 @@ Do not begin screen code until this review is done. Record the applicable TWXsta
 
 ## Design process
 - Start with grayscale wireframes and user tasks, not colour effects.
+- Apply the user's approved compactness and alignment constraints: fewer decorative hairlines, restrained type scale, proportionate controls and deliberate button-label placement.
+- Use native semantic text styles and Dynamic Type; do not shrink body copy or hit areas to make a screenshot look compact.
+- Prefer grouping, spacing and clear hierarchy over repeated outlined cards or divider-heavy layouts.
 - Use a restrained visual identity; decide typography, spacing, colour and motion only after hierarchy and control grouping are sound.
 - Use native SwiftUI conventions for navigation, sheets, buttons, safe areas and accessibility unless a custom control has a clear musical purpose.
 - Use MPC as a musical interaction reference only, not a visual or asset template.
@@ -46,6 +50,8 @@ No gratuitous neon gradients, repeated glass cards, floating orbs/particles, fak
 - [ ] Every planned screen has a written goal, wireframe, states, navigation and acceptance test.
 - [ ] TWXstars preflight is completed for every screen implementation.
 - [ ] All controls have real actions and accessible labels/values/hints.
+- [ ] Typography, button-label alignment, control proportions and separator/border use pass the Impeccable native review.
+- [ ] All tappable targets remain at least 44 × 44 pt while visual styling stays restrained.
 - [ ] Dynamic Type, VoiceOver, Reduce Motion, contrast and safe areas are checked.
 - [ ] Loading, empty, offline, permission-denied, SDK-error and interruption states are designed.
 - [ ] No high-frequency SDK update causes broad SwiftUI redraws.
