@@ -4,7 +4,7 @@ As of: 2026-12-11.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Latest verified checkpoint — Build #101 (2026-12-11)
+## Previous cross-device checkpoint — Build #101 (2026-12-11)
 
 - Current milestone: **M02 — Native iOS foundation**. M03 has not started.
 - Tested commit: 3c96d331 on `codex/m02-native-ios-foundation-20261210`; PR #1 remains open, draft and unmerged.
@@ -18,6 +18,15 @@ Product name: **Loop Lab**.
 - Next: add a local semantic system-background surface to the Readiness introduction heading and section labels, matching the proven Your Loop heading treatment. Keep the Apple audit and contrast thresholds unchanged; capture the positioning viewport and rerun the full workflow.
 - M02 remains open. Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain outstanding. Do not start M03 yet.
 
+## Latest verification attempts — Builds #102 and #103 (2026-12-11)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started. PR #1 remains open, draft and unmerged.
+- Both builds tested the same exact source commit `d7c9d33c7e7a0fa240e70b2628194eb60df1365b` on `codex/m02-native-ios-foundation-20261210`; neither changed source.
+- Build #102: LoopLabCore 14/14; native app unit tests 27/27; standard iPhone 13 UI suite 21/22. The single failure was `Failed to terminate com.looplab.ios:5432` during the XCUITest fresh-launch path. Compact iPhone 13 mini was skipped. Bitrise cost: 0 credits.
+- Build #103: LoopLabCore 14/14; standard iPhone 13 UI suite 21/22. The single failure was Apple's AX3 contrast audit in dark appearance for “Understand what the camera is for, then position yourself for a stable jam.” The corresponding light Readiness audit and the other 21 UI tests passed. Compact iPhone 13 mini was skipped. The Xcode log compiled the app unit-test target but contained no app-unit test execution results; no app-unit pass is claimed for this run. Bitrise cost: 0 credits.
+- Build #103 did not reproduce Build #102's launch/termination error. Keep the two findings separate; do not change the launch helper unless that failure reproduces.
+- Source review found that the Readiness introduction heading and section labels have local semantic system-background surfaces, but the introduction explanation does not. Next: add the same dynamic system-background surface and a stable accessibility identifier to that paragraph, assert it is fully visible at AX3 in both appearances, and rerun the complete standard + compact workflow. Keep Apple's audit and contrast thresholds unchanged.
+- M02 remains open. Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain outstanding. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.

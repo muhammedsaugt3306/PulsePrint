@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #101 confirms the Readiness entry reset works: the AX3 introduction heading is fully inside the viewport on entry, and standard iPhone 13 light/dark audits pass. Compact iPhone 13 mini still fails Readiness AX3 in light/dark after scrolling to the positioning section; the same heading is partly clipped at (24, -141, 217.33, 281.67). The earlier inherited-Sound-Kit-offset hypothesis is not the remaining cause. The next patch adds a local semantic system-background surface to the introduction heading and section labels, matching the proven Your Loop heading treatment, and captures the positioning viewport. Production camera/sensing integration remains pending and Continue stays disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Build #103 exposed one remaining standard iPhone 13 AX3 contrast failure in dark appearance on the introduction explanation. Build #103 passed the light Readiness audit; its other 21 UI tests passed. Build #102 on the same exact source commit had a separate XCUITest app-termination failure that Build #103 did not reproduce. Compact iPhone 13 mini was skipped after the standard failure. The introduction heading and section labels already have local semantic system-background surfaces; the explanation paragraph does not. Next patch adds that same dynamic surface and a stable identifier, asserts full visibility at AX3 in light/dark, and reruns both simulators. Production camera/sensing remains pending and Continue stays disabled. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
@@ -69,7 +69,7 @@ Continue becomes enabled only so XCUITest can prove the same-session route into 
 ## Accessibility
 
 - System text styles and Dynamic Type.
-- Semantic system foreground/background colours; the inner scroll-content stack, ScrollView, root container and fixed footer use explicit system-background surfaces. The introduction heading and section labels also use local system-background surfaces matching the page; these are not cards or decorative panels.
+- Semantic system foreground/background colours; the inner scroll-content stack, ScrollView, root container and fixed footer use explicit system-background surfaces. The introduction heading, explanatory paragraph (`readiness.introductionExplanation`) and section labels also use local system-background surfaces matching the page; these are not cards or decorative panels.
 - Native Button for Continue with at least a 44 × 44 pt accessible region.
 - Fixed bottom action must not obscure scroll content.
 - Headings expose header traits.
@@ -92,6 +92,7 @@ Continue becomes enabled only so XCUITest can prove the same-session route into 
 - Production screen never displays the UI-test fixture notice.
 - DEBUG ready fixture is visibly labeled and can navigate to the truthful Live Jam shell.
 - AX3 layout keeps the bottom action measurable and content scrollable.
+- The introduction heading and explanation are fully inside the scroll viewport before the first light/dark accessibility audit.
 - Apple accessibility audit passes on standard and compact simulators.
 - Screenshots are exported for production pending and AX3 states.
 
@@ -252,3 +253,18 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - The entry test proves the introduction heading is fully visible when Readiness opens. The later audit reports the same heading partly clipped at (24, -141, 217.33, 281.67). This is no longer explained by the previous Sound Kit scroll offset alone.
 - Your Loop and Live Jam AX3 light/dark audits pass on both simulator sizes. Production Readiness remains camera Not started, sensing Not connected and Continue disabled.
 - Next: apply the local semantic system-background surface to the introduction heading and section labels, capture the positioning viewport and rerun the complete workflow. Keep the audit strict.
+
+## Build #102 — exact-head verification (2026-12-11)
+
+- LoopLabCore 14/14; native app unit tests 27/27.
+- Standard iPhone 13 UI suite 21/22. The single failure was an XCUITest app-termination error during fresh launch, not a Readiness contrast finding.
+- Compact iPhone 13 mini was skipped. Bitrise cost: 0 credits.
+- The source remained unchanged for this exact-head rerun.
+
+## Build #103 — introduction explanation contrast finding (2026-12-11)
+
+- LoopLabCore 14/14.
+- Standard iPhone 13 UI suite 21/22. Readiness light AX3 passed; Readiness dark AX3 failed contrast on the introduction explanation: “Understand what the camera is for, then position yourself for a stable jam.”
+- The other 21 UI test methods passed. Compact iPhone 13 mini was skipped after the standard failure.
+- The Xcode log compiled the app unit-test target but did not show its tests executing; no app-unit pass is claimed for this run. Bitrise cost: 0 credits.
+- Source review: the explanation uses the dynamic semantic label colour but lacks its own local system-background surface, unlike the adjacent heading and section labels. Next patch adds the matching dynamic background plus `readiness.introductionExplanation`, and the AX3 light/dark tests assert the paragraph is fully visible before auditing. No audit finding is suppressed.

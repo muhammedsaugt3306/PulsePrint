@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #101 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulator sizes and the standard iPhone 13 UI suite 22/22. Compact iPhone 13 mini passed 20/22. The Readiness entry reset now works: the AX3 introduction heading is fully inside the viewport on entry, and standard light/dark audits pass. The only remaining compact failures are Readiness AX3 in light/dark after scrolling to the positioning section; Apple reports the large “Before camera sensing starts” heading partly clipped at (24, -141, 217.33, 281.67). The earlier inherited-Sound-Kit-offset hypothesis is no longer the remaining cause. The next patch adds a local semantic system-background surface to the page heading and section labels, matching the proven Your Loop heading pattern, keeps the audit strict and captures the positioning viewport. M02 is not approved: screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
+Status: **Active — Build #103 (exact commit d7c9d33c) passed LoopLabCore 14/14 and 21/22 standard iPhone 13 UI tests. One failure remains: dark-mode AX3 contrast on the Readiness introduction explanation. Build #102 on the same commit passed LoopLabCore 14/14 and native app unit tests 27/27, but standard UI was 21/22 because of a separate intermittent XCUITest app-termination error; Build #103 did not reproduce it. Compact iPhone 13 mini was skipped after the standard failures. The next patch adds a local semantic system-background surface and stable accessibility identifier to the explanation, then reruns both simulator sizes. M02 is not approved: screenshot approval, actual VoiceOver and physical-iPhone review remain open. Production camera/SmartSpectra and audio remain intentionally disconnected until M03/M04.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -37,7 +37,7 @@ Home / My Loops → New Jam → Sound Kit → Consent → Position & Readiness �
 - [x] Unit tests cover session generation and stale-event rejection.
 - [ ] Cancellation/idempotent resource teardown tests remain for M03/M04, when real camera/audio owners exist.
 - [ ] A repository secret-scan/no-secret audit has not yet been recorded.
-- [x] Standard iPhone 13 and compact iPhone 13 mini simulator builds are verified.
+- [ ] Latest M02 revision passes both standard iPhone 13 and compact iPhone 13 mini suites; Build #103 failed the standard suite and the compact step was skipped. Build #61 remains the last complete cross-screen pass.
 - [ ] Physical-iPhone launch and manual review remain open.
 
 ## Out of scope
@@ -497,3 +497,24 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - The previous theory that the destination simply inherited Sound Kit's scroll offset is no longer sufficient: the test's initial full-visibility assertion passes. The remaining contrast finding is on the same heading when it is partially clipped in a later viewport.
 - Next: add the local semantic system-background surface to the page heading and section labels, matching the proven Your Loop heading treatment; keep Apple's audit strict and capture the positioning viewport. Then rerun the full standard/compact workflow.
 - M02 remains open pending automated and manual acceptance. Do not start M03.
+
+## Build #102 — exact-head verification (2026-12-11)
+
+- Tested exact commit `d7c9d33c7e7a0fa240e70b2628194eb60df1365b` without source changes.
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 27/27 passed.
+- Standard iPhone 13 UI suite: 21/22. The one failure was an XCUITest app-termination error during the fresh-launch path: `Failed to terminate com.looplab.ios:5432`.
+- Compact iPhone 13 mini was skipped after the standard UI failure.
+- Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded. Bitrise cost: 0 credits.
+- Treat this as a separate intermittent test-runner lifecycle finding; Build #103 on the same commit did not reproduce it. No launch-helper change is made in the Readiness contrast correction.
+
+## Build #103 — exact-head verification (2026-12-11)
+
+- Reran exact commit `d7c9d33c7e7a0fa240e70b2628194eb60df1365b` without source changes.
+- LoopLabCore: 14/14 passed.
+- Standard iPhone 13 UI suite: 21/22. The one failure was the dark-appearance AX3 contrast audit for the Readiness introduction explanation (“Understand what the camera is for, then position yourself for a stable jam.”).
+- Readiness light-appearance audit and the other 21 UI test methods passed.
+- Compact iPhone 13 mini was skipped after the standard UI failure.
+- The Xcode log compiled the native app unit-test target but did not show app-unit test execution; no app-unit pass is claimed for Build #103.
+- Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded. Bitrise cost: 0 credits.
+- Source review found the explanation was the only introduction text node without its own semantic system-background surface. Next: add that local surface and a stable accessibility identifier, assert full visibility at AX3 in both appearances, and rerun both simulator sizes. Keep the audit strict.

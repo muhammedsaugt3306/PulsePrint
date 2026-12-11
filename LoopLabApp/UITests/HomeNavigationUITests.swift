@@ -496,6 +496,12 @@ final class HomeNavigationUITests: XCTestCase {
             waitForElementFullyVisible(introductionHeading, in: scrollView, timeout: 5),
             "Readiness must open at its introduction, not inherit the previous screen's scroll offset. heading=\(introductionHeading.frame) scroll=\(scrollView.frame)"
         )
+        let introductionExplanation = app.staticTexts["readiness.introductionExplanation"]
+        XCTAssertTrue(introductionExplanation.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            waitForElementFullyVisible(introductionExplanation, in: scrollView, timeout: 5),
+            "The Readiness introduction explanation must remain fully inside the scroll viewport at AX3."
+        )
 
         let continueButton = app.buttons["readiness.continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
@@ -562,6 +568,12 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(
             waitForElementFullyVisible(introductionHeading, in: scrollView, timeout: 5),
             "Readiness must open at its introduction, not inherit the previous screen's scroll offset. heading=\(introductionHeading.frame) scroll=\(scrollView.frame)"
+        )
+        let introductionExplanation = app.staticTexts["readiness.introductionExplanation"]
+        XCTAssertTrue(introductionExplanation.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            waitForElementFullyVisible(introductionExplanation, in: scrollView, timeout: 5),
+            "The Readiness introduction explanation must remain fully inside the scroll viewport at AX3."
         )
 
         let continueButton = app.buttons["readiness.continue"]

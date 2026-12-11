@@ -9,7 +9,7 @@ This repository is the durable source of truth for the Loop Lab product and engi
 3. skills/looplab/references/MILESTONES.md
 4. The active milestone document
 5. skills/looplab/references/CODE-ORGANIZATION-STANDARD.md
-6. skills/looplab/references/CIRCLECI-PIPELINE.md
+6. skills/looplab/references/BITRISE-PIPELINE.md
 7. For any UI work: VISUAL-REFERENCE-PROTOCOL.md, UI-DESIGN-STANDARD.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md and UI-UX-QUALITY-GATE.md.
 
 ## Design

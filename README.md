@@ -8,9 +8,11 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-Product direction is approved. Milestone 01 (core music grammar and signal interpreter) is complete. Milestone 02 (native iOS foundation and app architecture) is active; the first SwiftUI app-shell slice is scaffolded on branch codex/m02-native-ios-foundation-20261210.
+Product direction is approved and Milestone 01 (music engine core) is complete. Milestone 02 (native iOS foundation and app architecture) remains active on branch `codex/m02-native-ios-foundation-20261210`; PR #1 is open, draft and unmerged. M03 has not started.
 
-The native Xcode project is generated from LoopLabApp/project.yml with XcodeGen. The first Bitrise macOS/Xcode build passed: 14 core tests, 8 app unit tests and 2 UI tests (24 total). A follow-up Home hardening build compiled the app and passed 9 app unit tests but exposed two UI-test issues in populated-fixture selection and a retry assertion. Those are being fixed; Home is not yet accepted.
+The last complete cross-screen automated M02 pass remains Build #61 (84 successful test executions). The latest exact-head verification attempts on commit `d7c9d33c` are not green. Build #102 passed LoopLabCore 14/14 and native app unit tests 27/27, but the standard iPhone 13 UI suite was 21/22: its one failure was an intermittent XCUITest app-termination error during fresh launch. Build #103 passed LoopLabCore 14/14 and 21/22 standard iPhone 13 UI tests; its remaining failure is a dark-mode AX3 contrast audit on the Readiness introduction explanation. The compact iPhone 13 mini step was skipped after each standard-suite failure. Build #103's Xcode log compiled the app unit-test target but did not show its tests executing, so no app-unit pass is claimed for that run. Both builds used 0 Bitrise credits.
+
+M02 remains unapproved. The next correction adds an explicit semantic system-background surface and stable accessibility identifier to the Readiness introduction explanation, then reruns both simulator sizes. Screenshot approval, physical VoiceOver review and a physical-iPhone smoke test remain outstanding. Camera/SmartSpectra and production audio remain intentionally disconnected until their later milestones.
 
 The platform-independent Swift package at LoopLabCore/ has 14 authored unit tests. GitHub Actions run 48440278253 passed: 14 tests executed, 0 failures. This core package verifies signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove SmartSpectra or physical-device behaviour.
 
@@ -82,7 +84,7 @@ No secrets, API keys, OAuth configuration, signing credentials or personal data 
 
 The current six-screen grayscale shell and page-by-page acceptance gates are documented in [M02-UI-SHELL-PLAN.md](skills/looplab/references/M02-UI-SHELL-PLAN.md). Each page must work and pass focused tests, state/navigation checks and accessibility review before the next page is started. Final styling remains user-led and awaits the admired interface reference.
 
-- [Home / My Loops screen specification](skills/looplab/references/SCREEN-01-HOME.md) — first page to build and verify.
+- [Home / My Loops screen specification](skills/looplab/references/SCREEN-01-HOME.md) — Screen 01 implementation and automated gate; manual screenshot, VoiceOver and physical-iPhone review remain open.
 
 ## Native iOS app foundation
 

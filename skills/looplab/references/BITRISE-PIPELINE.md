@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Build #87: LoopLabCore 14/14, app unit 27/27, standard UI 13/14. Readiness AX3 passed; Live Jam title AX3 failed despite semantic foreground and root/ScrollView surfaces aligned with Readiness. All 14 UI test methods emitted results, but the Xcode worker did not finalize and was aborted; compact verification did not run. The next isolated change uses SwiftUI `.primary` for the large title. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #61 remains the last complete 84-execution cross-screen pass. Exact-head Builds #102 and #103 on commit d7c9d33c are not green: #102 passed core 14/14 and app unit 27/27 but standard UI was 21/22 due to one intermittent XCUITest app-termination error; #103 passed core 14/14 and standard UI 21/22, with one dark-mode Readiness introduction-explanation contrast failure. Compact iPhone 13 mini was skipped after each standard failure. Build #103's log compiled but did not show app-unit test execution. Both builds cost 0 credits. Next: fix the single Readiness text surface, keep Apple audits strict, and rerun standard + compact. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -339,3 +339,25 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - All 14 UI test methods emitted results; Xcode test step did not finalize and was aborted. Compact iPhone 13 mini did not run. Bitrise cost: 0 credits.
 - No final screenshot/result-bundle artifact deployment completed for Build #87.
 - Next: switch only the large Live Jam title from the UIKit semantic label bridge to SwiftUI `.primary`, then rerun strict standard + compact suites.
+
+### Build #102 — exact-head rerun (2026-12-11)
+
+- Commit: `d7c9d33c7e7a0fa240e70b2628194eb60df1365b`; no source changes from the previous run.
+- LoopLabCore: 14/14.
+- Native app unit tests: 27/27.
+- Standard iPhone 13 UI: 21/22. The one failure was `Failed to terminate com.looplab.ios:5432` during XCUITest fresh launch.
+- Compact iPhone 13 mini was skipped after the standard failure.
+- Screenshot export, simulator diagnostics and XCUITest result-bundle deployment succeeded.
+- Credit cost: 0.
+
+### Build #103 — exact-head rerun (2026-12-11)
+
+- Commit: `d7c9d33c7e7a0fa240e70b2628194eb60df1365b`; no source changes.
+- LoopLabCore: 14/14.
+- Standard iPhone 13 UI: 21/22. The only failure was dark-mode AX3 contrast on the Readiness introduction explanation; light Readiness and the other 21 UI tests passed.
+- Compact iPhone 13 mini was skipped after the standard failure.
+- The Xcode log compiled the native app unit-test target but contained no app-unit test execution results; no pass is claimed for that target in Build #103.
+- Screenshot export, simulator diagnostics and XCUITest result-bundle deployment succeeded.
+- Credit cost: 0.
+- The Build #102 launch/termination error did not reproduce. Keep it as a separate intermittent runner finding; do not bundle a launch-helper change into the Readiness contrast correction.
+- Next: add a local semantic system-background surface and stable identifier to the Readiness introduction explanation, keep the Apple audit strict, and rerun standard + compact.
