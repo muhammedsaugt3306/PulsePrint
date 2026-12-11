@@ -90,6 +90,16 @@ Product name: **Loop Lab**.
 - Next docs-first correction: restore Your Loop production source + its two AX3 methods from Build #99; restore only the two Readiness AX3 methods from Build #108. Keep all other source/tests, strict Apple audits and M02 truth boundaries unchanged.
 - Then rerun the complete standard + compact workflow. A green standard run is not enough; compact evidence is required before automated M02 closure.
 - Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.
+## Latest verification attempt — Build #123 (2026-12-11)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started. PR #1 remains open, draft and unmerged.
+- Exact tested commit: `5a28cb24f3087548e6f73ba0c008c204795c12c6`.
+- The checkpoint restoration worked: the standard Xcode step now reports a single UI failure instead of the recent Your Loop/geometry cascade.
+- Remaining failure: dark Readiness contrast on `readiness.introductionExplanation` at frame `(24, 184.67, 302.33, 373.33)`.
+- LoopLabCore 14/14 passed. Compact iPhone 13 mini was skipped because the standard step failed.
+- The paragraph already has an explicit local system-background surface. Its remaining UIKit-bridged semantic foreground is the same class of issue previously resolved for the Live Jam title by commit `e0c7c68` using native SwiftUI `.primary`.
+- Next docs-first source slice: switch only that Readiness explanation foreground to `.primary`; preserve background, typography, identifier, geometry and strict Apple audit. Then rerun standard + compact.
+- Manual screenshot approval, VoiceOver spoken-navigation/focus-order review and physical-iPhone M02 smoke remain open.
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.

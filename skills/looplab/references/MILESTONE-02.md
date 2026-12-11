@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #120 proves recent AX3 test/source hardening is overfitted. The next candidate restores known-green checkpoints instead of adding more geometry rules: Your Loop source + AX3 methods from Build #99 (passed light/dark on standard and compact), and Readiness AX3 methods from Build #108 (passed standard light/dark). Strict Apple audits stay enabled; unrelated M02 source/tests remain current. A full standard + compact rerun is required. M02 remains unapproved pending automated and manual screenshot, VoiceOver and physical-iPhone gates.**
+Status: **Active — Build #123 on `5a28cb24` reduced the standard iPhone 13 gate to one single reported UI failure: dark-mode contrast on `readiness.introductionExplanation`. Your Loop's recent regression cascade is gone after restoring its Build #99 checkpoint. The Readiness paragraph already has an explicit system-background; next change only its foreground to native SwiftUI `.primary`, matching the proven Live Jam fix from `e0c7c68`, then rerun standard + compact. M02 remains unapproved pending automated and manual screenshot, VoiceOver and physical-iPhone gates.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -579,3 +579,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Your Loop direct text surfaces / `.primary` did not remove the kit audit finding, and whole-section assertions fail valid scroll positions.
 - Proven rollback targets: Your Loop Build #99 (`154387ce`), Readiness AX3 methods Build #108 (`56b37b4c`).
 - Restore only those scoped files/methods; keep strict audits and rerun standard + compact.
+
+## Build #123 — single-node blocker after checkpoint restoration (2026-12-11)
+
+- Exact commit `5a28cb24f3087548e6f73ba0c008c204795c12c6`.
+- Core 14/14 passed.
+- Standard Xcode step reports one remaining UI failure: dark Readiness introduction explanation contrast.
+- Compact skipped after standard failure.
+- Your Loop rollback no longer appears in the reported failures; light/dark Your Loop screenshot artifacts were generated.
+- Next: Readiness explanation foreground only -> SwiftUI `.primary`, retaining explicit background and strict audit.

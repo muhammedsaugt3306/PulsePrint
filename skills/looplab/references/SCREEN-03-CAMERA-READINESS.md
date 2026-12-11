@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #120 shows the newer whole-section/isolation test machinery is stricter than the Readiness product contract: at AX3 the introduction heading + 373 pt explanation cannot fit simultaneously inside the 721.67 pt content viewport, and Camera isolation can overshoot the target above the viewport. Build #108 already proved the current Readiness screen passes standard iPhone 13 AX3 in both light and dark with strict Apple audits. Next: restore only the two Readiness AX3 test methods to the Build #108 sequence; keep the current production source and strict audits. Compact iPhone 13 mini still needs a fresh run. Production camera/sensing remains pending; manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #123 on `5a28cb24` validates the checkpoint-restoration strategy: the standard iPhone 13 Xcode step reports one single remaining UI failure, dark Readiness contrast on `readiness.introductionExplanation`; Your Loop light/dark artifacts were produced without a reported failure. The explanation already has an explicit semantic system-background surface, so the next isolated source correction changes only its foreground from the UIKit-bridged `AccessibleSemanticColors.label` path to native SwiftUI `.primary`, matching the proven Live Jam title fix from commit `e0c7c68`. Compact iPhone 13 mini was skipped because standard stopped first. Production camera/sensing remains pending; manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
@@ -309,3 +309,13 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - Dark Camera isolation also overshoots the Camera heading to y=-241.
 - Build #108 already passed both standard Readiness AX3 light/dark using the same production screen with a simpler strict audit sequence.
 - Next: restore only `testReadinessPassesAccessibilityAuditAtAX3` and its dark counterpart from Build #108. Keep `performAccessibilityAudit`, entry-heading verification and all production truth boundaries unchanged.
+
+## Build #123 — one remaining dark Readiness contrast node (2026-12-11)
+
+- Exact commit: `5a28cb24f3087548e6f73ba0c008c204795c12c6`.
+- LoopLabCore 14/14 passed.
+- Standard iPhone 13 Xcode step reports one failure: `testReadinessPassesAccessibilityAuditAtAX3InDarkAppearance` on `readiness.introductionExplanation`.
+- Failing frame: `(24, 184.67, 302.33, 373.33)`. The node is visible and has its own explicit system-background surface.
+- Restored Your Loop light/dark screenshots were produced and no Your Loop failure appears in the Xcode step error; the rollback removed the recent Your Loop regressions.
+- Proven analogue: commit `e0c7c68` changed only `liveJam.title` from the UIKit semantic-label bridge to SwiftUI `.primary`; subsequent Live Jam AX3 verification passed.
+- Next: change only the Readiness explanation foreground to `.primary`; keep copy, font, background, identifier, layout and Apple audit unchanged.

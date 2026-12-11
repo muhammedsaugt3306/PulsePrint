@@ -500,3 +500,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Keep every other current test and source change intact. Do not revert Home, Sound Kit, Live Jam, navigation, stores or lifecycle work.
 - Apple's `performAccessibilityAudit` remains enabled in every restored method. This is not suppression; it removes later test-only constraints that were stricter than the product's scroll contract.
 - Run the full standard + compact workflow. If a restored method fails on compact, fix only the compact evidence rather than reintroducing broad isolation machinery.
+
+### Build #123 — final Readiness foreground preflight (2026-12-11)
+
+- Checkpoint restoration succeeded in removing the overfitted Your Loop/section-geometry failures.
+- The standard step now reports one visible contrast node only: `readiness.introductionExplanation` in dark appearance.
+- The text already owns a direct `AccessibleSemanticColors.background` surface and stable identifier.
+- Do not change layout or test geometry again.
+- Proven repository precedent: `e0c7c68` fixed the recurring Live Jam title contrast by changing only its foreground from `AccessibleSemanticColors.label(for:)` to native SwiftUI `.primary`.
+- Next source change is exactly the same isolation experiment on the Readiness explanation. Keep copy, `.body`, `.fixedSize`, background, accessibility identifier and `performAccessibilityAudit` unchanged.

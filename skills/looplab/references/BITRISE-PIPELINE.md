@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #120 on `94375baf` shows recent accessibility instrumentation is overfitted: Readiness whole-section geometry is impossible at AX3 and Your Loop still fails after later direct-text styling while new section assertions fail valid scroll layouts. Next candidate restores proven checkpoints—Your Loop Build #99 source/tests and Readiness Build #108 AX3 methods—while keeping strict Apple audits. Full standard + compact rerun required. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #123 on `5a28cb24` reduced standard iPhone 13 to one reported UI failure: dark Readiness contrast on `readiness.introductionExplanation`. LoopLabCore 14/14 passed; compact was skipped after standard failure. Restored Your Loop no longer appears in the reported failures. Next candidate changes only that paragraph foreground to native SwiftUI `.primary`, retaining its direct background and strict audit, then reruns standard + compact. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -418,3 +418,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Readiness intro heading + explanation cannot fit simultaneously in the 721.67 pt content viewport; dark Camera isolation overshot.
 - Your Loop kit still failed after `.primary` + direct background; Playback/Camera whole-section assertions also failed.
 - Next: restore known-green Your Loop Build #99 and Readiness Build #108 AX3 sequences, then rerun both simulators. No audit suppression.
+
+### Build #123 — standard iPhone 13 (2026-12-11)
+
+- Exact commit `5a28cb24f3087548e6f73ba0c008c204795c12c6`.
+- LoopLabCore 14/14.
+- Standard Xcode step: one reported UI failure, dark Readiness introduction explanation contrast.
+- Failure frame `(24, 184.67, 302.33, 373.33)`; the paragraph already has a direct semantic background.
+- Your Loop light/dark screenshots were deployed and no Your Loop assertion appears in the step failure.
+- Compact iPhone 13 mini skipped. Artifacts/result bundle/diagnostics deployed. Cost: 0 credits.
+- Next: one-line foreground isolation to SwiftUI `.primary`, then full standard + compact rerun.
