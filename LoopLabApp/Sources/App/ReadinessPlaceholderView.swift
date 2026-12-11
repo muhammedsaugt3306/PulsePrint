@@ -76,7 +76,7 @@ struct ReadinessView: View {
 
             Text("Understand what the camera is for, then position yourself for a stable jam.")
                 .font(.body)
-                .foregroundStyle(.primary)
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .background(AccessibleSemanticColors.background(for: colorScheme))
                 .accessibilityIdentifier("readiness.introductionExplanation")
@@ -86,7 +86,6 @@ struct ReadinessView: View {
     private func selectedKitSection(_ selectedKit: SoundKit) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionLabel("SELECTED KIT")
-                .accessibilityIdentifier("readiness.selectedKitHeading")
 
             Text(selectedKit.rawValue)
                 .font(.headline)
