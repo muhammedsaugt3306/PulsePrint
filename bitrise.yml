@@ -236,7 +236,7 @@ workflows:
                 derived="$BITRISE_SOURCE_DIR/.derived-device"
                 rm -rf "$derived"
                 cd "$BITRISE_SOURCE_DIR/LoopLabApp"
-                xcodebuild                   -project LoopLab.xcodeproj                   -scheme LoopLab                   -configuration Debug                   -sdk iphoneos                   -destination 'generic/platform=iOS'                   -derivedDataPath "$derived"                   CODE_SIGNING_ALLOWED=NO                   CODE_SIGNING_REQUIRED=NO                   CODE_SIGN_IDENTITY=""                   DEVELOPMENT_TEAM=""                   build
+                xcodebuild                   -project LoopLab.xcodeproj                   -scheme LoopLab                   -configuration Debug                   -sdk iphoneos                   -destination 'generic/platform=iOS'                   -derivedDataPath "$derived"                   MARKETING_VERSION=0.1.0                   CURRENT_PROJECT_VERSION="$BITRISE_BUILD_NUMBER"                   CODE_SIGNING_ALLOWED=NO                   CODE_SIGNING_REQUIRED=NO                   CODE_SIGN_IDENTITY=""                   DEVELOPMENT_TEAM=""                   build
       - script@1.2.1:
           title: Inspect and package unsigned IPA
           inputs:
@@ -251,10 +251,14 @@ workflows:
 
                 bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app_path/Info.plist")"
                 minimum_os="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app_path/Info.plist")"
+                marketing_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app_path/Info.plist")"
+                build_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app_path/Info.plist")"
                 executable_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_path/Info.plist")"
                 archs="$(lipo -archs "$executable")"
 
                 test "$bundle_id" = "com.looplab.ios"
+                test "$marketing_version" = "0.1.0"
+                test "$build_version" = "$BITRISE_BUILD_NUMBER"
                 test "$executable_name" = "LoopLab"
                 echo "$archs" | grep -qw arm64
                 if codesign --verify "$app_path" >/dev/null 2>&1; then
@@ -285,6 +289,8 @@ workflows:
                 artifact=unsigned-device-bootstrap
                 bundle_id=$bundle_id
                 minimum_os=$minimum_os
+                marketing_version=$marketing_version
+                build_version=$build_version
                 executable=$executable_name
                 architectures=$archs
                 sha256=$sha256
@@ -302,6 +308,8 @@ workflows:
 
                 echo "Bundle ID: $bundle_id"
                 echo "Minimum OS: $minimum_os"
+                echo "Marketing version: $marketing_version"
+                echo "Build version: $build_version"
                 echo "Architectures: $archs"
                 echo "IPA SHA-256: $sha256"
                 echo "Delivery wrapper: $delivery"
