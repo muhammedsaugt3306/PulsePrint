@@ -7,7 +7,7 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 - MILESTONE-01.md through MILESTONE-10.md — milestone scope and acceptance gates.
 - MILESTONE-11-FUTURE.md — explicitly deferred post-V1 ideas.
 - PROJECT-STATUS.md — current verified project state.
-- PRODUCT.md, OUTPUT-DIRECTION.md, LIVE-JAM-INTERACTION.md and MUSIC-ENGINE.md — product and music behaviour.
+- PRODUCT.md, OUTPUT-DIRECTION.md, LIVE-JAM-INTERACTION.md, LIVE-JAM-EXPERIENCE.md and MUSIC-ENGINE.md — product, live interaction, screen feedback and music behaviour.
 
 ## Design and UI/UX
 - VISUAL-REFERENCE-PROTOCOL.md — final visual identity must be grounded in the user's actual admired interface and explicit approval.
@@ -39,4 +39,5 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 - SCREEN-02-SOUND-KIT.md — kit selection, session continuity and accessibility gate.
 - SCREEN-03-CAMERA-READINESS.md — consent, positioning, truthful readiness and camera lifecycle boundary.
 - SCREEN-04-LIVE-JAM.md — truthful Live Jam shell, session continuity and accessibility gate.
+- LIVE-JAM-EXPERIENCE.md — proposed gameplay hierarchy, instrument interactions, camera-preview decision, truthful signal feedback and contest-aligned acceptance criteria.
 - SCREEN-05-YOUR-LOOP.md — saved-loop detail, LoopID ownership, truthful unavailable states and accessibility gate.
