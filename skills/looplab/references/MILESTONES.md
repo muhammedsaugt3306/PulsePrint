@@ -19,7 +19,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
 | M02 | Native iOS foundation and app architecture | **Complete** — Build #130/#136: 112/112 automated executions green; architecture/state/accessibility shell verified. Placeholder visual approval deferred to M06 | M01 |
-| M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active** — first gate is unsigned ARM64 IPA + real-iPhone launch, then pinned SmartSpectra integration | M02; physical iPhone |
+| M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active** — SmartSpectra 3.5.0 linked/configured; Build #163 cross-device regression 132/132 green; unsigned IPA needs version metadata correction and physical-iPhone boot proof before capture | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
 | M06 | Product UI/UX design and native SwiftUI screens | Planned | M02; final interaction design informed by M03–M05 |
@@ -57,12 +57,12 @@ Detailed plan: [MILESTONE-04.md](MILESTONE-04.md).
 ### M05 — Live Jam integration
 Connect real sensor events to audible changes, gate LIFT/SPARK, compare simultaneous versus phased capture, keep the base groove alive and prove understandable cause/effect.
 
-Detailed plan: [MILESTONE-05.md](MILESTONE-05.md).
+Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contract: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M06 — UI/UX and SwiftUI screens
 Design and implement the complete native experience. Before every screen task, the mandatory TWXstars UI/UX preflight must be completed. The UI must be hand-designed, accessible, state-complete and reviewed on a real iPhone.
 
-Detailed plan: [MILESTONE-06.md](MILESTONE-06.md).
+Detailed plan: [MILESTONE-06.md](MILESTONE-06.md). Live Jam hierarchy and gameplay proposal: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M07 — Result and ownership
 Deliver the finished loop, original cover card, deterministic local library, replay, small editing/remix tools, audio export and native share. Saved loops work offline without camera access.
