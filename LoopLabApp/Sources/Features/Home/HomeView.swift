@@ -117,7 +117,7 @@ struct HomeView: View {
                         .tint(LoopLabTheme.interactiveBlue)
                     Text("Loading your loops")
                         .font(.subheadline)
-                        .foregroundStyle(LoopLabTheme.secondaryText)
+                        .foregroundStyle(LoopLabTheme.primaryText)
                 }
                 .frame(minHeight: 44, alignment: .leading)
             } else if viewModel.loops.isEmpty {
@@ -125,7 +125,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(errorMessage)
                             .font(.body)
-                            .foregroundStyle(LoopLabTheme.secondaryText)
+                            .foregroundStyle(LoopLabTheme.primaryText)
                         retryButton(title: "Try again", controlSize: .regular)
                     }
                 } else {
@@ -142,7 +142,7 @@ struct HomeView: View {
 
                         Text("Your first loop will live here.")
                             .font(.body)
-                            .foregroundStyle(LoopLabTheme.secondaryText)
+                            .foregroundStyle(LoopLabTheme.primaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(minHeight: 48, alignment: .leading)
@@ -165,7 +165,7 @@ struct HomeView: View {
                     HStack(alignment: .center, spacing: 12) {
                         Text(errorMessage)
                             .font(.footnote)
-                            .foregroundStyle(LoopLabTheme.secondaryText)
+                            .foregroundStyle(LoopLabTheme.primaryText)
                         Spacer(minLength: 4)
                         retryButton(title: "Try again", controlSize: .small)
                     }
@@ -237,18 +237,18 @@ private struct LoopRow: View {
 
                 Text("\(loop.kitName) · \(loop.formattedDuration)")
                     .font(.subheadline)
-                    .foregroundStyle(LoopLabTheme.secondaryText)
+                    .foregroundStyle(LoopLabTheme.primaryText)
 
                 Text(loop.createdAt.formatted(date: .abbreviated, time: .omitted))
                     .font(.caption)
-                    .foregroundStyle(LoopLabTheme.secondaryText)
+                    .foregroundStyle(LoopLabTheme.primaryText)
             }
 
             Spacer(minLength: 8)
 
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(LoopLabTheme.secondaryText)
+                .foregroundStyle(LoopLabTheme.primaryText)
                 .accessibilityHidden(true)
         }
         .padding(.vertical, 8)
