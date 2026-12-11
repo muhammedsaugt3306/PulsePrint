@@ -4,6 +4,10 @@ Status: **Build #130 passes Live Jam M02 shell coverage and accessibility on sta
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
+## Forward product direction — not part of the M02 shell
+
+The proposed real Live Jam interaction is documented in [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md). It defines the instrument-stage hierarchy, signal-to-music feedback, optional self-view decision and contest-aligned acceptance criteria for M04–M06. It does not authorise changing this M02 truth boundary: until audio and live sensing are genuinely connected, this screen must continue to show the disconnected state and must not expose simulated controls or values.
+
 ## User goal
 
 Arrive at the selected musical session and understand whether Live Jam is actually active, without confusing a navigation placeholder for real music or live sensing.
