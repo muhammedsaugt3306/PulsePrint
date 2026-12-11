@@ -1,7 +1,7 @@
 # Loop Lab — UI/UX craft standard
 
 Status: Design constraints approved; visual system and screen layouts are not yet final.  
-Last reviewed: 2026-12-10.
+Last reviewed: 2026-12-11.
 
 ## 1. The non-negotiable
 
@@ -136,7 +136,7 @@ Before every screen, form, sheet, component, navigation or interaction change, f
 
 The user explicitly wants Loop Lab to avoid the recognisable look of generic AI-generated interfaces. The goal is a carefully art-directed musical instrument, not a dashboard assembled from fashionable UI effects.
 
-- SwiftUI is approved as the native implementation framework. No external UI skill, plugin or component library is required.
+- SwiftUI is approved as the native implementation framework. No external component library is required; Impeccable is adopted as a design-quality reference and is documented in [IMPECCABLE-NATIVE-IOS-REFERENCE.md](IMPECCABLE-NATIVE-IOS-REFERENCE.md).
 - This document and skills/looplab/SKILL.md are the durable project-specific design skill. Apple HIG remains the platform authority.
 - Avoid template-like gradients, gratuitous glassmorphism, floating dashboard cards, oversized decorative pills, meaningless charts, fake waveforms, particle effects and status badges without a real function.
 - Do not add a visible element merely to make a screen look busy. Every element must support listening, composing, understanding a real state or taking an action.
