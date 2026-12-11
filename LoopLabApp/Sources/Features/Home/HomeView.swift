@@ -167,7 +167,7 @@ struct HomeView: View {
                             .font(.footnote)
                             .foregroundStyle(LoopLabTheme.secondaryText)
                         Spacer(minLength: 4)
-                        retryButton(title: "Retry", controlSize: .small)
+                        retryButton(title: "Try again", controlSize: .small)
                     }
                 }
             }
