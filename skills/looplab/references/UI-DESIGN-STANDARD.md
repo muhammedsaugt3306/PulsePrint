@@ -1,6 +1,6 @@
 # Loop Lab — UI/UX craft standard
 
-Status: Design constraints approved; visual system and screen layouts are not yet final.  
+Status: Design constraints approved; Facebook-inspired blue-and-white working direction is documented; final approval follows the Home prototype.  
 Last reviewed: 2026-12-11.
 
 ## 1. The non-negotiable
@@ -38,7 +38,7 @@ The app should feel like a small, well-made musical instrument:
 - calm enough to focus on listening;
 - recognisably iOS.
 
-Use a restrained palette and typography system. Do not lock colours until the first grayscale wireframes and real musical controls have been reviewed.
+Use the working blue-and-white tokens in [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). The M02 grayscale shell is historical scaffolding, not the intended final identity. Follow [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md) for screen-by-screen layout, state and review gates.
 
 ## 4. Avoid these AI-template patterns
 
@@ -75,7 +75,7 @@ Every visible component must have a reason to exist.
 ## 6. Design workflow
 
 1. Write the user task and screen purpose before drawing.
-2. Produce low-fidelity grayscale wireframes.
+2. Produce low-fidelity structural wireframes using the approved working visual direction.
 3. Review hierarchy, reachability and control grouping.
 4. Implement a single representative screen in SwiftUI.
 5. Run it on an actual iPhone and capture screenshots.
@@ -140,7 +140,7 @@ The user explicitly wants Loop Lab to avoid the recognisable look of generic AI-
 - This document and skills/looplab/SKILL.md are the durable project-specific design skill. Apple HIG remains the platform authority.
 - Avoid template-like gradients, gratuitous glassmorphism, floating dashboard cards, oversized decorative pills, meaningless charts, fake waveforms, particle effects and status badges without a real function.
 - Do not add a visible element merely to make a screen look busy. Every element must support listening, composing, understanding a real state or taking an action.
-- Prefer native system typography, controls and accessibility behaviour while the interface remains grayscale.
+- Prefer native system typography, controls and accessibility behaviour. Apply the approved blue-and-white theme through central dynamic tokens.
 - The user may provide an admired app reference; inspect it and confirm the transferable qualities before choosing the final visual system. Its absence does not block functional grayscale implementation.
 - Review actual SwiftUI screenshots and interactions on an iPhone. Generated mockups alone are never acceptance evidence.
 
@@ -159,3 +159,15 @@ The user's explicit visual constraints are now part of this standard:
 Compact visual controls must still retain at least 44 × 44 pt hit targets. Use native Dynamic Type styles, preserve readable body text, and do not shrink labels to force a layout. Prefer spacing and grouping over a border around every component. A full border or separator remains appropriate when it communicates a real state or boundary.
 
 These constraints do not choose Loop Lab's final palette, typeface, material or illustration style. The user-led visual-reference protocol remains mandatory, and M06 remains the final visual-design milestone.
+
+
+## 12. Facebook-inspired blue-and-white working direction — 2026-12-11
+
+The user rejected the grayscale M02 appearance after opening the physical-device build and requested a Facebook-inspired theme. This is a blue-and-white visual reference only; it does not introduce social-network functionality or authorize copying Facebook's logo, assets, exact layouts or trade dress.
+
+- Read [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md) for tokens, dark appearance, typography, layout, controls and motion.
+- Read [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md) before screen work.
+- First prototype: Home / My Loops. Preserve current routes, callbacks, local-library state, loading/error/retry behaviour and accessibility identifiers.
+- Use the blue accent for the primary action and selected/interactive states, not every heading, icon or background.
+- No permanent social tab bar, social feed, profiles, reactions, comments, notifications or follower features.
+- The first real Home build must be reviewed by the user before the theme is propagated to Sound Kit and Readiness.
