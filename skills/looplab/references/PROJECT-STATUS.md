@@ -10,10 +10,10 @@ Product name: **Loop Lab**.
 - **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across core + standard/compact simulators.
 - The grayscale M02 shell is structural scaffolding, not final product UI. Product-owner visual approval and full VoiceOver design acceptance move to M06/M08.
 - **M03 is active.** M03.1 has linked/configured SmartSpectra 3.5.0 with telemetry and preview output disabled; production capture remains dormant. M03.0's unsigned ARM64 package compiled, but a post-build Info.plist audit found missing version fields. The next package must stamp and verify marketing version 0.1.0 plus the Bitrise build number before any public delivery.
-- Build #140 has already proven the unsigned ARM64 device build and IPA packaging. Its only failure is Bitrise artifact parsing: unsigned IPAs have no `embedded.mobileprovision`. The next exact slice deploys a generic ZIP containing the unchanged unsigned IPA + manifest. After that artifact gate passes, physical sideload/launch is the remaining M03.0 device check before SmartSpectra.
+- Builds #142 and #147 previously proved the unsigned ARM64 IPA packaging and VPS delivery path. Build #161 also compiled an unsigned ARM64 IPA, but independent Info.plist inspection found missing version fields, so that artifact was staged privately and not published. Build #177 is the corrected metadata-stamping and package-validation retry.
 - Build #163 is now the exact-head cross-device regression gate: LoopLabCore 14/14; app unit 37/37 and UI 22/22 on both iPhone 13 and iPhone 13 mini; 132/132 total, zero failures. Build #162's two compact simulator launch failures did not reproduce.
 - UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy and regression testing remain mandatory.
-- PR #1 is merged as commit `50f4c39d`. Dedicated branch `codex/m03-device-bootstrap-smartspectra-20261211` is active. The first M03 code slice adds an unsigned ARM64 IPA packaging workflow before any SmartSpectra dependency is introduced.
+- PR #1 is merged as commit `50f4c39d`. PR #2 remains open and draft on dedicated branch `codex/m03-device-bootstrap-smartspectra-20261211`. The branch now contains the M03.1 SDK boundary and the documented Live Jam experience contract; capture remains dormant.
 
 ## Latest acceptance-artifact verification — Build #136 GREEN (2026-12-11)
 
@@ -625,3 +625,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - The repository now defines marketing version 0.1.0; the device-bootstrap workflow stamps the build number from BITRISE_BUILD_NUMBER and asserts both Info.plist values before packaging.
 - Next gate: run the corrected device-bootstrap workflow, verify its manifest and IPA, then publish only after the package checks pass.
 - Physical iPhone sideload, cold launch, navigation and background/resume remain outstanding.
+
+
+## Live Jam experience direction — 2026-12-11
+
+- Added LIVE-JAM-EXPERIENCE.md as the proposed product interaction contract for the central gameplay screen.
+- The experience is a musical performance stage, not a clinical telemetry dashboard or camera-scanning novelty.
+- The first kit remains Afro Groove with drums/percussion, bass and keys/melody. The three instrument roles receive real audition actions when M04 audio playback exists; guitar is not part of this first kit.
+- The screen will explain the actual musical consequence of a valid signal only after the composition/audio layer applies or schedules it.
+- A large face preview is not the main screen. A small optional mirror may be tested through SmartSpectra's SDK-owned imageOutput; current M03 keeps preview output disabled.
+- The proposed interaction contract is documented now; final visual approval and screen implementation remain deferred to M06 after M03–M05 functional proof.
+- The contest rules were rechecked against the official Round Two and general rules pages. Best Game or Interactive Experience remains the strongest category fit only if real live signals visibly and audibly change the experience.
