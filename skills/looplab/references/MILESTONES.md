@@ -94,6 +94,7 @@ Detailed plan: [MILESTONE-11-FUTURE.md](MILESTONE-11-FUTURE.md).
 Before every screen, component, form, sheet, navigation or interaction change, read:
 - AGENTS.md and skills/looplab/SKILL.md;
 - UI-DESIGN-STANDARD.md and SCREEN-ARCHITECTURE.md;
+- IMPECCABLE-NATIVE-IOS-REFERENCE.md and relevant native playbooks;
 - TWXSTARS-ENGINEERING-REFERENCE.md;
 - TWXSTARS-UIUX-RULES.md and UI-UX-QUALITY-GATE.md;
 - the relevant TWXstars source, phase documents and tests;
