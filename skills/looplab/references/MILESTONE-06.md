@@ -1,6 +1,6 @@
 # Milestone 06 — Product UI/UX design and native SwiftUI screens
 
-Status: **Planned and explicitly deferred until M03–M05 functional proof. The current grayscale M02 shell is structural/test scaffolding, not an approved product design.**
+Status: **Design planning ACTIVE. The user has selected a Facebook-inspired blue-and-white working direction and rejected the grayscale M02 appearance. Home is the first bounded visual prototype; full screen rollout remains staged behind the relevant M03–M07 functional owners.**
 
 ## Objective
 Deliver a distinctive, carefully crafted native iOS experience that feels like a real musical instrument, not a generic AI-generated interface.
@@ -10,13 +10,14 @@ Read:
 1. Repository AGENTS.md.
 2. skills/looplab/SKILL.md.
 3. references/UI-DESIGN-STANDARD.md.
-4. references/LIVE-JAM-EXPERIENCE.md for the Live Jam screen and any shared signal-feedback components.
-5. references/IMPECCABLE-NATIVE-IOS-REFERENCE.md and the relevant Impeccable native playbooks.
-6. references/SCREEN-ARCHITECTURE.md.
-7. references/TWXSTARS-ENGINEERING-REFERENCE.md.
-8. references/TWXSTARS-UIUX-RULES.md.
-9. The current screen's spec, implementation and relevant TWXstars source/tests.
-10. Apple's Human Interface Guidelines relevant to the screen.
+4. references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md and references/M06-SCREEN-BY-SCREEN-PLAN.md.
+5. references/LIVE-JAM-EXPERIENCE.md for the Live Jam screen and any shared signal-feedback components.
+6. references/IMPECCABLE-NATIVE-IOS-REFERENCE.md and the relevant Impeccable native playbooks.
+7. references/SCREEN-ARCHITECTURE.md.
+8. references/TWXSTARS-ENGINEERING-REFERENCE.md.
+9. references/TWXSTARS-UIUX-RULES.md.
+10. The current screen's spec, implementation and relevant TWXstars source/tests.
+11. Apple's Human Interface Guidelines relevant to the screen.
 
 Do not begin screen code until this review is done. Record the applicable TWXstars lessons and any behaviour that must be preserved in the screen's implementation/review notes.
 
@@ -33,11 +34,11 @@ Do not begin screen code until this review is done. Record the applicable TWXsta
 - Permission, error, interruption, empty, loading and recovery states.
 
 ## Design process
-- Start with grayscale wireframes and user tasks, not colour effects.
+- Start with the user task, screen hierarchy and low-fidelity wireframe. Apply the working blue-and-white tokens from the visual-direction document; do not return to the rejected grayscale identity.
 - Apply the user's approved compactness and alignment constraints: fewer decorative hairlines, restrained type scale, proportionate controls and deliberate button-label placement.
 - Use native semantic text styles and Dynamic Type; do not shrink body copy or hit areas to make a screenshot look compact.
 - Prefer grouping, spacing and clear hierarchy over repeated outlined cards or divider-heavy layouts.
-- Use a restrained visual identity; decide typography, spacing, colour and motion only after hierarchy and control grouping are sound.
+- Use the central blue-and-white visual system with restrained typography, spacing and motion after hierarchy and control grouping are sound.
 - Use native SwiftUI conventions for navigation, sheets, buttons, safe areas and accessibility unless a custom control has a clear musical purpose.
 - Use MPC as a musical interaction reference only, not a visual or asset template.
 - Review real screenshots and actual interaction on a physical iPhone.
@@ -62,6 +63,16 @@ No gratuitous neon gradients, repeated glass cards, floating orbs/particles, fak
 
 ## Sequencing decision — 2026-12-11
 
-The product owner explicitly deferred visual approval until the app can be sideloaded/booted and the real functional stack is proven.
+The product owner has now opened the device build, rejected the grayscale appearance and requested a Facebook-inspired blue-and-white direction. M06 design planning begins now. The Home screen is the first bounded visual prototype because its core navigation/library actions already have automated coverage. The full Live Jam visual rollout remains tied to M03–M05 functional proof so we do not style fake audio or sensing states.
 
-M06 therefore owns final screen-by-screen visual design, product-owner screenshot approval, production hierarchy/spacing/typography/colour/motion, final VoiceOver focus/order review for real controls, and multi-device visual QA. Earlier milestones still keep truthful states, safe areas, Dynamic Type and non-broken accessibility/navigation.
+M06 owns screen-by-screen visual design, product-owner screenshot approval, production hierarchy/spacing/typography/colour/motion, final VoiceOver focus/order review for real controls and multi-device visual QA. Earlier milestones still keep truthful states, safe areas, Dynamic Type and non-broken accessibility/navigation.
+
+
+## Current visual direction — 2026-12-11
+
+- User feedback: the grayscale app is visually unacceptable.
+- Working reference: Facebook-inspired blue and white, interpreted as clean light surfaces, clear blue action emphasis, familiar iOS controls and strong hierarchy.
+- The user did not request a social feed or Facebook feature set. No social features, logos, assets or copied trade dress are allowed.
+- See [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md) for central tokens and [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md) for every screen.
+- First implementation slice: Home only. Preserve HomeViewModel, AppCoordinator, JamSessionStore, LoopLibraryRepository, routes and all current accessibility identifiers.
+- Review the actual native Home build before propagating the theme to other screens.
