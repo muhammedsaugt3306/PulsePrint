@@ -111,6 +111,17 @@ Product name: **Loop Lab**.
 - Compact iPhone 13 mini was skipped after standard failure. Cost: 0 credits.
 - Next: exact-head reproducibility rerun with no source/test changes. Do not add another style patch unless the same node reproduces.
 - Manual screenshot approval, VoiceOver and physical-iPhone review remain open.
+## Latest verification attempt — Build #127 (2026-12-11)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started. PR #1 remains draft/unmerged.
+- Exact commit: `6db15f38f66c7cb7795aec940e6e16c71f093831`. Only docs differ from Build #126; app/test source is identical.
+- LoopLabCore 14/14; app unit 27/27; standard UI 21/22.
+- Build #126 had two dark failures: Readiness explanation and Your Loop Arrangement. Neither reproduced in #127.
+- Your Loop light/dark both passed in #127.
+- The only #127 failure is `SELECTED KIT`, reported during the final repeated Readiness audit. This node moved without source/test changes, confirming repeated-audit/render-state nondeterminism.
+- Apple documents `performAccessibilityAudit` as a screen audit; next candidate keeps one strict audit per screen/appearance, uses scroll/visibility assertions for later sections, and only uses a dedicated fresh-launch audit if a later section gets a concrete issue.
+- Revert the unproven Readiness `.primary` experiment and remove now-unused isolation helpers/identifier.
+- Compact iPhone 13 mini remains pending; manual screenshot, VoiceOver and physical-iPhone gates remain open.
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.

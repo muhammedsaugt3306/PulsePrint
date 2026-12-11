@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #126 on `9fa24681`: core 14/14, app unit 27/27, standard UI 20/22. Dark-only failures are Readiness introduction explanation and Your Loop `ARRANGEMENT`. Readiness `.primary` did not resolve its node; Your Loop source/shared colors are identical to known-green Build #99, so the next action is an exact-head reproducibility run with no source/test change. Compact was skipped; cost 0 credits. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #127 exact-head rerun: core 14/14, app unit 27/27, standard UI 21/22. App/test source is identical to #126, but both #126 failures disappeared; Your Loop light/dark passed and the sole failure moved to `SELECTED KIT` during the final repeated Readiness audit. This confirms repeated-audit/render-state nondeterminism. Next candidate uses one strict audit per screen/appearance plus scroll/visibility checks, reverts the unproven Readiness `.primary`, removes obsolete isolation instrumentation, and reruns standard + compact. Cost 0 credits. Manual gates remain open.**
 
 ## Provider and app
 
@@ -439,3 +439,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Your Loop and shared semantic colors are byte-identical to Build #99's known-green implementation.
 - Compact skipped after standard failure. Artifacts/diagnostics deployed; cost 0.
 - Next: exact-head rerun, no source/test changes.
+
+### Build #127 — exact-head reproducibility (2026-12-11)
+
+- Exact commit `6db15f38f66c7cb7795aec940e6e16c71f093831`; only docs changed from #126.
+- LoopLabCore 14/14; app unit 27/27; standard UI 21/22.
+- #126's Readiness explanation + Your Loop Arrangement failures did not reproduce.
+- Your Loop light/dark passed.
+- Sole failure: `readiness.selectedKitHeading` during the final repeated Readiness audit.
+- Compact skipped after standard failure; cost 0.
+- Next: one strict screen audit per fresh appearance; no repeated audits after scrolling.

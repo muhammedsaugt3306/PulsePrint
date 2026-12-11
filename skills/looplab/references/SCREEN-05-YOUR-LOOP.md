@@ -1,6 +1,6 @@
 # Screen 05 — Your Loop
 
-Status: **Build #126 reports a dark-mode contrast failure on `yourLoop.arrangementHeading`, but the current `SavedLoopDestinationView.swift` is byte-for-byte identical to Build #99 and `AccessibleSemanticColors.swift` is also unchanged; Build #99 passed Your Loop AX3 light/dark on both standard and compact simulators. This is contradictory evidence, not a justified source regression claim. Next: exact-head reproducibility rerun before any Your Loop styling change. Light Your Loop passed in Build #126. Compact iPhone 13 mini was skipped after the standard failure. Manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #127 is an exact-source rerun of #126 and Your Loop AX3 passed in both light and dark. The `ARRANGEMENT` contrast failure from #126 disappeared without any app/test source change, confirming it was not a stable Your Loop source defect. The screen remains on the byte-identical Build #99 production checkpoint. Next test cleanup removes repeated whole-screen audits after later scroll gestures; the initial strict audit remains, while Playback/Camera sections keep reachability/visibility assertions. Compact still needs a fresh complete workflow.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -127,3 +127,11 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 - Build #99 passed Your Loop AX3 light/dark on standard iPhone 13 and compact iPhone 13 mini.
 - Build #126 light Your Loop passed, but dark reports contrast on `ARRANGEMENT` at `(24, 607, 330.33, 51.33)`.
 - Do not patch the heading from this single contradictory run. Exact-head rerun first; only repeated same-node evidence justifies another source change.
+
+## Build #127 — Your Loop reproducibility result (2026-12-11)
+
+- Same app/test source as Build #126.
+- Both `testYourLoopPassesAccessibilityAuditAtAX3` and dark appearance passed.
+- The prior dark `ARRANGEMENT` issue did not reproduce.
+- Keep the Build #99 screen source unchanged.
+- Simplify the AX3 tests to one strict audit per appearance plus later section scroll/visibility assertions, avoiding repeated audits of the same scrolling screen.

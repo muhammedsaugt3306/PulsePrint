@@ -518,3 +518,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Your Loop source and `AccessibleSemanticColors` are identical to Build #99, which passed both device sizes; this makes the new `ARRANGEMENT` failure contradictory.
 - Run the exact same source/tests again. If the same two nodes reproduce, treat them as stable and fix one at a time. If a node moves/disappears, investigate audit/render settling rather than production styling.
 - Keep Apple audits enabled; no suppression or threshold changes.
+
+### Build #127 — screen-level audit cleanup preflight (2026-12-11)
+
+- Exact-head rerun proves failure nodes move with no app/test source changes.
+- Align the automated contract with Apple's documented screen-level audit model: one strict audit per screen/appearance on a fresh launch.
+- Keep later AX3 sections fully testable through scroll reachability, hittability, fixed-footer geometry and screenshots; do not run repeated whole-app audits after every scroll gesture.
+- If a future first audit identifies a later concrete node, create a dedicated fresh-launch viewport test for that section rather than stacking audits in one session.
+- Revert `readiness.introductionExplanation` from `.primary` to `AccessibleSemanticColors.label(for:)` because #126 did not prove `.primary` fixes it and #127 did not reproduce that node.
+- Remove obsolete `readiness.selectedKitHeading` identifier and unused isolation helpers introduced solely for the abandoned repeated-audit strategy.
+- Your Loop production source stays untouched.

@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #126 on `9fa24681` passed LoopLabCore 14/14 and native app unit tests 27/27, but standard UI finished 20/22. The same dark Readiness introduction explanation still fails contrast after switching its foreground to SwiftUI `.primary`, so that one-line source change is not a proven fix. The second failure is the restored Your Loop `ARRANGEMENT` heading, whose production source and shared semantic-color helper are identical to Build #99 where the same screen passed both simulator sizes. Next: no new styling change yet; run an exact-head reproducibility build on the same source/tests. Compact iPhone 13 mini was skipped after standard failure. Production camera/sensing and all manual M02 gates remain open.**
+Status: **Build #127 is the exact-head reproducibility rerun of Build #126 with identical app/test source. Core 14/14 and app unit 27/27 passed; standard UI improved from 20/22 to 21/22. The prior Readiness explanation and Your Loop `ARRANGEMENT` failures did not reproduce; Your Loop light/dark both passed. The only failure moved to `SELECTED KIT` during the *final repeated* Readiness audit, proving the current blocker is repeated whole-screen audit state rather than a stable color defect. Next: restore the Readiness explanation foreground to the proven semantic label style, remove obsolete isolation instrumentation, run one strict audit per screen/appearance, and keep scroll reachability/layout assertions for later sections. Compact remains pending.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
@@ -329,3 +329,13 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - Therefore `.primary` is not accepted as a proven Readiness fix by this build alone.
 - The same run also reports dark Your Loop `ARRANGEMENT`, even though that screen source and shared color helper are identical to the known-green Build #99 checkpoint.
 - Next: exact-head rerun before another production style change; keep the audit strict.
+
+## Build #127 — repeated-audit nondeterminism confirmed (2026-12-11)
+
+- Exact commit `6db15f38f66c7cb7795aec940e6e16c71f093831`; app/test source is identical to Build #126.
+- Core 14/14; app unit 27/27; standard UI 21/22.
+- Build #126 failures (`readiness.introductionExplanation`, `yourLoop.arrangementHeading`) both disappeared without source changes.
+- Your Loop light/dark both passed.
+- The only failure moved to `readiness.selectedKitHeading` (“SELECTED KIT”) at line 648, the final repeated Readiness audit after several earlier audits in the same launch.
+- This is sufficient evidence to stop production color patching. Use one strict audit per screen/appearance and keep later scroll sections as geometry/reachability assertions unless a fresh-launch audit specifically targets them.
+- Revert the unproven Readiness `.primary` experiment to the prior semantic label style.

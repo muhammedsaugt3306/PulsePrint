@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #126 on `9fa24681` passed core 14/14 and app unit 27/27; standard UI was 20/22 with two dark-only contrast findings. Readiness still fails after `.primary`, while Your Loop `ARRANGEMENT` fails despite byte-identical source/color helpers to known-green Build #99. The next gate is an exact-head reproducibility rerun with no source/test changes before any further styling patch. Compact remains unverified; manual screenshot, VoiceOver and physical-iPhone gates remain open.**
+Status: **Active — Build #127 exact-head rerun confirms repeated-audit nondeterminism: with identical app/test source to #126, standard UI improved from 20/22 to 21/22; both prior failures disappeared, Your Loop light/dark passed, and only `SELECTED KIT` was re-reported during the final repeated Readiness audit. Next: one strict audit per screen/appearance, later scroll reachability/layout assertions only, revert the unproven Readiness `.primary`, and remove obsolete isolation helpers. Then rerun standard + compact. Manual screenshot, VoiceOver and physical-iPhone gates remain open.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -597,3 +597,11 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - `.primary` did not clear Readiness.
 - Your Loop + shared colors equal Build #99, which was green on both simulators.
 - Next: exact-head rerun before any more source styling; compact still pending.
+
+## Build #127 — exact-head reproducibility confirmed audit-state issue (2026-12-11)
+
+- Core 14/14; app unit 27/27; standard UI 21/22.
+- Same app/test source as #126.
+- Prior two failures disappeared; new sole failure is `SELECTED KIT` on the final repeated Readiness audit.
+- Your Loop light/dark both pass.
+- Next: one audit per fresh screen/appearance; later sections use deterministic scroll/visibility checks. No audit suppression.
