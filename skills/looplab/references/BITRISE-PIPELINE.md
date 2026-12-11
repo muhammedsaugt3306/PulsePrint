@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #127 exact-head rerun: core 14/14, app unit 27/27, standard UI 21/22. App/test source is identical to #126, but both #126 failures disappeared; Your Loop light/dark passed and the sole failure moved to `SELECTED KIT` during the final repeated Readiness audit. This confirms repeated-audit/render-state nondeterminism. Next candidate uses one strict audit per screen/appearance plus scroll/visibility checks, reverts the unproven Readiness `.primary`, removes obsolete isolation instrumentation, and reruns standard + compact. Cost 0 credits. Manual gates remain open.**
+Status: **GREEN automated M02 checkpoint. Build #130 on exact commit `3b4d429b` passed LoopLabCore 14/14, standard iPhone 13 app unit 27/27 + UI 22/22, compact iPhone 13 mini app unit 27/27 + UI 22/22: 112/112 executions, 0 failures. Both Xcode test steps, diagnostics/screenshots and artifact deployment succeeded; cost 0 credits. M02 remains open only for screenshot approval, VoiceOver and physical-iPhone review.**
 
 ## Provider and app
 
@@ -449,3 +449,15 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Sole failure: `readiness.selectedKitHeading` during the final repeated Readiness audit.
 - Compact skipped after standard failure; cost 0.
 - Next: one strict screen audit per fresh appearance; no repeated audits after scrolling.
+
+### Build #130 — complete standard + compact pass (2026-12-11)
+
+- Exact commit `3b4d429b341c0f57ce4733c907dd08ea9428b2d0`.
+- LoopLabCore 14/14.
+- Standard iPhone 13: app unit 27/27; UI 22/22.
+- Compact iPhone 13 mini: app unit 27/27; UI 22/22.
+- Total 112/112 passed.
+- Xcode standard step SUCCESS; compact step SUCCESS; artifact export/deploy SUCCESS.
+- Bitrise workflow SUCCESS; credit cost 0.
+- This is now the latest complete automated M02 checkpoint, superseding Build #61.
+- Remaining gates are manual only: screenshot approval, VoiceOver and physical-iPhone smoke review.

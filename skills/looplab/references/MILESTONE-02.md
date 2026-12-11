@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #127 exact-head rerun confirms repeated-audit nondeterminism: with identical app/test source to #126, standard UI improved from 20/22 to 21/22; both prior failures disappeared, Your Loop light/dark passed, and only `SELECTED KIT` was re-reported during the final repeated Readiness audit. Next: one strict audit per screen/appearance, later scroll reachability/layout assertions only, revert the unproven Readiness `.primary`, and remove obsolete isolation helpers. Then rerun standard + compact. Manual screenshot, VoiceOver and physical-iPhone gates remain open.**
+Status: **Active — Automated simulator acceptance is GREEN on Build #130 (`3b4d429b`): LoopLabCore 14/14; iPhone 13 app unit 27/27 + UI 22/22; iPhone 13 mini app unit 27/27 + UI 22/22; 112 successful executions total, 0 failures. Strict screen-level Apple accessibility audits and AX3 scroll/reachability checks pass on both simulator sizes. M02 remains open only for product-owner screenshot approval, actual VoiceOver spoken-navigation/focus-order review and physical-iPhone smoke review. PR #1 stays draft/unmerged; do not start M03 yet.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -37,7 +37,7 @@ Home / My Loops → New Jam → Sound Kit → Consent → Position & Readiness �
 - [x] Unit tests cover session generation and stale-event rejection.
 - [ ] Cancellation/idempotent resource teardown tests remain for M03/M04, when real camera/audio owners exist.
 - [ ] A repository secret-scan/no-secret audit has not yet been recorded.
-- [ ] Latest M02 revision passes both standard iPhone 13 and compact iPhone 13 mini suites; Build #105 failed two Readiness AX3 viewport assertions on standard iPhone 13 before the Apple audit, and compact was skipped. Build #61 remains the last complete cross-screen pass.
+- [x] Latest M02 revision passes both standard iPhone 13 and compact iPhone 13 mini suites: Build #130, exact commit `3b4d429b`, standard 27/27 app-unit + 22/22 UI, compact 27/27 app-unit + 22/22 UI.
 - [ ] Physical-iPhone launch and manual review remain open.
 
 ## Out of scope
@@ -605,3 +605,15 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Prior two failures disappeared; new sole failure is `SELECTED KIT` on the final repeated Readiness audit.
 - Your Loop light/dark both pass.
 - Next: one audit per fresh screen/appearance; later sections use deterministic scroll/visibility checks. No audit suppression.
+
+## Build #130 — complete automated M02 gate GREEN (2026-12-11)
+
+- Exact commit `3b4d429b341c0f57ce4733c907dd08ea9428b2d0`.
+- LoopLabCore 14/14.
+- Standard iPhone 13: app unit 27/27; UI 22/22.
+- Compact iPhone 13 mini: app unit 27/27; UI 22/22.
+- Total automated executions: **112/112 passed**.
+- Xcode standard + compact steps, screenshot export, result bundle/diagnostics and artifact deployment all succeeded. Bitrise cost 0 credits.
+- Automated M02 simulator acceptance is closed.
+- Manual gates remain: screenshot approval, actual VoiceOver spoken-navigation/focus-order, physical-iPhone smoke review.
+- Production camera/SmartSpectra and production audio remain intentionally outside M02; no claim is made for them.

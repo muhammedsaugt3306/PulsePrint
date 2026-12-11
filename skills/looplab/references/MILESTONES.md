@@ -18,7 +18,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 |---|---|---|---|
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
-| M02 | Native iOS foundation and app architecture | Active — Build #101: core 14/14, app unit 27/27 on both simulators, standard UI 22/22, compact UI 20/22. The only compact failures are Readiness AX3 light/dark after scrolling to Positioning; its entry scroll reset passes. Manual screenshot approval, VoiceOver and physical-iPhone review remain open | M01 |
+| M02 | Native iOS foundation and app architecture | Active — automated gate GREEN on Build #130: 112/112 executions passed across core, iPhone 13 and iPhone 13 mini. Manual screenshot approval, VoiceOver and physical-iPhone review remain open; PR stays draft/unmerged | M01 |
 | M03 | SmartSpectra live integration and signal proof | Planned | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
@@ -40,7 +40,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 Detailed plan: [MILESTONE-01.md](MILESTONE-01.md).
 
 ### M02 — Native app foundation
-**Active — M02 remains open.** Build #101 passed LoopLabCore 14/14, native app unit tests 27/27 on both simulator sizes and standard iPhone 13 UI 22/22. Compact iPhone 13 mini passed 20/22; both failures are Readiness AX3 light/dark after scrolling to the positioning section. The initial heading visibility assertion now passes, so the earlier inherited-Sound-Kit-offset hypothesis is not the remaining cause. The next patch adds local semantic system-background surfaces to the introduction heading and section labels while keeping Apple's audit strict. Screenshot approval, actual VoiceOver and physical-iPhone review remain open. Do not start M03 until M02 closes.
+**Active — automated simulator gate green; manual acceptance pending.** Build #130 on exact commit `3b4d429b` passed LoopLabCore 14/14, standard iPhone 13 app unit 27/27 + UI 22/22, and compact iPhone 13 mini app unit 27/27 + UI 22/22 (112/112 total). Screenshot approval, actual VoiceOver and physical-iPhone review remain open. PR #1 stays draft; do not start M03 until M02 closes.
 
 Detailed plan: [MILESTONE-02.md](MILESTONE-02.md).
 
@@ -170,3 +170,10 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - The only failures are Readiness AX3 light and dark at the positioning viewport. The entry check confirms the introduction heading is fully inside the scroll viewport on entry; after scrolling to Positioning, the same heading is partly clipped at (24, -141, 217.33, 281.67) and Apple's contrast audit flags it.
 - This narrows the remaining defect beyond the prior inherited-scroll-offset hypothesis. The next patch adds local semantic system-background surfaces to the page heading and section labels, following the proven Your Loop heading treatment, and captures the positioning viewport. The accessibility audit and contrast thresholds remain unchanged.
 - M02 remains active pending a full automated pass, user screenshot approval, actual VoiceOver and physical-iPhone review. M03 must not start yet.
+
+### Build #130 — M02 automated gate green (2026-12-11)
+
+- Exact commit `3b4d429b341c0f57ce4733c907dd08ea9428b2d0`.
+- Core 14/14; standard 27/27 app unit + 22/22 UI; compact 27/27 app unit + 22/22 UI.
+- 112/112 automated executions passed; Bitrise SUCCESS, cost 0.
+- M02 remains active only for screenshot approval, VoiceOver and physical-iPhone review.

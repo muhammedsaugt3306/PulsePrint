@@ -1,6 +1,6 @@
 # Screen 04 — Live Jam
 
-Status: **Build #97 passed the main Live Jam title AX3 audit in light/dark on both simulators. The compact iPhone 13 mini still fails contrast on the visible SELECTED KIT section heading in both appearances. The next fix gives section headings an explicit matching semantic system-background surface and stable identifiers, then reruns the full suite. Manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #130 passes Live Jam M02 shell coverage and accessibility on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full automated pass. The screen remains a truthful shell: audio engine Not connected, camera sensing Not connected, no invented live values or playback controls. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -251,3 +251,11 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [ ] Compact iPhone 13 mini reports contrast failure on the visible SELECTED KIT section heading in both light and dark appearances.
 - [x] The finding is visible and remains fatal; the visibility-aware test helper does not defer it.
 - [ ] Next: attach the same explicit semantic system-background surface already used by the title to both Live Jam section headings, add stable identifiers, and verify the selected-kit and connection headings while visible.
+
+## Build #130 — Live Jam latest automated checkpoint
+
+- [x] Standard + compact automated coverage green.
+- [x] Live Jam light/dark accessibility coverage passes on both simulator sizes.
+- [x] Same-session Sound Kit continuity remains covered.
+- [ ] Real sensing is M03 and real audio is M04; neither is claimed here.
+- [ ] Manual screenshot, VoiceOver and physical-iPhone review remain open.

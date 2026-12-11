@@ -528,3 +528,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Revert `readiness.introductionExplanation` from `.primary` to `AccessibleSemanticColors.label(for:)` because #126 did not prove `.primary` fixes it and #127 did not reproduce that node.
 - Remove obsolete `readiness.selectedKitHeading` identifier and unused isolation helpers introduced solely for the abandoned repeated-audit strategy.
 - Your Loop production source stays untouched.
+
+### Build #130 — automated UI-shell acceptance GREEN (2026-12-11)
+
+- Exact candidate `3b4d429b` passed the full workflow.
+- LoopLabCore 14/14.
+- Standard iPhone 13: app unit 27/27 + UI 22/22.
+- Compact iPhone 13 mini: app unit 27/27 + UI 22/22.
+- Total 112/112 successful executions.
+- One strict Apple audit per screen/appearance plus later AX3 scroll/reachability checks is now the durable automated contract.
+- Automated page/simulator gate is closed. Do not begin M03: product-owner screenshot approval, actual VoiceOver and physical-iPhone smoke remain required.

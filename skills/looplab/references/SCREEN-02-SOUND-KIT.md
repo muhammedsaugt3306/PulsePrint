@@ -1,6 +1,6 @@
 # Screen 02 — Sound Kit
 
-Status: **Build #97 passed Sound Kit selection, selected-state propagation, Continue/Back continuity, AX3 Dynamic Type, 44-point touch-target checks and Apple accessibility audits on standard iPhone 13 and compact iPhone 13 mini. The overall M02 workflow remains blocked by separate Live Jam and Your Loop compact heading contrast findings. Screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **Build #130 passes Sound Kit selection, state continuity, AX3 layout/touch-target and accessibility coverage on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full M02 automated pass. No camera/audio resource is introduced here. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -143,3 +143,9 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] AX3 Dynamic Type and minimum touch-target checks passed on both.
 - [x] Sound Kit has no reported Build #97 failure; the full M02 workflow remains blocked by Live Jam and Your Loop compact heading contrast findings.
 - [ ] Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+## Build #130 — Sound Kit latest automated checkpoint
+
+- [x] Standard + compact automated coverage green.
+- [x] Selection/restoration, Continue/Back continuity, touch targets and accessibility remain covered.
+- [ ] Screenshot approval, VoiceOver and physical-iPhone review remain open.

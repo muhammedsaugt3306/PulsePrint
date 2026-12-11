@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #127 is the exact-head reproducibility rerun of Build #126 with identical app/test source. Core 14/14 and app unit 27/27 passed; standard UI improved from 20/22 to 21/22. The prior Readiness explanation and Your Loop `ARRANGEMENT` failures did not reproduce; Your Loop light/dark both passed. The only failure moved to `SELECTED KIT` during the *final repeated* Readiness audit, proving the current blocker is repeated whole-screen audit state rather than a stable color defect. Next: restore the Readiness explanation foreground to the proven semantic label style, remove obsolete isolation instrumentation, run one strict audit per screen/appearance, and keep scroll reachability/layout assertions for later sections. Compact remains pending.**
+Status: **Build #130 passes Readiness on standard iPhone 13 and compact iPhone 13 mini under the durable one-audit-per-screen contract. The full workflow is 112/112 green. Production remains truthful: camera access Not started, sensing Not connected, Continue disabled outside the DEBUG navigation fixture. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
@@ -339,3 +339,11 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - The only failure moved to `readiness.selectedKitHeading` (“SELECTED KIT”) at line 648, the final repeated Readiness audit after several earlier audits in the same launch.
 - This is sufficient evidence to stop production color patching. Use one strict audit per screen/appearance and keep later scroll sections as geometry/reachability assertions unless a fresh-launch audit specifically targets them.
 - Revert the unproven Readiness `.primary` experiment to the prior semantic label style.
+
+## Build #130 — Readiness automated gate green
+
+- [x] Standard + compact Readiness coverage passes.
+- [x] Strict screen-level Apple accessibility audits pass in light/dark; later AX3 sections remain covered by scroll/reachability/layout assertions.
+- [x] The moving-node repeated-audit failures from #126–127 are eliminated without suppressing a visible audit issue.
+- [ ] Production camera/SmartSpectra remains M03 work.
+- [ ] Manual screenshot, VoiceOver and physical-iPhone review remain open.
