@@ -594,3 +594,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - End-to-end VPS/public integrity check passed.
 - Physical install/cold-launch/background-resume evidence is still not claimed until the product owner actually sideloads the artifact.
 - SmartSpectra is linked but dormant: no API key in the IPA, no automatic camera permission prompt and no live-signal claim.
+
+
+## Impeccable native UI standard adopted — 2026-12-11
+
+- The user asked for fewer decorative hairline borders, more restrained typography and control sizing, and precise alignment of button labels, icons and supporting text.
+- Added `skills/looplab/references/IMPECCABLE-NATIVE-IOS-REFERENCE.md`, adapting Impeccable's native iOS, typography, layout, critique, audit and polish guidance for Loop Lab.
+- Updated the project skill, root agent instructions, UI craft standard, UI/UX quality gate, M06 plan, roadmap and visual-reference protocol.
+- This does not install web-only Impeccable tooling or change the app's visual identity. No palette/typeface/material has been selected.
+- M03 remains the active engineering milestone. The current grayscale shell remains structural; final screen redesign and product-owner visual approval remain in M06 after M03–M05 functional proof.
+- The 44 × 44 pt minimum touch target, Dynamic Type, VoiceOver, Reduce Motion, contrast and real-device verification requirements remain mandatory.
