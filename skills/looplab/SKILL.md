@@ -111,7 +111,7 @@ The UI must look hand-designed and production-ready, not AI-generated.
 - Provide a discoverable, optional control tutorial so users learn what LIFT, SPARK, pulse and breathing actually do.
 - Respect Dynamic Type, VoiceOver, Reduce Motion, contrast, safe areas and 44pt minimum touch targets where practical.
 - Never let high-frequency SDK samples cause full-screen SwiftUI redraws. Keep signal processing and audio scheduling out of View bodies and the audio real-time callback.
-- Prototype in grayscale first, review on a real iPhone, then apply a restrained visual system.
+- Treat the M02 grayscale shell as historical scaffolding. Follow references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md and references/M06-SCREEN-BY-SCREEN-PLAN.md; prototype one screen at a time and review the real iPhone build.
 
 ## Engineering boundaries
 
@@ -156,6 +156,8 @@ The repository may still be named PulsePrint until the user manually renames it.
 - references/LIVE-JAM-EXPERIENCE.md
 - references/MUSIC-ENGINE.md
 - references/UI-DESIGN-STANDARD.md
+- references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md
+- references/M06-SCREEN-BY-SCREEN-PLAN.md
 - references/IMPECCABLE-NATIVE-IOS-REFERENCE.md
 - references/SCREEN-ARCHITECTURE.md
 - references/MILESTONE-00-PRODUCT-DIRECTION.md
@@ -180,7 +182,7 @@ Before any UI/UX or screen work, always read references/UI-DESIGN-STANDARD.md, r
 
 ## Page-by-page UI quality gate
 
-Follow references/M02-UI-SHELL-PLAN.md. Build one screen/interaction at a time; do not start the next page until the current page's actual actions, navigation, state continuity, failure/empty/recovery paths, focused tests and accessibility/layout checks pass and evidence is recorded. The M02 shell is grayscale only until the user's admired interface reference is inspected and approved. Never expose fake sensor/audio states or test fixtures in production.
+Follow references/M02-UI-SHELL-PLAN.md. Build one screen/interaction at a time; do not start the next page until the current page's actual actions, navigation, state continuity, failure/empty/recovery paths, focused tests and accessibility/layout checks pass and evidence is recorded. The M02 grayscale shell is not the final identity. New visual work follows the user's Facebook-inspired blue-and-white working direction in references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md. Use references/M06-SCREEN-BY-SCREEN-PLAN.md, beginning with a bounded Home prototype. Final visual approval is based on the real build. Never expose fake sensor/audio states or test fixtures in production.
 
 ## Device-build delivery convention
 
