@@ -1,6 +1,6 @@
 # Milestone 06 — Product UI/UX design and native SwiftUI screens
 
-Status: **Home prototype IMPLEMENTED; CI Build #201 is in progress. The user selected a Facebook-inspired blue-and-white working direction and rejected the grayscale M02 appearance. Home is the first bounded visual prototype; simulator/accessibility/physical-device review remains open. Full screen rollout stays staged behind the relevant M03–M07 functional owners.**
+Status: **Home prototype IMPLEMENTED; CI Build #201 is in progress. The user selected a Facebook-inspired blue-and-white working direction and rejected the grayscale M02 appearance. Home is the first bounded visual prototype; the first CI run exposed a supporting-copy contrast issue, now corrected; simulator/accessibility retest and physical-device review remain open. Full screen rollout stays staged behind the relevant M03–M07 functional owners.**
 
 ## Objective
 Deliver a distinctive, carefully crafted native iOS experience that feels like a real musical instrument, not a generic AI-generated interface.
@@ -85,3 +85,8 @@ The first blue-and-white Home prototype has been implemented:
 - Updated Home presentation in LoopLabApp/Sources/Features/Home/HomeView.swift.
 - Existing navigation, local-library state ownership, session creation and saved-loop routing remain unchanged by design.
 - Bitrise Build #201 is currently the first verification run for this source. Do not mark the Home visual gate complete until the test workflow, screenshot inspection and physical-device review pass.
+
+
+### First Home accessibility result — Build #201
+
+Build #201 found a real contrast defect in the Home supporting sentence. Six audit assertions failed across light/dark empty/populated Home states; the remaining UI tests passed. The body copy now uses the primary semantic label colour, and the compact blue brand mark is in place. All accessibility checks remain enabled. Rerun standard and compact iPhone suites before visual acceptance.
