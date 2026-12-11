@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #123 on `5a28cb24` validates the checkpoint-restoration strategy: the standard iPhone 13 Xcode step reports one single remaining UI failure, dark Readiness contrast on `readiness.introductionExplanation`; Your Loop light/dark artifacts were produced without a reported failure. The explanation already has an explicit semantic system-background surface, so the next isolated source correction changes only its foreground from the UIKit-bridged `AccessibleSemanticColors.label` path to native SwiftUI `.primary`, matching the proven Live Jam title fix from commit `e0c7c68`. Compact iPhone 13 mini was skipped because standard stopped first. Production camera/sensing remains pending; manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #126 on `9fa24681` passed LoopLabCore 14/14 and native app unit tests 27/27, but standard UI finished 20/22. The same dark Readiness introduction explanation still fails contrast after switching its foreground to SwiftUI `.primary`, so that one-line source change is not a proven fix. The second failure is the restored Your Loop `ARRANGEMENT` heading, whose production source and shared semantic-color helper are identical to Build #99 where the same screen passed both simulator sizes. Next: no new styling change yet; run an exact-head reproducibility build on the same source/tests. Compact iPhone 13 mini was skipped after standard failure. Production camera/sensing and all manual M02 gates remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
@@ -319,3 +319,13 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - Restored Your Loop light/dark screenshots were produced and no Your Loop failure appears in the Xcode step error; the rollback removed the recent Your Loop regressions.
 - Proven analogue: commit `e0c7c68` changed only `liveJam.title` from the UIKit semantic-label bridge to SwiftUI `.primary`; subsequent Live Jam AX3 verification passed.
 - Next: change only the Readiness explanation foreground to `.primary`; keep copy, font, background, identifier, layout and Apple audit unchanged.
+
+## Build #126 — `.primary` did not resolve dark Readiness (2026-12-11)
+
+- Exact commit `9fa2468122d15c6fc032648084fb9daac82319de`.
+- LoopLabCore 14/14; native app unit tests 27/27.
+- Standard UI: 20/22.
+- Dark Readiness still fails on `readiness.introductionExplanation` at `(24, 184.67, 302.33, 373.33)` even after native SwiftUI `.primary`.
+- Therefore `.primary` is not accepted as a proven Readiness fix by this build alone.
+- The same run also reports dark Your Loop `ARRANGEMENT`, even though that screen source and shared color helper are identical to the known-green Build #99 checkpoint.
+- Next: exact-head rerun before another production style change; keep the audit strict.

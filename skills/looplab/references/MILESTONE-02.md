@@ -1,6 +1,6 @@
 # Milestone 02 — Native iOS foundation and app architecture
 
-Status: **Active — Build #123 on `5a28cb24` reduced the standard iPhone 13 gate to one single reported UI failure: dark-mode contrast on `readiness.introductionExplanation`. Your Loop's recent regression cascade is gone after restoring its Build #99 checkpoint. The Readiness paragraph already has an explicit system-background; next change only its foreground to native SwiftUI `.primary`, matching the proven Live Jam fix from `e0c7c68`, then rerun standard + compact. M02 remains unapproved pending automated and manual screenshot, VoiceOver and physical-iPhone gates.**
+Status: **Active — Build #126 on `9fa24681` passed core 14/14 and app unit 27/27; standard UI was 20/22 with two dark-only contrast findings. Readiness still fails after `.primary`, while Your Loop `ARRANGEMENT` fails despite byte-identical source/color helpers to known-green Build #99. The next gate is an exact-head reproducibility rerun with no source/test changes before any further styling patch. Compact remains unverified; manual screenshot, VoiceOver and physical-iPhone gates remain open.**
 
 ## Objective
 Create a clean native iOS application foundation that can own camera capture, audio playback, navigation and local creative state without coupling those responsibilities to SwiftUI views.
@@ -588,3 +588,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Compact skipped after standard failure.
 - Your Loop rollback no longer appears in the reported failures; light/dark Your Loop screenshot artifacts were generated.
 - Next: Readiness explanation foreground only -> SwiftUI `.primary`, retaining explicit background and strict audit.
+
+## Build #126 — reproducibility gate (2026-12-11)
+
+- Exact commit `9fa2468122d15c6fc032648084fb9daac82319de`.
+- Core 14/14; app unit 27/27; standard UI 20/22.
+- Dark failures: Readiness introduction explanation and Your Loop `ARRANGEMENT`.
+- `.primary` did not clear Readiness.
+- Your Loop + shared colors equal Build #99, which was green on both simulators.
+- Next: exact-head rerun before any more source styling; compact still pending.

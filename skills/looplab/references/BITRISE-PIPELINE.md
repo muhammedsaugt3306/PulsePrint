@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #123 on `5a28cb24` reduced standard iPhone 13 to one reported UI failure: dark Readiness contrast on `readiness.introductionExplanation`. LoopLabCore 14/14 passed; compact was skipped after standard failure. Restored Your Loop no longer appears in the reported failures. Next candidate changes only that paragraph foreground to native SwiftUI `.primary`, retaining its direct background and strict audit, then reruns standard + compact. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #126 on `9fa24681`: core 14/14, app unit 27/27, standard UI 20/22. Dark-only failures are Readiness introduction explanation and Your Loop `ARRANGEMENT`. Readiness `.primary` did not resolve its node; Your Loop source/shared colors are identical to known-green Build #99, so the next action is an exact-head reproducibility run with no source/test change. Compact was skipped; cost 0 credits. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -428,3 +428,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Your Loop light/dark screenshots were deployed and no Your Loop assertion appears in the step failure.
 - Compact iPhone 13 mini skipped. Artifacts/result bundle/diagnostics deployed. Cost: 0 credits.
 - Next: one-line foreground isolation to SwiftUI `.primary`, then full standard + compact rerun.
+
+### Build #126 — standard iPhone 13 (2026-12-11)
+
+- Exact commit `9fa2468122d15c6fc032648084fb9daac82319de`.
+- LoopLabCore 14/14; native app unit 27/27.
+- Standard UI 20/22.
+- Dark failures: `readiness.introductionExplanation`; `yourLoop.arrangementHeading`.
+- Readiness `.primary` did not fix the audit.
+- Your Loop and shared semantic colors are byte-identical to Build #99's known-green implementation.
+- Compact skipped after standard failure. Artifacts/diagnostics deployed; cost 0.
+- Next: exact-head rerun, no source/test changes.

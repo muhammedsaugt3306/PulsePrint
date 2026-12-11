@@ -100,6 +100,17 @@ Product name: **Loop Lab**.
 - The paragraph already has an explicit local system-background surface. Its remaining UIKit-bridged semantic foreground is the same class of issue previously resolved for the Live Jam title by commit `e0c7c68` using native SwiftUI `.primary`.
 - Next docs-first source slice: switch only that Readiness explanation foreground to `.primary`; preserve background, typography, identifier, geometry and strict Apple audit. Then rerun standard + compact.
 - Manual screenshot approval, VoiceOver spoken-navigation/focus-order review and physical-iPhone M02 smoke remain open.
+## Latest verification attempt — Build #126 (2026-12-11)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started. PR #1 remains open, draft and unmerged.
+- Exact tested commit: `9fa2468122d15c6fc032648084fb9daac82319de`.
+- LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- Standard UI: 20/22. Failures are dark-only: `readiness.introductionExplanation` and `yourLoop.arrangementHeading`.
+- Readiness `.primary` did not resolve its recurring dark contrast finding.
+- Your Loop source is byte-for-byte identical to Build #99 and the shared semantic-color helper is unchanged; Build #99 passed that screen in light/dark on both simulator sizes. Build #126 therefore creates contradictory audit evidence rather than proof of a source regression.
+- Compact iPhone 13 mini was skipped after standard failure. Cost: 0 credits.
+- Next: exact-head reproducibility rerun with no source/test changes. Do not add another style patch unless the same node reproduces.
+- Manual screenshot approval, VoiceOver and physical-iPhone review remain open.
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.

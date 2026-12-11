@@ -1,6 +1,6 @@
 # Screen 05 — Your Loop
 
-Status: **Build #120 confirms the post-Build-99 Your Loop accessibility hardening has become counterproductive: the kit label still fails even after direct background + `.primary`, and whole-section geometry assertions fail despite valid scrollable layouts. Build #99 is the last proven Your Loop checkpoint: standard and compact AX3 light/dark all passed with the original screen source and simpler strict audit sequence. Next: restore `SavedLoopDestinationView.swift` and only the two Your Loop AX3 test methods to Build #99. Keep all unrelated M02 tests and Apple audits unchanged. Manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #126 reports a dark-mode contrast failure on `yourLoop.arrangementHeading`, but the current `SavedLoopDestinationView.swift` is byte-for-byte identical to Build #99 and `AccessibleSemanticColors.swift` is also unchanged; Build #99 passed Your Loop AX3 light/dark on both standard and compact simulators. This is contradictory evidence, not a justified source regression claim. Next: exact-head reproducibility rerun before any Your Loop styling change. Light Your Loop passed in Build #126. Compact iPhone 13 mini was skipped after the standard failure. Manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -119,3 +119,11 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 - Build #99 (`154387ce`) passed Your Loop AX3 in light/dark on both standard iPhone 13 and compact iPhone 13 mini.
 - Build #99 source used the shared scroll-content semantic background, section-heading surfaces, and the original secondary kit/explanation foregrounds; it did not add direct backgrounds to each supporting text node.
 - Next: restore the Your Loop screen source and its two AX3 methods exactly from Build #99. Do not revert unrelated Home/Sound Kit/Readiness/Live Jam work.
+
+## Build #126 — known-green source, contradictory dark audit (2026-12-11)
+
+- Current Your Loop source is byte-for-byte equal to Build #99 (`154387ce`).
+- Shared `AccessibleSemanticColors.swift` is also identical between Build #99 and Build #126.
+- Build #99 passed Your Loop AX3 light/dark on standard iPhone 13 and compact iPhone 13 mini.
+- Build #126 light Your Loop passed, but dark reports contrast on `ARRANGEMENT` at `(24, 607, 330.33, 51.33)`.
+- Do not patch the heading from this single contradictory run. Exact-head rerun first; only repeated same-node evidence justifies another source change.

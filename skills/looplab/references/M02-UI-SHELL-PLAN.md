@@ -509,3 +509,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Do not change layout or test geometry again.
 - Proven repository precedent: `e0c7c68` fixed the recurring Live Jam title contrast by changing only its foreground from `AccessibleSemanticColors.label(for:)` to native SwiftUI `.primary`.
 - Next source change is exactly the same isolation experiment on the Readiness explanation. Keep copy, `.body`, `.fixedSize`, background, accessibility identifier and `performAccessibilityAudit` unchanged.
+
+### Build #126 — exact-head reproducibility preflight (2026-12-11)
+
+- Standard UI is 20/22 with two dark-only contrast findings.
+- Do not continue the prior pattern of stacking color/background modifiers.
+- Readiness's `.primary` experiment did not clear its node.
+- Your Loop source and `AccessibleSemanticColors` are identical to Build #99, which passed both device sizes; this makes the new `ARRANGEMENT` failure contradictory.
+- Run the exact same source/tests again. If the same two nodes reproduce, treat them as stable and fix one at a time. If a node moves/disappears, investigate audit/render settling rather than production styling.
+- Keep Apple audits enabled; no suppression or threshold changes.
