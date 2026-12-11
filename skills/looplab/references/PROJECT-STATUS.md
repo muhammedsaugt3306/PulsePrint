@@ -4,13 +4,14 @@ As of: 2026-12-11.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Current milestone transition — M02 CLOSED, M03.0 ACTIVE (2026-12-11)
+## Current milestone transition — M02 CLOSED, M03 ACTIVE (2026-12-11)
 
 - Product owner explicitly deferred visual/UI approval until the functional app can be packaged, sideloaded and booted correctly.
 - **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across core + standard/compact simulators.
 - The grayscale M02 shell is structural scaffolding, not final product UI. Product-owner visual approval and full VoiceOver design acceptance move to M06/M08.
-- **M03.0 Device Bootstrap is now active.** First target: reproducible unsigned ARM64 IPA, CI package validation, then re-sign/sideload and cold-launch on a physical iPhone.
+- **M03 is active.** M03.1 has linked/configured SmartSpectra 3.5.0 with telemetry and preview output disabled; production capture remains dormant. M03.0's unsigned ARM64 package compiled, but a post-build Info.plist audit found missing version fields. The next package must stamp and verify marketing version 0.1.0 plus the Bitrise build number before any public delivery.
 - Build #140 has already proven the unsigned ARM64 device build and IPA packaging. Its only failure is Bitrise artifact parsing: unsigned IPAs have no `embedded.mobileprovision`. The next exact slice deploys a generic ZIP containing the unchanged unsigned IPA + manifest. After that artifact gate passes, physical sideload/launch is the remaining M03.0 device check before SmartSpectra.
+- Build #163 is now the exact-head cross-device regression gate: LoopLabCore 14/14; app unit 37/37 and UI 22/22 on both iPhone 13 and iPhone 13 mini; 132/132 total, zero failures. Build #162's two compact simulator launch failures did not reproduce.
 - UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy and regression testing remain mandatory.
 - PR #1 is merged as commit `50f4c39d`. Dedicated branch `codex/m03-device-bootstrap-smartspectra-20261211` is active. The first M03 code slice adds an unsigned ARM64 IPA packaging workflow before any SmartSpectra dependency is introduced.
 
@@ -604,3 +605,23 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - This does not install web-only Impeccable tooling or change the app's visual identity. No palette/typeface/material has been selected.
 - M03 remains the active engineering milestone. The current grayscale shell remains structural; final screen redesign and product-owner visual approval remain in M06 after M03–M05 functional proof.
 - The 44 × 44 pt minimum touch target, Dynamic Type, VoiceOver, Reduce Motion, contrast and real-device verification requirements remain mandatory.
+
+
+## Latest cross-device regression — Build #163 GREEN (2026-12-11)
+
+- Exact source/test commit: 2ebe78a42633658d9e133c16d25fb36a783be73f.
+- LoopLabCore: 14/14.
+- iPhone 13: app unit 37/37; UI 22/22.
+- iPhone 13 mini: app unit 37/37; UI 22/22.
+- Total: **132/132 test executions, 0 failures**.
+- Build #163 exact-head retry passed after Build #162's two transient compact simulator launch/session failures. No app code change was required.
+- Bitrise workflow m02_ios_test: SUCCESS; 0 credits.
+- The app remains a linked/configured but dormant SmartSpectra integration. No physical live-signal proof is claimed.
+
+## Current package metadata blocker
+
+- Build #161 successfully compiled and packaged an unsigned ARM64 IPA from the same commit, but independent Info.plist inspection found missing CFBundleShortVersionString and CFBundleVersion.
+- That artifact was staged privately for inspection and was not publicly deployed.
+- The repository now defines marketing version 0.1.0; the device-bootstrap workflow stamps the build number from BITRISE_BUILD_NUMBER and asserts both Info.plist values before packaging.
+- Next gate: run the corrected device-bootstrap workflow, verify its manifest and IPA, then publish only after the package checks pass.
+- Physical iPhone sideload, cold launch, navigation and background/resume remain outstanding.
