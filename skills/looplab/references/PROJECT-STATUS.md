@@ -513,3 +513,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Your Loop and Live Jam AX3 audits pass in both appearances on both simulator sizes. All other compact UI tests pass.
 - Build #101 workflow status is ERROR because the two compact Readiness contrast findings remain. No audit threshold or failure filter was changed.
 - Next Build #102 applies the local semantic system-background surface to the introduction heading and section labels, captures the positioning viewport, and reruns the full workflow.
+
+## M02 manual acceptance preparation (2026-12-11)
+
+- Automated baseline remains Build #130, source/test commit `3b4d429b`, 112/112 green.
+- Review found that the screenshot export step preserves only the last `BITRISE_XCRESULT_PATH`, so the deploy root does not provide a trustworthy dual-device screenshot set from the same green revision.
+- This is a CI artifact-preservation gap, not a product/test failure.
+- Next: CI-only patch to preserve/export both standard iPhone 13 and compact iPhone 13 mini result-bundle attachments with device-prefixed names.
+- Manual review procedure is documented in `M02-MANUAL-ACCEPTANCE.md`.
+- M03 remains blocked.

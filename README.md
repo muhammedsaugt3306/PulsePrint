@@ -73,6 +73,7 @@ The durable skill and references live in skills/looplab/:
 - [UI/UX quality gate](skills/looplab/references/UI-UX-QUALITY-GATE.md)
 - [Project status](skills/looplab/references/PROJECT-STATUS.md)
 - [Bitrise iOS CI pipeline](skills/looplab/references/BITRISE-PIPELINE.md)
+- [M02 manual acceptance packet](skills/looplab/references/M02-MANUAL-ACCEPTANCE.md)
 
 ## Design and engineering rules
 

@@ -461,3 +461,15 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Bitrise workflow SUCCESS; credit cost 0.
 - This is now the latest complete automated M02 checkpoint, superseding Build #61.
 - Remaining gates are manual only: screenshot approval, VoiceOver and physical-iPhone smoke review.
+
+### Dual-device screenshot preservation requirement (2026-12-11)
+
+Build #130 proved both Xcode suites green, but the final screenshot export reads only the most recent `BITRISE_XCRESULT_PATH`. Because compact runs second, the deploy-root named PNGs represent only the final result bundle.
+
+Before product-owner screenshot approval:
+- save the standard Xcode result-bundle path immediately after the standard step;
+- save the compact result-bundle path immediately after the compact step;
+- export attachments from both paths;
+- prefix named PNG and manifest artifacts with the device label;
+- keep artifacts private;
+- do not change app source, UI tests or audit behavior for this artifact-only hardening.

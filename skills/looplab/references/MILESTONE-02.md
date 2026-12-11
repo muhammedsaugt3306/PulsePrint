@@ -617,3 +617,9 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Automated M02 simulator acceptance is closed.
 - Manual gates remain: screenshot approval, actual VoiceOver spoken-navigation/focus-order, physical-iPhone smoke review.
 - Production camera/SmartSpectra and production audio remain intentionally outside M02; no claim is made for them.
+
+## Manual acceptance packet
+
+Use [M02-MANUAL-ACCEPTANCE.md](M02-MANUAL-ACCEPTANCE.md) for the remaining product-owner screenshot, VoiceOver and physical-iPhone smoke gates.
+
+Build #130 is the automated baseline. A CI-only artifact-export correction is required before screenshot approval so the same green revision exposes both standard iPhone 13 and compact iPhone 13 mini named screenshots.
