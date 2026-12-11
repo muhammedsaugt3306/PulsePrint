@@ -113,26 +113,51 @@ final class HomeNavigationUITests: XCTestCase {
         let title = app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertTrue(title.isHittable, "Your Loop title must be visible before contrast is audited.")
+
         let scrollView = app.scrollViews["yourLoop.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+
         let arrangementHeading = app.staticTexts["yourLoop.arrangementHeading"]
+        let arrangementExplanation = app.staticTexts["yourLoop.arrangementUnavailable"]
         XCTAssertTrue(arrangementHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must be visible before contrast is audited. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
+        XCTAssertTrue(arrangementExplanation.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !waitForElementFullyVisible(arrangementExplanation, in: scrollView, timeout: 0.2) {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must remain visible in its audit viewport. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
+        XCTAssertTrue(
+            waitForElementFullyVisible(arrangementExplanation, in: scrollView, timeout: 2),
+            "Arrangement explanation must be fully visible before contrast is audited. frame=\(arrangementExplanation.frame) scroll=\(scrollView.frame)"
+        )
         captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl")
         try assertAccessibilityAudit(app)
 
         let playbackHeading = app.staticTexts["yourLoop.playbackHeading"]
-        for _ in 0..<5 where !playbackHeading.isHittable {
+        let playbackExplanation = app.staticTexts["yourLoop.capabilitiesUnavailable"]
+        XCTAssertTrue(playbackHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(playbackExplanation.waitForExistence(timeout: 5))
+        for _ in 0..<6 where !waitForElementFullyVisible(playbackExplanation, in: scrollView, timeout: 0.2) {
             scrollView.swipeUp()
         }
         XCTAssertTrue(playbackHeading.isHittable, "Playback heading must be visible before contrast is audited. frame=\(playbackHeading.frame) scroll=\(scrollView.frame)")
+        XCTAssertTrue(
+            waitForElementFullyVisible(playbackExplanation, in: scrollView, timeout: 2),
+            "Playback explanation must be fully visible before contrast is audited. frame=\(playbackExplanation.frame) scroll=\(scrollView.frame)"
+        )
         try assertAccessibilityAudit(app)
 
         let cameraHeading = app.staticTexts["yourLoop.cameraHeading"]
-        for _ in 0..<5 where !cameraHeading.isHittable {
+        let cameraStatus = app.staticTexts["yourLoop.cameraStatus"]
+        XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(cameraStatus.waitForExistence(timeout: 5))
+        for _ in 0..<6 where !waitForElementFullyVisible(cameraStatus, in: scrollView, timeout: 0.2) {
             scrollView.swipeUp()
         }
         XCTAssertTrue(cameraHeading.isHittable, "Camera heading must be visible before contrast is audited. frame=\(cameraHeading.frame) scroll=\(scrollView.frame)")
+        XCTAssertTrue(
+            waitForElementFullyVisible(cameraStatus, in: scrollView, timeout: 2),
+            "Camera explanation must be fully visible before contrast is audited. frame=\(cameraStatus.frame) scroll=\(scrollView.frame)"
+        )
         try assertAccessibilityAudit(app)
     }
 
@@ -156,26 +181,51 @@ final class HomeNavigationUITests: XCTestCase {
         let title = app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertTrue(title.isHittable, "Your Loop title must be visible before contrast is audited.")
+
         let scrollView = app.scrollViews["yourLoop.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+
         let arrangementHeading = app.staticTexts["yourLoop.arrangementHeading"]
+        let arrangementExplanation = app.staticTexts["yourLoop.arrangementUnavailable"]
         XCTAssertTrue(arrangementHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must be visible before contrast is audited. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
+        XCTAssertTrue(arrangementExplanation.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !waitForElementFullyVisible(arrangementExplanation, in: scrollView, timeout: 0.2) {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must remain visible in its audit viewport. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
+        XCTAssertTrue(
+            waitForElementFullyVisible(arrangementExplanation, in: scrollView, timeout: 2),
+            "Arrangement explanation must be fully visible before contrast is audited. frame=\(arrangementExplanation.frame) scroll=\(scrollView.frame)"
+        )
         captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl-dark")
         try assertAccessibilityAudit(app)
 
         let playbackHeading = app.staticTexts["yourLoop.playbackHeading"]
-        for _ in 0..<5 where !playbackHeading.isHittable {
+        let playbackExplanation = app.staticTexts["yourLoop.capabilitiesUnavailable"]
+        XCTAssertTrue(playbackHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(playbackExplanation.waitForExistence(timeout: 5))
+        for _ in 0..<6 where !waitForElementFullyVisible(playbackExplanation, in: scrollView, timeout: 0.2) {
             scrollView.swipeUp()
         }
         XCTAssertTrue(playbackHeading.isHittable, "Playback heading must be visible before contrast is audited. frame=\(playbackHeading.frame) scroll=\(scrollView.frame)")
+        XCTAssertTrue(
+            waitForElementFullyVisible(playbackExplanation, in: scrollView, timeout: 2),
+            "Playback explanation must be fully visible before contrast is audited. frame=\(playbackExplanation.frame) scroll=\(scrollView.frame)"
+        )
         try assertAccessibilityAudit(app)
 
         let cameraHeading = app.staticTexts["yourLoop.cameraHeading"]
-        for _ in 0..<5 where !cameraHeading.isHittable {
+        let cameraStatus = app.staticTexts["yourLoop.cameraStatus"]
+        XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(cameraStatus.waitForExistence(timeout: 5))
+        for _ in 0..<6 where !waitForElementFullyVisible(cameraStatus, in: scrollView, timeout: 0.2) {
             scrollView.swipeUp()
         }
         XCTAssertTrue(cameraHeading.isHittable, "Camera heading must be visible before contrast is audited. frame=\(cameraHeading.frame) scroll=\(scrollView.frame)")
+        XCTAssertTrue(
+            waitForElementFullyVisible(cameraStatus, in: scrollView, timeout: 2),
+            "Camera explanation must be fully visible before contrast is audited. frame=\(cameraStatus.frame) scroll=\(scrollView.frame)"
+        )
         try assertAccessibilityAudit(app)
     }
 
