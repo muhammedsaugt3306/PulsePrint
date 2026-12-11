@@ -532,18 +532,6 @@ final class HomeNavigationUITests: XCTestCase {
         print("READINESS_A11Y_VISIBLE|appearance=light|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
 
-        // AX3 can place the explanation below the initial viewport. Keep the
-        // heading visible on entry, then let normal scrolling reveal the
-        // explanation before its own strict contrast audit.
-        for _ in 0..<4 where !introductionExplanation.isHittable {
-            scrollView.swipeUp()
-        }
-        XCTAssertTrue(
-            introductionExplanation.isHittable,
-            "The Readiness introduction explanation must be reachable by scrolling at AX3. explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
-        )
-        print("READINESS_A11Y_VISIBLE|appearance=dark|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
-        try assertAccessibilityAudit(app)
 
         for _ in 0..<4 where !cameraHeading.isHittable {
             scrollView.swipeUp()
@@ -616,6 +604,19 @@ final class HomeNavigationUITests: XCTestCase {
         let currentStatus = app.staticTexts["CURRENT STATUS"]
         captureScreenshot(of: app, named: "Readiness-accessibility-xxxl-dark")
         print("READINESS_A11Y_GEOMETRY|appearance=dark|scroll=\(scrollView.frame)|footer=\(continueButton.frame)")
+        try assertAccessibilityAudit(app)
+
+        // AX3 can place the explanation below the initial viewport. Keep the
+        // heading visible on entry, then let normal scrolling reveal the
+        // explanation before its own strict contrast audit.
+        for _ in 0..<4 where !introductionExplanation.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(
+            introductionExplanation.isHittable,
+            "The Readiness introduction explanation must be reachable by scrolling at AX3. explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
+        )
+        print("READINESS_A11Y_VISIBLE|appearance=dark|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
 
         for _ in 0..<4 where !cameraHeading.isHittable {
