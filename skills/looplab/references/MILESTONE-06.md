@@ -1,6 +1,6 @@
 # Milestone 06 — Product UI/UX design and native SwiftUI screens
 
-Status: Planned; grayscale structure may be explored earlier, but final implementation follows proven core behaviour.
+Status: **Planned and explicitly deferred until M03–M05 functional proof. The current grayscale M02 shell is structural/test scaffolding, not an approved product design.**
 
 ## Objective
 Deliver a distinctive, carefully crafted native iOS experience that feels like a real musical instrument, not a generic AI-generated interface.
@@ -52,3 +52,9 @@ No gratuitous neon gradients, repeated glass cards, floating orbs/particles, fak
 - [ ] No expensive work occurs in View bodies or on the main actor unnecessarily.
 - [ ] Layout is reviewed on multiple iPhone sizes and actual device screenshots.
 - [ ] The user reviews and approves the real implementation, not just mockups.
+
+## Sequencing decision — 2026-12-11
+
+The product owner explicitly deferred visual approval until the app can be sideloaded/booted and the real functional stack is proven.
+
+M06 therefore owns final screen-by-screen visual design, product-owner screenshot approval, production hierarchy/spacing/typography/colour/motion, final VoiceOver focus/order review for real controls, and multi-device visual QA. Earlier milestones still keep truthful states, safe areas, Dynamic Type and non-broken accessibility/navigation.

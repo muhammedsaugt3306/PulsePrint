@@ -1,0 +1,182 @@
+format_version: "26"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: ios
+
+meta:
+  bitrise.io:
+    stack: osx-xcode-27.2.x
+
+app:
+  envs:
+    - BITRISE_PROJECT_PATH: LoopLabApp/LoopLab.xcodeproj
+    - BITRISE_SCHEME: LoopLab
+
+workflows:
+  m02_ios_test:
+    description: Run LoopLabCore tests, generate the native SwiftUI project, run all iOS unit and UI tests, and publish screenshots and diagnostics.
+    steps:
+      - git-clone@8.5.4: {}
+      - script@1.2.1:
+          title: Run LoopLabCore tests and install XcodeGen
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                cd "$BITRISE_SOURCE_DIR/LoopLabCore"
+                swift test
+                if ! command -v xcodegen >/dev/null 2>&1; then
+                  brew install xcodegen
+                fi
+      - script@1.2.1:
+          title: Generate the native Xcode project
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                cd "$BITRISE_SOURCE_DIR/LoopLabApp"
+                xcodegen generate --spec project.yml
+                test -d LoopLab.xcodeproj
+                scheme_path="LoopLab.xcodeproj/xcshareddata/xcschemes/LoopLab.xcscheme"
+                test -f "$scheme_path"
+                echo "Generated LoopLab.xcodeproj successfully."
+                echo "Xcode scheme configurations:"
+                grep -E 'LaunchAction|TestAction|buildConfiguration' "$scheme_path"
+      - xcode-test@6.6.1:
+          inputs:
+            - project_path: $BITRISE_SOURCE_DIR/LoopLabApp/LoopLab.xcodeproj
+            - scheme: LoopLab
+            - destination: platform=iOS Simulator,name=Bitrise iOS default,OS=latest
+            - cache_level: swift_packages
+            - collect_simulator_diagnostics: on_failure
+            - test_repetition_mode: none
+            - log_formatter: xcbeautify
+      - script@1.2.1:
+          title: Remember standard iPhone 13 result bundle
+          is_always_run: true
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                current="${BITRISE_XCRESULT_PATH:-}"
+                if [ -n "$current" ] && [ -d "$current" ]; then
+                  envman add --key M02_STANDARD_XCRESULT_PATH --value "$current"
+                  echo "Saved standard result bundle: $current"
+                else
+                  echo "No standard result bundle path available."
+                fi
+      - xcode-test@6.6.1:
+          title: Xcode Test on compact iPhone 13 mini
+          inputs:
+            - project_path: $BITRISE_SOURCE_DIR/LoopLabApp/LoopLab.xcodeproj
+            - scheme: LoopLab
+            - destination: platform=iOS Simulator,name=iPhone 13 mini,OS=latest
+            - cache_level: swift_packages
+            - collect_simulator_diagnostics: on_failure
+            - test_repetition_mode: none
+            - log_formatter: xcbeautify
+      - script@1.2.1:
+          title: Remember compact iPhone 13 mini result bundle
+          is_always_run: true
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                current="${BITRISE_XCRESULT_PATH:-}"
+                standard="${M02_STANDARD_XCRESULT_PATH:-}"
+                if [ -n "$current" ] && [ -d "$current" ] && [ "$current" != "$standard" ]; then
+                  envman add --key M02_COMPACT_XCRESULT_PATH --value "$current"
+                  echo "Saved compact result bundle: $current"
+                else
+                  echo "No distinct compact result bundle path available."
+                fi
+      - script@1.2.1:
+          title: Export XCUITest screenshots and failure diagnostics
+          is_always_run: true
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                mkdir -p "$BITRISE_DEPLOY_DIR/ui-screenshots" "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments"
+
+                export_bundle() {
+                  label="$1"
+                  xcresult_path="$2"
+                  if [ -z "$xcresult_path" ] || [ ! -d "$xcresult_path" ]; then
+                    echo "No result bundle for $label; skipping."
+                    return 0
+                  fi
+
+                  attachment_dir="$BITRISE_DEPLOY_DIR/test-diagnostics/attachments/$label"
+                  rm -rf "$attachment_dir"
+                  mkdir -p "$attachment_dir"
+
+                  echo "Exporting $label XCUITest attachments from: $xcresult_path"
+                  if ! xcrun xcresulttool export attachments --path "$xcresult_path" --output-path "$attachment_dir"; then
+                    echo "Warning: $label attachment export failed; original .xcresult remains in the test report."
+                    return 0
+                  fi
+
+                  python3 - "$BITRISE_DEPLOY_DIR" "$attachment_dir" "$label" <<'PY'
+                import json
+                import shutil
+                import sys
+                from pathlib import Path
+
+                deploy = Path(sys.argv[1])
+                attachment_dir = Path(sys.argv[2])
+                label = sys.argv[3]
+                manifest = attachment_dir / "manifest.json"
+                copied = 0
+
+                if manifest.is_file():
+                    records = json.loads(manifest.read_text())
+                    for test in records:
+                        for attachment in test.get("attachments", []):
+                            source = attachment_dir / attachment.get("exportedFileName", "")
+                            if not source.is_file():
+                                continue
+                            filename = attachment.get("suggestedHumanReadableName") or source.name
+                            target = deploy / f"{label}--{filename}"
+                            shutil.copy2(source, target)
+                            copied += 1
+                    shutil.copy2(
+                        manifest,
+                        deploy / f"XCUITest-screenshot-manifest--{label}.json"
+                    )
+
+                print(f"Copied {copied} named {label} XCUITest screenshot(s) to the deploy root.")
+                PY
+                }
+
+                standard_path="${M02_STANDARD_XCRESULT_PATH:-}"
+                compact_path="${M02_COMPACT_XCRESULT_PATH:-}"
+
+                export_bundle "standard-iphone13" "$standard_path"
+                export_bundle "compact-iphone13mini" "$compact_path"
+
+                if [ -z "$standard_path" ] && [ -z "$compact_path" ]; then
+                  latest_path="${BITRISE_XCRESULT_PATH:-}"
+                  if [ -z "$latest_path" ] || [ ! -d "$latest_path" ]; then
+                    latest_path="$(find /var/folders -type d -name 'Test-LoopLab.xcresult' -print -quit 2>/dev/null || true)"
+                  fi
+                  export_bundle "latest-unlabeled" "$latest_path"
+                fi
+
+                echo "Standalone screenshot artifacts:"
+                find "$BITRISE_DEPLOY_DIR" -maxdepth 1 -type f -name '*.png' -print | sort
+                echo "Exported manifests:"
+                find "$BITRISE_DEPLOY_DIR" -maxdepth 1 -type f -name 'XCUITest-screenshot-manifest--*.json' -print | sort
+                echo "Exported diagnostic files:"
+                find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f -print | sort
+                while IFS= read -r -d '' file; do
+                  echo "=== $file ==="
+                  sed -n '1,200p' "$file" || true
+                done < <(find "$BITRISE_DEPLOY_DIR/test-diagnostics/attachments" -type f \( -name '*.txt' -o -name '*.json' \) -print0 2>/dev/null || true)
+      - deploy-to-bitrise-io@3.0.0:
+          is_always_run: true
+          inputs:
+            - is_enable_public_page: "false"
+            - notify_user_groups: none
+    triggers:
+      push:
+        - branch: codex/m02-native-ios-foundation-20261210

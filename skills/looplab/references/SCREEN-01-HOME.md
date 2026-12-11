@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-Status: **Grayscale structural specification for M02. Not final visual design.**
+Status: **Build #130 passes the complete Home regression and accessibility coverage on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full M02 automated pass. Home empty/populated/error/recovery, navigation and accessibility checks are green. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open. Not final visual design.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Design reference: pending user-supplied admired interface.
 
@@ -147,3 +147,298 @@ To be completed after implementation:
 - Performance observations:
 - Remaining defects:
 - Commit SHA:
+
+
+## Implementation and review record — 2026-12-10
+
+### References inspected before implementation
+
+- Loop Lab project skill, M02 milestone, M02 UI shell plan, screen architecture, UI design standard, visual-reference protocol and UI/UX quality gate.
+- TWXstars phases 1–5, including the Home screen, home-tab navigation helper, animated indexed stack, functional navigation tests, loading/recovery tests and discovery widget accessibility tests.
+- Apple Human Interface Guidelines for layout, typography and buttons; SwiftUI NavigationStack and navigation-state guidance.
+
+TWXstars was used for engineering lessons about navigation ownership, state continuity, stale work, error recovery and accessibility. No Flutter source or TWXstars visual styling was copied.
+
+### Initial implementation
+
+- Native SwiftUI Home view and HomeViewModel are in LoopLabApp/Sources/Features/Home/.
+- The view reads from an injected LoopLibraryRepository; the current production implementation returns an empty list rather than invented sample loops.
+- New Jam creates one JamSession and routes to Sound Kit. Repeated activation while that route is already active is ignored.
+- Saved-loop navigation carries only a LoopID into SavedLoopDestinationView and does not create a jam session or start camera capture.
+- Settings and Control Guide have temporary route shells so their Home actions can be exercised; they are not complete pages.
+- Bitrise build #26 passed 14 core + 12 app unit + 4 Home UI tests (30/30). Populated saved-loop selection and retry recovery both pass. The full workflow and screenshot artifact publishing succeeded.
+
+### Design constraints applied
+
+- Grayscale structure only; no final palette, custom typeface, texture or motion has been selected.
+- Native system typography, SF Symbols, system button behaviour and a 44-point settings hit area.
+- No fake saved loops, fabricated artwork, decorative waveforms, signal charts, gradients or floating dashboard cards.
+- The user's admired visual reference remains pending and must be approved before final visual design.
+
+### Current gate
+
+Build #37 verifies XcodeGen generation and compilation, 14/14 LoopLabCore tests, 12/12 app unit tests and 5/5 Home UI tests on both iPhone 13 and iPhone 13 mini (375 pt logical width). AX3, 44-point hit targets, exact accessibility labels, retry recovery, populated saved-loop navigation and Settings/Control Guide return navigation all pass on both simulators. The automated compact-width gate is closed. Screen 01 remains open for user screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review. Do not begin Sound Kit or final visual styling until those reviews are recorded.
+
+
+## Build #23 diagnosis — Bitrise (2026-12-10)
+
+- LoopLabCore: 14/14 tests passed.
+- Native app unit tests: 12/12 passed.
+- Four Home UI tests executed; the run ended with seven assertions failing.
+- The DEBUG-only diagnostic marker proved the app received the intended `empty`, `populated` and `retry` fixture modes. The populated fixture repository contained one loop, and the retry repository moved from its intended first-read error to one loaded loop after Retry.
+- The fixture-selection hypothesis is closed. The remaining failure is in the UI accessibility contract: the test could not discover the saved-loop row through `app.buttons`. Inspection found an unnecessary `.accessibilityElement(children: .ignore)` override on the SwiftUI Button. That override and temporary DEBUG diagnostics have now been removed so native Button semantics are preserved.
+- The earlier fixture-mode assertion compared against an obsolete diagnostic string; it has been removed. UI tests now assert actual empty/error/populated states and that saved-loop rows are hittable native buttons.
+- Build #23 cost: 0 Bitrise credits.
+
+The Home gate remains open until the next run passes all focused UI tests and screenshots, Dynamic Type, VoiceOver, narrow-layout and physical-device checks are reviewed.
+
+
+## Latest verification — Bitrise build #24 (2026-12-10)
+
+- LoopLabCore: 14/14 passed.
+- Native app unit tests: 12/12 passed.
+- Home UI tests: 4/4 passed, including empty/New Jam, retry recovery, populated saved-loop opening and Settings/Control Guide navigation.
+- Total: 30/30 automated tests passed.
+- The saved-loop accessibility fix worked: the populated row was discovered as a native button, was hittable and opened the selected LoopID. Retry recovery also rendered the recovered row.
+- Xcode Test step succeeded. The overall Bitrise workflow reported an error only because the follow-up diagnostics script used malformed `find -exec` quoting. That exporter is being repaired separately; the .xcresult and test log were still uploaded.
+- Build cost: 0 Bitrise credits.
+
+Screen 01 automated tests are green. Keep the screen gate open for visual screenshot inspection, Dynamic Type, VoiceOver, narrow-device layout and physical-iPhone review.
+
+
+## Latest verification — Bitrise build #25 (2026-12-10)
+
+- Complete workflow status: success.
+- LoopLabCore: 14/14 passed; native app unit tests: 12/12 passed; Home UI tests: 4/4 passed (30/30 total).
+- The populated fixture row was discovered as a native button, was hittable, and opened the exact selected LoopID. Retry recovery rendered the recovered saved-loop row. Settings and Control Guide navigation also passed.
+- The diagnostics step exported four simulator screenshots: Home empty, library error, library recovered and populated library. The .xcresult and test log were uploaded to Bitrise. The next small CI change copies the named PNGs to the artifact root so each can be opened individually for visual review.
+- Every Bitrise step succeeded; build cost: 0 credits.
+
+Automated acceptance is green. Screen 01 remains open for visual screenshot inspection, narrow-layout, Dynamic Type, VoiceOver and physical-iPhone review before Sound Kit work starts.
+
+
+## Build #26 — screenshot artifacts and reference audit (2026-12-10)
+
+- Full Bitrise workflow succeeded: 14 core + 12 app unit + 4 Home UI tests (30/30); 0 credits.
+- Four named PNGs are now standalone, private Bitrise artifacts. They are team-login-only:
+  - [Home empty](https://app.bitrise.io/artifact/2e12b0a7317c42a1/download)
+  - [Home library error](https://app.bitrise.io/artifact/d59aa0841c1a80b7/download)
+  - [Home library recovered](https://app.bitrise.io/artifact/28f930cb7dd26877/download)
+  - [Home populated](https://app.bitrise.io/artifact/c7d62a6692cc20ce/download)
+- Apple HIG review: Layout guidance calls for adaptation to display size, safe areas and text-size changes; Typography uses system text styles and supports larger accessibility categories; Accessibility guidance recommends support for at least 200% text enlargement; Buttons guidance sets a minimum 44 × 44 pt hit region and recommends one or two prominent actions per view.
+- The Home implementation uses system text styles, system colours, a single prominent New Jam action, a 44 × 44 pt Settings control, and scrollable one-column content. The UI tests now add explicit hit-target and AX3 checks.
+- TWXstars engineering review confirmed the transferable pattern: preserve the same presentation model across navigation and avoid reloading when returning Home. Loop Lab's coordinator owns one HomeViewModel; loadIfNeeded is one-shot, and request-generation tests protect against stale results. No TWXstars visual styling was copied.
+- No user-approved visual reference has been supplied, so the screen remains grayscale and no final palette/texture/motion work is started.
+
+### Build #27 accessibility checks
+
+- [ ] AX3 Dynamic Type keeps Home title within the screen and primary controls usable.
+- [ ] Settings, New Jam, Retry, Control Guide and saved-loop rows expose hit regions at least 44 × 44 pt.
+- [ ] The additional accessibility screenshot is exported as a standalone artifact.
+
+The Home visual gate remains open until screenshots are reviewed, VoiceOver is checked, a narrow simulator/device is checked and a physical-iPhone review is recorded.
+
+
+## Build #27 accessibility finding and fix — 2026-12-10
+
+- Build #27 introduced the AX3 Dynamic Type UI test and minimum 44 × 44 pt hit-target assertions.
+- The first real accessibility defect was found in the empty-library error state: the bordered `Try again` button exposed a 34.3 pt-high hit region, below the 44 pt minimum.
+- The test was kept intact. Both empty-state and populated-library refresh Retry actions now use one shared SwiftUI helper that sets a minimum 44 pt height and a rectangular content hit shape, while preserving regular/compact control sizing.
+- Build #28 was an intentionally aborted duplicate run of the same failing commit; it did not execute Xcode tests and cost 0 credits.
+- Next: Build #29 must pass the AX3 test and every Retry/Settings/New Jam/loop-row/Control Guide hit-target assertion. The screen gate stays open until screenshot, VoiceOver, narrow-device and physical-iPhone review are complete.
+
+
+## Build #29 — AX3 and touch-target checks passed (2026-12-10)
+
+- Complete Bitrise workflow: success; 0 credits.
+- LoopLabCore: 14 tests; native app unit tests: 12; Home UI tests: 5 (31 total).
+- The new AX3 Dynamic Type UI test passed. It verified the enlarged Home heading remains within the window, Settings and New Jam remain hittable, the saved-loop row and Control Guide remain reachable after scrolling, and tested controls retain at least 44 × 44 pt hit regions.
+- Build #27 had found the empty-library Retry button at 34.3 pt high. Both Retry variants now use a shared helper with a 44 pt minimum height and rectangular content hit shape. The original assertion was retained and passed in Build #29.
+- Five screenshot attachments were exported and published as standalone private artifacts: empty Home, populated Home, library error, recovered library and AX3 Home.
+- Screenshot files are private to the Bitrise workspace. The assistant cannot fetch the private image bytes through the workspace's current plan, so visual approval still requires the user to open the artifacts or provide the screenshots in chat.
+- Build #28 was aborted before Xcode tests as a duplicate run of the same failing commit; no credits used.
+
+### Build #29 screenshot artifacts
+
+- [Home — empty library](https://app.bitrise.io/artifact/cd82bbe195d1013b/download)
+- [Home — populated library](https://app.bitrise.io/artifact/dae5c9e794043b78/download)
+- [Home — library error](https://app.bitrise.io/artifact/a57adf84a0c5d2e8/download)
+- [Home — recovered library](https://app.bitrise.io/artifact/30aa936c993da93b/download)
+- [Home — AX3 accessibility text size](https://app.bitrise.io/artifact/8878ec984242b04c/download)
+
+The remaining Home gate is visual review, narrow-device layout, actual VoiceOver navigation and physical-iPhone review. Sound Kit implementation remains blocked until the user reviews the real Home screen and this gate is closed.
+
+
+## VoiceOver semantics hardening — 2026-12-10
+
+- Settings, New Jam, Retry and Control Guide now have explicit accessibility labels/hints; decorative arrow/chevron symbols are hidden from the accessibility tree.
+- UI tests assert exact New Jam and Control Guide labels and verify Settings/Control Guide navigation returns to the Home screen.
+- These checks validate accessibility metadata and route behaviour, not a complete VoiceOver spoken-navigation session. Actual VoiceOver focus order still requires review on an iPhone.
+
+
+## Build #33 — Home accessibility semantics verified (2026-12-10)
+
+- Complete Bitrise workflow: success; credit cost: 0.
+- LoopLabCore: 14/14; native app unit tests: 12/12; Home UI tests: 5/5 (31/31 total).
+- All five Home UI tests passed: empty/New Jam, AX3 Dynamic Type, Retry recovery, populated saved-loop opening, and Settings/Control Guide navigation with return to Home.
+- Exact New Jam and Control Guide accessibility labels passed. Explicit hints were added for Settings, New Jam, Retry and Control Guide. Decorative arrow/chevron symbols are hidden from the accessibility tree.
+- Retry button remains at least 44 pt high; the earlier 34.3 pt defect stays fixed.
+- Five private screenshot artifacts were exported and published: empty, error, recovered, populated and AX3 Home.
+- Builds #31 and #32 were aborted before their full suites completed; they are not test failures. Build #33 reran the complete suite successfully.
+
+### Build #33 screenshot artifacts
+
+- [Home — empty library](https://app.bitrise.io/artifact/65d311ce1ada766b/download)
+- [Home — populated library](https://app.bitrise.io/artifact/e8ed380d5ccacdb2/download)
+- [Home — library error](https://app.bitrise.io/artifact/3160ce8e94722ef3/download)
+- [Home — recovered library](https://app.bitrise.io/artifact/463274439442a7bf/download)
+- [Home — AX3 accessibility text size](https://app.bitrise.io/artifact/d76cab68d660e92c/download)
+
+All links require membership in the Bitrise project. The assistant cannot retrieve the private PNG bytes through the current workspace plan, so visual approval remains pending user review. XCTest metadata and route assertions do not replace actual VoiceOver spoken-navigation testing.
+
+### Remaining Screen 01 gate
+
+1. User reviews the five simulator screenshots, especially AX3.
+2. Verify compact-width layout on a small iPhone Simulator.
+3. Verify actual VoiceOver focus and spoken order on iPhone.
+4. Complete physical-iPhone review and record observations.
+5. Only then close Home and begin Sound Kit. Do not add final colours, typefaces or decorative styling before the user's visual reference is approved.
+
+
+## Compact-width simulator verification — queued
+
+The next CI workflow now runs the same 31-test Home suite twice: first on the standard Bitrise iPhone 13 simulator, then on the narrower iPhone 13 mini (375 pt logical width). The compact run is intended to catch wrapping, clipping, hidden actions and hit-target issues that AX3 alone cannot prove. The compact run must pass before the narrow-layout portion of Screen 01 can be closed. Physical-iPhone and actual VoiceOver review remain separate gates.
+
+
+## Build #35 — compact iPhone 13 mini investigation (2026-12-10)
+
+- Standard iPhone 13 Xcode Test step passed: 12/12 app unit tests and 5/5 Home UI tests. The LoopLabCore script step passed 14/14 tests. The standard simulator suite therefore passed 31/31.
+- The iPhone 13 mini simulator was successfully created on iOS 27.2 (375 pt logical width). Its compact run passed 12/12 app unit tests and the first three Home UI tests: empty/New Jam, AX3 Dynamic Type, and Retry recovery.
+- The compact run stopped emitting output before the populated saved-loop UI test reported a result. No assertion failure was captured. The step was manually aborted; Build #35 cost 0 credits. This is an incomplete compact run, not a test pass or confirmed app failure.
+- The populated-row and retry assertions previously interpolated app.debugDescription eagerly. That can trigger a full accessibility-tree dump even on a passing assertion. The diagnostic dump has been removed from all three Home UI test failure messages to avoid unnecessary hierarchy inspection.
+- Build #37 later reran the complete five-test compact suite without filtering and passed all five UI tests. The populated saved-loop test passed in 31.6 seconds; Settings/Control Guide navigation passed in 16.7 seconds. Build #35 was an early abort, not evidence of a product defect.
+
+The compact-width gate remains open. No Sound Kit implementation or final visual styling starts until Home review is complete.
+
+
+## Build #37 — full standard and compact Home verification (2026-12-10)
+
+- Full workflow success: Bitrise Build #37; 0 credits.
+- LoopLabCore: 14/14.
+- Standard iPhone 13 / iOS 27.2: app unit tests 12/12; Home UI tests 5/5.
+- Compact iPhone 13 mini / iOS 27.2 / 375 pt logical width: app unit tests 12/12; Home UI tests 5/5.
+- Total: 48 successful test executions across the workflow (14 core + 17 standard simulator + 17 compact simulator).
+- Both UI suites passed empty/New Jam, AX3 Dynamic Type, retry recovery, populated saved-loop opening and Settings/Control Guide navigation. On compact, the saved-loop test passed in 31.589 seconds and the navigation test passed in 16.725 seconds.
+- Full workflow, screenshot export, test-report upload and artifact deployment succeeded; 0 credits.
+- Build #35 had been aborted before the normal full compact UI-test duration elapsed. Build #37 proves the full compact suite passes; no product defect was found.
+
+### Build #37 compact iPhone 13 mini screenshot artifacts
+
+- [Home — empty library](https://app.bitrise.io/artifact/dc4c1dde657aff52/download)
+- [Home — populated library](https://app.bitrise.io/artifact/29a3582e37e36e45/download)
+- [Home — library error](https://app.bitrise.io/artifact/1431f473c0ff41fb/download)
+- [Home — recovered library](https://app.bitrise.io/artifact/563938a6f4c07479/download)
+- [Home — AX3 accessibility text size](https://app.bitrise.io/artifact/e1f6bc2ae87a9ad0/download)
+- [XCUITest result bundle](https://app.bitrise.io/artifact/38e82744454ddac0/download)
+- [XCUITest build log](https://app.bitrise.io/artifact/7baa605b1627c889/download)
+- [Screenshot manifest](https://app.bitrise.io/artifact/f524443de1bc254d/download)
+
+All links are private and require Bitrise project-team access. The standard iPhone 13 run also has five screenshot attachments in Build #37's test report; the standalone PNGs above are from the compact simulator. The current connector returns private artifact metadata and links, not PNG bytes for visual inspection.
+
+### Remaining Screen 01 gate
+
+1. User reviews the five compact screenshots and the standard-simulator attachments in the Build #37 test report.
+2. Verify actual VoiceOver focus and spoken order on an iPhone; XCTest label and navigation assertions are not a substitute.
+3. Complete physical-iPhone review and record observations.
+4. Only then close Home and begin Sound Kit. Keep final colours, typefaces, textures and motion deferred until the admired interface reference is supplied and approved.
+
+
+## Apple XCTest accessibility-audit hardening — queued for Build #39
+
+Two additional UI tests now run Apple's built-in XCUIApplication.performAccessibilityAudit() against the empty Home and populated Home states. The populated test audits the initial viewport and the scrolled library/Control Guide area. This adds automated checks for visible-element detection, contrast, hit regions, text clipping and related system accessibility heuristics on both simulator sizes. It does not verify VoiceOver's spoken reading order, so actual VoiceOver and physical-iPhone review remain required. Build #39 must pass before closing the automated accessibility gate.
+
+
+## Build #39 — Apple accessibility audit findings
+
+- Core and native app unit tests passed: 14/14 core and 12/12 app unit.
+- Standard simulator Home UI behaviour tests passed for New Jam, AX3 layout, Retry recovery, populated saved-loop navigation and navigation destinations.
+- The two new Apple accessibility-audit tests failed on contrast: 2 issues on empty Home and 6 issues across populated Home's initial/scrolled states. The generic audit output was only 'Contrast nearly passed'; the current test did not include the issue's detailed description or affected element.
+- The compact simulator step was skipped because the standard Xcode Test step failed. Build #39 completed diagnostics/artifact deployment; 0 credits.
+- The audit is not being suppressed. Build #40 changes the test handler to collect every issue's type, compact and detailed descriptions, element label, identifier and frame, so the exact text styles can be corrected rather than guessed.
+
+
+## Build #39 — first native accessibility audit result (2026-12-10)
+
+- LoopLabCore passed 14/14 and app unit tests passed 12/12.
+- Existing Home navigation, Dynamic Type and recovery UI tests passed on the standard iPhone 13.
+- The two new Apple accessibility audits failed with eight contrast findings: two on empty Home and six across populated Home's initial and scrolled states. No other audit category has been reported as failing so far.
+- The compact simulator step was skipped because the standard Xcode Test step failed. Build #39 ended with error; Bitrise cost 0 credits.
+- Do not suppress or ignore the contrast findings. The next diagnostic commit logs each audit issue's category, compact and detailed descriptions, affected element label, identifier and element debug description. Use that evidence to fix the actual low-contrast UI elements before rerunning both simulators.
+
+
+## Build #40 — detailed audit handler compiled, findings still generic
+
+- Core tests 14/14 and app unit tests 12/12 passed.
+- All five non-audit Home UI tests passed, including New Jam, AX3, retry, populated saved-loop and Settings/Control Guide navigation.
+- The two Apple audit tests failed with three contrast issues total: one in empty Home and two in populated Home (initial and scrolled audit calls). XCTest reported audit type raw value 1 (contrast), but xcbeautify reduced the assertion message to the first line despite collecting detailed descriptions.
+- The compact simulator step was skipped after the standard audit failures. Build #40 cost 0 credits.
+- Build #41 adds a single-line stdout diagnostic for every issue: audit type, compact description, detailed description, element label, identifier and frame. No visual color change is guessed before these element details are available.
+
+
+## Build #40 — exact contrast findings and source fix (2026-12-10)
+
+The exported Apple audit diagnostics identified the four visible text labels responsible for the contrast findings:
+
+- Home introduction: “Start with a sound kit, then shape the groove as it plays.”
+- Empty library: “Your first loop will live here.”
+- Saved-loop metadata: kit name and duration (for example, “Afro Groove · 0:20”).
+- Saved-loop date (for example, “Nov 30, 2026”).
+
+Apple reported: “Contrast is not high enough for SwiftUI.AccessibilityNode unless font size is larger.” The affected elements all used SwiftUI's default .secondary text style. The source fix replaces all seven Home .secondary text uses (including loading/error copy) with a shared dynamic semantic label colour at 72% opacity. This preserves a quieter hierarchy while increasing contrast in both light and dark appearances. No audit findings are filtered or ignored.
+
+Build #44 verified the fix on standard iPhone 13 and compact iPhone 13 mini. Both empty and populated/scrolled audits passed. Keep the Home gate open only for screenshot approval, real VoiceOver and physical-device review.
+
+
+### Build #44 — automated Home gate passed (2026-12-10)
+
+- Bitrise full workflow: SUCCESS; 0 credits. [Build report](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/76068382-4a7e-46ba-81b2-28a867a4416e).
+- LoopLabCore: 14/14 passed.
+- App unit tests: 12/12 passed on standard iPhone 13 and 12/12 on compact iPhone 13 mini.
+- Home UI tests: 7/7 passed on iPhone 13 and 7/7 on iPhone 13 mini.
+- Apple accessibility audits passed for empty Home and populated Home (initial and scrolled) on both simulators. Dynamic Type, New Jam, retry/recovery, saved-loop selection and Settings/Control Guide navigation all passed.
+- XCUITest screenshot export, test reports and artifact deployment succeeded.
+- The automated Home gate is green. M02 remains active until the user approves the screenshots and manual VoiceOver/physical-iPhone review is completed. Do not start Sound Kit or mark M02 complete before that review.
+
+
+Compact-device screenshot links:
+
+- Empty library (iPhone 13 mini): https://app.bitrise.io/artifact/0907a92534847f8b/download
+- Populated library (iPhone 13 mini): https://app.bitrise.io/artifact/2b3a263c63a10965/download
+- Error state (iPhone 13 mini): https://app.bitrise.io/artifact/45247d2cf5102260/download
+- Recovered library (iPhone 13 mini): https://app.bitrise.io/artifact/5bbfbb68bef23ce2/download
+- Accessibility XXXL (iPhone 13 mini): https://app.bitrise.io/artifact/c67cac9f16009307/download
+
+### Build #61 — Home regression passed
+
+- [x] Empty Home, populated Home, error/retry and recovered-library UI cases passed on iPhone 13 and iPhone 13 mini.
+- [x] Home Apple accessibility audits passed on both simulators.
+- [x] Saved-loop selection/navigation, retry recovery, Settings and Control Guide navigation passed in the complete 14-case UI suite.
+- [x] Build #61 screenshot export and artifact deployment succeeded.
+- [ ] User review/approval of the screenshots, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).
+
+
+## Build #97 — Home cross-device verification
+
+- [x] Empty and populated Home audits passed in light/dark appearances.
+- [x] New Jam navigation, library failure/retry recovery and populated saved-loop navigation passed on both simulator sizes.
+- [x] Home accessibility text-size coverage passed.
+- [x] Home has no reported Build #97 failure; the full M02 workflow remains blocked by Live Jam and Your Loop compact heading contrast findings.
+- [ ] Screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+## Build #130 — Home latest automated checkpoint
+
+- [x] Full standard and compact workflow green.
+- [x] Home regression/navigation/accessibility coverage included in UI 22/22 on each simulator.
+- [ ] Product-owner screenshot approval, VoiceOver and physical-iPhone review remain open.

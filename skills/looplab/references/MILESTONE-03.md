@@ -1,9 +1,29 @@
 # Milestone 03 — SmartSpectra live integration and signal proof
 
-Status: Planned; requires M02 app foundation and a physical iPhone.
+Status: **ACTIVE. M02 foundation is closed. Phase M03.0 is Device Bootstrap: produce an unsigned ARM64 IPA from the verified foundation, validate its package in CI, then sideload/re-sign and launch it on a physical iPhone before enabling SmartSpectra.**
 
 ## Objective
-Prove that the real SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
+First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
+
+## M03.0 — Device Bootstrap
+
+Before adding SmartSpectra:
+- Build for `iphoneos` / ARM64 with code signing disabled in CI.
+- Package `Payload/LoopLab.app` as an **unsigned IPA**.
+- Verify the app bundle, executable architecture, deployment target and bundle identifier.
+- Publish the unsigned IPA as a private Bitrise artifact.
+- Re-sign/sideload with Sideloadly, AltStore or an Xcode development identity outside Git.
+- Launch on a physical iPhone and record cold launch, Home navigation, background/resume and crash/no-crash result.
+- Do not call this App Store/TestFlight signing; it is a device-bootstrap artifact.
+
+M03.0 acceptance:
+- [ ] CI produces a reproducible unsigned ARM64 IPA.
+- [ ] IPA package inspection passes.
+- [ ] Re-signed IPA installs on a physical iPhone.
+- [ ] App cold-launches and basic navigation works without a crash.
+- [ ] Background/resume smoke passes.
+
+Only then enable the camera/SmartSpectra path.
 
 ## Scope
 - Pin a released SmartSpectra Swift package version and commit Package.resolved.

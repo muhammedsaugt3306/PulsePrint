@@ -1,0 +1,261 @@
+# Screen 04 — Live Jam
+
+Status: **Build #130 passes Live Jam M02 shell coverage and accessibility on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full automated pass. The screen remains a truthful shell: audio engine Not connected, camera sensing Not connected, no invented live values or playback controls. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Date: 2026-12-10.
+Milestone: M02 — Native iOS foundation.
+
+## User goal
+
+Arrive at the selected musical session and understand whether Live Jam is actually active, without confusing a navigation placeholder for real music or live sensing.
+
+## M02 truth boundary
+
+This screen is a truthful shell only.
+
+- Production cannot navigate here while camera/SmartSpectra readiness is integration-pending.
+- The DEBUG-only readiness fixture may enter the screen to verify route and session continuity.
+- Audio engine state is **Not connected**.
+- Camera sensing state is **Not connected**.
+- No AVAudioEngine, AVAudioUnitSampler, AVFoundation capture session or SmartSpectra service is created by this screen.
+- No music is playing in M02.
+- Do not display play/pause/finish controls, a playhead, waveform, track meters, BPM, pulse/breath values, expression commands or any other invented live state.
+- Real audio and sensing ownership belongs to their later implementation milestones, not to this SwiftUI view.
+
+## Layout contract
+
+1. Native navigation title: **Live Jam**.
+2. A clear heading states that Live Jam is not active yet in this build.
+3. The selected Sound Kit remains visible from the same JamSession, exactly once.
+4. A plain connection-status section:
+   - Audio engine — Not connected.
+   - Camera sensing — Not connected.
+5. The title and two status rows are the complete M02 state explanation. Do not add a redundant “Your kit is selected” sentence or a second paragraph restating the disconnected rows.
+6. Native Back returns to the previous Readiness route; no custom transport or bottom action is shown.
+7. Content scrolls naturally at large Dynamic Type sizes.
+
+## State ownership and navigation
+
+- JamSessionStore remains the only owner of current jam identity and selected kit.
+- LiveJamView receives only the lightweight session ID and derives the selected kit from the current session.
+- A stale session ID or missing selected kit displays an unavailable state; it cannot display another session's kit.
+- AppCoordinator remains the navigation owner.
+- The route is reached only through continueToLiveJam(sessionID:), which requires the current session, the matching topmost Readiness route and an eligible readiness state.
+- No camera or audio resource is owned or created by this screen.
+
+## Accessibility
+
+- System typography and Dynamic Type.
+- Semantic system foreground/background colours on every text node, including an explicit `AccessibleSemanticColors.label(for:)` foreground on the Live Jam title; the scroll content and ScrollView retain their explicit system-background surfaces.
+- Headings expose header traits.
+- Status labels and values remain readable in VoiceOver and are not communicated by colour alone.
+- ScrollView keeps all content available at AX3.
+- Apple accessibility audit must pass on standard iPhone 13 and compact iPhone 13 mini at AX3.
+- There are no interactive controls on this M02 shell; the native navigation Back action remains system-owned.
+
+## Acceptance tests
+
+### Unit
+
+- Production integration-pending readiness cannot enter Live Jam.
+- The explicit DEBUG fixture can enter Live Jam only once for the current session.
+- A stale readiness route cannot advance a replaced/newer session.
+- The Live Jam route retains the same session ID established at New Jam and selected in Sound Kit.
+
+### UI
+
+- The DEBUG fixture enters Live Jam with the selected Afro Groove kit.
+- Audio engine and camera sensing both display **Not connected**.
+- The selected kit appears once in its own section; no redundant `liveJam.kitSelected` text node remains.
+- No Play, Pause or Finish control is exposed.
+- Back returns to Readiness and preserves the selected kit.
+- AX3 Dynamic Type and Apple's accessibility audit pass on both simulator sizes.
+- A named AX3 screenshot is exported.
+
+## References inspected for this slice
+
+### Loop Lab
+
+- AGENTS.md and skills/looplab/SKILL.md.
+- UI-DESIGN-STANDARD.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md and UI-UX-QUALITY-GATE.md.
+- M02-UI-SHELL-PLAN.md, LIVE-JAM-INTERACTION.md and MUSIC-ENGINE.md.
+- SCREEN-03-CAMERA-READINESS.md, AppRootView.swift, AppCoordinator.swift, JamSession.swift and the existing app/UI tests.
+
+### TWXstars engineering references
+
+- Direct source review in `rahmon-tech/twxstars`: `influencer_home_screen.dart`, `for_you_screen.dart`, `search_screen.dart`, `video_controller_cache.dart`, `custom_bottom_nav_bar.dart`, `for_you_navigation_test.dart` and `ui_fixture.dart`.
+- Phase documents reviewed: `flutter-ui-phase1.md`, `flutter-ui-phase2.md`, `flutter-ui-phase3.md`, `flutter-functional-ux-phase4.md`, `flutter-feed-auth-phase6.md` and `flutter-explore-filter-recovery-phase8.md`.
+- Transferable lessons applied: preserve state/scroll position when returning through navigation; invalidate stale asynchronous results with generation ownership; give native resources one explicit owner and deterministic disposal; inject controlled fixtures and block network access in UI tests; preserve accessible hit areas and semantic labels. JamSessionStore remains the source of truth for the selected kit, and this M02 view creates no camera/audio resources.
+- Compared `LiveJamView.swift` with the passing `ReadinessPlaceholderView.swift` and `SoundKitView.swift`. Within Live Jam, the title was the only text node without an explicit semantic label foreground; Build #82 showed the parent background surface alone was insufficient.
+
+These are engineering lessons only; no Flutter implementation or TWXstars visual styling is copied.
+
+### Apple guidance
+
+- Apple HIG Accessibility and SwiftUI documentation for `View.background(_:ignoresSafeAreaEdges:)` and `ScrollView`: use semantic system colours, maintain readable foreground/background contrast in both appearances, support Dynamic Type and keep overflowing content scrollable.
+- HIG Privacy: request protected-resource access only when the user invokes the feature that needs it, and explain the purpose clearly before the system prompt.
+- Actual VoiceOver spoken-navigation and physical-device review remain manual acceptance items.
+
+## Remaining review
+
+This is an M02 shell, not a claim that the Live Jam experience works. The user's screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain separate acceptance evidence. Real playback and sensor proof belong to later milestones.
+
+
+## Build #55 — first Live Jam verification
+
+- [x] SwiftUI screen compiled successfully.
+- [x] All 21 app unit tests passed on the standard iPhone 13 simulator.
+- [x] Live Jam session continuity, selected kit, truthful disconnected states and absence of fake transport controls were exercised.
+- [x] 13 of the 14 UI tests passed; the new AX3 accessibility audit identified one contrast failure on the integration-pending explanatory text.
+- [x] The audit was not weakened or filtered.
+- [x] Corrected only that important status sentence to use the full semantic primary text colour; secondary metadata remains secondary.
+- [ ] Rerun the complete standard and compact simulator suites on the corrected commit.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/dca5caed-d6ba-41fd-a325-08b52820c60b.
+
+
+## Build #57 — Live Jam verification
+
+- [x] The corrected integration-pending explanation passes the AX3 accessibility audit on the standard iPhone simulator.
+- [x] The selected kit, truthful disconnected states, no-fake-controls assertions and Back continuity test passed.
+- [ ] Full workflow is not green yet: a separate Readiness section-heading contrast finding stopped the standard run; compact iPhone verification was skipped.
+- [ ] The Readiness heading fix must pass both standard and compact suites before Screen 04's automated gate is accepted.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/72f93284-88c3-4d6a-8928-b1143502eef8.
+
+
+## Build #58 — full standard simulator run
+
+- [x] Native SwiftUI app compiled.
+- [x] LoopLabCore: 14/14 tests passed.
+- [x] Native app unit tests: 21/21 passed.
+- [x] 13/14 standard iPhone 13 UI tests passed.
+- [x] Readiness AX3 audit passed after the section-heading contrast correction.
+- [x] Home, Sound Kit, route continuity, saved-loop, Settings and Control Guide tests passed on the standard simulator.
+- [ ] Live Jam AX3 audit still reports contrast failure on the integration-pending explanatory paragraph, even with SwiftUI .primary.
+- [x] No audit was suppressed; the compact iPhone 13 mini step was correctly skipped after the standard UI suite failed.
+- [x] Screenshot and failure diagnostics were exported; artifact deployment succeeded.
+- [x] Replaced the paragraph's hierarchical .primary style with explicit dynamic Color(uiColor: .label) to use the same semantic UIKit label colour proven on Home.
+- [ ] Rerun standard and compact simulator suites on the new commit.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/477fdc9e-f5de-4015-9a11-5cb5fb0ccfc7.
+
+
+## Build #59 — Live Jam audit passed
+
+- [x] Live Jam's AX3 accessibility audit passed on the standard iPhone 13 after switching its explanatory paragraph to explicit dynamic Color(uiColor: .label).
+- [x] All 21 native app unit tests passed.
+- [ ] The overall standard run stopped on a separate Readiness section-heading contrast issue; the compact run did not start.
+- [ ] The combined standard + compact gate remains pending until Readiness uses the same explicit semantic label colour and both simulators pass.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/9ba545cd-dc90-46b3-a131-761fd153c0f6.
+
+
+## Build #60 — contrast/layout investigation
+
+- [x] Native app compiled and all 21 app unit tests passed.
+- [x] The first four standard Home UI tests passed.
+- [ ] Live Jam AX3 audit again flagged the long integration-pending paragraph despite explicit dynamic Color(uiColor: .label).
+- [x] Aborted remaining tests after the known failure to conserve CI time; compact run did not start.
+- [x] Restructured the intro into two shorter text nodes: “Your kit is selected.” and “Live audio and camera sensing are not connected in this M02 build.”
+- [x] Both paragraphs now use explicit UIColor.label foreground colour, independent accessibility identifiers and exact UI assertions.
+- [ ] Rerun the standard and compact simulator suites; do not relax Apple's audit.
+
+Build report: https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/f412d79a-d9e1-4d06-bb51-d0bd9b53bbda.
+
+## Build #61 — Live Jam automated gate passed
+
+- [x] Live Jam's split explanatory copy passed Apple's AX3 contrast audit on both simulators.
+- [x] The same JamSession and selected Afro Groove kit are retained through the DEBUG-only Readiness fixture route.
+- [x] Audio engine and camera sensing remain truthfully Not connected; no Play, Pause or Finish controls are exposed.
+- [x] Dynamic Type and the complete accessibility audit passed on iPhone 13 and iPhone 13 mini.
+- [x] AX3 and selected-session screenshots were exported.
+- [ ] User screenshot approval, actual VoiceOver spoken-navigation and physical-iPhone review remain open.
+
+Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-8055-27871cc9d860/build/ae7ff28f-3e33-424a-b1f1-cb03254fb57a).
+
+
+## Build #80 — Live Jam title contrast follow-up
+
+- The standard iPhone UI suite identified one remaining Apple AX3 contrast finding on the Live Jam title after the redundant “Your kit is selected” text node was removed.
+- Build #80 was stopped so the next commit could test an explicit semantic system-background surface behind the scroll content.
+- This was not a complete standard/compact acceptance run.
+
+## Build #81 — explicit semantic content surface candidate
+
+- Commit `1fa4285` added `AccessibleSemanticColors.background(for:)` behind the Live Jam scroll-content container, in addition to the ScrollView background.
+- Build #81 was aborted before a complete test result after review found that `testReadinessReadyFixtureCanContinueThroughTestOnlyNavigation` still asserted the removed `liveJam.kitSelected` element.
+- Commit `614ea3e` corrected the stale assertion to verify the selected kit appears once in its dedicated section and the redundant text node stays absent; Build #82 confirmed the navigation test passes. Commit `060c9b4` added the explicit semantic label foreground, and Build #83 confirmed the Live Jam AX3 audit passes.
+- The AX3 audit remains enabled and unmodified. A complete standard iPhone 13 and compact iPhone 13 mini run is still required before accepting this correction.
+
+
+## Build #82 — explicit background alone did not clear title contrast
+
+- [x] LoopLabCore: 14/14 passed.
+- [x] Native app unit tests: 27/27 passed.
+- [x] Standard iPhone 13 UI tests: 13/14 passed. The corrected same-session navigation test passed.
+- [ ] `testLiveJamPassesAccessibilityAuditAtAX3` still reports a contrast failure for `liveJam.title` (“Live Jam is not active yet”).
+- [ ] Compact iPhone 13 mini suite was skipped after the standard-device failure.
+- [x] XCUITest screenshot export, failure diagnostics and result-bundle artifact deployment succeeded; Bitrise credit cost was 0.
+- [x] The explicit system-background surface from Build #81 was retained; Build #82 shows that the title also needs an explicit semantic label foreground.
+- [ ] Next: apply `AccessibleSemanticColors.label(for: colorScheme)` to the title and rerun the strict standard + compact suites. Do not relax or remove Apple's audit.
+
+
+## Build #83 — Live Jam AX3 audit passed
+
+- [x] Build #83 passed the Live Jam title contrast audit once after `AccessibleSemanticColors.label(for: colorScheme)` was applied to the heading; Build #85 reproduced the same finding, so this is not accepted as stable.
+- [x] Same-session selected-kit/navigation regression test passed.
+- [ ] The full standard UI suite still failed on the separate Readiness “WHY THE CAMERA” contrast finding; the compact iPhone 13 mini suite was skipped.
+- [x] Build #83 exported the Live Jam AX3 screenshot and full XCUITest diagnostics; artifact deployment succeeded at 0 credits.
+- [ ] Screen 04 is not fully accepted until the compact suite passes after the Readiness issue is corrected.
+
+
+## Build #85 — title contrast still fails after foreground correction
+
+- [x] LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- [ ] `testLiveJamPassesAccessibilityAuditAtAX3` again reports contrast failure on `liveJam.title` (“Live Jam is not active yet”), despite explicit semantic label foreground and parent system-background surfaces.
+- [x] Readiness AX3 passed in the same run after its inner content surface was added.
+- [x] Standard iPhone 13 UI suite: 13/14 passed; Live Jam title was the only reported failure.
+- [ ] Compact iPhone 13 mini suite was skipped after the standard failure.
+- [x] Screenshot export, diagnostics and XCUITest result-bundle deployment succeeded; Bitrise credit cost was 0.
+- [x] Build #86 tested a direct system-background fill on the title Text; the AX3 contrast audit still failed. The Xcode test worker was aborted after all standard UI results were emitted; compact did not run.
+- [x] Build #87 tested the full-height root/ScrollView surface alignment; the Live Jam title contrast audit still failed.
+- [ ] Next: change only the large title foreground to SwiftUI `.primary`, retaining the current root/content backgrounds and the strict audit.
+
+
+## Build #86 — title-level fill did not resolve contrast
+
+- [x] LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- [ ] `testLiveJamPassesAccessibilityAuditAtAX3` again reports contrast failure on `liveJam.title` despite the explicit semantic foreground and direct title background fill.
+- [x] Readiness AX3 passed in the same run.
+- [x] Standard iPhone 13 UI suite: 13/14; Live Jam title was the only reported failure.
+- [ ] Compact iPhone 13 mini did not run.
+- [x] Build #86 was aborted after the Xcode test step stopped emitting output; Bitrise cost 0 credits. The test log already contained the standard UI results, but no final screenshot/result-bundle deployment completed.
+- [ ] Next: align Live Jam's root/ScrollView container surfaces with Readiness; do not change the Apple audit or its thresholds.
+
+
+## Build #87 — root surface alignment did not resolve title contrast
+
+- [x] LoopLabCore 14/14 and native app unit tests 27/27 passed.
+- [ ] `testLiveJamPassesAccessibilityAuditAtAX3` again reports contrast failure on `liveJam.title`.
+- [x] Readiness AX3 passed in the same standard run.
+- [x] Standard iPhone 13 UI suite: 13/14. All other 13 UI tests passed.
+- [ ] Compact iPhone 13 mini did not run.
+- [x] All 14 UI test methods emitted results; the Xcode worker did not finalize and was aborted. Bitrise cost 0 credits; no final artifacts were deployed.
+- [ ] Next: isolate the large title's UIKit-to-SwiftUI semantic foreground bridge by switching only that heading to `.primary`.
+
+
+## Build #97 — compact section-heading finding
+
+- [x] Main Live Jam title passes AX3 in light and dark appearances on standard iPhone 13 and compact iPhone 13 mini.
+- [x] Standard iPhone 13 Live Jam light/dark audits passed.
+- [ ] Compact iPhone 13 mini reports contrast failure on the visible SELECTED KIT section heading in both light and dark appearances.
+- [x] The finding is visible and remains fatal; the visibility-aware test helper does not defer it.
+- [ ] Next: attach the same explicit semantic system-background surface already used by the title to both Live Jam section headings, add stable identifiers, and verify the selected-kit and connection headings while visible.
+
+## Build #130 — Live Jam latest automated checkpoint
+
+- [x] Standard + compact automated coverage green.
+- [x] Live Jam light/dark accessibility coverage passes on both simulator sizes.
+- [x] Same-session Sound Kit continuity remains covered.
+- [ ] Real sensing is M03 and real audio is M04; neither is claimed here.
+- [ ] Manual screenshot, VoiceOver and physical-iPhone review remain open.

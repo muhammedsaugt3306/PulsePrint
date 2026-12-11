@@ -8,9 +8,13 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-Product direction is approved. Milestone 01 (core music grammar and signal interpreter) is complete; Milestone 02 (native iOS foundation and app architecture) is next; implementation has not started yet.
+Product direction is approved and Milestone 01 (music engine core) is complete. Milestone 02 (native iOS foundation and app architecture) remains active on branch `codex/m02-native-ios-foundation-20261210`; PR #1 is open, draft and unmerged. M03 has not started.
 
-The platform-independent Swift package at LoopLabCore/ is committed and has 14 authored unit tests. The first GitHub Actions run failed during toolchain setup on Ubuntu 26.04; the workflow was pinned to Ubuntu 24.04. The follow-up run completed successfully: 14 tests executed, 0 failures. [View CI run](https://github.com/muhammedsaugt3306/PulsePrint/actions/runs/48440278253). This core package tests signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove iOS, SmartSpectra or physical-device behaviour.
+Build #130 first closed the automated M02 simulator gate on source/test commit `3b4d429b` with **112/112 successful executions**. Build #136 then reran the same app/test source under the hardened artifact workflow and also passed core 14/14, standard iPhone 13 app-unit 27/27 + UI 22/22, and compact iPhone 13 mini app-unit 27/27 + UI 22/22. Build #136 additionally preserves separate private screenshot/manifests for both simulator sizes. Both builds cost 0 Bitrise credits.
+
+M02 is **not yet manually approved**. Product-owner screenshot approval, actual VoiceOver spoken-navigation/focus-order review, and a physical-iPhone M02 smoke review remain required. PR #1 stays draft/unmerged and M03 must not start until those manual gates close.
+
+The platform-independent Swift package at LoopLabCore/ has 14 authored unit tests. GitHub Actions run 48440278253 passed: 14 tests executed, 0 failures. This core package verifies signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove SmartSpectra or physical-device behaviour.
 
 The GitHub repository may still be named PulsePrint until the owner manually renames it. The product name is Loop Lab.
 
@@ -67,8 +71,9 @@ The durable skill and references live in skills/looplab/:
 - [TWXstars engineering reference](skills/looplab/references/TWXSTARS-ENGINEERING-REFERENCE.md)
 - [TWXstars UI/UX rules](skills/looplab/references/TWXSTARS-UIUX-RULES.md)
 - [UI/UX quality gate](skills/looplab/references/UI-UX-QUALITY-GATE.md)
-- [Full milestone roadmap](skills/looplab/references/MILESTONES.md)
 - [Project status](skills/looplab/references/PROJECT-STATUS.md)
+- [Bitrise iOS CI pipeline](skills/looplab/references/BITRISE-PIPELINE.md)
+- [M02 manual acceptance packet](skills/looplab/references/M02-MANUAL-ACCEPTANCE.md)
 
 ## Design and engineering rules
 
@@ -80,4 +85,10 @@ No secrets, API keys, OAuth configuration, signing credentials or personal data 
 
 The current six-screen grayscale shell and page-by-page acceptance gates are documented in [M02-UI-SHELL-PLAN.md](skills/looplab/references/M02-UI-SHELL-PLAN.md). Each page must work and pass focused tests, state/navigation checks and accessibility review before the next page is started. Final styling remains user-led and awaits the admired interface reference.
 
-- [Home / My Loops screen specification](skills/looplab/references/SCREEN-01-HOME.md) — first page to build and verify.
+- [Home / My Loops screen specification](skills/looplab/references/SCREEN-01-HOME.md) — Screen 01 implementation and automated gate; manual screenshot, VoiceOver and physical-iPhone review remain open.
+
+## Native iOS app foundation
+
+The first M02 app-shell implementation is in [LoopLabApp](LoopLabApp/README.md). It uses a reviewable XcodeGen manifest and imports LoopLabCore as a local package. The generated Xcode project is not committed.
+
+The Bitrise macOS workflow is defined in [bitrise.yml](bitrise.yml) and documented in [BITRISE-PIPELINE.md](skills/looplab/references/BITRISE-PIPELINE.md). The existing Bitrise app is connected and configured for Xcode 27.2. Pushes to the dedicated M02 branch trigger the iOS build and test workflow automatically.
