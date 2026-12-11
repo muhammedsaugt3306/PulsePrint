@@ -49,7 +49,7 @@ The M02 grayscale shell remains a historical engineering baseline, not the inten
 
 The user explicitly requests a more restrained interface: fewer unnecessary hairline borders/dividers, smaller and more deliberate typography, appropriately proportioned buttons/elements, and carefully aligned button labels, symbols and supporting text. The result must feel naturally designed for iOS rather than like a generic AI template.
 
-Treat these as approved layout and craft constraints during the grayscale shell and M06 design. They do not select the final palette, typeface, texture, icon style or visual metaphor. Preserve Dynamic Type and the 44 × 44 pt minimum hit area even when the visible control is visually compact. See [IMPECCABLE-NATIVE-IOS-REFERENCE.md](IMPECCABLE-NATIVE-IOS-REFERENCE.md).
+Treat these as approved layout and craft constraints for all M06 design work. The blue-and-white working palette is separately recorded in FACEBOOK-INSPIRED-VISUAL-DIRECTION.md. These craft constraints do not select the typeface, texture, icon style or visual metaphor. Preserve Dynamic Type and the 44 × 44 pt minimum hit area even when the visible control is visually compact. See [IMPECCABLE-NATIVE-IOS-REFERENCE.md](IMPECCABLE-NATIVE-IOS-REFERENCE.md).
 
 
 ## User-supplied visual direction — 2026-12-11
