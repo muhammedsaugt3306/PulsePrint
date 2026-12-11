@@ -485,3 +485,37 @@ Do not add fake cover artwork, demo loops, social feed content, reactions, profi
 - Light/dark screenshots on standard and compact iPhones: pending.
 - AX3 audits and Dynamic Type: pending.
 - Physical-device review and user approval: pending.
+
+
+## M06 blue-and-white Home prototype implementation — 2026-12-11
+
+The first native SwiftUI prototype is now implemented on the active M03 branch.
+
+### Source changes
+
+- Added LoopLabApp/Sources/Shared/LoopLabTheme.swift as the single source for the working brand blue, pressed blue, dynamic interactive blue, dynamic selected tint and semantic iOS surfaces/text.
+- Reworked LoopLabApp/Sources/Features/Home/HomeView.swift with:
+  - compact branded header and Settings & Privacy action;
+  - balanced Home title and concise supporting copy;
+  - full-width, blue New Jam primary action;
+  - clean Your loops section with real loading, empty, populated and error states;
+  - quiet Control Guide link;
+  - open saved-loop rows with restrained blue music marks instead of fabricated artwork;
+  - shared spacing, native text styles, semantic backgrounds and hidden decorative symbols.
+- No HomeViewModel, AppCoordinator, JamSessionStore, LoopLibraryRepository, route, camera or audio behaviour was intentionally changed.
+- No fake library content, waveform, sensor metrics, social/feed features or decorative nested cards were added.
+
+### CI verification
+
+- Bitrise Build #201 was triggered on codex/m03-device-bootstrap-smartspectra-20261211 for commit da59aafd8a685875235d02c5473f822b585f2b1b.
+- At the latest check, repository checkout, LoopLabCore test/install step and XcodeGen project generation had succeeded; the Xcode test step was still running.
+- This is not yet a passing UI or accessibility gate. Await the completed workflow, inspect test failures and screenshots, and rerun after any correction.
+
+### Still required
+
+- Standard and compact simulator test suites pass on the new source.
+- Apple accessibility audit passes in light and dark appearances.
+- AX3 text-size and 44 × 44 pt hit-target checks pass.
+- Inspect exported Home screenshots; do not infer visual quality from a green test alone.
+- User reviews the new appearance on the physical iPhone.
+- Actual VoiceOver focus/spoken order and background/resume remain separate manual checks.
