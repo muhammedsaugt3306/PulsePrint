@@ -1,8 +1,8 @@
 # Screen 01 — Home / My Loops
 
-Status: **Build #130 passes the complete Home regression and accessibility coverage on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full M02 automated pass. Home empty/populated/error/recovery, navigation and accessibility checks are green. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open. Not final visual design.**
+Status: **Home functional/state gate is green from the M02 regression suite. The product owner rejected the grayscale appearance after opening the physical-device build. Home is the first bounded Facebook-inspired blue-and-white visual prototype; implementation and fresh visual/accessibility verification remain pending.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
-Design reference: pending user-supplied admired interface.
+Working visual reference: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md).
 
 ## User job
 
@@ -12,7 +12,7 @@ When the app opens, a person should immediately understand two things:
 
 Home is a creative starting point, not a dashboard, health summary or marketing landing page.
 
-## Proposed grayscale layout
+## Historical M02 structural layout (visual styling superseded)
 
 Portrait, one-column, scrollable content. No permanent bottom tab bar.
 
@@ -442,3 +442,45 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] Full standard and compact workflow green.
 - [x] Home regression/navigation/accessibility coverage included in UI 22/22 on each simulator.
 - [ ] Product-owner screenshot approval, VoiceOver and physical-iPhone review remain open.
+
+
+## M06 visual prototype direction — 2026-12-11
+
+The user has requested a Facebook-inspired blue-and-white visual direction after rejecting the grayscale appearance on the physical iPhone.
+
+For the first Home prototype:
+- use the central LoopLabTheme tokens defined by the visual-direction plan;
+- present the Loop Lab identity in restrained title styling;
+- use a filled blue New Jam action with a centred label and aligned plus symbol;
+- group real saved-loop metadata into clean rows with no decorative outline around every item;
+- use only a small blue music glyph where an actual saved cover is not yet available;
+- retain the truthful empty/loading/error/retry states;
+- preserve all existing Home accessibility identifiers and callbacks.
+
+Do not add fake cover artwork, demo loops, social feed content, reactions, profiles, notifications or remote refresh.
+
+### Preflight inspected for this prototype
+
+- Loop Lab: AGENTS.md, CONTRIBUTING.md, SKILL.md, MILESTONES.md, PROJECT-STATUS.md, M02-UI-SHELL-PLAN.md, SCREEN-ARCHITECTURE.md, this Home spec, UI-DESIGN-STANDARD.md, UI-UX-QUALITY-GATE.md, VISUAL-REFERENCE-PROTOCOL.md and MILESTONE-06.md.
+- Impeccable: native iOS, typeset, layout, critique rubric, native audit and polish references.
+- TWXstars: Home/navigation shell, For You continuity/cache, Search stale-request invalidation, media resource cache, UI phases 1–3, functional UX phase 4 and cache/performance notes. Transfer only continuity, state, accessibility, resource ownership and test discipline; no Flutter styling is copied.
+- Apple HIG: Color, Materials and general native iOS guidance.
+- Loop Lab implementation: HomeView.swift, HomeViewModel.swift, LoopSummary.swift, LoopLibraryRepository.swift, AppCoordinator.swift, AppRootView.swift, HomeNavigationUITests.swift, HomeViewModelTests.swift and AppCoordinatorTests.swift.
+
+### Behaviour to preserve
+
+- New Jam creates exactly one JamSession and opens Sound Kit.
+- Saved-loop rows navigate by LoopID and never start the camera.
+- Settings and Control Guide routes remain unchanged.
+- HomeViewModel owns local loading/error/list state and preserves the last successful snapshot on refresh failure.
+- Empty, populated, loading and retry states remain honest.
+- Keep identifiers: home.settings, home.newJam, home.loop.<LoopID>, home.retryLibrary and home.controlGuide.
+- Keep all existing VoiceOver labels/hints and 44 × 44 pt minimum hit targets.
+
+### Review record
+
+- Design implementation: pending.
+- Focused tests after visual change: pending.
+- Light/dark screenshots on standard and compact iPhones: pending.
+- AX3 audits and Dynamic Type: pending.
+- Physical-device review and user approval: pending.
