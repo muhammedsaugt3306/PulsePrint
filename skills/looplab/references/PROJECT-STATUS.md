@@ -81,6 +81,15 @@ Product name: **Loop Lab**.
 - Your Loop Playback/Camera failures are geometry assertions: body-only positioning can push a heading offscreen, and `isHittable` is too weak as the only prior-section-hidden signal.
 - Next docs-first candidate: `yourLoop.kit` -> native SwiftUI `.primary`; add stable selected-kit heading ID; isolate Readiness intro/selected-kit block by frame; position Your Loop heading+body pairs as whole sections and use frame-based previous-section isolation.
 - Compact iPhone 13 mini was skipped after standard failure. Build #117 cost 0 credits. M02 remains open.
+## Latest verification attempt — Build #120 (2026-12-11)
+
+- Current milestone: **M02 — Native iOS foundation**. M03 has not started. PR #1 remains open, draft and unmerged.
+- Exact tested commit: `94375baf7c4a1fad5534b0b9b19b920b128096f5`.
+- Build #120 confirms the recent accessibility instrumentation is overfitted: Readiness whole-section assertions require geometry that cannot fit at AX3, and Your Loop still reports `yourLoop.kit` after direct background + `.primary` while new whole-section assertions fail valid scrollable layouts.
+- Proven checkpoints now control the next change: Build #99 (`154387ce`) passed Your Loop AX3 light/dark on both simulator sizes; Build #108 (`56b37b4c`) passed Readiness AX3 light/dark on standard iPhone 13.
+- Next docs-first correction: restore Your Loop production source + its two AX3 methods from Build #99; restore only the two Readiness AX3 methods from Build #108. Keep all other source/tests, strict Apple audits and M02 truth boundaries unchanged.
+- Then rerun the complete standard + compact workflow. A green standard run is not enough; compact evidence is required before automated M02 closure.
+- Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.
 ## Product decisions
 
 - Music-making game / micro-instrument, not visual art.

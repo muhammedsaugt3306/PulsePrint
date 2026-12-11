@@ -1,6 +1,6 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
-Status: **Build #117 passed LoopLabCore 14/14 and app unit tests 27/27. Standard Readiness now fails only because earlier content remains partially visible during later audits: the introduction heading is clipped to y=-109 during the introduction-explanation audit in light/dark, and `SELECTED KIT` remains visible during the later Camera audit in light appearance. These are viewport-isolation defects, not new color findings. Next: isolate the intro explanation from its heading, give `SELECTED KIT` a stable identifier, and require the entire intro/selected-kit block to be outside the viewport before Camera is audited. Compact iPhone 13 mini was skipped after standard failure. Production camera/sensing remains pending; manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #120 shows the newer whole-section/isolation test machinery is stricter than the Readiness product contract: at AX3 the introduction heading + 373 pt explanation cannot fit simultaneously inside the 721.67 pt content viewport, and Camera isolation can overshoot the target above the viewport. Build #108 already proved the current Readiness screen passes standard iPhone 13 AX3 in both light and dark with strict Apple audits. Next: restore only the two Readiness AX3 test methods to the Build #108 sequence; keep the current production source and strict audits. Compact iPhone 13 mini still needs a fresh run. Production camera/sensing remains pending; manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
 
@@ -301,3 +301,11 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - Light Readiness later re-reports `SELECTED KIT` while Camera is being audited.
 - Next test contract: intro explanation must be fully visible while the intro heading is fully outside the viewport; Camera must be audited only after intro heading, intro explanation, selected-kit heading and selected-kit value are fully outside the viewport.
 - Add a stable identifier to the selected-kit heading. Keep all Apple audits and production truth boundaries unchanged.
+
+## Build #120 — restore the proven Readiness audit sequence (2026-12-11)
+
+- Exact commit `94375baf7c4a1fad5534b0b9b19b920b128096f5`.
+- The newer whole-section helper requires the intro heading and explanation to fit together; their combined geometry exceeds the AX3 Readiness content viewport, so the assertion is impossible by design.
+- Dark Camera isolation also overshoots the Camera heading to y=-241.
+- Build #108 already passed both standard Readiness AX3 light/dark using the same production screen with a simpler strict audit sequence.
+- Next: restore only `testReadinessPassesAccessibilityAuditAtAX3` and its dark counterpart from Build #108. Keep `performAccessibilityAudit`, entry-heading verification and all production truth boundaries unchanged.

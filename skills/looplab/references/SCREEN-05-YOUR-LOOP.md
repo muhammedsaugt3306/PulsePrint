@@ -1,6 +1,6 @@
 # Screen 05 — Your Loop
 
-Status: **Build #117 passed LoopLabCore 14/14 and app unit tests 27/27. Your Loop has one remaining genuine visible contrast finding: `yourLoop.kit` (“Afro Groove”) still fails in light/dark even with a local system-background surface, so its foreground will move to native SwiftUI `.primary`. Arrangement no longer reports contrast. The remaining Playback/Camera failures are section-positioning assertions: Playback body positioning pushes its heading to y=-71, and Camera body is fully on-screen but the isolation helper still returns false. Next: position each heading+body pair as one section and decide previous-section visibility from frame geometry rather than `isHittable`. Compact iPhone 13 mini was skipped; manual screenshot, VoiceOver and physical-device review remain open.**
+Status: **Build #120 confirms the post-Build-99 Your Loop accessibility hardening has become counterproductive: the kit label still fails even after direct background + `.primary`, and whole-section geometry assertions fail despite valid scrollable layouts. Build #99 is the last proven Your Loop checkpoint: standard and compact AX3 light/dark all passed with the original screen source and simpler strict audit sequence. Next: restore `SavedLoopDestinationView.swift` and only the two Your Loop AX3 test methods to Build #99. Keep all unrelated M02 tests and Apple audits unchanged. Manual screenshot, VoiceOver and physical-device review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -110,3 +110,12 @@ Your Loop is a saved-loop detail shell, not the finished playback or arrangement
 - Playback fails because body-focused positioning pushes the section heading to y=-71.33.
 - Camera body is within the 844 pt viewport at y=466.67...778 but the old helper still returns false, showing that `isHittable` is not a reliable previous-section-hidden predicate.
 - Next: position heading + body together as a section and judge previous content hidden from frame intersection with the viewport.
+
+## Build #120 — restore proven Your Loop checkpoint (2026-12-11)
+
+- Exact commit `94375baf7c4a1fad5534b0b9b19b920b128096f5`.
+- `yourLoop.kit` still reports contrast after the later direct background and `.primary` changes; therefore those additions are not a proven fix.
+- Playback and Camera whole-section assertions also impose geometry stricter than the scrollable product contract.
+- Build #99 (`154387ce`) passed Your Loop AX3 in light/dark on both standard iPhone 13 and compact iPhone 13 mini.
+- Build #99 source used the shared scroll-content semantic background, section-heading surfaces, and the original secondary kit/explanation foregrounds; it did not add direct backgrounds to each supporting text node.
+- Next: restore the Your Loop screen source and its two AX3 methods exactly from Build #99. Do not revert unrelated Home/Sound Kit/Readiness/Live Jam work.

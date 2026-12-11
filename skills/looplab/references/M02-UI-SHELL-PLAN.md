@@ -491,3 +491,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Introduce a section-positioning helper that requires heading and body to be fully inside the viewport together and previous audited elements to be fully outside the viewport by frame, not only non-hittable.
 - Readiness intro-explanation audit must hide the intro heading by frame. Before Camera, hide intro heading, intro explanation, selected-kit heading and selected-kit value; add a stable selected-kit-heading identifier.
 - No feature behavior, camera/audio ownership, visual styling or Apple audit threshold changes.
+
+### Build #120 — known-green checkpoint restoration preflight (2026-12-11)
+
+- Stop adding accessibility test geometry without new product evidence. Build #120 demonstrates that the newer instrumentation itself is causing impossible/overfitted assertions.
+- Your Loop: restore `SavedLoopDestinationView.swift` and its two AX3 audit methods exactly from Build #99 (`154387ce`), where both standard and compact light/dark audits passed.
+- Readiness: keep current production source, but restore its two AX3 audit methods from Build #108 (`56b37b4c`), where standard light/dark passed.
+- Keep every other current test and source change intact. Do not revert Home, Sound Kit, Live Jam, navigation, stores or lifecycle work.
+- Apple's `performAccessibilityAudit` remains enabled in every restored method. This is not suppression; it removes later test-only constraints that were stricter than the product's scroll contract.
+- Run the full standard + compact workflow. If a restored method fails on compact, fix only the compact evidence rather than reintroducing broad isolation machinery.

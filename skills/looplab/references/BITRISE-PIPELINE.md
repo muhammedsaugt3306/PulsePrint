@@ -1,6 +1,6 @@
 # Loop Lab — Bitrise iOS build and test pipeline
 
-Status: **Active. Build #117 on `425c0261` passed core 14/14 and app unit 27/27. Standard UI remains red, but the blocker is narrowed: Your Loop kit is the only genuine visible contrast finding; Readiness failures are clipped prior content; Your Loop Playback/Camera failures are whole-section geometry/isolation assertions. Compact was skipped; cost 0 credits. Next candidate uses native `.primary` only for the kit label plus frame-based whole-section positioning and Readiness prior-block isolation. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
+Status: **Active. Build #120 on `94375baf` shows recent accessibility instrumentation is overfitted: Readiness whole-section geometry is impossible at AX3 and Your Loop still fails after later direct-text styling while new section assertions fail valid scroll layouts. Next candidate restores proven checkpoints—Your Loop Build #99 source/tests and Readiness Build #108 AX3 methods—while keeping strict Apple audits. Full standard + compact rerun required. Manual screenshot, VoiceOver and physical-iPhone review remain open.**
 
 ## Provider and app
 
@@ -410,3 +410,11 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Playback heading and Camera section assertions expose body-only/isHittable-based positioning weaknesses.
 - Compact skipped after standard failure. Cost 0 credits.
 - Next: targeted kit `.primary`, frame-based prior-content isolation and heading+body section positioning.
+
+### Build #120 — standard iPhone 13 (2026-12-11)
+
+- Exact commit `94375baf7c4a1fad5534b0b9b19b920b128096f5`.
+- Standard failed on overfitted AX3 geometry plus persistent Your Loop kit audit; compact skipped.
+- Readiness intro heading + explanation cannot fit simultaneously in the 721.67 pt content viewport; dark Camera isolation overshot.
+- Your Loop kit still failed after `.primary` + direct background; Playback/Camera whole-section assertions also failed.
+- Next: restore known-green Your Loop Build #99 and Readiness Build #108 AX3 sequences, then rerun both simulators. No audit suppression.
