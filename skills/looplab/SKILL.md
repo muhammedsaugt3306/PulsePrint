@@ -99,7 +99,7 @@ Read references/UI-DESIGN-STANDARD.md and references/SCREEN-ARCHITECTURE.md.
 The UI must look hand-designed and production-ready, not AI-generated.
 
 - Use native SwiftUI and Apple's Human Interface Guidelines as the foundation.
-- No external UI skill or plugin is required; this project skill and references/UI-DESIGN-STANDARD.md are the durable design operating rules.
+- Impeccable is an adopted design-quality reference, not a runtime dependency or component library. For native SwiftUI, follow references/IMPECCABLE-NATIVE-IOS-REFERENCE.md; do not run its web-only detector or live-browser tooling on iOS source.
 - The user explicitly rejects generic AI-generated UX. Do not use template-like gradients, gratuitous glass effects, floating dashboard cards, fake waveforms or decorative data.
 - Use the Akai MPC Live 3 as an interaction reference for pads, tracks and sequencing concepts only; never copy its visual design, assets, branding or layout.
 - Use real music-instrument metaphors: track lanes, pads, playhead, pattern selection and clear transport.
@@ -155,6 +155,7 @@ The repository may still be named PulsePrint until the user manually renames it.
 - references/LIVE-JAM-INTERACTION.md
 - references/MUSIC-ENGINE.md
 - references/UI-DESIGN-STANDARD.md
+- references/IMPECCABLE-NATIVE-IOS-REFERENCE.md
 - references/SCREEN-ARCHITECTURE.md
 - references/MILESTONE-00-PRODUCT-DIRECTION.md
 - references/MILESTONE-01.md through references/MILESTONE-10.md
