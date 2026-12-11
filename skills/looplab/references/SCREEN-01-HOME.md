@@ -38,7 +38,7 @@ Portrait, one-column, scrollable content. No permanent bottom tab bar.
     │ Learn the controls             │
     └────────────────────────────────┘
 
-The drawing above describes hierarchy only. It does not specify colours, typefaces, corner radii, icon style, textures, motion or exact spacing. Those decisions wait for the user's admired interface reference.
+The drawing above is a historical structural wireframe. Current colour, typography, spacing, surfaces, button and motion rules are defined in FACEBOOK-INSPIRED-VISUAL-DIRECTION.md.
 
 ## Content rules
 
@@ -170,10 +170,11 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 
 ### Design constraints applied
 
-- Grayscale structure only; no final palette, custom typeface, texture or motion has been selected.
-- Native system typography, SF Symbols, system button behaviour and a 44-point settings hit area.
+- The M02 grayscale presentation is historical scaffolding; it is no longer the visual target.
+- The current working visual direction is the Facebook-inspired blue-and-white system in FACEBOOK-INSPIRED-VISUAL-DIRECTION.md.
+- Use native system typography, SF Symbols, semantic surfaces, and at least 44 × 44 pt hit targets.
 - No fake saved loops, fabricated artwork, decorative waveforms, signal charts, gradients or floating dashboard cards.
-- The user's admired visual reference remains pending and must be approved before final visual design.
+- Final screen approval follows review of the real native prototype; the direction is not considered fully approved until the user reviews the build.
 
 ### Current gate
 
@@ -228,7 +229,7 @@ Automated acceptance is green. Screen 01 remains open for visual screenshot insp
 - Apple HIG review: Layout guidance calls for adaptation to display size, safe areas and text-size changes; Typography uses system text styles and supports larger accessibility categories; Accessibility guidance recommends support for at least 200% text enlargement; Buttons guidance sets a minimum 44 × 44 pt hit region and recommends one or two prominent actions per view.
 - The Home implementation uses system text styles, system colours, a single prominent New Jam action, a 44 × 44 pt Settings control, and scrollable one-column content. The UI tests now add explicit hit-target and AX3 checks.
 - TWXstars engineering review confirmed the transferable pattern: preserve the same presentation model across navigation and avoid reloading when returning Home. Loop Lab's coordinator owns one HomeViewModel; loadIfNeeded is one-shot, and request-generation tests protect against stale results. No TWXstars visual styling was copied.
-- No user-approved visual reference has been supplied, so the screen remains grayscale and no final palette/texture/motion work is started.
+- The user has selected a Facebook-inspired blue-and-white working direction. The Home implementation is the first bounded visual prototype; the remaining screen-level approval gate is the user's review of the real build.
 
 ### Build #27 accessibility checks
 
@@ -302,7 +303,7 @@ All links require membership in the Bitrise project. The assistant cannot retrie
 2. Verify compact-width layout on a small iPhone Simulator.
 3. Verify actual VoiceOver focus and spoken order on iPhone.
 4. Complete physical-iPhone review and record observations.
-5. Only then close Home and begin Sound Kit. Do not add final colours, typefaces or decorative styling before the user's visual reference is approved.
+5. Review the blue-and-white Home prototype on a physical iPhone. Only then close Home and begin Sound Kit.
 
 
 ## Compact-width simulator verification — queued
@@ -318,7 +319,7 @@ The next CI workflow now runs the same 31-test Home suite twice: first on the st
 - The populated-row and retry assertions previously interpolated app.debugDescription eagerly. That can trigger a full accessibility-tree dump even on a passing assertion. The diagnostic dump has been removed from all three Home UI test failure messages to avoid unnecessary hierarchy inspection.
 - Build #37 later reran the complete five-test compact suite without filtering and passed all five UI tests. The populated saved-loop test passed in 31.6 seconds; Settings/Control Guide navigation passed in 16.7 seconds. Build #35 was an early abort, not evidence of a product defect.
 
-The compact-width gate remains open. No Sound Kit implementation or final visual styling starts until Home review is complete.
+The compact-width gate was closed by Build #37. The current M06 visual gate is separate: review the blue-and-white Home prototype on a physical iPhone before starting the Sound Kit visual slice.
 
 
 ## Build #37 — full standard and compact Home verification (2026-12-10)
@@ -350,7 +351,7 @@ All links are private and require Bitrise project-team access. The standard iPho
 1. User reviews the five compact screenshots and the standard-simulator attachments in the Build #37 test report.
 2. Verify actual VoiceOver focus and spoken order on an iPhone; XCTest label and navigation assertions are not a substitute.
 3. Complete physical-iPhone review and record observations.
-4. Only then close Home and begin Sound Kit. Keep final colours, typefaces, textures and motion deferred until the admired interface reference is supplied and approved.
+4. Review the current blue-and-white Home prototype on the physical iPhone and close the M06 Home visual gate before starting Sound Kit.
 
 
 ## Apple XCTest accessibility-audit hardening — queued for Build #39
