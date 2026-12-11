@@ -10,7 +10,9 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 - PRODUCT.md, OUTPUT-DIRECTION.md, LIVE-JAM-INTERACTION.md, LIVE-JAM-EXPERIENCE.md and MUSIC-ENGINE.md — product, live interaction, screen feedback and music behaviour.
 
 ## Design and UI/UX
-- VISUAL-REFERENCE-PROTOCOL.md — final visual identity must be grounded in the user's actual admired interface and explicit approval.
+- VISUAL-REFERENCE-PROTOCOL.md — user-led reference process and native-prototype approval gate.
+- FACEBOOK-INSPIRED-VISUAL-DIRECTION.md — working blue-and-white visual tokens, interaction styling and no-clone boundaries.
+- M06-SCREEN-BY-SCREEN-PLAN.md — screen hierarchy, states, navigation and page-by-page implementation gates.
 - UI-DESIGN-STANDARD.md — Loop Lab visual and SwiftUI craft constraints.
 - SCREEN-ARCHITECTURE.md — screen and navigation architecture.
 - TWXSTARS-ENGINEERING-REFERENCE.md — lessons audited from the TWXstars project.
@@ -33,7 +35,7 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 6. Bitrise is the current primary provider for iOS builds/tests; CircleCI is retired and retained only as history. iOS requires macOS/Xcode; Linux runners cannot build iOS.
 7. Never claim a test, physical-device run or live SmartSpectra proof that did not happen.
 
-- M02-UI-SHELL-PLAN.md — six-screen grayscale shell, shared state/navigation contract and page-by-page implementation/test gates.
+- M02-UI-SHELL-PLAN.md — historical six-screen grayscale shell and shared state/navigation contract; use M06-SCREEN-BY-SCREEN-PLAN.md for current visual planning.
 
 - SCREEN-01-HOME.md — Home hierarchy, actions, state ownership and acceptance tests.
 - SCREEN-02-SOUND-KIT.md — kit selection, session continuity and accessibility gate.
