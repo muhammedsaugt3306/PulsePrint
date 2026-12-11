@@ -9,7 +9,7 @@ Last reviewed: 2026-12-10.
 
 SwiftUI is the implementation framework, not a substitute for design. Good UI requires product judgment, references, hierarchy, interaction design, typography, spacing, real-device review and repeated refinement.
 
-No external “UI skill” or plugin is required. This file is Loop Lab's own durable design skill and acceptance standard.
+Impeccable is adopted as an additional design-quality reference, adapted for native SwiftUI in [IMPECCABLE-NATIVE-IOS-REFERENCE.md](IMPECCABLE-NATIVE-IOS-REFERENCE.md). It is not a runtime dependency, component library or replacement for Apple's HIG and Loop Lab's product rules. This file remains Loop Lab's durable design skill and acceptance standard.
 
 ## 2. Product references
 
@@ -143,3 +143,19 @@ The user explicitly wants Loop Lab to avoid the recognisable look of generic AI-
 - Prefer native system typography, controls and accessibility behaviour while the interface remains grayscale.
 - The user may provide an admired app reference; inspect it and confirm the transferable qualities before choosing the final visual system. Its absence does not block functional grayscale implementation.
 - Review actual SwiftUI screenshots and interactions on an iPhone. Generated mockups alone are never acceptance evidence.
+
+
+## 11. Impeccable native iOS quality standard — 2026-12-11
+
+The user has adopted [Impeccable](https://github.com/pbakaus/impeccable) as an additional design-quality reference. Apply its native iOS guidance and structured critique/audit/polish methods through [IMPECCABLE-NATIVE-IOS-REFERENCE.md](IMPECCABLE-NATIVE-IOS-REFERENCE.md).
+
+The user's explicit visual constraints are now part of this standard:
+- reduce unnecessary hairline borders and decorative dividers;
+- use restrained typography rather than oversized headings on every screen;
+- keep buttons and controls appropriately proportioned;
+- align button labels, icons, text baselines and content edges deliberately;
+- preserve familiar native iOS behaviour and a hand-designed feel.
+
+Compact visual controls must still retain at least 44 × 44 pt hit targets. Use native Dynamic Type styles, preserve readable body text, and do not shrink labels to force a layout. Prefer spacing and grouping over a border around every component. A full border or separator remains appropriate when it communicates a real state or boundary.
+
+These constraints do not choose Loop Lab's final palette, typeface, material or illustration style. The user-led visual-reference protocol remains mandatory, and M06 remains the final visual-design milestone.
