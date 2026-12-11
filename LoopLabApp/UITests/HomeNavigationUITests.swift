@@ -127,15 +127,15 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(arrangementHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(arrangementExplanation.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                arrangementExplanation,
+            positionSectionForIsolatedAudit(
+                heading: arrangementHeading,
+                body: arrangementExplanation,
                 in: scrollView,
                 hiding: [title, kit],
-                attempts: 12
+                attempts: 14
             ),
-            "Arrangement explanation must be fully visible before contrast is audited. frame=\(arrangementExplanation.frame) scroll=\(scrollView.frame)"
+            "Arrangement heading and explanation must be fully visible together before contrast is audited. heading=\(arrangementHeading.frame) explanation=\(arrangementExplanation.frame) scroll=\(scrollView.frame)"
         )
-        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must remain visible in its audit viewport. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl")
         try assertAccessibilityAudit(app)
 
@@ -144,15 +144,15 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(playbackHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(playbackExplanation.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                playbackExplanation,
+            positionSectionForIsolatedAudit(
+                heading: playbackHeading,
+                body: playbackExplanation,
                 in: scrollView,
-                hiding: [arrangementExplanation],
-                attempts: 12
+                hiding: [arrangementHeading, arrangementExplanation],
+                attempts: 14
             ),
-            "Playback explanation must be fully visible before contrast is audited. frame=\(playbackExplanation.frame) scroll=\(scrollView.frame)"
+            "Playback heading and explanation must be fully visible together before contrast is audited. heading=\(playbackHeading.frame) explanation=\(playbackExplanation.frame) scroll=\(scrollView.frame)"
         )
-        XCTAssertTrue(playbackHeading.isHittable, "Playback heading must be visible before contrast is audited. frame=\(playbackHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
 
         let cameraHeading = app.staticTexts["yourLoop.cameraHeading"]
@@ -160,15 +160,15 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(cameraStatus.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                cameraStatus,
+            positionSectionForIsolatedAudit(
+                heading: cameraHeading,
+                body: cameraStatus,
                 in: scrollView,
-                hiding: [playbackExplanation],
-                attempts: 12
+                hiding: [playbackHeading, playbackExplanation],
+                attempts: 14
             ),
-            "Camera explanation must be fully visible before contrast is audited. frame=\(cameraStatus.frame) scroll=\(scrollView.frame)"
+            "Camera heading and explanation must be fully visible together before contrast is audited. heading=\(cameraHeading.frame) explanation=\(cameraStatus.frame) scroll=\(scrollView.frame)"
         )
-        XCTAssertTrue(cameraHeading.isHittable, "Camera heading must be visible before contrast is audited. frame=\(cameraHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
     }
 
@@ -206,15 +206,15 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(arrangementHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(arrangementExplanation.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                arrangementExplanation,
+            positionSectionForIsolatedAudit(
+                heading: arrangementHeading,
+                body: arrangementExplanation,
                 in: scrollView,
                 hiding: [title, kit],
-                attempts: 12
+                attempts: 14
             ),
-            "Arrangement explanation must be fully visible before contrast is audited. frame=\(arrangementExplanation.frame) scroll=\(scrollView.frame)"
+            "Arrangement heading and explanation must be fully visible together before contrast is audited. heading=\(arrangementHeading.frame) explanation=\(arrangementExplanation.frame) scroll=\(scrollView.frame)"
         )
-        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must remain visible in its audit viewport. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl-dark")
         try assertAccessibilityAudit(app)
 
@@ -223,15 +223,15 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(playbackHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(playbackExplanation.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                playbackExplanation,
+            positionSectionForIsolatedAudit(
+                heading: playbackHeading,
+                body: playbackExplanation,
                 in: scrollView,
-                hiding: [arrangementExplanation],
-                attempts: 12
+                hiding: [arrangementHeading, arrangementExplanation],
+                attempts: 14
             ),
-            "Playback explanation must be fully visible before contrast is audited. frame=\(playbackExplanation.frame) scroll=\(scrollView.frame)"
+            "Playback heading and explanation must be fully visible together before contrast is audited. heading=\(playbackHeading.frame) explanation=\(playbackExplanation.frame) scroll=\(scrollView.frame)"
         )
-        XCTAssertTrue(playbackHeading.isHittable, "Playback heading must be visible before contrast is audited. frame=\(playbackHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
 
         let cameraHeading = app.staticTexts["yourLoop.cameraHeading"]
@@ -239,15 +239,15 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(cameraStatus.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            positionElementForIsolatedAudit(
-                cameraStatus,
+            positionSectionForIsolatedAudit(
+                heading: cameraHeading,
+                body: cameraStatus,
                 in: scrollView,
-                hiding: [playbackExplanation],
-                attempts: 12
+                hiding: [playbackHeading, playbackExplanation],
+                attempts: 14
             ),
-            "Camera explanation must be fully visible before contrast is audited. frame=\(cameraStatus.frame) scroll=\(scrollView.frame)"
+            "Camera heading and explanation must be fully visible together before contrast is audited. heading=\(cameraHeading.frame) explanation=\(cameraStatus.frame) scroll=\(scrollView.frame)"
         )
-        XCTAssertTrue(cameraHeading.isHittable, "Camera heading must be visible before contrast is audited. frame=\(cameraHeading.frame) scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
     }
 
@@ -584,6 +584,10 @@ final class HomeNavigationUITests: XCTestCase {
             "The Readiness scroll viewport must end above the fixed Continue footer at AX3."
         )
 
+        let selectedKitHeading = app.staticTexts["readiness.selectedKitHeading"]
+        let selectedKit = app.staticTexts["readiness.selectedKit"]
+        XCTAssertTrue(selectedKitHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
         let cameraHeading = app.staticTexts["WHY THE CAMERA"]
         let positioningHeading = app.staticTexts["Keep the phone steady"]
         let currentStatus = app.staticTexts["CURRENT STATUS"]
@@ -595,8 +599,14 @@ final class HomeNavigationUITests: XCTestCase {
         // heading visible on entry, then let normal scrolling reveal the
         // explanation before its own strict contrast audit.
         XCTAssertTrue(
-            positionElementFullyVisible(introductionExplanation, in: scrollView, attempts: 8),
-            "The Readiness introduction explanation must be fully visible before its AX3 audit. explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
+            positionSectionForIsolatedAudit(
+                heading: introductionHeading,
+                body: introductionExplanation,
+                in: scrollView,
+                hiding: [],
+                attempts: 12
+            ),
+            "The Readiness introduction heading and explanation must be fully visible together before their AX3 audit. heading=\(introductionHeading.frame) explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
         )
         print("READINESS_A11Y_VISIBLE|appearance=light|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
@@ -607,8 +617,13 @@ final class HomeNavigationUITests: XCTestCase {
             positionElementForIsolatedAudit(
                 cameraHeading,
                 in: scrollView,
-                hiding: [introductionExplanation],
-                attempts: 12
+                hiding: [
+                    introductionHeading,
+                    introductionExplanation,
+                    selectedKitHeading,
+                    selectedKit
+                ],
+                attempts: 16
             ),
             "WHY THE CAMERA must be isolated from the already-audited introduction before contrast is audited. heading=\(cameraHeading.frame) intro=\(introductionExplanation.frame)"
         )
@@ -680,6 +695,10 @@ final class HomeNavigationUITests: XCTestCase {
             "The Readiness scroll viewport must end above the fixed Continue footer at AX3."
         )
 
+        let selectedKitHeading = app.staticTexts["readiness.selectedKitHeading"]
+        let selectedKit = app.staticTexts["readiness.selectedKit"]
+        XCTAssertTrue(selectedKitHeading.waitForExistence(timeout: 5))
+        XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
         let cameraHeading = app.staticTexts["WHY THE CAMERA"]
         let positioningHeading = app.staticTexts["Keep the phone steady"]
         let currentStatus = app.staticTexts["CURRENT STATUS"]
@@ -691,8 +710,14 @@ final class HomeNavigationUITests: XCTestCase {
         // heading visible on entry, then let normal scrolling reveal the
         // explanation before its own strict contrast audit.
         XCTAssertTrue(
-            positionElementFullyVisible(introductionExplanation, in: scrollView, attempts: 8),
-            "The Readiness introduction explanation must be fully visible before its AX3 audit. explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
+            positionSectionForIsolatedAudit(
+                heading: introductionHeading,
+                body: introductionExplanation,
+                in: scrollView,
+                hiding: [],
+                attempts: 12
+            ),
+            "The Readiness introduction heading and explanation must be fully visible together before their AX3 audit. heading=\(introductionHeading.frame) explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
         )
         print("READINESS_A11Y_VISIBLE|appearance=dark|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
         try assertAccessibilityAudit(app)
@@ -702,8 +727,13 @@ final class HomeNavigationUITests: XCTestCase {
             positionElementForIsolatedAudit(
                 cameraHeading,
                 in: scrollView,
-                hiding: [introductionExplanation],
-                attempts: 12
+                hiding: [
+                    introductionHeading,
+                    introductionExplanation,
+                    selectedKitHeading,
+                    selectedKit
+                ],
+                attempts: 16
             ),
             "WHY THE CAMERA must be isolated from the already-audited introduction before contrast is audited. heading=\(cameraHeading.frame) intro=\(introductionExplanation.frame)"
         )
@@ -1001,7 +1031,11 @@ final class HomeNavigationUITests: XCTestCase {
             let targetFullyVisible = elementFrame.minY >= visibleTop
                 && elementFrame.maxY <= visibleBottom
                 && element.isHittable
-            let previousHidden = previousElements.allSatisfy { !$0.exists || !$0.isHittable }
+            let previousHidden = previousElements.allSatisfy { previous in
+                guard previous.exists else { return true }
+                let frame = previous.frame
+                return frame.maxY <= visibleTop || frame.minY >= visibleBottom
+            }
 
             if targetFullyVisible && previousHidden {
                 return true
@@ -1037,8 +1071,85 @@ final class HomeNavigationUITests: XCTestCase {
         let finalVisible = finalFrame.minY >= finalViewport.minY + 8
             && finalFrame.maxY <= finalViewport.maxY - 8
             && element.isHittable
-        let previousHidden = previousElements.allSatisfy { !$0.exists || !$0.isHittable }
+        let finalVisibleTop = finalViewport.minY + 8
+        let finalVisibleBottom = finalViewport.maxY - 8
+        let previousHidden = previousElements.allSatisfy { previous in
+            guard previous.exists else { return true }
+            let frame = previous.frame
+            return frame.maxY <= finalVisibleTop || frame.minY >= finalVisibleBottom
+        }
         return finalVisible && previousHidden
+    }
+
+    @MainActor
+    private func positionSectionForIsolatedAudit(
+        heading: XCUIElement,
+        body: XCUIElement,
+        in scrollView: XCUIElement,
+        hiding previousElements: [XCUIElement],
+        attempts: Int
+    ) -> Bool {
+        guard scrollView.exists, heading.exists, body.exists else {
+            return false
+        }
+
+        for _ in 0..<attempts {
+            let viewport = scrollView.frame
+            let visibleTop = viewport.minY + 8
+            let visibleBottom = viewport.maxY - 8
+            let sectionMinY = min(heading.frame.minY, body.frame.minY)
+            let sectionMaxY = max(heading.frame.maxY, body.frame.maxY)
+            let sectionVisible = sectionMinY >= visibleTop
+                && sectionMaxY <= visibleBottom
+                && heading.isHittable
+                && body.isHittable
+            let previousHidden = previousElements.allSatisfy { previous in
+                guard previous.exists else { return true }
+                let frame = previous.frame
+                return frame.maxY <= visibleTop || frame.minY >= visibleBottom
+            }
+
+            if sectionVisible && previousHidden {
+                return true
+            }
+
+            let startY: CGFloat
+            let endY: CGFloat
+
+            if sectionMinY < visibleTop {
+                startY = 0.40
+                endY = 0.48
+            } else if sectionMaxY > visibleBottom || !previousHidden {
+                startY = 0.60
+                endY = 0.52
+            } else {
+                return sectionVisible && previousHidden
+            }
+
+            let start = scrollView.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: startY)
+            )
+            let end = scrollView.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: endY)
+            )
+            start.press(forDuration: 0.08, thenDragTo: end)
+        }
+
+        let viewport = scrollView.frame
+        let visibleTop = viewport.minY + 8
+        let visibleBottom = viewport.maxY - 8
+        let sectionMinY = min(heading.frame.minY, body.frame.minY)
+        let sectionMaxY = max(heading.frame.maxY, body.frame.maxY)
+        let sectionVisible = sectionMinY >= visibleTop
+            && sectionMaxY <= visibleBottom
+            && heading.isHittable
+            && body.isHittable
+        let previousHidden = previousElements.allSatisfy { previous in
+            guard previous.exists else { return true }
+            let frame = previous.frame
+            return frame.maxY <= visibleTop || frame.minY >= visibleBottom
+        }
+        return sectionVisible && previousHidden
     }
 
     @MainActor

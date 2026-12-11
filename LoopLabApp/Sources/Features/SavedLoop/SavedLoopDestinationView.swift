@@ -115,7 +115,7 @@ struct SavedLoopDestinationView: View {
 
                 Text(loop.kitName)
                     .font(.headline)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .foregroundStyle(.primary)
                     .background(AccessibleSemanticColors.background(for: colorScheme))
                     .accessibilityIdentifier("yourLoop.kit")
             }

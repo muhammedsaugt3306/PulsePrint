@@ -86,6 +86,7 @@ struct ReadinessView: View {
     private func selectedKitSection(_ selectedKit: SoundKit) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionLabel("SELECTED KIT")
+                .accessibilityIdentifier("readiness.selectedKitHeading")
 
             Text(selectedKit.rawValue)
                 .font(.headline)
