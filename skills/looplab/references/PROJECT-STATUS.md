@@ -8,7 +8,7 @@ Product name: **Loop Lab**.
 
 - Product owner explicitly deferred visual/UI approval until the functional app can be packaged, sideloaded and booted correctly.
 - **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across core + standard/compact simulators.
-- The grayscale M02 shell is structural scaffolding, not final product UI. The user rejected its appearance and requested a Facebook-inspired blue-and-white direction. M06 is active; the Home prototype is implemented. Build #201 found one supporting-copy contrast defect, corrected in source; the full standard/compact CI retest is pending.
+- The grayscale M02 shell is structural scaffolding, not final product UI. The user rejected its appearance and requested a Facebook-inspired blue-and-white direction. M06 is active; the Home prototype is implemented. Builds #201 and #216 exposed successive Home text-contrast findings; both source corrections are in place and the next full standard/compact retest is pending.
 - **M03 is active.** M03.1 has linked/configured SmartSpectra 3.5.0 with telemetry and preview output disabled; production capture remains dormant. M03.0's unsigned ARM64 package and version metadata are now verified in Build #179: marketing version 0.1.0, CFBundleVersion 179, ARM64, unsigned. The IPA is publicly available at https://livepersona.app/downloads/LoopLab-iOS-Build179-unsigned.ipa with an end-to-end SHA-256 match. The user confirms Build #179 opens on a physical iPhone. Basic navigation, background/resume and live-signal proof remain outstanding.
 - Builds #142 and #147 previously proved the unsigned ARM64 IPA packaging and VPS delivery path. Build #161 also compiled an unsigned ARM64 IPA, but independent Info.plist inspection found missing version fields, so that artifact was staged privately and not published. Build #173 exposed that Bitrise was still using an older stored YAML, so the build-number override/assertion had not run. The repository YAML was validated and synchronized to Bitrise's stored configuration; Build #179 is the corrected package retry and is verified/public.
 - Build #163 is now the exact-head cross-device regression gate: LoopLabCore 14/14; app unit 37/37 and UI 22/22 on both iPhone 13 and iPhone 13 mini; 132/132 total, zero failures. Build #162's two compact simulator launch failures did not reproduce.
@@ -650,3 +650,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - The complete screen plan is in skills/looplab/references/M06-SCREEN-BY-SCREEN-PLAN.md.
 - M06 planning is now active. The Home screen is the first bounded visual prototype; all existing Home state, navigation, library and accessibility behaviour must remain intact.
 - The grayscale M02 shell remains a historical engineering baseline only. It is not the target visual identity.
+
+
+## Home visual prototype — Build #216 follow-up
+
+- Build #216 confirmed the first supporting-copy contrast correction worked: that sentence no longer appeared in Apple's audit output.
+- Remaining findings were the empty-library message and populated-loop kit/duration metadata, in light and dark appearances.
+- Home's remaining secondary-label foreground uses have been changed to semantic primary text; hierarchy remains in native text styles and spacing.
+- No audit threshold, assertion, test, navigation, state owner or UI action was weakened or removed.
+- The full standard iPhone 13 + compact iPhone 13 mini workflow must pass before Home's automated visual/accessibility gate can close.
+- Physical-device screenshot approval, VoiceOver spoken order and background/resume review remain manual gates.
