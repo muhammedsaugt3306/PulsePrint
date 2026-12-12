@@ -42,10 +42,15 @@ struct LiveJamView: View {
                     Button(action: onFinish) {
                         Text("Finish")
                             .fontWeight(.semibold)
-                            .foregroundStyle(LoopLabTheme.primaryText)
+                            .foregroundStyle(Color.white)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 44)
+                            .background(
+                                LoopLabTheme.actionBlue,
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            )
                     }
                     .buttonStyle(.plain)
-                    .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("liveJam.finish")
                     .accessibilityHint("Ends this jam and opens its temporary result.")
