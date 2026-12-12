@@ -9,11 +9,24 @@ Product name: **Loop Lab**.
 - **M00 and M01 are complete.** Product direction and deterministic, platform-independent composition/signal rules are documented and tested.
 - **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across LoopLabCore and standard/compact simulators. The grayscale shell is historical scaffolding; final visual acceptance is handled in M06/M08.
 - **M03 remains active.** SmartSpectra 3.5.0 is linked/configured with telemetry and preview output disabled; production capture remains dormant. Build #270 is the current unsigned Release ARM64 device candidate (0.1.0 / CFBundleVersion 270), public at https://livepersona.app/downloads/LoopLab-iOS-Build270-unsigned.ipa. It is built from the exact source commit that passed Build #269. Still outstanding: physical-device navigation/background-resume/repeated-launch checks and real pulse/breathing/expression signal proof.
-- **M04 is active in parallel with M03.** M04.2 instrument auditions and lifecycle hardening passed Build #269: LoopLabCore 14/14; each simulator passed 55/55 app unit tests and 23/23 UI tests. Build #270 packages the exact tested source as an unsigned Release ARM64 IPA. Physical-iPhone listening and the full-loop transport/sequencer work remain.
+- **M04 is active in parallel with M03.** M04.2 instrument auditions/lifecycle passed Build #269 and Release Build #270. M04.3 audio-clock transport passed exact-head Build #274: each simulator passed 62/62 app unit tests and 23/23 UI tests, with LoopLabCore 14/14. M04.4 touch-only Live Jam base-groove playback is implemented in source and is under Build #277 regression. Physical-iPhone listening remains mandatory.
 - **M06 design remains active.** The Facebook-inspired blue-and-white direction is the working visual system. Home has its first prototype; Sound Kit now has a bounded blue-and-white interaction refinement alongside the M04.2 audition controls. Build #254 also clears the previously failing library-recovery test on both simulator sizes. Product-owner screenshot approval, physical-device visual review and actual VoiceOver review remain open.
 - **M05 depends on M03 + M04.** It will connect real, confidence/freshness-gated SmartSpectra inputs to audible, musically constrained changes. No synthetic test data may be represented as live sensing.
 - UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy, audio interruptions and regression testing remain mandatory.
 - PR #1 is merged as commit 50f4c39d. PR #2 remains open and draft on codex/m03-device-bootstrap-smartspectra-20261211. Do not merge the active feature branch or claim release readiness without the relevant acceptance evidence.
+
+## Build #274 — M04.3 audio-clock transport GREEN (2026-12-12)
+
+- Exact tested commit: `61c733221630761e1dc04c61ad9106000b59fcf9`.
+- Build #273 on the same commit failed only because XCUITest could not obtain/terminate the simulator target app; compact testing never started. No product source changed in response.
+- Exact-head retry Build #274: **SUCCESS**.
+- LoopLabCore: **14/14**.
+- Standard iPhone 13: app unit **62/62** + UI **23/23**.
+- Compact iPhone 13 mini: app unit **62/62** + UI **23/23**.
+- Total: **184/184** executions including LoopLabCore, 0 failures.
+- The new seven-test LoopTransport suite is included in the 62 app-unit total on both simulators.
+- Transport is projected from AVAudioPlayerNode sample time and the exact rendered frame count; no SwiftUI timer or wall-clock counter owns musical time.
+- M04.3 adds no playhead UI and makes no physical-device synchronization claim.
 
 ## Build #269 / #270 — M04.2 green regression + public Release device candidate (2026-12-12)
 
@@ -741,3 +754,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - The Bitrise-stored workflow now explicitly builds Release, packages Release-iphoneos/LoopLab.app, labels the artifact unsigned-release-device-bootstrap and writes configuration=Release in the manifest.
 - The repository bitrise.yml is aligned with the stored config. Its manifest heredoc indentation was corrected and the YAML validator now returns zero errors and zero warnings.
 - The next automatic M03 build is the first candidate after the stored/repository config synchronization. Verify its build-specific YAML and manifest before uploading.
+
+
+## M04.4 — touch-only base-groove vertical slice started (2026-12-12)
+
+- Production Readiness keeps the sensing Continue action blocked while SmartSpectra is not genuinely ready.
+- A separate **Play without camera** path can enter Live Jam without fabricating camera/sensing readiness.
+- Live Jam now has an app-owned LiveJamAudioController that prepares and starts the real deterministic eight-bar Afro Groove, projects bar/beat from the M04.3 audio clock, supports Pause/Resume, stops on route exit, pauses on background and never auto-resumes after an audio interruption.
+- The UI labels camera state as **Off — touch only** in that mode. It does not show pulse, breathing, expressions or any fake sensing state.
+- Unit and UI coverage were added for start, stale preparation rejection, transport projection, pause/resume, interruption, failure and the touch-only production route.
+- Full simulator regression is Build #277 and remains pending at this documentation commit.

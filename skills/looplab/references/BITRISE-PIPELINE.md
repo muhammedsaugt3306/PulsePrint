@@ -513,3 +513,14 @@ The next build uses the committed Xcode-generated lockfile. Since that commit ch
 - IPA SHA-256 `77b9980c61557de5011437cae67a2dcf1ffd816736ff929bf2cf807c098d520d`.
 - Build SUCCESS; cost 0 credits.
 - Published through the verified VPS convention as `LoopLab-iOS-Build147-unsigned.ipa`, with public SHA matching CI.
+
+
+## Stored-config synchronization — 2026-12-12
+
+The Bitrise app had drifted from repository `bitrise.yml`: its stored configuration still auto-triggered `m03_device_bootstrap` for every push on the active M03 branch even though the repository workflow is intended to be manual after a green regression.
+
+- Repository YAML validated with zero errors and zero warnings.
+- Stored Bitrise YAML was replaced with the validated repository YAML.
+- Re-read verification confirms the stored M03 automatic push trigger is absent.
+- Redundant queued device builds #275 and #276 were aborted.
+- Release device packaging should now be invoked explicitly only after the source/test gate is green.

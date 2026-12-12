@@ -1,6 +1,6 @@
 # Milestone 04 — Local audio engine and first sound kit
 
-Status: **ACTIVE — M04.2 instrument auditions and lifecycle hardening passed Build #269 (170/170 including LoopLabCore). Build #270 is the public unsigned Release ARM64 device candidate from the exact tested source. Physical-iPhone listening and M04.3 full-loop transport/sequencer work remain.**
+Status: **ACTIVE — M04.2 passed Build #269 and Release Build #270. M04.3 audio-clock transport passed Build #274 (184/184 including LoopLabCore). M04.4 touch-only real base-groove playback is implemented and under Build #277 regression. Physical-iPhone listening and later quantized variation scheduling remain.**
 
 ## Objective
 Turn the authored composition model into reliable, coherent, locally rendered music on iPhone, without requiring the camera or network.
@@ -112,3 +112,28 @@ The interruption state is explicit and retryable; no preview auto-resumes. Physi
 Build #269 passed the complete standard + compact simulator gate on commit `4d5954501596e6b3e9c0810ad93827d7bfb7315d`. Build #270 then compiled that same source in Xcode Release configuration for generic iOS, verified ARM64, packaging integrity and the unsigned manifest, and was published to https://livepersona.app/downloads/LoopLab-iOS-Build270-unsigned.ipa.
 
 This closes the automated M04.2 gate only. It does not close physical listening, loop-seam, speaker/headphone, interruption or thermal/performance acceptance.
+
+
+## M04.3 — audio-clock transport verification
+
+Build #274 is the accepted automated gate for commit `61c733221630761e1dc04c61ad9106000b59fcf9`.
+
+- LoopLabCore 14/14.
+- Standard iPhone 13: 62/62 app unit + 23/23 UI.
+- Compact iPhone 13 mini: 62/62 app unit + 23/23 UI.
+- Total 184/184, 0 failures.
+- Build #273's same-commit failure was a simulator process/background-assertion failure and did not reproduce on the exact-head rerun.
+- Musical position remains an internal read-only projection from the audio sample timeline. No user-facing playhead is claimed yet.
+
+## M04.4 — touch-only Live Jam base groove
+
+This slice makes the full authored groove testable without pretending M03 sensing is ready.
+
+- Keep the existing sensing Continue gate unchanged; it still requires true readiness.
+- Add a separate Play without camera route from Readiness.
+- The route starts the real eight-bar, 96 BPM deterministic Afro Groove through the single LoopAudioEngine owner.
+- Live Jam shows actual local playback state and bar position from the M04.3 transport.
+- Pause/Resume are explicit. Route exit stops playback. Backgrounding pauses. Interruption stops and requires explicit restart.
+- Camera state is truthfully Off — touch only. No sensor value or signal-driven musical effect is invented.
+- The controller rejects stale asynchronous preparation and keeps SwiftUI out of AVAudioEngine ownership.
+- Build #277 is the first complete M04.4 regression and is pending.

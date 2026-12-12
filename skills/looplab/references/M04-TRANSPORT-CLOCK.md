@@ -1,6 +1,6 @@
 # M04.3 — Audio-clock transport foundation
 
-Status: IMPLEMENTED IN SOURCE; CI AND PHYSICAL PLAYBACK VERIFICATION PENDING.
+Status: AUTOMATED GATE PASSED — Build #274 exact-head cross-device regression green; physical playback verification remains.
 Date: 2026-12-12.
 
 ## Goal
@@ -41,3 +41,14 @@ Beat boundaries are distributed the same way inside the current bar. This keeps 
 - No live buffer replacement or note scheduling yet.
 - No SmartSpectra-to-audio connection.
 - No physical-device synchronization or sound-quality acceptance until tested on the release IPA.
+
+
+## Build #274 verification
+
+- Commit: `61c733221630761e1dc04c61ad9106000b59fcf9`.
+- LoopLabCore: 14/14.
+- Standard iPhone 13: 62/62 app unit tests and 23/23 UI tests.
+- Compact iPhone 13 mini: 62/62 app unit tests and 23/23 UI tests.
+- Total: 184/184 including LoopLabCore.
+- Build #273's simulator launch/termination failure did not reproduce on the exact same source.
+- This closes the automated M04.3 gate only. Physical synchronization, pause/resume feel and loop seams still require the Release IPA on an iPhone.

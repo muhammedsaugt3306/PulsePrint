@@ -229,3 +229,12 @@ A one-shot Sound Kit audition must stop from the audio player's actual completio
 - Build #270 packages the exact same source as unsigned Release ARM64 and is public at https://livepersona.app/downloads/LoopLab-iOS-Build270-unsigned.ipa.
 - Do not claim M04 sound quality accepted until the IPA is listened to on a physical iPhone speaker and headphones.
 - Next isolated M04 engineering gap is the stable full-loop transport/sequencer clock; M05 still waits for M03 live-signal proof plus M04 playback foundation.
+
+
+## M04.3/M04.4 checkpoint — 2026-12-12
+
+- M04.3 audio-clock transport passed Build #274: LoopLabCore 14/14; each simulator 62/62 app unit + 23/23 UI; 184/184 total.
+- Transport truth comes from AVAudioPlayerNode sample time and the exact rendered frame count. SwiftUI/wall-clock timers may project state but must never own musical time.
+- M04.4 adds a separate touch-only Live Jam route so physical audio can be tested before SmartSpectra readiness. It must never mark camera/sensing ready.
+- The sensing route remains gated. Touch-only mode may play the real eight-bar base groove, show real bar position and expose Pause/Resume; background, Back and interruption must stop/pause according to the documented policy.
+- Build #277 is the first M04.4 full regression and remains pending.
