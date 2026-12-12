@@ -47,6 +47,7 @@ final class LoopAudioEngine {
 
         playerNodes.values.forEach { $0.stop() }
         engine.stop()
+        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
         buffers.removeAll()
         state = .preparing
 
@@ -63,6 +64,9 @@ final class LoopAudioEngine {
         }
 
         guard !Task.isCancelled, preparationID == currentPreparationID else {
+            if preparationID == currentPreparationID {
+                state = .idle
+            }
             throw CancellationError()
         }
 
@@ -71,25 +75,32 @@ final class LoopAudioEngine {
             channels: 1
         )!
 
-        var preparedBuffers: [InstrumentTrack: AVAudioPCMBuffer] = [:]
-        for trackAudio in rendered.tracks {
-            guard let buffer = AVAudioPCMBuffer(
-                pcmFormat: format,
-                frameCapacity: AVAudioFrameCount(rendered.frameCount)
-            ), let channel = buffer.floatChannelData?.pointee else {
-                throw PlaybackError.bufferAllocationFailed
+        do {
+            var preparedBuffers: [InstrumentTrack: AVAudioPCMBuffer] = [:]
+            for trackAudio in rendered.tracks {
+                guard let buffer = AVAudioPCMBuffer(
+                    pcmFormat: format,
+                    frameCapacity: AVAudioFrameCount(rendered.frameCount)
+                ), let channel = buffer.floatChannelData?.pointee else {
+                    throw PlaybackError.bufferAllocationFailed
+                }
+
+                buffer.frameLength = AVAudioFrameCount(rendered.frameCount)
+                trackAudio.samples.withUnsafeBufferPointer { samples in
+                    guard let baseAddress = samples.baseAddress else { return }
+                    channel.update(from: baseAddress, count: rendered.frameCount)
+                }
+                preparedBuffers[trackAudio.track] = buffer
             }
 
-            buffer.frameLength = AVAudioFrameCount(rendered.frameCount)
-            trackAudio.samples.withUnsafeBufferPointer { samples in
-                guard let baseAddress = samples.baseAddress else { return }
-                channel.update(from: baseAddress, count: rendered.frameCount)
+            buffers = preparedBuffers
+            state = .ready
+        } catch {
+            if preparationID == currentPreparationID {
+                state = .idle
             }
-            preparedBuffers[trackAudio.track] = buffer
+            throw error
         }
-
-        buffers = preparedBuffers
-        state = .ready
     }
 
     func play() throws {
