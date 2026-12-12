@@ -41,7 +41,10 @@ struct LiveJamView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: onFinish) {
                         Text("Finish")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(LoopLabTheme.primaryText)
                     }
+                    .buttonStyle(.plain)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("liveJam.finish")
