@@ -1,6 +1,6 @@
 # Loop Lab — music engine specification
 
-Status: Prototype specification; no audio engine implementation claimed yet.  
+Status: Prototype specification; M04.1 offline PCM renderer and AVAudioEngine playback owner are implemented but not yet CI-verified or physically auditioned.  
 Last reviewed: 2026-12-10.
 
 ## 1. Principle: constrained composition, not random generation
@@ -135,3 +135,13 @@ Before calling the engine successful:
 - verify the same saved composition replays identically.
 
 Reject sounds that are harsh, random, repetitive, muddy or obviously unfinished.
+
+
+## 10. M04.1 implementation note — 2026-12-12
+
+- Composition now carries an explicit bar count as well as tempo and meter.
+- The app renderer creates deterministic offline PCM for percussion, bass and keys. It uses original procedural synthesis for the initial proof and emits one mono buffer per track.
+- A single LoopAudioEngine owns AVAudioEngine and three AVAudioPlayerNode instances. The renderer runs before playback, outside the real-time render callback.
+- This is a first playback architecture experiment, not an approved final sound palette. The original timbres must be listened to on a physical iPhone and may be replaced or supplemented with properly licensed samples.
+- The current player loops complete prepared track buffers. Live signal-driven note changes and bar-boundary buffer replacement are M05 design work, not implemented here.
+- The engine is not connected to production UI; no playback is claimed until device verification passes.
