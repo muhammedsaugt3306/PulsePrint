@@ -168,8 +168,10 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
                 buffer,
                 at: startTime,
                 options: .loops,
-                completionHandler: nil
-            )
+                completionCallbackType: .dataConsumed
+            ) { _ in
+                // Looping playback has no terminal completion to surface.
+            }
         }
 
         for track in InstrumentTrack.allCases {
