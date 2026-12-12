@@ -3,7 +3,7 @@ import Darwin
 import LoopLabCore
 
 @MainActor
-final class LoopAudioEngine: LoopAudioPlayback {
+final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     enum State: Equatable {
         case idle
         case preparing

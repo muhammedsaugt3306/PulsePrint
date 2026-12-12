@@ -7,6 +7,7 @@ struct ReadinessView: View {
 
     let sessionID: UUID
     let onContinue: () -> Void
+    let onContinueWithoutSensing: () -> Void
 
     private var activeSession: JamSession? {
         guard let session = sessionStore.currentSession, session.id == sessionID else {
@@ -161,7 +162,7 @@ struct ReadinessView: View {
                     .padding(.top, 16)
                     .accessibilityIdentifier("readiness.fixtureNotice")
             } else {
-                Text("SmartSpectra is linked, but capture remains off. Continue stays unavailable until real permission and physical-device sensing readiness are verified.")
+                Text("SmartSpectra capture is still off. You can continue without the camera and test the groove now.")
                     .font(.footnote)
                     .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -236,7 +237,23 @@ struct ReadinessView: View {
                     : "Camera permission and sensing readiness are not connected in this build."
             )
             .padding(.horizontal, 24)
-            .padding(.vertical, 12)
+            .padding(.top, 12)
+            .frame(maxWidth: 608)
+            .frame(maxWidth: .infinity)
+
+            Button(action: onContinueWithoutSensing) {
+                Text("Play without camera")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(LoopLabTheme.interactiveBlue)
+            .contentShape(Rectangle())
+            .accessibilityIdentifier("readiness.touchOnly")
+            .accessibilityHint("Starts the real local groove without camera sensing.")
+            .padding(.horizontal, 24)
+            .padding(.bottom, 12)
             .frame(maxWidth: 608)
             .frame(maxWidth: .infinity)
         }

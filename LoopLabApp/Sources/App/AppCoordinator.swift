@@ -1,10 +1,15 @@
 import Foundation
 import Observation
 
+enum LiveJamMode: Hashable {
+    case sensing
+    case touchOnly
+}
+
 enum AppRoute: Hashable {
     case soundKit(sessionID: UUID)
     case readiness(sessionID: UUID)
-    case liveJam(sessionID: UUID)
+    case liveJam(sessionID: UUID, mode: LiveJamMode)
     case savedLoop(loopID: UUID)
     case controlGuide
     case settings
@@ -20,11 +25,13 @@ final class AppCoordinator {
     let sessionStore: JamSessionStore
     let readinessStore: ReadinessStore
     let soundKitPreviewController: SoundKitPreviewController
+    let liveJamAudioController: LiveJamAudioController
 
     init(
         repository: (any LoopLibraryRepository)? = nil,
         readinessState: ReadinessPresentationState = .integrationPending,
-        previewController: SoundKitPreviewController? = nil
+        previewController: SoundKitPreviewController? = nil,
+        liveJamAudioController: LiveJamAudioController? = nil
     ) {
         let libraryRepository = repository ?? EmptyLoopLibraryRepository()
         self.libraryRepository = libraryRepository
@@ -32,6 +39,7 @@ final class AppCoordinator {
         sessionStore = JamSessionStore()
         readinessStore = ReadinessStore(initialState: readinessState)
         soundKitPreviewController = previewController ?? SoundKitPreviewController()
+        self.liveJamAudioController = liveJamAudioController ?? LiveJamAudioController()
     }
 
     func beginNewJam() {
@@ -67,7 +75,20 @@ final class AppCoordinator {
             return false
         }
 
-        path.append(.liveJam(sessionID: sessionID))
+        path.append(.liveJam(sessionID: sessionID, mode: .sensing))
+        return true
+    }
+
+    @discardableResult
+    func continueToTouchOnlyLiveJam(sessionID: UUID) -> Bool {
+        guard let session = sessionStore.currentSession,
+              session.id == sessionID,
+              session.selectedKit != nil,
+              path.last == .readiness(sessionID: sessionID) else {
+            return false
+        }
+
+        path.append(.liveJam(sessionID: sessionID, mode: .touchOnly))
         return true
     }
 
