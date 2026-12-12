@@ -143,5 +143,5 @@ Reject sounds that are harsh, random, repetitive, muddy or obviously unfinished.
 - The app renderer creates deterministic offline PCM for percussion, bass and keys. It uses original procedural synthesis for the initial proof and emits one mono buffer per track.
 - A single LoopAudioEngine owns AVAudioEngine and three AVAudioPlayerNode instances. The renderer runs before playback, outside the real-time render callback.
 - This is a first playback architecture experiment, not an approved final sound palette. The original timbres must be listened to on a physical iPhone and may be replaced or supplemented with properly licensed samples.
-- The current player loops complete prepared track buffers. Live signal-driven note changes and bar-boundary buffer replacement are M05 design work, not implemented here.
+- The current player loops complete prepared track buffers. Note tails that cross the loop boundary wrap into the next buffer start. A bar-accurate transport clock/playhead and live signal-driven note changes or bar-boundary buffer replacement are not implemented yet; these remain M04/M05 work.
 - The engine is not connected to production UI; no playback is claimed until device verification passes.
