@@ -72,6 +72,24 @@ public struct Composition: Equatable, Sendable {
     public let meterDenominator: Int
     public let events: [MusicalEvent]
     public let automation: [MusicalAutomationEvent]
+
+    public init(
+        seed: UInt64,
+        bars: Int,
+        tempoBPM: Double,
+        meterNumerator: Int,
+        meterDenominator: Int,
+        events: [MusicalEvent],
+        automation: [MusicalAutomationEvent]
+    ) {
+        self.seed = seed
+        self.bars = bars
+        self.tempoBPM = tempoBPM
+        self.meterNumerator = meterNumerator
+        self.meterDenominator = meterDenominator
+        self.events = events
+        self.automation = automation
+    }
 }
 
 /// First-pass authored Afro Groove grammar. The seed selects only among authored

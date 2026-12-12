@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: **M07.0 active after Build #302 closed the automated M06 main-flow gate.** The truthful transient Finish/result implementation is the current slice. Durable persistence/replay/edit/export/share remain later M07 work.
+Status: **M07.0 implemented but final CI acceptance is blocked by the Bitrise workspace resource cap.** Exact current Finish/result candidate: a5162cae2b93db925fcb8c1b5ad596ad19449314. M07.1 versioned storage may proceed only as non-UI infrastructure; Save/replay/edit/export/share remain disabled until their owners pass CI.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
@@ -15,6 +15,19 @@ Before durable persistence, Live Jam may gain one narrow completion slice after 
 - The transient model stores no raw camera frames or raw physiological time series.
 
 This bridge is intentionally designed so M07 persistence can later save the exact same composition rather than reconstructing a summary.
+
+## M07.1 — versioned local persistence infrastructure
+
+This is the next bounded slice after the M07.0 transient result gate is accepted.
+
+- Add SavedLoopRecord as the durable app-domain record containing the exact deterministic Composition and minimal metadata.
+- Add a V1 persistence DTO/envelope rather than treating the live audio-domain model as a permanent file schema.
+- Add a local repository backed by Application Support and an isolated disk-store actor.
+- Keep existing UI fixtures/read-only repositories source-compatible through default write/full-record protocol implementations.
+- Prove exact round-trip across repository instances, stable summary derivation, atomic upsert, schema rejection, corrupt-file truthfulness and the raw-camera/raw-physiology privacy boundary.
+- Do not expose Save in UI or switch the normal app repository until this infrastructure gate is green.
+
+Detailed contract: LOCAL-PERSISTENCE-V1.md.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.

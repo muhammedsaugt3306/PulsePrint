@@ -1,6 +1,6 @@
 # Loop Lab — Finish and transient result flow
 
-Status: M04.6 is green and Build #302 closed the automated M06 main-flow convergence gate. M07.0 is the current implementation candidate.
+Status: M04.6 and the M06 Build #302 prerequisite are green. M07.0 is implemented; exact candidate a5162cae2b93db925fcb8c1b5ad596ad19449314 awaits a standard + compact rerun because Bitrise reached the workspace plan resource limit before the final accessibility gate could be executed.
 Date: 2026-12-12.
 
 ## Build #302 prerequisite gate — GREEN
@@ -13,7 +13,7 @@ The M07.0 bridge may therefore proceed without reopening the accepted Home / Sou
 
 - FinishedJamSnapshot owns the exact selected kit, active Composition, mode and session/finish timestamps.
 - JamResultStore is memory-only and does not imply library persistence.
-- Finish is a top-trailing native Live Jam action with an explicit 44 pt target and is enabled only for the exact active session while the real groove is playing or paused.
+- Finish is an in-content Live Jam completion action with an explicit 44 pt target and is shown only for the exact active session while the real groove is playing or paused. Builds #305–#308 demonstrated that custom styling inside the navigation toolbar remained an accessibility contrast/Dynamic Type trap, so the current candidate deliberately keeps Finish out of the toolbar.
 - AppCoordinator captures the Composition before stop(), clears the exact JamSession and replaces the full New Jam path with one jamResult(resultID:) route.
 - The result screen has no Back path to Live Jam; Done clears the transient result and returns Home.
 - The first result presentation shows the real kit, composition-derived duration/bars/BPM/meter and the actual opening-bar patterns for Drums, Bass and Keys.
