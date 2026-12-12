@@ -1,0 +1,212 @@
+import AVFoundation
+import LoopLabCore
+
+@MainActor
+final class LoopAudioEngine {
+    enum State: Equatable {
+        case idle
+        case preparing
+        case ready
+        case playing
+        case paused
+        case interrupted
+    }
+
+    enum PlaybackError: Error {
+        case compositionNotPrepared
+        case bufferAllocationFailed
+    }
+
+    private let engine = AVAudioEngine()
+    private var playerNodes: [InstrumentTrack: AVAudioPlayerNode] = [:]
+    private var buffers: [InstrumentTrack: AVAudioPCMBuffer] = [:]
+    private var notificationObservers: [NSObjectProtocol] = []
+    private var preparationID = UUID()
+
+    private(set) var state: State = .idle
+
+    init() {
+        let format = AVAudioFormat(
+            standardFormatWithSampleRate: CompositionAudioRenderer.defaultSampleRate,
+            channels: 1
+        )!
+
+        for track in InstrumentTrack.allCases {
+            let player = AVAudioPlayerNode()
+            engine.attach(player)
+            engine.connect(player, to: engine.mainMixerNode, format: format)
+            playerNodes[track] = player
+        }
+
+        installAudioSessionObservers()
+    }
+
+    func prepare(_ composition: Composition) async throws {
+        let currentPreparationID = UUID()
+        preparationID = currentPreparationID
+
+        playerNodes.values.forEach { $0.stop() }
+        engine.stop()
+        buffers.removeAll()
+        state = .preparing
+
+        let rendered = try await Task.detached(priority: .userInitiated) {
+            try CompositionAudioRenderer().render(composition)
+        }.value
+
+        guard preparationID == currentPreparationID else {
+            throw CancellationError()
+        }
+
+        let format = AVAudioFormat(
+            standardFormatWithSampleRate: rendered.sampleRate,
+            channels: 1
+        )!
+
+        var preparedBuffers: [InstrumentTrack: AVAudioPCMBuffer] = [:]
+        for trackAudio in rendered.tracks {
+            guard let buffer = AVAudioPCMBuffer(
+                pcmFormat: format,
+                frameCapacity: AVAudioFrameCount(rendered.frameCount)
+            ), let channel = buffer.floatChannelData?.pointee else {
+                throw PlaybackError.bufferAllocationFailed
+            }
+
+            buffer.frameLength = AVAudioFrameCount(rendered.frameCount)
+            trackAudio.samples.withUnsafeBufferPointer { samples in
+                guard let baseAddress = samples.baseAddress else { return }
+                channel.update(from: baseAddress, count: rendered.frameCount)
+            }
+            preparedBuffers[trackAudio.track] = buffer
+        }
+
+        buffers = preparedBuffers
+        state = .ready
+    }
+
+    func play() throws {
+        guard !buffers.isEmpty else {
+            throw PlaybackError.compositionNotPrepared
+        }
+        guard state != .playing else { return }
+
+        let audioSession = AVAudioSession.sharedInstance()
+        try audioSession.setCategory(.playback, mode: .default, options: [])
+        try audioSession.setActive(true)
+
+        engine.prepare()
+        if !engine.isRunning {
+            try engine.start()
+        }
+
+        for track in InstrumentTrack.allCases {
+            guard let player = playerNodes[track],
+                  let buffer = buffers[track] else {
+                continue
+            }
+
+            player.stop()
+            player.scheduleBuffer(buffer, at: nil, options: [.loops])
+            player.play()
+        }
+
+        state = .playing
+    }
+
+    func pause() {
+        guard state == .playing else { return }
+        playerNodes.values.forEach { $0.pause() }
+        state = .paused
+    }
+
+    func resume() throws {
+        guard state == .paused else { return }
+        if !engine.isRunning {
+            try engine.start()
+        }
+        playerNodes.values.forEach { $0.play() }
+        state = .playing
+    }
+
+    func stop() {
+        playerNodes.values.forEach { $0.stop() }
+        engine.stop()
+        try? AVAudioSession.sharedInstance().setActive(
+            false,
+            options: [.notifyOthersOnDeactivation]
+        )
+        state = buffers.isEmpty ? .idle : .ready
+    }
+
+    func setTrackGain(_ gain: Float, for track: InstrumentTrack) {
+        playerNodes[track]?.volume = min(max(gain, 0), 1)
+    }
+
+    func setMasterGain(_ gain: Float) {
+        engine.mainMixerNode.outputVolume = min(max(gain, 0), 1)
+    }
+
+    func shutdown() {
+        stop()
+        notificationObservers.forEach(NotificationCenter.default.removeObserver)
+        notificationObservers.removeAll()
+    }
+
+    private func installAudioSessionObservers() {
+        let center = NotificationCenter.default
+
+        notificationObservers.append(
+            center.addObserver(
+                forName: AVAudioSession.interruptionNotification,
+                object: AVAudioSession.sharedInstance(),
+                queue: .main
+            ) { [weak self] notification in
+                let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                Task { @MainActor [weak self] in
+                    self?.handleInterruption(rawType: rawType)
+                }
+            }
+        )
+
+        notificationObservers.append(
+            center.addObserver(
+                forName: AVAudioSession.routeChangeNotification,
+                object: AVAudioSession.sharedInstance(),
+                queue: .main
+            ) { [weak self] notification in
+                let rawReason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+                Task { @MainActor [weak self] in
+                    self?.handleRouteChange(rawReason: rawReason)
+                }
+            }
+        )
+    }
+
+    private func handleInterruption(rawType: UInt?) {
+        guard let rawType,
+              let type = AVAudioSession.InterruptionType(rawValue: rawType) else {
+            return
+        }
+
+        if type == .began {
+            playerNodes.values.forEach { $0.pause() }
+            state = .interrupted
+        } else if type == .ended, state == .interrupted {
+            // Do not resume audio unexpectedly. The next explicit Play starts a clean loop.
+            playerNodes.values.forEach { $0.stop() }
+        }
+    }
+
+    private func handleRouteChange(rawReason: UInt?) {
+        guard state == .playing else { return }
+        guard let rawReason,
+              let reason = AVAudioSession.RouteChangeReason(rawValue: rawReason) else {
+            return
+        }
+
+        if reason == .oldDeviceUnavailable {
+            playerNodes.values.forEach { $0.pause() }
+            state = .interrupted
+        }
+    }
+}
