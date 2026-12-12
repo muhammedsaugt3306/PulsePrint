@@ -18,6 +18,7 @@ final class LiveJamAudioController {
     private(set) var transportPosition: LoopTransportPosition?
     private(set) var activeComposition: Composition?
     private(set) var lastFailureMessage: String?
+    private(set) var mutedTracks: Set<InstrumentTrack> = []
 
     @ObservationIgnored private var playback: (any LoopFullAudioPlayback)?
     @ObservationIgnored private let ownsPlayback: Bool
@@ -106,6 +107,11 @@ final class LiveJamAudioController {
             try await audio.prepare(composition)
             guard generation == requestID else { return }
 
+            mutedTracks.removeAll()
+            for track in InstrumentTrack.allCases {
+                audio.setTrackGain(1, for: track)
+            }
+
             try await audio.play()
             guard generation == requestID else {
                 audio.stop()
@@ -151,6 +157,22 @@ final class LiveJamAudioController {
         }
     }
 
+    func isTrackMuted(_ track: InstrumentTrack) -> Bool {
+        mutedTracks.contains(track)
+    }
+
+    func toggleMute(_ track: InstrumentTrack) {
+        guard state == .playing || state == .paused else { return }
+
+        if mutedTracks.contains(track) {
+            mutedTracks.remove(track)
+            playback?.setTrackGain(1, for: track)
+        } else {
+            mutedTracks.insert(track)
+            playback?.setTrackGain(0, for: track)
+        }
+    }
+
     func suspendForBackground() {
         switch state {
         case .playing:
@@ -177,6 +199,7 @@ final class LiveJamAudioController {
         activeComposition = nil
         transportPosition = nil
         lastFailureMessage = nil
+        mutedTracks.removeAll()
         state = .idle
     }
 
