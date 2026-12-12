@@ -1,5 +1,9 @@
 # Screen 04 — Live Jam
 
+### Build #302 — M06 stage convergence accepted
+
+Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed the complete standard + compact workflow: Core 14/14, standard 89 unit + 24 UI, compact 89 unit + 24 UI. The normal-size stage screenshot, one-line Drums lane, truthful sample-time playhead, Mute/Solo controls and AX3 light/dark audits are accepted for the automated M06 gate.
+
 ## M06 Impeccable convergence update — 2026-12-12
 
 - The Live Jam stage keeps the existing open, non-card layout and all real M04.4–M04.6 audio behavior.

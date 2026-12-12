@@ -18,6 +18,16 @@ Observed real-simulator findings and bounded corrections:
 Acceptance for this pass requires the normal-size screenshots, standard + compact regressions, unchanged AX3 audits, preserved 44-pt targets, and no callback/route/audio/sensing behavior regressions.
 
 
+### Build #302 acceptance
+
+- Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed the complete standard + compact workflow.
+- Core 14/14; standard 89 app unit + 24 UI; compact 89 app unit + 24 UI; **240/240 total**.
+- Normal-size Home, Sound Kit, Camera Setup and Live Jam screenshots are now part of the acceptance evidence, alongside AX3 light/dark audits.
+- Builds #300 and #301 were superseded only for CI infrastructure reasons; no product source was changed in response.
+- The current main-flow presentation is accepted for this automated M06 gate. Do not reopen it for speculative cosmetic changes without a concrete screenshot, accessibility or product defect.
+- Next slice is the truthful M07.0 Finish/result bridge.
+
+
 ## 1. Purpose
 
 This plan turns the user's request for a Facebook-inspired blue-and-white identity into a coherent native iOS experience.

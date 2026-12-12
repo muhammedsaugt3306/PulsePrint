@@ -12,12 +12,25 @@ Product name: **Loop Lab**.
 - **M02 complete at engineering-foundation scope.** Build #130/#136 closed the automated foundation. Do not resume M02 as active.
 - **M03 active.** SmartSpectra 3.5.0 is pinned/configured with capture still privacy-first/dormant. Real consented camera lifecycle, navigation/background/repeated-launch device smoke, and genuine pulse/breathing/expression proof remain open.
 - **M04 active.** M04.2 audition #269, M04.3 transport #274, M04.4 real touch-only groove #290, Live Jam stage #292, M04.5 Mute #294 and **M04.6 Solo #297** are accepted automated checkpoints. Build #297 = LoopLabCore 14/14 + standard 89 unit/24 UI + compact 89 unit/24 UI = **240/240, 0 failures**. Physical listening/lifecycle quality is still open.
-- **M06 active.** The Facebook-inspired blue/white native direction, Impeccable native rules and TWXstars functional-UX preflight are mandatory. Screenshot-driven main-flow convergence is implemented at commit 3524227099facdf67bfea94b707a6a839d34086c.
-- **M06 current CI evidence:** Build #300 standard iPhone passed; compact failed only on an XCUITest simulator background assertion. Exact-head Build #301 standard passed and compact progressed through accessibility/UI tests before Bitrise aborted with **Lost connection to build agent**. **Build #302 is the exact-head rerun; source remains frozen.**
-- **M07.0 queued immediately after the M06 gate.** Implement Finish → transient Your Loop from the exact active Composition. Finish captures before stop, clears audio/session ownership, replaces the Live Jam stack, and exposes only truthful composition facts plus Done. No fake Save/Replay/Edit/Remix/Share/Export.
+- **M06 main-flow convergence accepted in automated CI.** Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed Build #302: Core 14/14, standard 89 app unit + 24 UI, compact 89 app unit + 24 UI = **240/240, 0 failures**. Builds #300/#301 were CI-infrastructure supersessions only. Physical-device visual review and actual VoiceOver remain open.
+- **M07.0 is now the current implementation slice.** Implement Finish → transient Your Loop from the exact active Composition. Finish captures before stop, clears audio/session ownership, replaces the Live Jam stack, and exposes only truthful composition facts plus Done. No fake Save/Replay/Edit/Remix/Share/Export.
 - **M05 remains dependent on genuine M03 signal proof plus accepted M04 audio behavior.**
 - Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
 - Main-memory synchronization rule: after each accepted milestone or material gate change, refresh README + PROJECT-STATUS + MILESTONES (and relevant milestone references) on main even when production code remains on a feature branch.
+
+## Build #302 — M06 main-flow convergence GREEN (2026-12-12)
+
+- Exact tested app/source commit: 3524227099facdf67bfea94b707a6a839d34086c.
+- LoopLabCore: **14/14**.
+- Standard iPhone 13: **89/89 app unit + 24/24 UI**.
+- Compact iPhone 13 mini: **89/89 app unit + 24/24 UI**.
+- Total: **240/240 automated executions, 0 failures**.
+- Both device screenshot/result-bundle steps and artifact deployment passed.
+- Build #300 had a compact XCUITest simulator background-assertion failure; exact-head Build #301 was then aborted by Bitrise after **Lost connection to build agent** while compact tests were passing. No source change was made for either infrastructure event.
+- Build #302 is the clean exact-head acceptance run.
+- Accepted presentation: restrained rounded primary actions, stable Sound Kit percussion icon, concise Camera Setup, visible readiness state, one-line Live Jam Drums lane, truthful sample-time playhead and normal-size Live Jam screenshot evidence.
+- Product-owner physical-device visual/VoiceOver review remains separate; this automated M06 convergence gate is closed.
+- **Next implementation slice: M07.0 truthful Finish → transient Your Loop result.**
 
 ## Build #293 — current green Live Jam Release IPA (2026-12-12)
 

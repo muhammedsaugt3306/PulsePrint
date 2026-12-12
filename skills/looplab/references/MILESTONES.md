@@ -22,8 +22,8 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active** — SmartSpectra 3.5.0 linked/configured; physical navigation/background/repeated-launch and genuine pulse/breathing/expression proof remain | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | **Active** — real touch-only groove + transport + 3 lanes + Mute + Solo implemented; M04.6 Solo passed #297 at 240/240. Physical iPhone listening/lifecycle quality remains blocking | M01; isolated work may proceed alongside M03 |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
-| M06 | Product UI/UX design and native SwiftUI screens | **Active** — screenshot-driven Impeccable convergence across Home, Sound Kit, Camera Setup and Live Jam is at commit 3524227; exact-head Build #302 is the current gate after two CI-infrastructure interruptions | M02; interaction contracts informed by M03–M05 |
-| M07 | Finished loop, local library, editing and sharing | **M07.0 queued** — truthful transient Finish → Your Loop bridge specified; durable save/replay/edit/share remain later M07 | M04 + M06 for bridge; M05 before full signal-result semantics |
+| M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
+| M07 | Finished loop, local library, editing and sharing | **M07.0 active** — truthful transient Finish → Your Loop implementation is the current slice; durable save/replay/edit/share remain later M07 | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | Planned; hardening also happens after every milestone | M02–M07 |
 | M09 | Beta validation, sound quality and release candidate | Planned | M07 + M08 |
 | M10 | Presage challenge submission and public handoff | Planned; only if all gates pass | M09 |
@@ -65,7 +65,7 @@ Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contr
 Detailed plan: [MILESTONE-06.md](MILESTONE-06.md). Screen-by-screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md). Visual tokens: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Live Jam hierarchy and gameplay proposal: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M07 — Result and ownership
-**M07.0 is queued next after the current M06 gate.** The first slice is a truthful transient Finish → Your Loop bridge that captures the exact active Composition before playback stops and exposes only real facts plus Done. Durable persistence, replay, editing/remix, export and native share follow later in M07.
+**M07.0 is the current implementation slice after Build #302 closed the automated M06 main-flow gate.** The first slice is a truthful transient Finish → Your Loop bridge that captures the exact active Composition before playback stops and exposes only real facts plus Done. Durable persistence, replay, editing/remix, export and native share follow later in M07.
 
 Detailed plan: [MILESTONE-07.md](MILESTONE-07.md).
 Finish/result bridge: [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md).
