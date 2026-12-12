@@ -407,6 +407,23 @@ final class HomeNavigationUITests: XCTestCase {
             )
         }
 
+        for identifier in [
+            "liveJam.mute.percussion",
+            "liveJam.mute.bass",
+            "liveJam.mute.keys"
+        ] {
+            let button = app.buttons[identifier]
+            XCTAssertTrue(button.waitForExistence(timeout: 5))
+            assertMinimumHitTarget(button)
+        }
+
+        let bassMute = app.buttons["liveJam.mute.bass"]
+        XCTAssertEqual(bassMute.label, "Mute Bass")
+        bassMute.tap()
+        XCTAssertEqual(bassMute.label, "Unmute Bass")
+        bassMute.tap()
+        XCTAssertEqual(bassMute.label, "Mute Bass")
+
         let pauseButton = app.buttons["liveJam.pause"]
         XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
         assertMinimumHitTarget(pauseButton)
