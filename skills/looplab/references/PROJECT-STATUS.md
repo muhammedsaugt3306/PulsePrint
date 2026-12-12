@@ -764,3 +764,12 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - The UI labels camera state as **Off — touch only** in that mode. It does not show pulse, breathing, expressions or any fake sensing state.
 - Unit and UI coverage were added for start, stale preparation rejection, transport projection, pause/resume, interruption, failure and the touch-only production route.
 - Full simulator regression is Build #277 and remains pending at this documentation commit.
+
+
+## M04.4 pre-gate lifecycle correction (2026-12-12)
+
+- Build #277 was aborted intentionally after source review found two acceptance-blocking lifecycle/ownership issues.
+- Background during `preparing` can no longer fall through to a later audio start; the generation is invalidated and the UI requires explicit restart.
+- Sound Kit and Live Jam now share one lazy `LoopAudioEngineOwner` from AppCoordinator. There is no second retained native engine per surface.
+- The shared owner does not allocate AVAudioEngine on Home/app launch; allocation occurs on first explicit audio request.
+- Build #278 tests hardened source commit `3b31a03d5049e9f04cdc18b558aedbcdc4d67efd`.

@@ -238,3 +238,8 @@ A one-shot Sound Kit audition must stop from the audio player's actual completio
 - M04.4 adds a separate touch-only Live Jam route so physical audio can be tested before SmartSpectra readiness. It must never mark camera/sensing ready.
 - The sensing route remains gated. Touch-only mode may play the real eight-bar base groove, show real bar position and expose Pause/Resume; background, Back and interruption must stop/pause according to the documented policy.
 - Build #277 is the first M04.4 full regression and remains pending.
+
+
+### M04.4 native-resource rule
+
+There is one app-lifetime `LoopAudioEngineOwner`. Sound Kit and Live Jam are clients, not owners. The owner creates the concrete AVAudioEngine lazily on the first explicit audio action. A child controller may stop playback but must not destroy an injected/shared owner. Backgrounding while preparation is incomplete must invalidate the pending generation; audio must never begin after the app has left foreground.

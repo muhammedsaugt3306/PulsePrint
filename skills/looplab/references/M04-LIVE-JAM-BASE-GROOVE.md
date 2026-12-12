@@ -133,3 +133,24 @@ Even a green Build #277 cannot prove:
 - physical synchronization perception.
 
 Those require the next verified Release IPA on an iPhone.
+
+
+## Lifecycle hardening before acceptance — commit 3b31a03d
+
+Two issues were found during source review before the first M04.4 run could be accepted:
+
+1. If the app left the foreground while the eight-bar composition was still preparing, the old `pause()` path did nothing because playback had not started yet. Late preparation could therefore begin audio after backgrounding.
+2. Sound Kit and Live Jam each had a lazy path that could retain a different `LoopAudioEngine` instance. They were not simultaneously playing, but that violated the one-native-audio-owner architecture.
+
+Corrections:
+
+- `suspendForBackground()` now distinguishes Playing from Preparing.
+  - Playing → pause the real owner and require explicit Resume.
+  - Preparing → invalidate the generation, stop the owner, enter an interrupted/restartable state, and reject late completion.
+- `LoopAudioEngineOwner` is now the app-lifetime, lazy shared owner. Creating AppCoordinator does **not** allocate AVAudioEngine. The first explicit preview/jam audio request creates exactly one concrete engine.
+- SoundKitPreviewController and LiveJamAudioController share that owner in production.
+- Active playback surfaces install their interruption callback when they start, so the current surface—not whichever controller happened to initialize last—receives interruption state.
+- Injected/shared playback dependencies are stopped but not destroyed by child-controller `shutdown()`; only the owner may destroy the engine.
+- New tests cover lazy allocation, shared composition-root ownership, preparing-background cancellation, playing-background pause/no auto-resume, and non-destruction of injected shared playback.
+
+Build #277 was intentionally aborted when these issues were found. Build #278 is the hardened M04.4 gate.

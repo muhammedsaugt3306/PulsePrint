@@ -28,7 +28,7 @@ From the repository root, generate the project, select an installed iPhone Simul
 - JamSessionStore: one current local jam session; a rapid repeated New Jam tap cannot create a duplicate route/session.
 - Home: a presentation model backed by a local-library repository protocol and a native SwiftUI screen.
 - LoopLabCore: deterministic music grammar, signal interpreter and composition model.
-- Core/Audio: CompositionAudioRenderer creates deterministic PCM; LoopAudioEngine owns AVAudioEngine and the three synchronized track players; SoundKitPreviewController coordinates one-bar auditions; LoopTransport projects bar/beat from real player sample time; LiveJamAudioController owns full-groove playback intent and UI projection without owning native audio resources.
+- Core/Audio: CompositionAudioRenderer creates deterministic PCM; LoopAudioEngine is the concrete AVAudioEngine service; LoopAudioEngineOwner is the single lazy app-lifetime owner shared by Sound Kit and Live Jam; SoundKitPreviewController coordinates one-bar auditions; LoopTransport projects bar/beat from real player sample time; LiveJamAudioController owns full-groove intent/UI projection without owning native audio resources.
 
 The production repository currently returns an empty local library. It does not invent sample loops. Persistence and real saved-loop metadata are later M07 work.
 

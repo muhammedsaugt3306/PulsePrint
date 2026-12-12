@@ -137,3 +137,8 @@ This slice makes the full authored groove testable without pretending M03 sensin
 - Camera state is truthfully Off — touch only. No sensor value or signal-driven musical effect is invented.
 - The controller rejects stale asynchronous preparation and keeps SwiftUI out of AVAudioEngine ownership.
 - Build #277 is the first complete M04.4 regression and is pending.
+
+
+### M04.4 pre-gate hardening — 2026-12-12
+
+Source review stopped Build #277 before acceptance. The hardened commit `3b31a03d` adds one lazy app-owned `LoopAudioEngineOwner` shared by Sound Kit and Live Jam, and prevents a composition still preparing when the app backgrounds from later starting audio. Build #278 is the replacement full regression. Do not count #277 as evidence.
