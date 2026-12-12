@@ -36,27 +36,6 @@ struct LiveJamView: View {
         }
         .navigationTitle("Live Jam")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if canFinish {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(action: onFinish) {
-                        Text("Finish")
-                            .fontWeight(.semibold)
-                            .foregroundStyle(Color.white)
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 44)
-                            .background(
-                                LoopLabTheme.actionBlue,
-                                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .contentShape(Rectangle())
-                    .accessibilityIdentifier("liveJam.finish")
-                    .accessibilityHint("Ends this jam and opens its temporary result.")
-                }
-            }
-        }
         .onDisappear {
             if audioController.activeSessionID == sessionID {
                 audioController.stop()
@@ -99,26 +78,58 @@ struct LiveJamView: View {
     }
 
     private var introduction: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(titleText)
-                .font(
-                    dynamicTypeSize.isAccessibilitySize
-                        ? .headline.weight(.semibold)
-                        : .title3.weight(.semibold)
-                )
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .background(AccessibleSemanticColors.background(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("liveJam.title")
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(titleText)
+                        .font(
+                            dynamicTypeSize.isAccessibilitySize
+                                ? .headline.weight(.semibold)
+                                : .title3.weight(.semibold)
+                        )
+                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                        .background(AccessibleSemanticColors.background(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("liveJam.title")
+                        .accessibilityAddTraits(.isHeader)
 
-            Text(mode == .touchOnly
-                 ? "Playing locally. Camera sensing is off."
-                 : "Base groove is local. Camera sensing is waiting for readiness.")
-                .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
+                    Text(mode == .touchOnly
+                         ? "Playing locally. Camera sensing is off."
+                         : "Base groove is local. Camera sensing is waiting for readiness.")
+                        .font(.body)
+                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if canFinish && !dynamicTypeSize.isAccessibilitySize {
+                    Spacer(minLength: 8)
+                    finishAction
+                }
+            }
+
+            if canFinish && dynamicTypeSize.isAccessibilitySize {
+                finishAction
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
+    }
+
+    private var finishAction: some View {
+        Button(action: onFinish) {
+            Text("Finish")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(
+                    LoopLabTheme.actionBlue,
+                    in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                )
+        }
+        .buttonStyle(.plain)
+        .contentShape(Rectangle())
+        .accessibilityIdentifier("liveJam.finish")
+        .accessibilityHint("Ends this jam and opens its temporary result.")
     }
 
     private var canFinish: Bool {
