@@ -1,4 +1,5 @@
 import AVFoundation
+import Darwin
 import LoopLabCore
 
 @MainActor
@@ -23,6 +24,8 @@ final class LoopAudioEngine: LoopAudioPlayback {
     private var buffers: [InstrumentTrack: AVAudioPCMBuffer] = [:]
     private var notificationObservers: [NSObjectProtocol] = []
     private var preparationID = UUID()
+    private var previewPlaybackID = UUID()
+    private var previewCompletion: (@MainActor () -> Void)?
 
     private(set) var state: State = .idle
     private(set) var activePreviewTrack: InstrumentTrack?
@@ -47,6 +50,8 @@ final class LoopAudioEngine: LoopAudioPlayback {
     func prepare(_ composition: Composition) async throws {
         let currentPreparationID = UUID()
         preparationID = currentPreparationID
+        previewPlaybackID = UUID()
+        previewCompletion = nil
 
         playerNodes.values.forEach { $0.stop() }
         engine.stop()
@@ -113,6 +118,8 @@ final class LoopAudioEngine: LoopAudioPlayback {
         }
         guard state != .playing || activePreviewTrack != nil else { return }
 
+        previewPlaybackID = UUID()
+        previewCompletion = nil
         playerNodes.values.forEach { $0.stop() }
         let audioSession = AVAudioSession.sharedInstance()
         try audioSession.setCategory(.playback, mode: .default, options: [])
@@ -123,6 +130,9 @@ final class LoopAudioEngine: LoopAudioPlayback {
             try engine.start()
         }
 
+        let startTime = AVAudioTime(
+            hostTime: mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.05)
+        )
         for track in InstrumentTrack.allCases {
             guard let player = playerNodes[track],
                   let buffer = buffers[track] else {
@@ -130,26 +140,50 @@ final class LoopAudioEngine: LoopAudioPlayback {
             }
 
             player.stop()
-            player.scheduleBuffer(buffer, at: nil, options: .loops)
-            player.play()
+            player.scheduleBuffer(buffer, at: startTime, options: .loops)
+        }
+
+        for track in InstrumentTrack.allCases {
+            playerNodes[track]?.play(at: startTime)
         }
 
         activePreviewTrack = nil
         state = .playing
     }
 
-    func playPreview(_ track: InstrumentTrack) throws {
+    func playPreview(
+        _ track: InstrumentTrack,
+        onCompletion: (@MainActor () -> Void)? = nil
+    ) throws {
         guard let buffer = buffers[track], let player = playerNodes[track] else {
             throw PlaybackError.trackNotPrepared
         }
+
         playerNodes.values.forEach { $0.stop() }
         let audioSession = AVAudioSession.sharedInstance()
         try audioSession.setCategory(.playback, mode: .default, options: [])
         try audioSession.setActive(true)
         engine.prepare()
         if !engine.isRunning { try engine.start() }
-        player.scheduleBuffer(buffer, at: nil, options: [])
-        player.play()
+
+        let currentPlaybackID = UUID()
+        previewPlaybackID = currentPlaybackID
+        previewCompletion = onCompletion
+        let startTime = AVAudioTime(
+            hostTime: mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.05)
+        )
+        player.scheduleBuffer(
+            buffer,
+            at: startTime,
+            options: [],
+            completionCallbackType: .dataPlayedBack
+        ) { [weak self] _ in
+            // Do not stop AVAudioPlayerNode from its completion callback.
+            Task { @MainActor [weak self] in
+                self?.finishPreview(playbackID: currentPlaybackID)
+            }
+        }
+        player.play(at: startTime)
         activePreviewTrack = track
         state = .playing
     }
@@ -171,6 +205,8 @@ final class LoopAudioEngine: LoopAudioPlayback {
 
     func stop() {
         preparationID = UUID()
+        previewPlaybackID = UUID()
+        previewCompletion = nil
         playerNodes.values.forEach { $0.stop() }
         engine.stop()
         try? AVAudioSession.sharedInstance().setActive(
@@ -193,6 +229,25 @@ final class LoopAudioEngine: LoopAudioPlayback {
         stop()
         notificationObservers.forEach { NotificationCenter.default.removeObserver($0) }
         notificationObservers.removeAll()
+    }
+
+    private func finishPreview(playbackID: UUID) {
+        guard previewPlaybackID == playbackID, activePreviewTrack != nil else { return }
+
+        // This runs on the main actor, not inside AVAudioPlayerNode's completion callback.
+        playerNodes.values.forEach { $0.stop() }
+        engine.stop()
+        try? AVAudioSession.sharedInstance().setActive(
+            false,
+            options: [.notifyOthersOnDeactivation]
+        )
+        activePreviewTrack = nil
+        state = buffers.isEmpty ? .idle : .ready
+
+        let completion = previewCompletion
+        previewCompletion = nil
+        previewPlaybackID = UUID()
+        completion?()
     }
 
     private func installAudioSessionObservers() {
@@ -233,6 +288,8 @@ final class LoopAudioEngine: LoopAudioPlayback {
 
         if type == .began {
             playerNodes.values.forEach { $0.pause() }
+            previewPlaybackID = UUID()
+            previewCompletion = nil
             state = .interrupted
             onPlaybackInterrupted?()
         } else if type == .ended, state == .interrupted {
@@ -250,6 +307,8 @@ final class LoopAudioEngine: LoopAudioPlayback {
 
         if reason == .oldDeviceUnavailable {
             playerNodes.values.forEach { $0.pause() }
+            previewPlaybackID = UUID()
+            previewCompletion = nil
             state = .interrupted
             onPlaybackInterrupted?()
         }

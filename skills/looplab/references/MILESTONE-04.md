@@ -98,3 +98,10 @@ Let the user hear each of the three actual Afro Groove instrument roles before c
 - Physical iPhone playback of each instrument through speaker and headphones.
 - Confirm the one-bar audition ends cleanly and that changing instruments, leaving the route, interruptions and headphone removal stop it without surprise resume.
 - Listen for harshness, clicks, clipping, mix level and timbre quality. The first procedural sounds remain prototypes.
+
+
+## M04.2 audio-completion hardening — 2026-12-12
+
+The initial audition implementation used a 2.5-second task delay. This has been replaced by the AVAudioPlayerNode data-played-back completion callback. The callback hops to the main actor before stopping the player/engine and clearing preview state. A generation token rejects stale completion after replacement or interruption. SoundKitView now stops preview when the app leaves the active scene phase as well as when the route disappears.
+
+The interruption state is explicit and retryable; no preview auto-resumes. Physical-device listening, call interruption, headphone removal and app-background tests remain mandatory.

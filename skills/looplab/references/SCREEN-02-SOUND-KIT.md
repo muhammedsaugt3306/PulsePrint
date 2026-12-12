@@ -176,3 +176,8 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - Added unit coverage for one-bar composition, requested track, switching, stop, auto-completion, preparation failure, cancellation race, interruption and shutdown.
 - Added UI coverage for all three accessible Preview actions and minimum hit targets.
 - Build #254 passed the M04.1 renderer tests but predates M04.2. Next full regression and physical-iPhone audition remain open.
+
+
+## M04.2 lifecycle correction — 2026-12-12
+
+The initial audition prototype used a 2.5-second task delay to stop the buffer. That was replaced with the AVAudioPlayerNode data-played-back callback so the UI state follows actual audio completion rather than a wall-clock estimate. ScenePhase now stops playback when the app leaves the active state. An interruption state gives the user a truthful recovery message without auto-resuming.

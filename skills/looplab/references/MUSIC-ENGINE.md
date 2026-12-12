@@ -155,3 +155,11 @@ Reject sounds that are harsh, random, repetitive, muddy or obviously unfinished.
 - SoundKitPreviewController is app-coordinator-owned, lazily creates the engine only on user action, generation-guards asynchronous preparation and exposes idle/preparing/playing/retryable-failure states.
 - This is an instrument audition, not the Live Jam transport or a bar-accurate playhead. Full-loop playback and M05 live signal scheduling remain separate.
 - The first procedural sounds must be auditioned on a physical iPhone speaker and headphones before the sound palette is accepted.
+
+
+## M04.2 completion and lifecycle hardening
+
+- Preview duration is no longer represented by a fixed sleep timer. The audio engine owns the end-of-preview signal through AVAudioPlayerNode's data-played-back callback.
+- Completion is marshalled to the main actor before stopping nodes and deactivating the audio session, avoiding player stop calls from the audio callback.
+- One playback generation prevents late completion from a replaced or interrupted preview from mutating the new preview state.
+- ScenePhase backgrounding and route exit both stop preview; interruptions and output-route removal never auto-resume.

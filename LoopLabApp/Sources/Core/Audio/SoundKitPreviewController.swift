@@ -9,25 +9,19 @@ final class SoundKitPreviewController {
         case idle
         case preparing(InstrumentTrack)
         case playing(InstrumentTrack)
+        case interrupted(InstrumentTrack)
         case failed(InstrumentTrack)
     }
 
     private(set) var state: State = .idle
 
     @ObservationIgnored private var playback: (any LoopAudioPlayback)?
-    @ObservationIgnored private var previewTask: Task<Void, Never>?
     @ObservationIgnored private var generation = UUID()
 
-    private let previewDuration: Duration
-
-    init(
-        playback: (any LoopAudioPlayback)? = nil,
-        previewDuration: Duration = .milliseconds(2_500)
-    ) {
+    init(playback: (any LoopAudioPlayback)? = nil) {
         self.playback = playback
-        self.previewDuration = previewDuration
         playback?.onPlaybackInterrupted = { [weak self] in
-            self?.stop()
+            self?.handlePlaybackInterruption()
         }
     }
 
@@ -52,29 +46,22 @@ final class SoundKitPreviewController {
         do {
             let audio = playbackService
             try await audio.prepare(composition)
-            guard generation == requestID else { return }
+            guard !Task.isCancelled, generation == requestID else { return }
 
-            try audio.playPreview(track)
+            try audio.playPreview(track, onCompletion: { [weak self] in
+                guard let self, generation == requestID else { return }
+                state = .idle
+            })
+
             guard generation == requestID else {
                 audio.stop()
                 return
             }
 
             state = .playing(track)
-            let duration = previewDuration
-            previewTask = Task { [weak self] in
-                try? await Task.sleep(for: duration)
-                guard !Task.isCancelled,
-                      let self,
-                      self.generation == requestID else {
-                    return
-                }
-                self.playback?.stop()
-                self.state = .idle
-                self.previewTask = nil
-            }
         } catch is CancellationError {
             guard generation == requestID else { return }
+            playback?.stop()
             state = .idle
         } catch {
             guard generation == requestID else { return }
@@ -85,8 +72,6 @@ final class SoundKitPreviewController {
 
     func stop() {
         generation = UUID()
-        previewTask?.cancel()
-        previewTask = nil
         playback?.stop()
         state = .idle
     }
@@ -97,12 +82,39 @@ final class SoundKitPreviewController {
         playback = nil
     }
 
+    var statusMessage: String? {
+        switch state {
+        case .interrupted:
+            return "Preview stopped after an audio interruption. Tap Preview to hear it again."
+        case .failed:
+            return "That preview couldn't start. Tap Retry to try again."
+        default:
+            return nil
+        }
+    }
+
     private var playbackService: any LoopAudioPlayback {
         if let playback { return playback }
         let engine = LoopAudioEngine()
-        engine.onPlaybackInterrupted = { [weak self] in self?.stop() }
+        engine.onPlaybackInterrupted = { [weak self] in
+            self?.handlePlaybackInterruption()
+        }
         playback = engine
         return engine
+    }
+
+    private func handlePlaybackInterruption() {
+        let interruptedTrack: InstrumentTrack
+        switch state {
+        case .preparing(let track), .playing(let track):
+            interruptedTrack = track
+        default:
+            return
+        }
+
+        generation = UUID()
+        state = .interrupted(interruptedTrack)
+        playback?.stop()
     }
 
     private func makePreviewComposition() -> Composition {

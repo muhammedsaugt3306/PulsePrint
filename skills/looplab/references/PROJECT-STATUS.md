@@ -705,3 +705,14 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - No audit threshold, assertion, test, navigation, state owner or UI action was weakened or removed.
 - The full standard iPhone 13 + compact iPhone 13 mini workflow must pass before Home's automated visual/accessibility gate can close.
 - Physical-device screenshot approval, VoiceOver spoken order and background/resume review remain manual gates.
+
+
+## M04.2 audio completion and Release configuration — 2026-12-12
+
+- Build #254 passed M04.1: all nine Bitrise workflow steps succeeded; the compact Xcode log reported 44/44 app tests (including 7/7 audio renderer tests) and 22/22 UI tests. Standard and compact Xcode steps both reported success.
+- Build #259 failed during the ARM64 compile because Sound Kit referenced theme token names that did not exist in the shared theme definition.
+- Build #260 succeeded and produced an unsigned ARM64 IPA with bundle ID com.looplab.ios, iOS 17 minimum, version 0.1.0 and build 260. Its xcodebuild command used Debug-iphoneos; it is not a production Release artifact and must not be distributed.
+- The m03_device_bootstrap workflow was corrected in commit b80ab44 to use Xcode Release configuration and Release-iphoneos packaging. Its manifest now needs to record build_configuration=Release; Build #264 was held before worker start and was aborted when M04.2 source hardening superseded it.
+- M04.2 no longer uses a fixed 2.5-second timer. The preview ends from AVAudioPlayerNode's data-played-back callback, marshalled to the main actor. ScenePhase backgrounding and route exit stop playback; interruption state is explicit and never auto-resumes.
+- The previous M02 test run on commit 3ed9521 was stopped because the audio-completion change supersedes it. Run one full regression and one Release device-bootstrap build after this commit.
+- Do not upload Build #260. Only a verified Release build from the corrected workflow can be promoted to the public downloads area.

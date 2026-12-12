@@ -43,18 +43,30 @@ final class SoundKitPreviewControllerTests: XCTestCase {
         XCTAssertEqual(playback.playedTracks, [.percussion, .bass])
     }
 
-    func testPreviewAutomaticallyStopsAfterItsOneBarDuration() async throws {
+    func testAudioBufferCompletionReturnsPreviewToIdle() async {
         let playback = FakeLoopAudioPlayback()
-        let controller = SoundKitPreviewController(
-            playback: playback,
-            previewDuration: .milliseconds(20)
-        )
+        let controller = SoundKitPreviewController(playback: playback)
 
         await controller.togglePreview(.keys)
-        try await Task.sleep(for: .milliseconds(80))
+        XCTAssertEqual(controller.state, .playing(.keys))
+
+        playback.completePlayback(at: 0)
 
         XCTAssertEqual(controller.state, .idle)
-        XCTAssertGreaterThanOrEqual(playback.stopCount, 2)
+    }
+
+    func testLateCompletionFromReplacedPreviewCannotClearTheCurrentPreview() async {
+        let playback = FakeLoopAudioPlayback()
+        let controller = SoundKitPreviewController(playback: playback)
+
+        await controller.togglePreview(.percussion)
+        await controller.togglePreview(.bass)
+
+        playback.completePlayback(at: 0)
+        XCTAssertEqual(controller.state, .playing(.bass))
+
+        playback.completePlayback(at: 1)
+        XCTAssertEqual(controller.state, .idle)
     }
 
     func testPreparationFailureExposesRetryableStateWithoutPlaying() async {
@@ -66,6 +78,17 @@ final class SoundKitPreviewControllerTests: XCTestCase {
 
         XCTAssertEqual(controller.state, .failed(.keys))
         XCTAssertTrue(playback.playedTracks.isEmpty)
+    }
+
+    func testPlaybackFailureExposesRetryableState() async {
+        let playback = FakeLoopAudioPlayback()
+        playback.shouldFailPlayback = true
+        let controller = SoundKitPreviewController(playback: playback)
+
+        await controller.togglePreview(.bass)
+
+        XCTAssertEqual(controller.state, .failed(.bass))
+        XCTAssertEqual(playback.stopCount, 2)
     }
 
     func testStoppingDuringPreparationRejectsLateCompletion() async {
@@ -82,12 +105,24 @@ final class SoundKitPreviewControllerTests: XCTestCase {
         XCTAssertTrue(playback.playedTracks.isEmpty)
     }
 
-    func testAudioInterruptionStopsPreviewAndClearsItsState() async {
+    func testAudioInterruptionStopsPreviewAndShowsRecoveryMessage() async {
         let playback = FakeLoopAudioPlayback()
         let controller = SoundKitPreviewController(playback: playback)
 
         await controller.togglePreview(.percussion)
         playback.interrupt()
+
+        XCTAssertEqual(controller.state, .interrupted(.percussion))
+        XCTAssertTrue(controller.statusMessage?.contains("audio interruption") == true)
+        XCTAssertGreaterThanOrEqual(playback.stopCount, 2)
+    }
+
+    func testLeavingSoundKitStopsThePreview() async {
+        let playback = FakeLoopAudioPlayback()
+        let controller = SoundKitPreviewController(playback: playback)
+
+        await controller.togglePreview(.bass)
+        controller.stop()
 
         XCTAssertEqual(controller.state, .idle)
         XCTAssertGreaterThanOrEqual(playback.stopCount, 2)
@@ -115,6 +150,7 @@ private final class FakeLoopAudioPlayback: LoopAudioPlayback {
     var onPlaybackInterrupted: (@MainActor () -> Void)?
     var preparedCompositions: [Composition] = []
     var playedTracks: [InstrumentTrack] = []
+    var completionHandlers: [@MainActor () -> Void] = []
     var stopCount = 0
     var shutdownCount = 0
     var shouldFailPreparation = false
@@ -131,12 +167,25 @@ private final class FakeLoopAudioPlayback: LoopAudioPlayback {
         }
     }
 
-    func playPreview(_ track: InstrumentTrack) throws {
+    func playPreview(
+        _ track: InstrumentTrack,
+        onCompletion: (@MainActor () -> Void)?
+    ) throws {
         if shouldFailPlayback { throw Failure.playback }
         playedTracks.append(track)
+        if let onCompletion {
+            completionHandlers.append(onCompletion)
+        }
     }
 
     func stop() { stopCount += 1 }
     func shutdown() { shutdownCount += 1 }
-    func interrupt() { onPlaybackInterrupted?() }
+
+    func completePlayback(at index: Int) {
+        completionHandlers[index]()
+    }
+
+    func interrupt() {
+        onPlaybackInterrupted?()
+    }
 }

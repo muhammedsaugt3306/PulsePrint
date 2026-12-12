@@ -8,6 +8,7 @@ private enum SoundKitTextStyle {
 
 struct SoundKitView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
 
     @Bindable var sessionStore: JamSessionStore
     @Bindable var previewController: SoundKitPreviewController
@@ -31,6 +32,11 @@ struct SoundKitView: View {
         .navigationTitle("Sound Kit")
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { previewController.stop() }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase != .active {
+                previewController.stop()
+            }
+        }
     }
 
     private func soundKitContent(for session: JamSession) -> some View {
@@ -143,12 +149,12 @@ struct SoundKitView: View {
                 identifier: "keys"
             )
 
-            if case .failed = previewController.state {
-                Text("That preview couldn't start. Tap Retry to try again.")
+            if let statusMessage = previewController.statusMessage {
+                Text(statusMessage)
                     .font(.footnote)
                     .foregroundStyle(SoundKitTextStyle.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("soundKit.preview.error")
+                    .accessibilityIdentifier("soundKit.preview.status")
             }
         }
     }

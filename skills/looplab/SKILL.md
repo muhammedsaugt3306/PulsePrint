@@ -206,7 +206,7 @@ The VPS nginx download rules include the generic Loop Lab unsigned-IPA pattern. 
 - M02 is complete at engineering-foundation scope; its grayscale UI is not the final product identity.
 - M03 remains active: SmartSpectra 3.5.0 is linked/configured but capture is dormant. Physical navigation, background/resume and real live-signal proof remain outstanding.
 - M04 is active only for isolated local-audio work alongside M03. The first offline PCM renderer and AVAudioEngine owner exist, but CI and physical listening have not yet verified playback.
-- M06 Home uses the Facebook-inspired blue-and-white direction. Build #221 passed standard iPhone 13 and all reported Home/Sound Kit accessibility checks on compact iPhone 13 mini; the compact test workflow hit a testmanagerd SIGTERM_TIMEOUT during the library-recovery test. Exact-head retry Build #222 was aborted after a silent Xcode worker stall. Full M04.1 regression Build #254 is on hold before worker start; no compile result exists yet.
+- M06 Home uses the Facebook-inspired blue-and-white direction. Build #221 passed standard iPhone 13 and all reported Home/Sound Kit accessibility checks on compact iPhone 13 mini; the compact test workflow hit a testmanagerd SIGTERM_TIMEOUT during the library-recovery test. Exact-head retry Build #222 was aborted after a silent Xcode worker stall. Build #254 passed M04.1. M04.2 Sound Kit previews now stop on actual audio completion, route exit, backgrounding and interruption. Build #260 was Debug and must not be distributed; the device workflow is corrected to Release.
 - Do not connect the engine to production UI or display fabricated playback state before M04 playback evidence exists.
 
 
@@ -216,3 +216,8 @@ The VPS nginx download rules include the generic Loop Lab unsigned-IPA pattern. 
 - M04.2 adds explicit, one-bar local auditions for percussion, bass and keys. The app coordinator owns the preview controller; the audio engine is created lazily on user action and stopped on route exit/interruption.
 - M04.2 CI and physical-iPhone listening are still pending. Do not claim the timbres or full Live Jam audio are accepted.
 - Sound Kit uses the shared blue-and-white theme tokens for selected and active preview states. Manual screenshot and VoiceOver approval remain open.
+
+
+### M04.2 safety and lifecycle rule
+
+A one-shot Sound Kit audition must stop from the audio player's actual completion callback, not a fixed-duration sleep. Completion must hop off the audio render callback before stopping AVAudioPlayerNode/AVAudioEngine. Never auto-resume after interruption or route removal; stop when the app backgrounds or the Sound Kit route disappears.

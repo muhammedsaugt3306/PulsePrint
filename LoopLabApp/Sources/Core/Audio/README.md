@@ -29,3 +29,8 @@ The engine is not yet wired into the production navigation or Live Jam UI. No sc
 ## Tests
 
 CompositionAudioRendererTests verifies loop duration, track output, deterministic samples, finite bounded output and invalid input rejection. Physical-device listening, interruption/route testing and the ten-loop quality review remain M04 acceptance gates.
+
+
+## Preview completion
+
+The Sound Kit audition path does not use a fixed wall-clock sleep to guess when audio ends. LoopAudioEngine receives the data-played-back callback, hops to the main actor, stops the player/engine and then notifies the preview controller. The callback generation protects newer previews from stale completion.
