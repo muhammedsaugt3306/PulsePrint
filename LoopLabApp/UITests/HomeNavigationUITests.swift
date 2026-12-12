@@ -590,39 +590,52 @@ final class HomeNavigationUITests: XCTestCase {
         // AX3 can place later content below the initial viewport. The strict
         // screen audit above runs once per fresh launch; subsequent scrolling
         // verifies reachability and layout without re-auditing stale nodes.
-        for _ in 0..<4 where !introductionExplanation.isHittable {
-            scrollView.swipeUp()
-        }
         XCTAssertTrue(
-            introductionExplanation.isHittable,
+            positionForUnobstructedTap(
+                introductionExplanation,
+                in: scrollView,
+                above: continueButton,
+                attempts: 8
+            ),
             "The Readiness introduction explanation must be reachable by scrolling at AX3. explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
         )
         print("READINESS_A11Y_VISIBLE|appearance=light|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
 
-
-        for _ in 0..<4 where !cameraHeading.isHittable {
-            scrollView.swipeUp()
-        }
         XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            cameraHeading.isHittable,
-            "The WHY THE CAMERA heading must be visible in the scroll viewport before its contrast is audited."
+            positionForUnobstructedTap(
+                cameraHeading,
+                in: scrollView,
+                above: continueButton,
+                attempts: 8
+            ),
+            "The WHY THE CAMERA heading must be fully visible above the footer at AX3."
         )
         print("READINESS_A11Y_VISIBLE|appearance=light|section=camera|frame=\(cameraHeading.frame)")
 
-        for _ in 0..<6 where !positioningHeading.isHittable {
-            scrollView.swipeUp()
-        }
         XCTAssertTrue(positioningHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(positioningHeading.isHittable, "Positioning guidance must be visible before its contrast is audited.")
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                positioningHeading,
+                in: scrollView,
+                above: continueButton,
+                attempts: 10
+            ),
+            "Positioning guidance must be fully visible above the footer at AX3. frame=\(positioningHeading.frame) scroll=\(scrollView.frame)"
+        )
         print("READINESS_A11Y_VISIBLE|appearance=light|section=positioning|frame=\(positioningHeading.frame)|intro=\(introductionHeading.frame)|scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "Readiness-positioning-viewport-xxxl")
 
-        for _ in 0..<6 where !currentStatus.isHittable {
-            scrollView.swipeUp()
-        }
         XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(currentStatus.isHittable, "CURRENT STATUS must be visible before its contrast is audited.")
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                currentStatus,
+                in: scrollView,
+                above: continueButton,
+                attempts: 10
+            ),
+            "CURRENT STATUS must be fully visible above the footer at AX3. frame=\(currentStatus.frame) scroll=\(scrollView.frame)"
+        )
         print("READINESS_A11Y_VISIBLE|appearance=light|section=status|frame=\(currentStatus.frame)")
     }
 
@@ -673,38 +686,52 @@ final class HomeNavigationUITests: XCTestCase {
         // AX3 can place later content below the initial viewport. The strict
         // screen audit above runs once per fresh launch; subsequent scrolling
         // verifies reachability and layout without re-auditing stale nodes.
-        for _ in 0..<4 where !introductionExplanation.isHittable {
-            scrollView.swipeUp()
-        }
         XCTAssertTrue(
-            introductionExplanation.isHittable,
+            positionForUnobstructedTap(
+                introductionExplanation,
+                in: scrollView,
+                above: continueButton,
+                attempts: 8
+            ),
             "The Readiness introduction explanation must be reachable by scrolling at AX3. explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
         )
         print("READINESS_A11Y_VISIBLE|appearance=dark|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
 
-        for _ in 0..<4 where !cameraHeading.isHittable {
-            scrollView.swipeUp()
-        }
         XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            cameraHeading.isHittable,
-            "The WHY THE CAMERA heading must be visible in the scroll viewport before its contrast is audited."
+            positionForUnobstructedTap(
+                cameraHeading,
+                in: scrollView,
+                above: continueButton,
+                attempts: 8
+            ),
+            "The WHY THE CAMERA heading must be fully visible above the footer at AX3."
         )
         print("READINESS_A11Y_VISIBLE|appearance=dark|section=camera|frame=\(cameraHeading.frame)")
 
-        for _ in 0..<6 where !positioningHeading.isHittable {
-            scrollView.swipeUp()
-        }
         XCTAssertTrue(positioningHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(positioningHeading.isHittable, "Positioning guidance must be visible before its contrast is audited.")
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                positioningHeading,
+                in: scrollView,
+                above: continueButton,
+                attempts: 10
+            ),
+            "Positioning guidance must be fully visible above the footer at AX3. frame=\(positioningHeading.frame) scroll=\(scrollView.frame)"
+        )
         print("READINESS_A11Y_VISIBLE|appearance=dark|section=positioning|frame=\(positioningHeading.frame)|intro=\(introductionHeading.frame)|scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "Readiness-positioning-viewport-xxxl-dark")
 
-        for _ in 0..<6 where !currentStatus.isHittable {
-            scrollView.swipeUp()
-        }
         XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(currentStatus.isHittable, "CURRENT STATUS must be visible before its contrast is audited.")
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                currentStatus,
+                in: scrollView,
+                above: continueButton,
+                attempts: 10
+            ),
+            "CURRENT STATUS must be fully visible above the footer at AX3. frame=\(currentStatus.frame) scroll=\(scrollView.frame)"
+        )
         print("READINESS_A11Y_VISIBLE|appearance=dark|section=status|frame=\(currentStatus.frame)")
     }
 
