@@ -1,6 +1,6 @@
 # Milestone 04 — Local audio engine and first sound kit
 
-Status: **ACTIVE — M04.2 passed Build #269 and Release Build #270. M04.3 audio-clock transport passed Build #274 (184/184 including LoopLabCore). M04.4 touch-only real base-groove playback is implemented and under Build #277 regression. Physical-iPhone listening and later quantized variation scheduling remain.**
+Status: **ACTIVE — M04.2 passed Build #269; M04.3 audio-clock transport passed Build #274; M04.4 full touch-only base-groove/lifecycle regression passes Build #290. Release Build #288 is public and integrity-verified. Physical-iPhone listening is now the blocking M04 acceptance gate; truthful 16-step Live Jam lane/playhead work may proceed in M06 without claiming M04 sound quality complete.**
 
 ## Objective
 Turn the authored composition model into reliable, coherent, locally rendered music on iPhone, without requiring the camera or network.
@@ -142,3 +142,15 @@ This slice makes the full authored groove testable without pretending M03 sensin
 ### M04.4 pre-gate hardening — 2026-12-12
 
 Source review stopped Build #277 before acceptance. The hardened commit `3b31a03d` adds one lazy app-owned `LoopAudioEngineOwner` shared by Sound Kit and Live Jam, and prevents a composition still preparing when the app backgrounds from later starting audio. Build #278 is the replacement full regression. Do not count #277 as evidence.
+
+
+## Build #288 / #290 — M04.4 automated gate GREEN (2026-12-12)
+
+- Build #288 is the unsigned Release ARM64 device artifact for the final M04.4 app source.
+- Build #289 exposed only Swift 6 compile errors in the new audio activation-race test harness.
+- Test-only commit 5ba3b2fd replaced async assertions with pre-awaited values and NSLock lock/unlock calls with scoped withLock usage.
+- Build #290 passes the complete standard iPhone 13 and compact iPhone 13 mini Xcode test steps, including current audio-owner, transport, Live Jam, Sound Kit, accessibility and route/lifecycle coverage.
+- Build #288 and Build #290 differ only by LoopAudioEngineOwnerTests.swift, so the published Release app source is identical to the green app source.
+- Public Release IPA: https://livepersona.app/downloads/LoopLab-iOS-Build288-unsigned.ipa.
+- Public SHA-256 verified: e0e54a9ce1ac4d3717a5c9242139dff54085834136126879f146c0aabec5c2b0.
+- Physical iPhone listening/lifecycle remains mandatory: previews, three-track groove, bar 8→1 seam, pause/resume, background, interruptions/routes and 10–20 minute stability.

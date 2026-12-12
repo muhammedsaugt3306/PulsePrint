@@ -257,3 +257,12 @@ A UI Paused state is valid only while the native engine is actually resumable. I
 - Readiness's new two-action footer requires a more compact native introduction hierarchy at AX3; use `.title2` rather than the historical oversized `.largeTitle`.
 - Keep exactly one strict Apple accessibility audit per fresh screen/appearance. After that, scrolled AX3 sections are verified through explicit reachability/geometry assertions, matching the proven Build #130 contract; do not stack repeated whole-screen audits in one launch.
 - M04.4 remains open until a complete standard + compact regression is green and a Release IPA from that green source is physically listened to.
+
+
+## Verified M04.4 Release checkpoint — Build #288 / #290 (2026-12-12)
+
+- Build #288 is the current unsigned Release arm64 device candidate: version 0.1.0 / build 288, iOS 17+, public at https://livepersona.app/downloads/LoopLab-iOS-Build288-unsigned.ipa.
+- SHA-256 e0e54a9ce1ac4d3717a5c9242139dff54085834136126879f146c0aabec5c2b0 is verified both server-side and by public re-download.
+- Build #290 passes the same app source plus a test-only Swift 6 race-harness correction on both standard iPhone 13 and compact iPhone 13 mini.
+- M04.4 automated gate is green. Do not mark M04 complete until M04-PHYSICAL-LISTENING-CHECKLIST.md is executed on a physical iPhone.
+- Next M06 Live Jam visual work must derive its three instrument lanes and playhead from the real Composition and LoopTransport sample-time projection. Never animate a fake step, waveform or sensor state.

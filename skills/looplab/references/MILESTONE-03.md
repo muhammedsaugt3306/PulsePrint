@@ -1,6 +1,6 @@
 # Milestone 03 — SmartSpectra live integration and signal proof
 
-Status: **ACTIVE. M02 foundation is closed. M03.1 has linked/configured SmartSpectra 3.5.0 with capture deliberately dormant. Build #179 unsigned ARM64 IPA and metadata are verified and public. The user confirms the app opens on a physical iPhone; basic navigation, background/resume and live-signal proof remain outstanding.**
+Status: **ACTIVE. M02 foundation is closed. SmartSpectra 3.5.0 is linked/configured with capture deliberately dormant. Build #288 is the current unsigned Release ARM64 IPA, public and integrity-verified; Build #290 passes the same app source plus a test-only Swift 6 harness correction. Physical navigation/background-resume/repeated-launch and real SmartSpectra signal proof remain outstanding.**
 
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
@@ -260,3 +260,15 @@ This is the current M03.1 sideload artifact. It still intentionally contains no 
 - SHA-256: `91e0356b30fc67236dc86760e006865c3971b9e4bef452cedb88a7cf79ef5ca4`.
 - Public device artifact: https://livepersona.app/downloads/LoopLab-iOS-Build270-unsigned.ipa
 - The device-bootstrap workflow no longer auto-runs on every branch push; invoke it explicitly after a green source regression to avoid duplicate device builds.
+
+
+## Build #288 / #290 — current Release physical candidate (2026-12-12)
+
+- Build #288 compiles the current M04.4 app source in Xcode Release configuration and packages Release-iphoneos/LoopLab.app.
+- Manifest: unsigned-release-device-bootstrap; bundle com.looplab.ios; iOS 17.0 minimum; version 0.1.0; build 288; arm64; signing unsigned-requires-resign-before-install.
+- SHA-256: e0e54a9ce1ac4d3717a5c9242139dff54085834136126879f146c0aabec5c2b0.
+- Public artifact: https://livepersona.app/downloads/LoopLab-iOS-Build288-unsigned.ipa.
+- Server copy and public re-download hashes match the Bitrise manifest exactly.
+- Build #290 passes both standard iPhone 13 and compact iPhone 13 mini full Xcode test steps on branch head 5ba3b2fd. That commit changes only LoopAudioEngineOwnerTests.swift from Build #288's app-source commit, so the Release app binary remains the tested candidate.
+- Build #270 stays public as the previous known-good fallback.
+- Next M03 evidence remains physical: basic route navigation, background/resume, repeated cold launch, then explicit consented SmartSpectra start/stop and real pulse/breathing/expression proof.

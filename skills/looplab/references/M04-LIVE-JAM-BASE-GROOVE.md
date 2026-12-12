@@ -1,6 +1,6 @@
 # M04.4 — Touch-only Live Jam base groove
 
-Status: **IMPLEMENTED IN SOURCE; Build #277 full simulator regression is running. Physical-iPhone listening remains required.**
+Status: **AUTOMATED GATE GREEN — Build #290 passes the hardened M04.4 source on standard iPhone 13 and compact iPhone 13 mini. Release Build #288 is public. Physical-iPhone listening remains required before M04 completion.**
 Date: 2026-12-12.
 
 ## Objective
@@ -180,3 +180,14 @@ The final M04.4 audio/state-machine source reached the standard simulator gate, 
 - Live Jam's fresh-launch dark AX3 audit passed. A second audit after scrolling in the same launch produced an unassociated text finding. Following the already-established Build #127/#130 audit contract, each screen/appearance keeps one strict fresh-launch Apple audit; later scroll sections use explicit reachability/geometry assertions.
 - The M04.4 audio controller, single-engine ownership, interruption/restart rules and touch-only truth boundaries are unchanged by this correction.
 - A replacement complete standard + compact regression is mandatory.
+
+
+## Automated acceptance — Build #290 / Release #288
+
+- Standard iPhone 13 Xcode test step: SUCCESS.
+- Compact iPhone 13 mini Xcode test step: SUCCESS.
+- Result-bundle capture, screenshots/diagnostics export and artifact deployment: SUCCESS.
+- Build #289's only failure was Swift 6-incompatible test harness code; commit 5ba3b2fd is test-only and Build #290 passes it.
+- Release Build #288 is the same app source, compiled in Release for arm64 and published at https://livepersona.app/downloads/LoopLab-iOS-Build288-unsigned.ipa.
+- The public IPA re-download SHA-256 matches CI: e0e54a9ce1ac4d3717a5c9242139dff54085834136126879f146c0aabec5c2b0.
+- Simulator acceptance does not close physical sound quality, loop seam, phone speaker/headphone, Siri/call/route interruption or thermal/long-run gates.
