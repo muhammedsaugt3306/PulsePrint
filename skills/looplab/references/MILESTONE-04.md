@@ -49,8 +49,9 @@ The first vertical slice is implemented; it is not yet accepted as working audio
 - The first timbres are original procedural synthesis for kick, clap, closed/open hat, bass and electric-piano-like keys. This avoids shipping an unverified third-party soundbank or sample licence during the first proof.
 - LoopAudioEngine is the single owner of AVAudioEngine, three AVAudioPlayerNode instances, the playback AVAudioSession configuration and track/master gain. It loops prepared buffers and does not auto-resume unexpectedly after interruptions or headphone removal.
 - PCM is generated in a detached preparation task before playback. No synthesis, allocation, decoding, camera work, network work or SwiftUI publication is placed on the audio render callback.
-- Renderer unit tests cover the eight-bar/20-second duration, all three tracks producing signal, deterministic PCM, finite/bounded samples, supported sample rates and maximum loop duration.
+- Renderer unit tests cover the eight-bar/20-second duration, all three tracks producing signal, deterministic PCM, finite/bounded samples, loop-boundary note-tail wrapping, supported sample rates and maximum loop duration.
 - The engine is not wired to the production UI. No screen or product state claims playback yet.
+- This first slice does not expose a bar-accurate transport clock, playhead or live note-level sequencer. AVAudioPlayerNode owns timing for the prepared loop buffer; a controllable musical clock and safe bar-boundary update strategy remain open M04/M05 work.
 
 ### Architecture evaluation
 
