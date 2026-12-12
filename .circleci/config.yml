@@ -1,0 +1,120 @@
+version: 2.1
+
+jobs:
+  looplab-core:
+    docker:
+      - image: swift:6.2.1
+    steps:
+      - checkout
+      - run:
+          name: Verify Swift toolchain
+          command: swift --version
+      - run:
+          name: Build and test LoopLabCore
+          command: swift test --package-path LoopLabCore
+
+  looplab-ios:
+    macos:
+      xcode: "27.1.0"
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Verify Xcode and required simulators
+          command: |
+            set -euo pipefail
+            xcodebuild -version
+            xcrun simctl list devices available | tee /tmp/looplab-available-simulators.txt
+            grep -Fq "iPhone 13 (" /tmp/looplab-available-simulators.txt
+            grep -Fq "iPhone 13 mini (" /tmp/looplab-available-simulators.txt
+      - run:
+          name: Install XcodeGen
+          command: |
+            set -euo pipefail
+            if ! command -v xcodegen >/dev/null 2>&1; then
+              brew install xcodegen
+            fi
+            xcodegen --version
+      - run:
+          name: Generate Xcode project and resolve pinned packages
+          command: |
+            set -euo pipefail
+            cd LoopLabApp
+            xcodegen generate --spec project.yml
+            test -d LoopLab.xcodeproj
+
+            lock_dir="LoopLab.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"
+            mkdir -p "$lock_dir" ../artifacts
+            if [ -f Package.resolved ]; then
+              cp Package.resolved "$lock_dir/Package.resolved"
+            fi
+
+            xcodebuild -resolvePackageDependencies \
+              -project LoopLab.xcodeproj \
+              -scheme LoopLab
+
+            test -f "$lock_dir/Package.resolved"
+            echo "Resolved package lock:"
+            cat "$lock_dir/Package.resolved"
+      - run:
+          name: Run full iPhone 13 and iPhone 13 mini regression
+          no_output_timeout: 30m
+          command: |
+            set -uo pipefail
+            mkdir -p artifacts
+
+            run_device_tests() {
+              device_name="$1"
+              result_name="$2"
+              result_path="artifacts/$result_name.xcresult"
+
+              rm -rf "$result_path"
+              echo "Starting full LoopLab test scheme on $device_name"
+
+              xcodebuild test \
+                -project LoopLabApp/LoopLab.xcodeproj \
+                -scheme LoopLab \
+                -destination "platform=iOS Simulator,name=$device_name,OS=latest,arch=arm64" \
+                -derivedDataPath build/DerivedData \
+                -parallel-testing-enabled NO \
+                -resultBundlePath "$result_path" \
+                ARCHS=arm64 \
+                ONLY_ACTIVE_ARCH=YES \
+                CODE_SIGNING_ALLOWED=NO
+            }
+
+            run_device_tests "iPhone 13" "LoopLab-standard-iphone13"
+            standard_status=$?
+
+            run_device_tests "iPhone 13 mini" "LoopLab-compact-iphone13-mini"
+            compact_status=$?
+
+            echo "Standard iPhone 13 exit: $standard_status"
+            echo "Compact iPhone 13 mini exit: $compact_status"
+
+            if [ "$standard_status" -ne 0 ] || [ "$compact_status" -ne 0 ]; then
+              exit 1
+            fi
+      - when:
+          condition: always
+          steps:
+            - store_artifacts:
+                path: artifacts
+                destination: looplab-ios-test-results
+
+workflows:
+  looplab-ios-validation:
+    jobs:
+      - looplab-core:
+          filters:
+            branches:
+              only:
+                - main
+                - codex/m03-device-bootstrap-smartspectra-20261211
+      - looplab-ios:
+          filters:
+            branches:
+              only:
+                - main
+                - codex/m03-device-bootstrap-smartspectra-20261211
+

@@ -23,11 +23,11 @@ This directory is the detailed engineering/product memory. Resume from the **can
 
 ## Engineering and delivery
 - CODE-ORGANIZATION-STANDARD.md — clean code, meaningful folders, modular responsibilities and developer documentation.
-- BITRISE-PIPELINE.md — active Bitrise iOS build/test workflow, macOS/Xcode runner and CI gates.
+- BITRISE-PIPELINE.md — Bitrise iOS build/test workflow and historical acceptance evidence; currently blocked by the workspace plan resource cap.
+- CIRCLECI-PIPELINE.md — reactivated iOS-only fallback, macOS/Xcode runner and two-device acceptance gate.
 - M04-TRANSPORT-CLOCK.md — accepted sample-time transport design and Build #274 verification.
 - M04-LIVE-JAM-BASE-GROOVE.md — M04.4 touch-only real playback slice and its truth/lifecycle gate.
 - M04-PHYSICAL-LISTENING-CHECKLIST.md — physical-iPhone audition, loop-seam and lifecycle acceptance packet for the first full-groove Release IPA.
-- CIRCLECI-PIPELINE.md — retired historical note; do not reactivate without explicit user approval.
 - SMARTSPECTRA-IOS.md — SDK integration notes.
 - CHALLENGE.md — contest compliance and submission requirements.
 
@@ -37,7 +37,7 @@ This directory is the detailed engineering/product memory. Resume from the **can
 3. For every UI change, complete the visual-reference/TWXstars/Apple HIG preflight.
 4. Do not invent final aesthetics before the user supplies and approves the admired interface reference.
 5. Keep code clean and understandable to another developer; every folder has a purpose.
-6. Bitrise is the current primary provider for iOS builds/tests; CircleCI is retired and retained only as history. iOS requires macOS/Xcode; Linux runners cannot build iOS.
+6. Bitrise remains configured but is currently blocked by its workspace plan resource cap. CircleCI is the explicitly authorized iOS-only fallback. iOS requires macOS/Xcode; Linux runners cannot build or simulator-test iOS. Android and desktop remain on the VPS.
 7. Never claim a test, physical-device run or live SmartSpectra proof that did not happen.
 
 - M02-UI-SHELL-PLAN.md — historical six-screen grayscale shell and shared state/navigation contract; use M06-SCREEN-BY-SCREEN-PLAN.md for current visual planning.

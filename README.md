@@ -76,7 +76,8 @@ The durable skill and references live in skills/looplab/:
 - [TWXstars UI/UX rules](skills/looplab/references/TWXSTARS-UIUX-RULES.md)
 - [UI/UX quality gate](skills/looplab/references/UI-UX-QUALITY-GATE.md)
 - [Project status](skills/looplab/references/PROJECT-STATUS.md)
-- [Bitrise iOS CI pipeline](skills/looplab/references/BITRISE-PIPELINE.md)
+- [CircleCI iOS fallback pipeline](skills/looplab/references/CIRCLECI-PIPELINE.md)
+- [Bitrise iOS pipeline and historical acceptance evidence](skills/looplab/references/BITRISE-PIPELINE.md)
 - [M02 manual acceptance packet](skills/looplab/references/M02-MANUAL-ACCEPTANCE.md)
 
 ## Design and engineering rules
@@ -95,4 +96,4 @@ The original six-screen grayscale shell and its M02 acceptance history remain in
 
 The first M02 app-shell implementation is in [LoopLabApp](LoopLabApp/README.md). It uses a reviewable XcodeGen manifest and imports LoopLabCore as a local package. The generated Xcode project is not committed.
 
-The Bitrise macOS workflow is defined in [bitrise.yml](bitrise.yml) and documented in [BITRISE-PIPELINE.md](skills/looplab/references/BITRISE-PIPELINE.md). The existing Bitrise app is connected and configured for Xcode 27.2. Pushes to the dedicated M02 branch trigger the iOS build and test workflow automatically.
+The Bitrise macOS workflow remains defined in [bitrise.yml](bitrise.yml), but its workspace has reached the plan resource limit. The explicitly requested CircleCI fallback is defined in [.circleci/config.yml](.circleci/config.yml) and documented in [CIRCLECI-PIPELINE.md](skills/looplab/references/CIRCLECI-PIPELINE.md). It uses Xcode 27.1.0 on an Apple-silicon macOS runner and tests both iPhone 13 and iPhone 13 mini. Its config validates locally; hosted execution is not claimed until a CircleCI pipeline is observed.

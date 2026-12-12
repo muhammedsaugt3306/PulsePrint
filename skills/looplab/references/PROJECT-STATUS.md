@@ -4,7 +4,7 @@ As of: 2026-12-12.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Canonical current state — M03 + M04 + M06 active; M07.0 queued (2026-12-12)
+## Canonical current state — M03 + M04 + M06 + M07 active; CircleCI fallback being reactivated (2026-12-12)
 
 **This section is the authoritative resume point. All dated build sections below it are historical evidence snapshots and must not be interpreted as the current milestone.**
 
@@ -15,6 +15,7 @@ Product name: **Loop Lab**.
 - **M06 main-flow convergence accepted in automated CI.** Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed Build #302: Core 14/14, standard 89 app unit + 24 UI, compact 89 app unit + 24 UI = **240/240, 0 failures**. Builds #300/#301 were CI-infrastructure supersessions only. Physical-device visual review and actual VoiceOver remain open.
 - **M07.0 is implemented but its final accessibility gate is CI-blocked.** The current exact candidate is a5162cae2b93db925fcb8c1b5ad596ad19449314: Finish is now an in-content 44 pt action rather than a navigation-toolbar item, after Builds #305–#308 proved the toolbar accessibility node kept failing Dynamic Type/contrast audits. Bitrise then rejected the exact-head replacement run because the workspace reached its plan resource limit. Do not call M07.0 accepted until standard + compact CI passes this exact candidate.
 - **M07.1 storage infrastructure is integrated as candidate commit 810b9e0c6ca003e713b85baf5a285fd7f998d7a8 while CI is capped.** A Swift 6.2.4 Linux harness compiled the real persistence/domain source and passed 10/10 tests twice, including a warnings-as-errors run. This is portable source evidence only: do not expose Save, switch the production repository, or call M07.1 accepted until the iOS/macOS app gate runs.
+- **CircleCI fallback reactivated at the user's explicit request.** The .circleci/config.yml validates with CircleCI CLI 1.22.0. It uses Xcode 27.1.0 on m4pro.medium, runs LoopLabCore tests, then the complete LoopLab Xcode scheme on iPhone 13 and iPhone 13 mini with the known Apple-silicon arm64 correction. The config is branch-scoped to main and the active development branch. The VPS has no CircleCI CLI token configured, so the GitHub push is being used to test whether the existing CircleCI project trigger is still connected. Do not claim a CircleCI run until a pipeline/status is observed.
 - **M05 remains dependent on genuine M03 signal proof plus accepted M04 audio behavior.**
 - Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
 - Main-memory synchronization rule: after each accepted milestone or material gate change, refresh README + PROJECT-STATUS + MILESTONES (and relevant milestone references) on main even when production code remains on a feature branch.
