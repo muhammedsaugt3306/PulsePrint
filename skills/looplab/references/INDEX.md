@@ -22,6 +22,8 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 ## Engineering and delivery
 - CODE-ORGANIZATION-STANDARD.md — clean code, meaningful folders, modular responsibilities and developer documentation.
 - BITRISE-PIPELINE.md — active Bitrise iOS build/test workflow, macOS/Xcode runner and CI gates.
+- M04-TRANSPORT-CLOCK.md — accepted sample-time transport design and Build #274 verification.
+- M04-LIVE-JAM-BASE-GROOVE.md — M04.4 touch-only real playback slice and its truth/lifecycle gate.
 - CIRCLECI-PIPELINE.md — retired historical note; do not reactivate without explicit user approval.
 - SMARTSPECTRA-IOS.md — SDK integration notes.
 - CHALLENGE.md — contest compliance and submission requirements.

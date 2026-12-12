@@ -1,5 +1,31 @@
 # Screen 04 — Live Jam
 
+## Current M04.4 truth boundary — 2026-12-12
+
+The M02 shell history below remains useful regression history, but it is no longer the current production-audio contract.
+
+- The sensing-gated route still requires real readiness and must not pretend SmartSpectra is connected.
+- Readiness now also offers **Play without camera**, a separate touch-only route that does not request or claim camera/sensing readiness.
+- Both Live Jam modes may start the **real local base groove** because M04 audio is now implemented. Sensing readiness and local audio readiness are independent.
+- `LiveJamAudioController`, owned by `AppCoordinator`, prepares the deterministic eight-bar Afro Groove and drives the real `LoopAudioEngine`. `LiveJamView` does not own AVAudioEngine.
+- Playback state is truthful: Starting, Playing, Paused, Interrupted/failed. Bar position is shown only from the M04.3 AVAudioPlayerNode sample-time transport.
+- Touch-only mode labels camera sensing **Off — touch only**. Sensing mode still labels it **Not connected** until M03 integration is real.
+- Pause/Resume are now legitimate because they call the real audio owner. Back stops playback. Backgrounding pauses; foregrounding never silently resumes. Audio interruptions stop and require explicit restart.
+- No Finish action is exposed yet because the real result/save flow is M07.
+- No pulse, breathing, LIFT, SPARK, telemetry, waveform or track-activity success state is shown until the respective real owners accept/apply it.
+- Build #277 is the first full M04.4 simulator gate; this document does not mark it green before that result.
+
+### M04.4 UI acceptance additions
+
+- Production integration-pending Readiness keeps the sensing Continue control disabled.
+- Play without camera is enabled, labelled and at least 44 × 44 pt.
+- Touch-only Live Jam reaches real **Playing** audio state and exposes a real bar position.
+- Pause changes the actual playback owner to paused; Resume restarts the same prepared loop.
+- Camera status remains Off — touch only.
+- AX3 light/dark accessibility audits remain mandatory after the real playback UI appears.
+- Route exit and lifecycle changes never leave an orphaned playback owner.
+
+
 Status: **Build #130 passes Live Jam M02 shell coverage and accessibility on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full automated pass. The screen remains a truthful shell: audio engine Not connected, camera sensing Not connected, no invented live values or playback controls. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.

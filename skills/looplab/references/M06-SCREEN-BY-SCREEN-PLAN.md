@@ -161,7 +161,7 @@ No permanent social feed, profile, follower, messaging, notification or social t
 
 ## 7. Screen 04 — Live Jam
 
-**User job:** Hear a coherent groove and understand how live rhythm, breathing, expressions and touch shape it.
+**User job:** Hear a coherent groove immediately and, when sensing is genuinely available, understand how live rhythm, breathing, expressions and touch shape it.
 
 **Visual hierarchy:**
 1. Compact Live Jam header with selected kit and real bar/loop progress.
@@ -185,6 +185,8 @@ No permanent social feed, profile, follower, messaging, notification or social t
     [LIFT: Melody variation] [SPARK: Drum fill]
 
     [Pause]                                  [Finish]
+
+**Current M04.4 base state:** Live Jam can run in touch-only mode before SmartSpectra is ready. The real eight-bar groove and audio-clock bar position may be shown; the camera must explicitly read Off — touch only. The sensing-gated route stays separate.
 
 **Feedback contract:** A status message appears only after the signal interpreter accepts a fresh event and the composition/audio engine actually applies or schedules the audible change. Raw SDK callbacks, stale samples and rejected commands do not create user-facing success messages.
 
