@@ -119,10 +119,10 @@ struct CompositionAudioRenderer: Sendable {
 
     private func percussionDuration(for midiNote: Int) -> TimeInterval {
         switch midiNote {
-        case 36: 0.34
-        case 39: 0.26
-        case 46: 0.38
-        default: 0.11
+        case 36: return 0.34
+        case 39: return 0.26
+        case 46: return 0.38
+        default: return 0.11
         }
     }
 
