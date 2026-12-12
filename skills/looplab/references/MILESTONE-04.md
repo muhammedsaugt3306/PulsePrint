@@ -1,6 +1,6 @@
 # Milestone 04 — Local audio engine and first sound kit
 
-Status: Planned; may proceed in parallel with M03 only for isolated audio work.
+Status: **ACTIVE — M04.1 implementation added; Bitrise compile/test and physical playback verification are pending. Work remains isolated from M03 camera capture.**
 
 ## Objective
 Turn the authored composition model into reliable, coherent, locally rendered music on iPhone, without requiring the camera or network.
@@ -38,3 +38,28 @@ Turn the authored composition model into reliable, coherent, locally rendered mu
 
 ## Out of scope
 Additional kits, public music feed, cloud generation and full DAW features.
+
+
+## M04.1 — deterministic local-rendering foundation (2026-12-12)
+
+The first vertical slice is implemented; it is not yet accepted as working audio.
+
+- LoopLabCore Composition now preserves its explicit bar count, so the renderer does not have to infer loop length from the last event.
+- CompositionAudioRenderer converts the authored composition into three deterministic mono PCM tracks at 44.1 kHz by default. It uses the existing 16-step-per-bar grid and preserves tempo, meter, seed and event positions.
+- The first timbres are original procedural synthesis for kick, clap, closed/open hat, bass and electric-piano-like keys. This avoids shipping an unverified third-party soundbank or sample licence during the first proof.
+- LoopAudioEngine is the single owner of AVAudioEngine, three AVAudioPlayerNode instances, the playback AVAudioSession configuration and track/master gain. It loops prepared buffers and does not auto-resume unexpectedly after interruptions or headphone removal.
+- PCM is generated in a detached preparation task before playback. No synthesis, allocation, decoding, camera work, network work or SwiftUI publication is placed on the audio render callback.
+- Renderer unit tests cover the eight-bar/20-second duration, all three tracks producing signal, deterministic PCM, finite/bounded samples, supported sample rates and maximum loop duration.
+- The engine is not wired to the production UI. No screen or product state claims playback yet.
+
+### Architecture evaluation
+
+The first proof uses offline-rendered PCM buffers with one AVAudioPlayerNode per track rather than starting with AVAudioUnitSampler or a custom real-time AVAudioSourceNode. For the current fixed authored eight-bar loop, this keeps synthesis and memory allocation outside the render callback, gives deterministic replay and straightforward track gain, and avoids an unverified soundbank licence. The trade-off is that live note-level edits are not yet scheduled into an active loop; M05 must evaluate safe bar-boundary replacement/variation. AVAudioUnitSampler remains an option if listening tests show the original timbres or polyphony are insufficient.
+
+### Verification still required
+
+- Bitrise compile and renderer tests on the current branch.
+- Physical-iPhone playback of all three tracks; no simulator build is accepted as sound-quality proof.
+- Listening and iteration on the iPhone speaker and headphones, including loop seam, clipping, balance and harshness.
+- Route changes, interruptions, explicit stop and restart behaviour.
+- Ten different loops and the full M04 quality review.
