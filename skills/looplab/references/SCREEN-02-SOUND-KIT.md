@@ -1,6 +1,6 @@
 # Screen 02 — Sound Kit
 
-Status: **M02 selection/navigation baseline passed Build #130/#136. M04.2 adds three real one-bar instrument audition actions and a restrained blue-and-white refinement; next CI regression and physical-iPhone listening are pending. Manual screenshot approval and actual VoiceOver review remain open.**
+Status: **M04.2 automated gate GREEN in Build #269. Standard and compact simulators each passed 55/55 app unit + 23/23 UI tests, including Sound Kit light/dark audits, AX3 and all three Preview hit targets. Build #270 is the public Release device candidate. Physical listening, screenshot approval and actual VoiceOver review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -181,3 +181,13 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 ## M04.2 lifecycle correction — 2026-12-12
 
 The initial audition prototype used a 2.5-second task delay to stop the buffer. That was replaced with the AVAudioPlayerNode data-played-back callback so the UI state follows actual audio completion rather than a wall-clock estimate. ScenePhase now stops playback when the app leaves the active state. An interruption state gives the user a truthful recovery message without auto-resuming.
+
+
+## Build #269 automated acceptance
+
+- Sound Kit light and dark Apple accessibility audits passed on both iPhone 13 and iPhone 13 mini.
+- The Preview actions for drums, bass and keys all meet the minimum accessible hit target after the Build #266 regression finding.
+- Disabled Continue and the introductory explanation pass contrast in both appearances.
+- Selection/Continue/Back continuity and AX3 Dynamic Type still pass.
+- Audio-preview controller coverage is 11/11 on each simulator target.
+- Physical-device sound and spoken VoiceOver behaviour are still manual gates.

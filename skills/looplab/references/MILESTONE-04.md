@@ -1,6 +1,6 @@
 # Milestone 04 — Local audio engine and first sound kit
 
-Status: **ACTIVE — M04.1 renderer and seven tests passed Build #254 (132/132 cross-device executions). M04.2 instrument auditions are implemented in source; next CI and physical-iPhone listening gates are pending. Work remains isolated from M03 camera capture.**
+Status: **ACTIVE — M04.2 instrument auditions and lifecycle hardening passed Build #269 (170/170 including LoopLabCore). Build #270 is the public unsigned Release ARM64 device candidate from the exact tested source. Physical-iPhone listening and M04.3 full-loop transport/sequencer work remain.**
 
 ## Objective
 Turn the authored composition model into reliable, coherent, locally rendered music on iPhone, without requiring the camera or network.
@@ -94,7 +94,7 @@ Let the user hear each of the three actual Afro Groove instrument roles before c
 
 ### Verification still required
 
-- Full Bitrise regression for M04.2 on standard and compact simulators.
+- Full Bitrise regression for M04.2 on standard and compact simulators: **passed Build #269** (55 app unit + 23 UI tests on each simulator; 14 LoopLabCore tests).
 - Physical iPhone playback of each instrument through speaker and headphones.
 - Confirm the one-bar audition ends cleanly and that changing instruments, leaving the route, interruptions and headphone removal stop it without surprise resume.
 - Listen for harshness, clicks, clipping, mix level and timbre quality. The first procedural sounds remain prototypes.
@@ -105,3 +105,10 @@ Let the user hear each of the three actual Afro Groove instrument roles before c
 The initial audition implementation used a 2.5-second task delay. This has been replaced by the AVAudioPlayerNode data-played-back completion callback. The callback hops to the main actor before stopping the player/engine and clearing preview state. A generation token rejects stale completion after replacement or interruption. SoundKitView now stops preview when the app leaves the active scene phase as well as when the route disappears.
 
 The interruption state is explicit and retryable; no preview auto-resumes. Physical-device listening, call interruption, headphone removal and app-background tests remain mandatory.
+
+
+## Build #269 / #270 verification
+
+Build #269 passed the complete standard + compact simulator gate on commit `4d5954501596e6b3e9c0810ad93827d7bfb7315d`. Build #270 then compiled that same source in Xcode Release configuration for generic iOS, verified ARM64, packaging integrity and the unsigned manifest, and was published to https://livepersona.app/downloads/LoopLab-iOS-Build270-unsigned.ipa.
+
+This closes the automated M04.2 gate only. It does not close physical listening, loop-seam, speaker/headphone, interruption or thermal/performance acceptance.

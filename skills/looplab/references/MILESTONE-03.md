@@ -249,3 +249,14 @@ This is the current M03.1 sideload artifact. It still intentionally contains no 
 - The first M03 device-bootstrap workflow (Build #260) compiled and packaged the current M04.2 source, but its Xcode log explicitly shows Debug-iphoneos and -O0. It is a debug artifact and is not suitable as the release sideload candidate.
 - The m03_device_bootstrap workflow is being corrected to use Xcode Release configuration and Release-iphoneos output. The manifest must record configuration=Release.
 - Do not upload or distribute Build #260 as a release. Only a verified Release build from the corrected workflow can be promoted to the public downloads area.
+
+
+## Build #270 — current Release bootstrap candidate (2026-12-12)
+
+- Source commit: `4d5954501596e6b3e9c0810ad93827d7bfb7315d`, already green in full Build #269 simulator regression.
+- Xcode configuration: **Release**.
+- Bundle: `com.looplab.ios`; minimum iOS 17.0; ARM64; version 0.1.0; build 270.
+- Unsigned by design; Sideloadly or equivalent must re-sign before installation.
+- SHA-256: `91e0356b30fc67236dc86760e006865c3971b9e4bef452cedb88a7cf79ef5ca4`.
+- Public device artifact: https://livepersona.app/downloads/LoopLab-iOS-Build270-unsigned.ipa
+- The device-bootstrap workflow no longer auto-runs on every branch push; invoke it explicitly after a green source regression to avoid duplicate device builds.

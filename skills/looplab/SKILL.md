@@ -221,3 +221,11 @@ The VPS nginx download rules include the generic Loop Lab unsigned-IPA pattern. 
 ### M04.2 safety and lifecycle rule
 
 A one-shot Sound Kit audition must stop from the audio player's actual completion callback, not a fixed-duration sleep. Completion must hop off the audio render callback before stopping AVAudioPlayerNode/AVAudioEngine. Never auto-resume after interruption or route removal; stop when the app backgrounds or the Sound Kit route disappears.
+
+
+## Verified checkpoint — Build #269 / #270 (2026-12-12)
+
+- Build #269 is the M04.2 automated green gate on source `4d5954501596e6b3e9c0810ad93827d7bfb7315d`: LoopLabCore 14/14, standard iPhone 13 55/55 app + 23/23 UI, compact iPhone 13 mini 55/55 app + 23/23 UI.
+- Build #270 packages the exact same source as unsigned Release ARM64 and is public at https://livepersona.app/downloads/LoopLab-iOS-Build270-unsigned.ipa.
+- Do not claim M04 sound quality accepted until the IPA is listened to on a physical iPhone speaker and headphones.
+- Next isolated M04 engineering gap is the stable full-loop transport/sequencer clock; M05 still waits for M03 live-signal proof plus M04 playback foundation.
