@@ -164,7 +164,12 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             }
 
             player.stop()
-            player.scheduleBuffer(buffer, at: startTime, options: .loops)
+            player.scheduleBuffer(
+                buffer,
+                at: startTime,
+                options: .loops,
+                completionHandler: nil
+            )
         }
 
         for track in InstrumentTrack.allCases {
