@@ -52,6 +52,7 @@ targets:
       - path: UITests
     dependencies:
       - target: LoopLab
+      - package: LoopLabCore
     settings:
       base:
         SWIFT_VERSION: "6.0"
