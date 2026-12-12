@@ -4,18 +4,33 @@ As of: 2026-12-12.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Current milestone transition — M02 complete; M03 + M04 active; M06 design active (2026-12-12)
+## Canonical current state — M03 + M04 + M06 active; M07.0 queued (2026-12-12)
 
-- **M00 and M01 are complete.** Product direction and deterministic, platform-independent composition/signal rules are documented and tested.
-- **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across LoopLabCore and standard/compact simulators. The grayscale shell is historical scaffolding; final visual acceptance is handled in M06/M08.
-- **M03 remains active.** SmartSpectra 3.5.0 is linked/configured with telemetry and preview output disabled; production capture remains dormant. Build #288 is the current unsigned Release ARM64 device candidate (0.1.0 / CFBundleVersion 288), public at https://livepersona.app/downloads/LoopLab-iOS-Build288-unsigned.ipa. Build #290 passes the current branch after a test-only Swift 6 harness correction; the app source is identical to Build #288. Still outstanding: physical-device navigation/background-resume/repeated-launch checks and real pulse/breathing/expression signal proof.
-- **M04 is active in parallel with M03.** M04.2 passed Build #269; M04.3 transport passed Build #274; M04.4 touch-only Live Jam/lifecycle passed Build #290; the real three-lane Live Jam stage passed Build #292. Release Build #293 packages that green source and is public/checksum-verified. M04.5 real per-track mute passed Build #294; M04.6 real single-track Solo passed Build #297 with 240/240 automated executions. Physical-iPhone listening remains the open acceptance gate.
-- **M06 design remains active.** The Facebook-inspired blue-and-white direction is the working visual system. A screenshot-driven Impeccable convergence pass across Home, Sound Kit, Readiness and Live Jam is now under Build #298 validation. Product-owner screenshot approval, physical-device visual review and actual VoiceOver review remain open.
-- **M05 depends on M03 + M04.** It will connect real, confidence/freshness-gated SmartSpectra inputs to audible, musically constrained changes. No synthetic test data may be represented as live sensing.
-- UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy, audio interruptions and regression testing remain mandatory.
-- PR #1 is merged as commit 50f4c39d. PR #2 remains open and draft on codex/m03-device-bootstrap-smartspectra-20261211. Do not merge the active feature branch or claim release readiness without the relevant acceptance evidence.
+**This section is the authoritative resume point. All dated build sections below it are historical evidence snapshots and must not be interpreted as the current milestone.**
 
+- **M00 + M01 complete.**
+- **M02 complete at engineering-foundation scope.** Build #130/#136 closed the automated foundation. Do not resume M02 as active.
+- **M03 active.** SmartSpectra 3.5.0 is pinned/configured with capture still privacy-first/dormant. Real consented camera lifecycle, navigation/background/repeated-launch device smoke, and genuine pulse/breathing/expression proof remain open.
+- **M04 active.** M04.2 audition #269, M04.3 transport #274, M04.4 real touch-only groove #290, Live Jam stage #292, M04.5 Mute #294 and **M04.6 Solo #297** are accepted automated checkpoints. Build #297 = LoopLabCore 14/14 + standard 89 unit/24 UI + compact 89 unit/24 UI = **240/240, 0 failures**. Physical listening/lifecycle quality is still open.
+- **M06 main-flow convergence accepted in automated CI.** Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed Build #302: Core 14/14, standard 89 app unit + 24 UI, compact 89 app unit + 24 UI = **240/240, 0 failures**. Builds #300/#301 were CI-infrastructure supersessions only. Physical-device visual review and actual VoiceOver remain open.
+- **M07.0 is now the current implementation slice.** Implement Finish → transient Your Loop from the exact active Composition. Finish captures before stop, clears audio/session ownership, replaces the Live Jam stack, and exposes only truthful composition facts plus Done. No fake Save/Replay/Edit/Remix/Share/Export.
+- **M05 remains dependent on genuine M03 signal proof plus accepted M04 audio behavior.**
+- Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
+- Main-memory synchronization rule: after each accepted milestone or material gate change, refresh README + PROJECT-STATUS + MILESTONES (and relevant milestone references) on main even when production code remains on a feature branch.
 
+## Build #302 — M06 main-flow convergence GREEN (2026-12-12)
+
+- Exact tested app/source commit: 3524227099facdf67bfea94b707a6a839d34086c.
+- LoopLabCore: **14/14**.
+- Standard iPhone 13: **89/89 app unit + 24/24 UI**.
+- Compact iPhone 13 mini: **89/89 app unit + 24/24 UI**.
+- Total: **240/240 automated executions, 0 failures**.
+- Both device screenshot/result-bundle steps and artifact deployment passed.
+- Build #300 had a compact XCUITest simulator background-assertion failure; exact-head Build #301 was then aborted by Bitrise after **Lost connection to build agent** while compact tests were passing. No source change was made for either infrastructure event.
+- Build #302 is the clean exact-head acceptance run.
+- Accepted presentation: restrained rounded primary actions, stable Sound Kit percussion icon, concise Camera Setup, visible readiness state, one-line Live Jam Drums lane, truthful sample-time playhead and normal-size Live Jam screenshot evidence.
+- Product-owner physical-device visual/VoiceOver review remains separate; this automated M06 convergence gate is closed.
+- **Next implementation slice: M07.0 truthful Finish → transient Your Loop result.**
 
 ## Build #293 — current green Live Jam Release IPA (2026-12-12)
 

@@ -1,5 +1,9 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
+### Build #302 — convergence accepted
+
+The concise Camera Setup presentation passed the full standard + compact regression at exact commit 3524227099facdf67bfea94b707a6a839d34086c. Production truth remains Not started / Not connected and the real touch-only path remains available. AX3 light/dark audits passed on both simulator sizes.
+
 ## M06 Impeccable convergence update — 2026-12-12
 
 This presentation pass supersedes the exact M02 shell wording below while preserving its truth boundary and state ownership.

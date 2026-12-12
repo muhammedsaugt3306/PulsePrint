@@ -5,6 +5,15 @@ description: Durable project memory and operating rules for Loop Lab, a native i
 
 # Loop Lab — Project Skill
 
+
+## Canonical project-memory synchronization
+
+- main is the canonical durable memory surface even when implementation continues on a feature branch.
+- After every accepted milestone or material gate change, update at minimum README.md, references/PROJECT-STATUS.md and references/MILESTONES.md on main, plus any milestone/screen reference whose contract changed.
+- Feature code does **not** need to be merged merely to update memory. A docs-only main commit is allowed and preferred when implementation is still under validation.
+- The current-status block at the top of PROJECT-STATUS is authoritative. Older dated build sections are historical evidence only and must never be used to resume an obsolete milestone.
+- Before starting work in a new chat, verify the canonical main memory and then inspect the active feature branch/current CI evidence.
+
 ## Product identity
 
 - **Product:** Loop Lab

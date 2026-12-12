@@ -1,6 +1,6 @@
 # Loop Lab reference index
 
-This directory is the detailed engineering/product memory. Start with MILESTONES.md, then read the active milestone and the standards relevant to your task.
+This directory is the detailed engineering/product memory. Resume from the **canonical current-state block at the top of PROJECT-STATUS.md**, then read MILESTONES.md, the active milestone and the standards relevant to the task. Dated lower sections are historical evidence, not the current milestone.
 
 ## Product and milestone planning
 - MILESTONES.md — complete M00–M11 roadmap.

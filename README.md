@@ -8,16 +8,17 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-M00 and M01 are complete. M02 is complete at engineering-foundation scope. The active branch is `codex/m03-device-bootstrap-smartspectra-20261211`; M03 SmartSpectra proof and M04 local audio are active in parallel, while M06 visual refinement proceeds in bounded slices.
+**Canonical memory snapshot — 2026-12-12**
 
-- **M03:** SmartSpectra 3.5.0 is pinned, linked and privacy-first configured. Production capture remains intentionally dormant until the real-device consent/lifecycle gate is completed. Build #270 is the latest verified public unsigned **Release** ARM64 sideload artifact from the M04.2 source.
-- **M04.1:** deterministic three-track PCM rendering and AVAudioEngine ownership are implemented.
-- **M04.2:** real one-bar percussion, bass and keys auditions passed Build #269; Build #270 packages the same tested source in Release configuration.
-- **M04.3:** the full-loop bar/beat transport is driven by AVAudioPlayerNode sample time, not a UI timer. Exact-head Build #274 passed **184/184** executions including LoopLabCore.
-- **M04.4:** a truthful **Play without camera** route now starts the real eight-bar Afro Groove in Live Jam, with audio-clock bar position, Pause/Resume, route/background/interruption handling and no fake sensing. Build #277 is its first full cross-device regression.
-- **M06:** the working product direction is Facebook-inspired blue-and-white without cloning Facebook. The grayscale M02 shell is historical scaffolding, not the visual target.
+- **M00, M01 and M02 are complete.** M02 is closed at engineering-foundation scope; the old grayscale shell is historical scaffolding, not the current milestone.
+- **M03 is active:** SmartSpectra 3.5.0 is pinned/configured, but real consented camera lifecycle plus physical pulse/breathing/expression proof remain open.
+- **M04 is active:** real local Afro Groove playback, sample-time transport, three authored Live Jam lanes, per-track Mute and single-track Solo are implemented. **M04.6 Solo passed Build #297 with 240/240 automated executions.** Physical-iPhone speaker/headphone listening, loop-seam, interruption/route and longer stability evidence remain open.
+- **M06 main-flow convergence is accepted in automated CI:** exact commit 3524227099facdf67bfea94b707a6a839d34086c passed Build #302 on standard iPhone 13 and compact iPhone 13 mini. Core 14/14 + (89 app unit + 24 UI) × 2 = **240/240, 0 failures**. Builds #300/#301 were superseded only by CI infrastructure events; no product source changed for them. Physical-device visual review and actual VoiceOver remain open.
+- **M07.0 is the current implementation slice:** a truthful Finish → transient **Your Loop** result that captures the exact active Composition before playback stops. It must not pretend the loop is saved, replayable or shareable until the real M07 owners exist.
 
-Physical-iPhone listening remains mandatory before accepting the sound palette, loop seam, speaker/headphone balance, interruption feel or thermal performance. Real pulse/breathing/expression proof also remains an M03 physical-device gate.
+Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
+
+**Memory rule:** implementation may remain on the active feature branch, but main must carry the latest verified project-memory snapshot after every accepted milestone or material gate change. Historical build notes are evidence only; they must never override this current-status block.
 
 The repository may still be named PulsePrint until the owner renames it. The product name is **Loop Lab**.
 
@@ -84,9 +85,9 @@ The UI must look intentionally designed and native to iOS, not like a generic AI
 
 No secrets, API keys, OAuth configuration, signing credentials or personal data belong in this repository.
 
-## M02 screen implementation plan
+## Historical M02 shell reference
 
-The current six-screen grayscale shell and page-by-page acceptance gates are documented in [M02-UI-SHELL-PLAN.md](skills/looplab/references/M02-UI-SHELL-PLAN.md). Each page must work and pass focused tests, state/navigation checks and accessibility review before the next page is started. Final styling remains user-led and awaits the admired interface reference.
+The original six-screen grayscale shell and its M02 acceptance history remain in [M02-UI-SHELL-PLAN.md](skills/looplab/references/M02-UI-SHELL-PLAN.md) for reference only. Current visual implementation follows [M06-SCREEN-BY-SCREEN-PLAN.md](skills/looplab/references/M06-SCREEN-BY-SCREEN-PLAN.md), [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](skills/looplab/references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md) and [IMPECCABLE-NATIVE-IOS-REFERENCE.md](skills/looplab/references/IMPECCABLE-NATIVE-IOS-REFERENCE.md).
 
 - [Home / My Loops screen specification](skills/looplab/references/SCREEN-01-HOME.md) — Screen 01 implementation and automated gate; manual screenshot, VoiceOver and physical-iPhone review remain open.
 
