@@ -819,3 +819,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - LiveJamView renders Drums / percussion, Bass and Keys / melody as three clean 16-step lanes; event cells come from MusicalEvent data and the playhead comes from AVAudioPlayerNode sample time.
 - No fake sensor state, waveform, random animation, decorative face scan or invented musical activity is permitted.
 - Unit and UI coverage are added; full standard + compact regression is the acceptance gate for this slice.
+
+
+## Build #291 — Live Jam stage AX3 layout correction (2026-12-12)
+
+- New sixteenth-note transport/pattern source compiled and reached the UI suite.
+- Standard iPhone 13 failed only the Live Jam AX3 light/dark audits because the redundant SELECTED KIT label was partially clipped in the accessibility-size viewport.
+- Screenshot inspection confirmed an overly tall historical hierarchy rather than a transport/audio defect.
+- Corrected production UI: shorter playing/readiness copy, title3 at ordinary sizes, headline at accessibility sizes, 24 pt section rhythm, and a compact Afro Groove + real bar summary with no redundant micro-heading.
+- No audit type, contrast threshold, audio behavior, camera truth boundary or step/playhead source was weakened.
+- Replacement full regression: Build #292.
