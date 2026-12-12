@@ -138,6 +138,9 @@ final class SoundKitPreviewControllerTests: XCTestCase {
         XCTAssertEqual(controller.state, .idle)
         XCTAssertEqual(playback.shutdownCount, 0)
         XCTAssertGreaterThanOrEqual(playback.stopCount, 2)
+
+        await controller.togglePreview(.keys)
+        XCTAssertEqual(playback.playedTracks, [.bass, .keys])
     }
 }
 

@@ -82,8 +82,8 @@ final class SoundKitPreviewController {
         stop()
         if ownsPlayback {
             playback?.shutdown()
+            playback = nil
         }
-        playback = nil
     }
 
     var statusMessage: String? {

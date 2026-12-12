@@ -100,6 +100,10 @@ final class LiveJamAudioControllerTests: XCTestCase {
 
         XCTAssertEqual(controller.state, .idle)
         XCTAssertEqual(playback.shutdownCount, 0)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        XCTAssertEqual(playback.playCount, 2)
+        XCTAssertEqual(playback.shutdownCount, 0)
     }
 
     func testAudioInterruptionStopsAndRequiresExplicitRestart() async {

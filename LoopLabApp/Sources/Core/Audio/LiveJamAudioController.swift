@@ -160,8 +160,8 @@ final class LiveJamAudioController {
         stop()
         if ownsPlayback {
             playback?.shutdown()
+            playback = nil
         }
-        playback = nil
     }
 
     private var playbackService: any LoopFullAudioPlayback {
