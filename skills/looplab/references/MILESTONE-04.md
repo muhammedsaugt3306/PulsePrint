@@ -1,6 +1,6 @@
 # Milestone 04 — Local audio engine and first sound kit
 
-Status: **ACTIVE — M04.1 implementation added; full regression Build #254 is on hold before worker start, so compile/test and physical playback verification are pending. Work remains isolated from M03 camera capture.**
+Status: **ACTIVE — M04.1 renderer and seven tests passed Build #254 (132/132 cross-device executions). M04.2 instrument auditions are implemented in source; next CI and physical-iPhone listening gates are pending. Work remains isolated from M03 camera capture.**
 
 ## Objective
 Turn the authored composition model into reliable, coherent, locally rendered music on iPhone, without requiring the camera or network.
@@ -50,7 +50,7 @@ The first vertical slice is implemented; it is not yet accepted as working audio
 - LoopAudioEngine is the single owner of AVAudioEngine, three AVAudioPlayerNode instances, the playback AVAudioSession configuration and track/master gain. It loops prepared buffers and does not auto-resume unexpectedly after interruptions or headphone removal.
 - PCM is generated in a detached preparation task before playback. No synthesis, allocation, decoding, camera work, network work or SwiftUI publication is placed on the audio render callback.
 - Renderer unit tests cover the eight-bar/20-second duration, all three tracks producing signal, deterministic PCM, finite/bounded samples, loop-boundary note-tail wrapping, supported sample rates and maximum loop duration.
-- The engine is not wired to the production UI. No screen or product state claims playback yet.
+- M04.2 now wires a bounded, explicit one-bar audition into the Sound Kit screen. This is real local playback of one selected instrument track; it is not the full Live Jam transport and is not yet physically auditioned.
 - This first slice does not expose a bar-accurate transport clock, playhead or live note-level sequencer. AVAudioPlayerNode owns timing for the prepared loop buffer; a controllable musical clock and safe bar-boundary update strategy remain open M04/M05 work.
 
 ### Architecture evaluation
@@ -59,8 +59,42 @@ The first proof uses offline-rendered PCM buffers with one AVAudioPlayerNode per
 
 ### Verification still required
 
-- Bitrise compile and renderer tests on the current branch.
+- M04.1 Bitrise compile and renderer tests: passed Build #254 (44 app unit + 22 UI tests on each simulator). M04.2 regression remains pending.
 - Physical-iPhone playback of all three tracks; no simulator build is accepted as sound-quality proof.
 - Listening and iteration on the iPhone speaker and headphones, including loop seam, clipping, balance and harshness.
 - Route changes, interruptions, explicit stop and restart behaviour.
 - Ten different loops and the full M04 quality review.
+
+
+## M04.2 — Sound Kit instrument auditions (2026-12-12)
+
+### User goal
+
+Let the user hear each of the three actual Afro Groove instrument roles before choosing the kit, without starting camera sensing or entering Live Jam.
+
+### Interaction contract
+
+- Drums / percussion: one-bar percussion audition.
+- Bass: one-bar progression-safe bass audition.
+- Keys / melody: one-bar scale-safe motif audition.
+- The preview is separate from the JamSessionStore kit-selection state.
+- Only one instrument preview is active at a time. A second selection replaces the first; tapping the active action cancels it.
+- The preview is a deterministic one-bar composition at the provisional 96 BPM, so its expected duration is 2.5 seconds.
+- Preparation occurs before playback; stale asynchronous completion is rejected by a generation token.
+- Preview stops after one bar, on Sound Kit route exit, Continue, explicit cancel, audio interruption or removal of the active output route.
+- Preparation/playback failure produces a retryable message. No fake waveform, fabricated progress or success state is shown.
+
+### Implementation
+
+- Added LoopAudioPlayback protocol for deterministic injection in tests.
+- Added SoundKitPreviewController, owned by AppCoordinator and lazy about AVAudioEngine creation.
+- Extended LoopAudioEngine with one-track, one-shot buffer playback and interruption callbacks.
+- Reused the existing shared blue-and-white LoopLabTheme tokens for selected and active audition states.
+- Added seven controller unit tests and one UI test for accessible actions and hit targets.
+
+### Verification still required
+
+- Full Bitrise regression for M04.2 on standard and compact simulators.
+- Physical iPhone playback of each instrument through speaker and headphones.
+- Confirm the one-bar audition ends cleanly and that changing instruments, leaving the route, interruptions and headphone removal stop it without surprise resume.
+- Listen for harshness, clicks, clipping, mix level and timbre quality. The first procedural sounds remain prototypes.

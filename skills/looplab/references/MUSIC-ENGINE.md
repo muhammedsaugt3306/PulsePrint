@@ -145,3 +145,13 @@ Reject sounds that are harsh, random, repetitive, muddy or obviously unfinished.
 - This is a first playback architecture experiment, not an approved final sound palette. The original timbres must be listened to on a physical iPhone and may be replaced or supplemented with properly licensed samples.
 - The current player loops complete prepared track buffers. Note tails that cross the loop boundary wrap into the next buffer start. A bar-accurate transport clock/playhead and live signal-driven note changes or bar-boundary buffer replacement are not implemented yet; these remain M04/M05 work.
 - The engine is not connected to production UI; no playback is claimed until device verification passes.
+
+
+## 11. M04.2 — one-bar instrument auditions (2026-12-12)
+
+- Sound Kit audition uses the existing authored AfroGrooveComposer, fixed seed 0, one bar, 96 BPM and steady density. It does not generate arbitrary pitches or use live sensor data.
+- The same deterministic one-bar composition is prepared once; LoopAudioEngine plays only the selected percussion, bass or keys AVAudioPlayerNode. The other players are stopped.
+- Audition is a one-shot buffer, not a looping groove. The controller ends it after one bar (2.5 seconds), and the engine also stops on route exit, replacement, explicit cancel, Continue or interruption.
+- SoundKitPreviewController is app-coordinator-owned, lazily creates the engine only on user action, generation-guards asynchronous preparation and exposes idle/preparing/playing/retryable-failure states.
+- This is an instrument audition, not the Live Jam transport or a bar-accurate playhead. Full-loop playback and M05 live signal scheduling remain separate.
+- The first procedural sounds must be auditioned on a physical iPhone speaker and headphones before the sound palette is accepted.
