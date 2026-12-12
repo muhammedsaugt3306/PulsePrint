@@ -11,6 +11,7 @@ struct LiveJamView: View {
 
     let sessionID: UUID
     let mode: LiveJamMode
+    let onFinish: () -> Void
 
     private var activeSession: JamSession? {
         guard let session = sessionStore.currentSession, session.id == sessionID else {
@@ -35,8 +36,23 @@ struct LiveJamView: View {
         }
         .navigationTitle("Live Jam")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if canFinish {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onFinish) {
+                        Text("Finish")
+                            .font(.headline)
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .accessibilityIdentifier("liveJam.finish")
+                    .accessibilityHint("Ends this jam and opens its temporary result.")
+                }
+            }
+        }
         .onDisappear {
-            audioController.stop()
+            if audioController.activeSessionID == sessionID {
+                audioController.stop()
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
@@ -95,6 +111,16 @@ struct LiveJamView: View {
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var canFinish: Bool {
+        guard activeSession != nil,
+              audioController.activeSessionID == sessionID,
+              audioController.activeComposition != nil else {
+            return false
+        }
+
+        return audioController.state == .playing || audioController.state == .paused
     }
 
     private var titleText: String {

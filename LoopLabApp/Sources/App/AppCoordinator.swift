@@ -1,15 +1,11 @@
 import Foundation
 import Observation
 
-enum LiveJamMode: Hashable {
-    case sensing
-    case touchOnly
-}
-
 enum AppRoute: Hashable {
     case soundKit(sessionID: UUID)
     case readiness(sessionID: UUID)
     case liveJam(sessionID: UUID, mode: LiveJamMode)
+    case jamResult(resultID: UUID)
     case savedLoop(loopID: UUID)
     case controlGuide
     case settings
@@ -27,6 +23,7 @@ final class AppCoordinator {
     let audioEngineOwner: LoopAudioEngineOwner
     let soundKitPreviewController: SoundKitPreviewController
     let liveJamAudioController: LiveJamAudioController
+    let jamResultStore: JamResultStore
 
     init(
         repository: (any LoopLibraryRepository)? = nil,
@@ -47,6 +44,7 @@ final class AppCoordinator {
             ?? SoundKitPreviewController(playback: sharedAudioOwner)
         self.liveJamAudioController = liveJamAudioController
             ?? LiveJamAudioController(playback: sharedAudioOwner)
+        jamResultStore = JamResultStore()
     }
 
     func beginNewJam() {
@@ -97,6 +95,48 @@ final class AppCoordinator {
 
         path.append(.liveJam(sessionID: sessionID, mode: .touchOnly))
         return true
+    }
+
+    @discardableResult
+    func finishLiveJam(sessionID: UUID, mode: LiveJamMode) -> Bool {
+        guard let session = sessionStore.currentSession,
+              session.id == sessionID,
+              let selectedKit = session.selectedKit,
+              path.last == .liveJam(sessionID: sessionID, mode: mode),
+              liveJamAudioController.activeSessionID == sessionID,
+              let composition = liveJamAudioController.activeComposition,
+              liveJamAudioController.state == .playing
+                || liveJamAudioController.state == .paused else {
+            return false
+        }
+
+        let snapshot = FinishedJamSnapshot(
+            id: UUID(),
+            sessionID: sessionID,
+            selectedKit: selectedKit,
+            composition: composition,
+            mode: mode,
+            sessionCreatedAt: session.createdAt,
+            finishedAt: Date()
+        )
+
+        guard sessionStore.finishSession(id: sessionID) != nil else {
+            return false
+        }
+        liveJamAudioController.stop()
+        jamResultStore.store(snapshot)
+
+        path = [.jamResult(resultID: snapshot.id)]
+        return true
+    }
+
+    func doneWithJamResult(resultID: UUID) {
+        guard path.last == .jamResult(resultID: resultID) else {
+            return
+        }
+
+        jamResultStore.discard(id: resultID)
+        path.removeAll()
     }
 
     func openSavedLoop(id: UUID) {

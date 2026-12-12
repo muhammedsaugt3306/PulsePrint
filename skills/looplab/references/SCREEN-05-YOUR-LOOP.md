@@ -1,4 +1,23 @@
 # Screen 05 — Your Loop
+## M07.0 transient result surface — current candidate
+
+The existing M02 saved-loop detail shell remains a separate route and is not being repurposed.
+
+The new jamResult(resultID:) route is the immediate result of a real Live Jam Finish:
+- navigation title **Your Loop**;
+- no Back button to the ended Live Jam;
+- real kit identity and explicit **Not saved yet** state;
+- composition-derived Duration, Bars, Tempo and Meter;
+- **OPENING BAR** visual summary drawn from the actual first-bar Composition events for Drums, Bass and Keys;
+- one real primary action: **Done**;
+- no Save, Replay, Edit, Remix, Share, Export, fake cover art or fake waveform.
+
+The result is memory-only. Done discards it and returns Home. The older SavedLoopDestinationView continues to handle already-saved LoopID metadata independently until M07 persistence connects the two worlds.
+
+### M07.0 preflight
+
+UI-DESIGN-STANDARD, IMPECCABLE-NATIVE-IOS-REFERENCE, M06-SCREEN-BY-SCREEN-PLAN, FINISH-RESULT-FLOW, current Live Jam/result navigation contracts, TWXstars state-continuity/testing references and current Apple navigation/button/accessibility guidance were rechecked before implementation.
+
 
 Status: **Build #130 passes Your Loop light/dark accessibility, saved metadata, load-error/retry and no-camera truthfulness on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full M02 automated pass. Production source remains on the proven Build #99 checkpoint. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.
@@ -7,6 +26,15 @@ Milestone: M02 — Native iOS foundation.
 ## User goal
 
 Open one specific saved loop and understand its identity and current availability without accidentally creating a new jam or starting camera sensing.
+
+## Transient finished-jam result versus saved-loop detail
+
+M07.0 introduces a separate transient result surface that also uses the user-facing navigation title **Your Loop**. The owners remain intentionally distinct:
+
+- jamResult(resultID:) resolves an app-session-only FinishedJamSnapshot containing the exact active Composition captured at Finish time. It is not in the library and states **Not saved yet**.
+- savedLoop(loopID:) remains this screen's persisted-library route and resolves only through LoopLibraryRepository.
+- The transient result must never be passed into SavedLoopDestinationView or converted into LoopSummary merely to reuse the M02 shell.
+- Durable save later promotes the exact Composition into M07 persistence through a real storage write, after which saved-loop routing can use its persisted identity.
 
 ## M02 truth boundary
 

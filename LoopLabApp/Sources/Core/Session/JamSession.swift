@@ -28,6 +28,16 @@ final class JamSessionStore {
     }
 
     @discardableResult
+    func finishSession(id sessionID: UUID) -> JamSession? {
+        guard let session = currentSession, session.id == sessionID else {
+            return nil
+        }
+
+        currentSession = nil
+        return session
+    }
+
+    @discardableResult
     func selectKit(_ kit: SoundKit, for sessionID: UUID) -> Bool {
         guard var session = currentSession, session.id == sessionID else {
             return false

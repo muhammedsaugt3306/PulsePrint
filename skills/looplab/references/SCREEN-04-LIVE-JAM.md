@@ -4,6 +4,15 @@
 
 Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed the complete standard + compact workflow: Core 14/14, standard 89 unit + 24 UI, compact 89 unit + 24 UI. The normal-size stage screenshot, one-line Drums lane, truthful sample-time playhead, Mute/Solo controls and AX3 light/dark audits are accepted for the automated M06 gate.
 
+### M07.0 Finish handoff
+
+- Live Jam gains a compact top-trailing Finish with an explicit 44 pt toolbar target only when the exact current session owns a genuine active Composition and playback is playing or paused.
+- Finish is distinct from the bottom transport control; Pause/Resume/Restart remain transport actions.
+- LiveJamView does not construct or persist a result. It calls the coordinator-owned Finish transition.
+- The coordinator captures the Composition before stopping audio, clears the JamSession, and replaces the full New Jam route stack with a lightweight transient result ID.
+- Back must never expose the finished Live Jam. The transient result owns one real Done action.
+- No fake save/replay/share capability is exposed.
+
 ## M06 Impeccable convergence update — 2026-12-12
 
 - The Live Jam stage keeps the existing open, non-card layout and all real M04.4–M04.6 audio behavior.

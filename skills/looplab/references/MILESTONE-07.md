@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: Planned; the transient Finish/result bridge is specified in [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md) and remains blocked on the current M04.6 Solo acceptance gate. Durable persistence still depends on the later M07 implementation.
+Status: **M07.0 active after Build #302 closed the automated M06 main-flow gate.** The truthful transient Finish/result implementation is the current slice. Durable persistence/replay/edit/export/share remain later M07 work.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.

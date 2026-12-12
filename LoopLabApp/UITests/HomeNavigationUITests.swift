@@ -457,6 +457,90 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testTouchOnlyFinishOpensTruthfulTransientResultAndReturnsHome() {
+        let app = XCUIApplication()
+        launchFresh(app)
+        finishTouchOnlyJam(in: app)
+
+        XCTAssertEqual(app.staticTexts["jamResult.kit"].label, "Afro Groove")
+        XCTAssertEqual(app.staticTexts["jamResult.saveStatus"].label, "Not saved yet")
+        XCTAssertEqual(app.staticTexts["jamResult.duration"].label, "0:20")
+        XCTAssertEqual(app.staticTexts["jamResult.bars"].label, "8")
+        XCTAssertEqual(app.staticTexts["jamResult.tempo"].label, "96 BPM")
+        XCTAssertEqual(app.staticTexts["jamResult.meter"].label, "4/4")
+
+        for identifier in [
+            "jamResult.track.percussion",
+            "jamResult.track.bass",
+            "jamResult.track.keys"
+        ] {
+            XCTAssertTrue(
+                app.otherElements[identifier].waitForExistence(timeout: 5),
+                "The transient result must show the real opening pattern for \(identifier)."
+            )
+        }
+
+        XCTAssertFalse(app.buttons["jamResult.save"].exists)
+        XCTAssertFalse(app.buttons["jamResult.replay"].exists)
+        XCTAssertFalse(app.buttons["jamResult.edit"].exists)
+        XCTAssertFalse(app.buttons["jamResult.remix"].exists)
+        XCTAssertFalse(app.buttons["jamResult.share"].exists)
+        XCTAssertFalse(app.buttons["liveJam.pause"].exists)
+        XCTAssertFalse(app.navigationBars["Live Jam"].exists)
+        XCTAssertEqual(app.navigationBars["Your Loop"].buttons.count, 0)
+
+        captureScreenshot(of: app, named: "JamResult-transient")
+
+        let done = app.buttons["jamResult.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(done)
+        done.tap()
+
+        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.navigationBars["Your Loop"].exists)
+        XCTAssertFalse(app.buttons["liveJam.pause"].exists)
+    }
+
+    @MainActor
+    func testJamResultPassesAccessibilityAuditAtAX3() throws {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+        finishTouchOnlyJam(in: app)
+
+        let heading = app.staticTexts["jamResult.heading"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 5))
+        XCTAssertTrue(heading.isHittable)
+        captureScreenshot(of: app, named: "JamResult-accessibility-xxxl")
+        try assertAccessibilityAudit(app)
+    }
+
+    @MainActor
+    func testJamResultPassesAccessibilityAuditAtAX3InDarkAppearance() throws {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            appearance: .dark,
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+        finishTouchOnlyJam(in: app)
+
+        let heading = app.staticTexts["jamResult.heading"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 5))
+        XCTAssertTrue(heading.isHittable)
+        captureScreenshot(of: app, named: "JamResult-accessibility-xxxl-dark")
+        try assertAccessibilityAudit(app)
+    }
+
+    @MainActor
     func testReadinessReadyFixtureCanContinueThroughTestOnlyNavigation() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "readiness-ready")
@@ -494,7 +578,9 @@ final class HomeNavigationUITests: XCTestCase {
         )
         XCTAssertTrue(app.staticTexts["liveJam.barPosition"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["liveJam.pause"].exists)
-        XCTAssertFalse(app.buttons["liveJam.finish"].exists)
+        let finishButton = app.buttons["liveJam.finish"]
+        XCTAssertTrue(finishButton.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(finishButton)
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(
@@ -916,6 +1002,31 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
         XCTAssertTrue(guideButton.isHittable)
         assertMinimumHitTarget(guideButton)
+    }
+
+
+    @MainActor
+    private func finishTouchOnlyJam(in app: XCUIApplication) {
+        openReadiness(in: app)
+
+        let touchOnlyButton = app.buttons["readiness.touchOnly"]
+        XCTAssertTrue(touchOnlyButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(touchOnlyButton.isEnabled)
+        touchOnlyButton.tap()
+
+        XCTAssertTrue(app.navigationBars["Live Jam"].waitForExistence(timeout: 5))
+        let audioStatus = app.staticTexts["liveJam.audioStatus"]
+        XCTAssertTrue(audioStatus.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLabel("Playing", on: audioStatus, timeout: 8))
+
+        let finish = app.buttons["liveJam.finish"]
+        XCTAssertTrue(finish.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForEnabledState(on: finish, timeout: 3))
+        assertMinimumHitTarget(finish)
+        finish.tap()
+
+        XCTAssertTrue(app.navigationBars["Your Loop"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["jamResult.heading"].waitForExistence(timeout: 5))
     }
 
     @MainActor

@@ -40,7 +40,21 @@ struct AppRootView: View {
                         sessionStore: coordinator.sessionStore,
                         audioController: coordinator.liveJamAudioController,
                         sessionID: sessionID,
-                        mode: mode
+                        mode: mode,
+                        onFinish: {
+                            _ = coordinator.finishLiveJam(
+                                sessionID: sessionID,
+                                mode: mode
+                            )
+                        }
+                    )
+                case .jamResult(let resultID):
+                    JamResultView(
+                        resultStore: coordinator.jamResultStore,
+                        resultID: resultID,
+                        onDone: {
+                            coordinator.doneWithJamResult(resultID: resultID)
+                        }
                     )
                 case .savedLoop(let loopID):
                     SavedLoopDestinationView(
