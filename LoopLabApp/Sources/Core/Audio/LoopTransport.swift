@@ -61,16 +61,34 @@ struct LoopTransportConfiguration: Equatable, Sendable {
             ).rounded()
         )
     }
+
+    func frame(atStepBoundary boundary: Int, inBar bar: Int) -> Int64 {
+        let clampedBar = min(max(bar, 0), bars - 1)
+        let clampedBoundary = min(max(boundary, 0), Composition.stepsPerBar)
+        let barStart = frame(atBarBoundary: clampedBar)
+        let barEnd = frame(atBarBoundary: clampedBar + 1)
+        let barFrameCount = max(barEnd - barStart, 1)
+
+        return barStart + Int64(
+            (
+                Double(barFrameCount)
+                * Double(clampedBoundary)
+                / Double(Composition.stepsPerBar)
+            ).rounded()
+        )
+    }
 }
 
 struct LoopTransportPosition: Equatable, Sendable {
     let loopIteration: Int64
     let barIndex: Int
     let beatIndex: Int
+    let stepIndex: Int
     let sampleTimeWithinLoop: Int64
     let loopProgress: Double
     let barProgress: Double
     let beatProgress: Double
+    let stepProgress: Double
     let framesUntilNextBar: Int64
 }
 
@@ -126,14 +144,27 @@ enum LoopTransportProjector {
         let beatFrameCount = max(beatEnd - beatStart, 1)
         let sampleWithinBeat = sampleWithinBar - beatStart
 
+        let stepIndex = index(
+            containing: sampleWithinBar,
+            count: Composition.stepsPerBar
+        ) { boundary in
+            configuration.frame(atStepBoundary: boundary, inBar: barIndex) - barStart
+        }
+        let stepStart = configuration.frame(atStepBoundary: stepIndex, inBar: barIndex)
+        let stepEnd = configuration.frame(atStepBoundary: stepIndex + 1, inBar: barIndex)
+        let stepFrameCount = max(stepEnd - stepStart, 1)
+        let sampleWithinStep = sampleTimeWithinLoop - stepStart
+
         return LoopTransportPosition(
             loopIteration: loopIteration,
             barIndex: barIndex,
             beatIndex: beatIndex,
+            stepIndex: stepIndex,
             sampleTimeWithinLoop: sampleTimeWithinLoop,
             loopProgress: fraction(sampleTimeWithinLoop, over: frameCount),
             barProgress: fraction(sampleWithinBar, over: barFrameCount),
             beatProgress: fraction(sampleWithinBeat, over: beatFrameCount),
+            stepProgress: fraction(sampleWithinStep, over: stepFrameCount),
             framesUntilNextBar: max(barEnd - sampleTimeWithinLoop, 1)
         )
     }

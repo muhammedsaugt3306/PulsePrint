@@ -1,4 +1,5 @@
 import SwiftUI
+import LoopLabCore
 
 struct LiveJamView: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -46,16 +47,17 @@ struct LiveJamView: View {
     private func liveJamContent(selectedKit: SoundKit) -> some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 28) {
                     introduction
-                    selectedKitSection(selectedKit)
+                    sessionSummary(selectedKit)
+                    instrumentStage
                     playbackSection
                     connectionStatus
                 }
                 .frame(maxWidth: 560, alignment: .leading)
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, 28)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .background(AccessibleSemanticColors.background(for: colorScheme))
             }
@@ -107,14 +109,87 @@ struct LiveJamView: View {
         }
     }
 
-    private func selectedKitSection(_ selectedKit: SoundKit) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            sectionLabel("SELECTED KIT", identifier: "liveJam.selectedKitHeading")
+    private func sessionSummary(_ selectedKit: SoundKit) -> some View {
+        HStack(alignment: .bottom, spacing: 20) {
+            VStack(alignment: .leading, spacing: 6) {
+                sectionLabel("SELECTED KIT", identifier: "liveJam.selectedKitHeading")
 
-            Text(selectedKit.rawValue)
-                .font(.headline)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .accessibilityIdentifier("liveJam.selectedKit")
+                Text(selectedKit.rawValue)
+                    .font(.headline)
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .accessibilityIdentifier("liveJam.selectedKit")
+            }
+
+            Spacer(minLength: 8)
+
+            if let barNumber = audioController.barNumber {
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text("BAR")
+                        .font(.caption.weight(.semibold))
+                        .tracking(0.8)
+                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+
+                    Text("\(barNumber) / \(audioController.totalBars)")
+                        .font(.headline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(LoopLabTheme.interactiveBlue)
+                        .accessibilityIdentifier("liveJam.barPosition")
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var instrumentStage: some View {
+        if audioController.activeComposition != nil {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .firstTextBaseline) {
+                    sectionLabel("GROOVE", identifier: "liveJam.grooveHeading")
+                    Spacer(minLength: 8)
+
+                    if let stepNumber = audioController.stepNumber {
+                        Text("STEP \(stepNumber) / \(Composition.stepsPerBar)")
+                            .font(.caption.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                            .accessibilityIdentifier("liveJam.stepPosition")
+                    }
+                }
+
+                LiveJamTrackLane(
+                    track: .percussion,
+                    title: "Drums / percussion",
+                    systemImage: "drum.fill",
+                    activeSteps: audioController.patternSteps(for: .percussion),
+                    currentStep: audioController.transportPosition?.stepIndex,
+                    barNumber: audioController.barNumber,
+                    totalBars: audioController.totalBars,
+                    state: audioController.state
+                )
+
+                LiveJamTrackLane(
+                    track: .bass,
+                    title: "Bass",
+                    systemImage: "waveform",
+                    activeSteps: audioController.patternSteps(for: .bass),
+                    currentStep: audioController.transportPosition?.stepIndex,
+                    barNumber: audioController.barNumber,
+                    totalBars: audioController.totalBars,
+                    state: audioController.state
+                )
+
+                LiveJamTrackLane(
+                    track: .keys,
+                    title: "Keys / melody",
+                    systemImage: "pianokeys",
+                    activeSteps: audioController.patternSteps(for: .keys),
+                    currentStep: audioController.transportPosition?.stepIndex,
+                    barNumber: audioController.barNumber,
+                    totalBars: audioController.totalBars,
+                    state: audioController.state
+                )
+            }
         }
     }
 
@@ -127,13 +202,6 @@ struct LiveJamView: View {
                 value: audioStatusText,
                 identifier: "liveJam.audioStatus"
             )
-
-            if let barNumber = audioController.barNumber {
-                Text("Bar \(barNumber) of \(audioController.totalBars)")
-                    .font(.headline.weight(.semibold))
-                    .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    .accessibilityIdentifier("liveJam.barPosition")
-            }
 
             if let message = audioController.lastFailureMessage {
                 Text(message)
@@ -284,6 +352,105 @@ struct LiveJamView: View {
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(AccessibleSemanticColors.background(for: colorScheme))
+    }
+}
+
+private struct LiveJamTrackLane: View {
+    let track: InstrumentTrack
+    let title: String
+    let systemImage: String
+    let activeSteps: [Int]
+    let currentStep: Int?
+    let barNumber: Int?
+    let totalBars: Int
+    let state: LiveJamAudioController.State
+
+    private var activeStepSet: Set<Int> {
+        Set(activeSteps)
+    }
+
+    private var stateDescription: String {
+        switch state {
+        case .playing: return "Playing"
+        case .paused: return "Paused"
+        case .preparing: return "Preparing"
+        case .interrupted: return "Interrupted"
+        case .failed: return "Needs attention"
+        case .idle: return "Stopped"
+        }
+    }
+
+    private var laneAccessibilityValue: String {
+        var parts: [String] = [
+            "\(activeSteps.count) active steps in this bar",
+            stateDescription
+        ]
+        if let barNumber {
+            parts.append("Bar \(barNumber) of \(totalBars)")
+        }
+        if let currentStep {
+            parts.append("Step \(currentStep + 1) of \(Composition.stepsPerBar)")
+        }
+        return parts.joined(separator: ". ")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 10) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    .frame(width: 34, height: 34)
+                    .background(
+                        LoopLabTheme.brandTint,
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
+                    .accessibilityHidden(true)
+
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(LoopLabTheme.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Spacer(minLength: 8)
+            }
+
+            HStack(spacing: 7) {
+                ForEach(0..<4, id: \.self) { beat in
+                    HStack(spacing: 3) {
+                        ForEach(0..<4, id: \.self) { localStep in
+                            let step = beat * 4 + localStep
+                            let isEvent = activeStepSet.contains(step)
+                            let isPlayhead = currentStep == step
+
+                            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                .fill(
+                                    isEvent
+                                        ? LoopLabTheme.interactiveBlue.opacity(0.58)
+                                        : LoopLabTheme.secondarySurface
+                                )
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 12)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                        .stroke(
+                                            isPlayhead ? LoopLabTheme.actionBlue : Color.clear,
+                                            lineWidth: isPlayhead ? 2 : 0
+                                        )
+                                }
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .accessibilityHidden(true)
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(laneAccessibilityValue)
+        .accessibilityIdentifier("liveJam.track.\(track.rawValue)")
     }
 }
 

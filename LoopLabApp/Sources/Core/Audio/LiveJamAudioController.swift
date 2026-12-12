@@ -16,6 +16,7 @@ final class LiveJamAudioController {
 
     private(set) var state: State = .idle
     private(set) var transportPosition: LoopTransportPosition?
+    private(set) var activeComposition: Composition?
     private(set) var lastFailureMessage: String?
 
     @ObservationIgnored private var playback: (any LoopFullAudioPlayback)?
@@ -42,6 +43,27 @@ final class LiveJamAudioController {
 
     var beatNumber: Int? {
         transportPosition.map { $0.beatIndex + 1 }
+    }
+
+    var stepNumber: Int? {
+        transportPosition.map { $0.stepIndex + 1 }
+    }
+
+    func patternSteps(for track: InstrumentTrack) -> [Int] {
+        guard let composition = activeComposition else { return [] }
+
+        let barIndex = min(
+            max(transportPosition?.barIndex ?? 0, 0),
+            max(composition.bars - 1, 0)
+        )
+
+        return Array(
+            Set(
+                composition.events
+                    .filter { $0.track == track && $0.bar == barIndex }
+                    .map(\.step)
+            )
+        ).sorted()
     }
 
     func start(sessionID: UUID, selectedKit: SoundKit) async {
@@ -74,6 +96,7 @@ final class LiveJamAudioController {
                 )
             )
         )
+        activeComposition = composition
 
         do {
             let audio = playbackService
@@ -151,6 +174,7 @@ final class LiveJamAudioController {
         projectionTask = nil
         playback?.stop()
         activeSessionID = nil
+        activeComposition = nil
         transportPosition = nil
         lastFailureMessage = nil
         state = .idle

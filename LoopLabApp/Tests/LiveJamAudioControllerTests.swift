@@ -15,12 +15,44 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.state, .playing)
         XCTAssertEqual(controller.activeSessionID, sessionID)
         XCTAssertEqual(controller.barNumber, 1)
+        XCTAssertEqual(controller.stepNumber, 1)
         XCTAssertEqual(playback.playCount, 1)
 
         let composition = try XCTUnwrap(playback.preparedCompositions.first)
         XCTAssertEqual(composition.bars, 8)
         XCTAssertEqual(composition.tempoBPM, 96)
         XCTAssertFalse(composition.events.isEmpty)
+
+        let expectedPercussionSteps = Array(
+            Set(
+                composition.events
+                    .filter { $0.track == .percussion && $0.bar == 0 }
+                    .map(\.step)
+            )
+        ).sorted()
+        XCTAssertEqual(
+            controller.patternSteps(for: .percussion),
+            expectedPercussionSteps
+        )
+    }
+
+    func testPatternStepsFollowTheCurrentAudioClockBar() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 3, beat: 0, step: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        let composition = try XCTUnwrap(playback.preparedCompositions.first)
+        let expectedBassSteps = Array(
+            Set(
+                composition.events
+                    .filter { $0.track == .bass && $0.bar == 3 }
+                    .map(\.step)
+            )
+        ).sorted()
+
+        XCTAssertEqual(controller.patternSteps(for: .bass), expectedBassSteps)
     }
 
     func testPauseAndResumeKeepTheCurrentSessionAndUsePlaybackOwner() async {
@@ -166,7 +198,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
 
     func testProjectionReadsAudioClockInsteadOfInventingWallClockPosition() async {
         let playback = FakeFullPlayback()
-        playback.position = position(bar: 5, beat: 2)
+        playback.position = position(bar: 5, beat: 2, step: 10)
         let controller = LiveJamAudioController(
             playback: playback,
             projectionInterval: .milliseconds(10)
@@ -176,23 +208,31 @@ final class LiveJamAudioControllerTests: XCTestCase {
 
         XCTAssertEqual(controller.barNumber, 6)
         XCTAssertEqual(controller.beatNumber, 3)
+        XCTAssertEqual(controller.stepNumber, 11)
 
-        playback.position = position(bar: 6, beat: 0)
+        playback.position = position(bar: 6, beat: 0, step: 1)
         try? await Task.sleep(for: .milliseconds(30))
 
         XCTAssertEqual(controller.barNumber, 7)
         XCTAssertEqual(controller.beatNumber, 1)
+        XCTAssertEqual(controller.stepNumber, 2)
     }
 
-    private func position(bar: Int, beat: Int) -> LoopTransportPosition {
+    private func position(
+        bar: Int,
+        beat: Int,
+        step: Int = 0
+    ) -> LoopTransportPosition {
         LoopTransportPosition(
             loopIteration: 0,
             barIndex: bar,
             beatIndex: beat,
+            stepIndex: step,
             sampleTimeWithinLoop: 0,
             loopProgress: 0,
             barProgress: 0,
             beatProgress: 0,
+            stepProgress: 0,
             framesUntilNextBar: 1
         )
     }

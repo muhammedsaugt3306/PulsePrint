@@ -14,10 +14,12 @@ final class LoopTransportTests: XCTestCase {
         XCTAssertEqual(position.loopIteration, 0)
         XCTAssertEqual(position.barIndex, 0)
         XCTAssertEqual(position.beatIndex, 0)
+        XCTAssertEqual(position.stepIndex, 0)
         XCTAssertEqual(position.sampleTimeWithinLoop, 0)
         XCTAssertEqual(position.loopProgress, 0, accuracy: 0.000_001)
         XCTAssertEqual(position.barProgress, 0, accuracy: 0.000_001)
         XCTAssertEqual(position.beatProgress, 0, accuracy: 0.000_001)
+        XCTAssertEqual(position.stepProgress, 0, accuracy: 0.000_001)
         XCTAssertEqual(position.framesUntilNextBar, 2_500)
     }
 
@@ -46,6 +48,35 @@ final class LoopTransportTests: XCTestCase {
         XCTAssertEqual(position.barIndex, 0)
         XCTAssertEqual(position.beatIndex, 1)
         XCTAssertEqual(position.beatProgress, 0, accuracy: 0.000_001)
+    }
+
+    func testSixteenthStepProjectionUsesTheRealBarFrameGrid() throws {
+        let configuration = try makeConfiguration()
+        let secondBeatBoundary = configuration.frame(atStepBoundary: 4, inBar: 0)
+
+        let position = LoopTransportProjector.position(
+            sampleTime: secondBeatBoundary,
+            configuration: configuration
+        )
+
+        XCTAssertEqual(position.barIndex, 0)
+        XCTAssertEqual(position.beatIndex, 1)
+        XCTAssertEqual(position.stepIndex, 4)
+        XCTAssertEqual(position.stepProgress, 0, accuracy: 0.000_001)
+    }
+
+    func testLastSixteenthStepProjectsBeforeTheNextBarBoundary() throws {
+        let configuration = try makeConfiguration()
+        let lastStepStart = configuration.frame(atStepBoundary: 15, inBar: 0)
+
+        let position = LoopTransportProjector.position(
+            sampleTime: lastStepStart,
+            configuration: configuration
+        )
+
+        XCTAssertEqual(position.barIndex, 0)
+        XCTAssertEqual(position.stepIndex, 15)
+        XCTAssertEqual(position.stepProgress, 0, accuracy: 0.000_001)
     }
 
     func testLoopBoundaryWrapsPositionAndIncrementsIteration() throws {
