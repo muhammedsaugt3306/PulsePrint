@@ -28,7 +28,7 @@ From the repository root, generate the project, select an installed iPhone Simul
 - JamSessionStore: one current local jam session; a rapid repeated New Jam tap cannot create a duplicate route/session.
 - Home: a presentation model backed by a local-library repository protocol and a native SwiftUI screen.
 - LoopLabCore: deterministic music grammar, signal interpreter and composition model.
-- Core/Audio: CompositionAudioRenderer creates deterministic offline PCM; LoopAudioEngine owns AVAudioEngine and the three track players. This is an M04.1 prototype and is not yet connected to production UI.
+- Core/Audio: CompositionAudioRenderer creates deterministic offline PCM; LoopAudioEngine owns AVAudioEngine and the three track players; SoundKitPreviewController coordinates explicit one-bar instrument auditions. The M04.2 audition path is connected to Sound Kit, while full Live Jam transport remains later M04/M05 work.
 
 The production repository currently returns an empty local library. It does not invent sample loops. Persistence and real saved-loop metadata are later M07 work.
 
@@ -38,4 +38,4 @@ Sound Kit and Live Jam have their own M02 shell gates. Your Loop now loads saved
 
 The M02 grayscale shell is historical scaffolding, not the final visual identity. Current M06 work follows the user's Facebook-inspired blue-and-white direction. The Home prototype is the first bounded redesign; screenshot approval, physical-device review and VoiceOver review remain separate acceptance gates. Keep native system typography and controls, useful whitespace and direct actions. Avoid gradients, glass effects, decorative charts, fake waveforms, fabricated content and dashboard cards.
 
-Audio rendering is not yet a production UI feature. Do not show play state, transport, playhead or track activity until the real engine is integrated and verified. Follow the Loop Lab project skill, UI design standard and Apple's Human Interface Guidelines.
+Sound Kit's Preview actions are backed by real local one-shot audio and show only the controller's preparing/playing/failure state. Do not show a Live Jam playhead, full-loop transport or track activity until its real clock/sequencer is integrated and verified. Follow the Loop Lab project skill, UI design standard and Apple's Human Interface Guidelines.

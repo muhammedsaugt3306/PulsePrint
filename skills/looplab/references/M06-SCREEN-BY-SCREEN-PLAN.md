@@ -117,11 +117,11 @@ No permanent social feed, profile, follower, messaging, notification or social t
 
     [Continue]            ← fixed safe-area action
 
-**Selected state:** A subtle blue tint and blue checkmark, plus a VoiceOver “Selected” value. Avoid heavy rectangular borders.
+**Selected state:** Implemented with a subtle shared-token blue tint and blue checkmark, plus a VoiceOver “Selected” value. Avoid heavy rectangular borders.
 
-**Audition state:** Add Preview actions only after M04 produces real local audio. Drums previews percussion, Bass previews a progression-safe note, Keys previews a scale-safe motif/chord. Previewing is distinct from selecting the kit.
+**Audition state:** M04.2 implements three real local Preview actions. Drums previews a one-bar percussion groove, Bass a progression-safe phrase, Keys a scale-safe motif. Only one plays at a time; previewing is distinct from selecting the kit and stops on completion, route exit, replacement or interruption.
 
-**Preserve:** JamSessionStore remains the only selected-kit owner. Continue retains the same session ID. No camera/audio resources start on this screen.
+**Preserve:** JamSessionStore remains the only selected-kit owner. Continue retains the same session ID. Audio is created lazily only after an explicit audition tap; no camera permission or sensing session starts on this screen.
 
 ## 6. Screen 03 — Camera Consent & Position / Readiness
 

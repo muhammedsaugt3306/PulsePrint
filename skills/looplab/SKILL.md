@@ -46,7 +46,7 @@ Facial expression classes are not proof of a person's actual emotion, personalit
 - The first prototype uses a constrained 4/4 arrangement, a small set of authored patterns, scale-safe notes and changes quantized to musical boundaries.
 - A first test loop can be 8 bars at a provisional 96 BPM (about 20 seconds). This is a prototype setting, not a final musical identity.
 - Music generation is local. Use AVAudioEngine/AVAudioUnitSampler and original or properly licensed sound assets.
-- The first M04.1 playback experiment uses offline-rendered PCM buffers with one AVAudioPlayerNode per instrument track; AVAudioUnitSampler remains an option only if listening, latency and licence evidence justify it.
+- M04.1 uses offline-rendered PCM buffers with one AVAudioPlayerNode per instrument track; M04.2 adds deterministic one-bar, single-track auditions in Sound Kit through a coordinator-owned preview controller. AVAudioUnitSampler remains an option only if listening, latency and licence evidence justify it.
 - No external AI music-generation API is needed or planned for V1.
 - No Loop Lab-owned backend is needed for local creation, saved loops and native sharing.
 - The user can learn optional expression commands: LIFT and SPARK, subject to physical-device reliability testing.
@@ -208,3 +208,11 @@ The VPS nginx download rules include the generic Loop Lab unsigned-IPA pattern. 
 - M04 is active only for isolated local-audio work alongside M03. The first offline PCM renderer and AVAudioEngine owner exist, but CI and physical listening have not yet verified playback.
 - M06 Home uses the Facebook-inspired blue-and-white direction. Build #221 passed standard iPhone 13 and all reported Home/Sound Kit accessibility checks on compact iPhone 13 mini; the compact test workflow hit a testmanagerd SIGTERM_TIMEOUT during the library-recovery test. Exact-head retry Build #222 was aborted after a silent Xcode worker stall. Full M04.1 regression Build #254 is on hold before worker start; no compile result exists yet.
 - Do not connect the engine to production UI or display fabricated playback state before M04 playback evidence exists.
+
+
+## Current engineering checkpoint — 2026-12-12 (after Build #254)
+
+- M04.1 deterministic renderer and all seven renderer tests passed Build #254; full regression passed 44 app unit + 22 UI tests on both iPhone 13 and iPhone 13 mini (132 executions total).
+- M04.2 adds explicit, one-bar local auditions for percussion, bass and keys. The app coordinator owns the preview controller; the audio engine is created lazily on user action and stopped on route exit/interruption.
+- M04.2 CI and physical-iPhone listening are still pending. Do not claim the timbres or full Live Jam audio are accepted.
+- Sound Kit uses the shared blue-and-white theme tokens for selected and active preview states. Manual screenshot and VoiceOver approval remain open.

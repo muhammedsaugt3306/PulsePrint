@@ -29,3 +29,8 @@ The first timbres are explicitly prototypes, not final sound-quality approval. A
 - The current design does not yet support live note-level edits in an already scheduled loop. M05 must design and test safe bar-boundary updates.
 - Physical iPhone playback, interruption/route tests, loop-seam listening and the ten-loop quality gate remain mandatory before M04 is complete.
 - The engine is not connected to production UI until these gates pass.
+
+
+## M04.2 audition extension — 2026-12-12
+
+The renderer's one-bar output is also used for instrument audition. SoundKitPreviewController requests a deterministic one-bar composition at 96 BPM and LoopAudioEngine schedules only the selected track's AVAudioPlayerNode without looping it. The controller owns the 2.5-second audition lifetime, rejects stale preparation completion, and stops on route exit, replacement, cancellation or interruption. This does not add a Live Jam transport clock or imply that the procedural timbres have passed physical listening review.
