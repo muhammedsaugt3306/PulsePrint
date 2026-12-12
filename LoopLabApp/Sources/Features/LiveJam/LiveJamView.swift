@@ -452,7 +452,9 @@ private struct LiveJamTrackLane: View {
             Button(action: onToggleSolo) {
                 Text(isSoloed ? "Unsolo" : "Solo")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    .foregroundStyle(
+                        isSoloed ? LoopLabTheme.primaryText : LoopLabTheme.interactiveBlue
+                    )
                     .frame(minWidth: 60, minHeight: 44)
                     .background(
                         isSoloed ? LoopLabTheme.brandTint : Color.clear,
