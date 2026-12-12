@@ -20,7 +20,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
 | M02 | Native iOS foundation and app architecture | **Complete** — Build #130/#136: 112/112 automated executions green; architecture/state/accessibility shell verified. Placeholder visual approval deferred to M06 | M01 |
 | M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active** — SmartSpectra 3.5.0 linked/configured; Build #163 regression 132/132 green; Build #179 public and user-confirmed opened on physical iPhone; navigation/background-resume/live-signal proof remain | M02; physical iPhone |
-| M04 | Local audio engine and first sound kit | **Active** — M04.1 renderer + seven tests passed Build #254 (132/132 cross-device executions); M04.2 one-bar percussion/bass/keys auditions added to Sound Kit; next CI and physical listening pending | M01; isolated work may proceed alongside M03 |
+| M04 | Local audio engine and first sound kit | **Active** — M04.2 passed Build #269/Release #270; M04.3 sample-time transport passed Build #274 (184/184 including core); M04.4 touch-only real Live Jam base groove is under Build #277 regression; physical listening remains | M01; isolated work may proceed alongside M03 |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
 | M06 | Product UI/UX design and native SwiftUI screens | **Design planning active** — Facebook-inspired blue-and-white direction recorded; Home is first bounded visual prototype; full rollout follows functional owners | M02; interaction contracts informed by M03–M05 |
 | M07 | Finished loop, local library, editing and sharing | Planned | M04 + M05 + M06 |
