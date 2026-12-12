@@ -35,6 +35,13 @@ final class CompositionAudioRendererTests: XCTestCase {
         XCTAssertEqual(rendered.duration, 10, accuracy: 1.0 / 8_000.0)
     }
 
+    func testFinalBarBassNoteTailWrapsIntoTheNextLoopStart() throws {
+        let rendered = try renderer.render(makeComposition(seed: 1))
+        let bass = try XCTUnwrap(rendered.tracks.first { $0.track == .bass })
+
+        XCTAssertGreaterThan(abs(bass.samples[0]), 0.001)
+    }
+
     func testRenderedSamplesAreFiniteAndRemainBounded() throws {
         let rendered = try renderer.render(makeComposition(seed: 99))
 
