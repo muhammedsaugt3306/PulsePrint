@@ -1,5 +1,25 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
+## M06 Impeccable convergence update — 2026-12-12
+
+This presentation pass supersedes the exact M02 shell wording below while preserving its truth boundary and state ownership.
+
+- Native navigation title is shortened to **Camera Setup**.
+- The page heading is **Set up camera sensing** with a concise explanation that nothing starts automatically.
+- Camera purpose is kept in plain language, followed by the explicit real state **Camera is off** and **Permission hasn’t been requested.**
+- Positioning guidance keeps the same three instructions but uses familiar SF Symbols and spacing instead of separator lines.
+- Camera and sensing status remain separate and truthful. Production remains **Not started / Not connected**; the sensing Continue action remains disabled until genuine readiness exists.
+- The fixed footer no longer uses a decorative top divider. The primary Continue treatment is a restrained 14-pt rounded rectangle; **Play without camera** remains the clear secondary path.
+- No callback, route, JamSession identity, ReadinessStore rule, camera lifecycle or SmartSpectra behavior changes in this pass.
+- The production-pending screenshot remains a required normal-size visual artifact on standard and compact iPhones; AX3 light/dark audits remain unchanged.
+
+### Preflight record
+
+- Loop Lab: UI-DESIGN-STANDARD.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, M06-SCREEN-BY-SCREEN-PLAN.md, TWXSTARS-UIUX-RULES.md, this screen contract and the current SwiftUI/XCUITest implementation.
+- TWXstars: custom_bottom_nav_bar.dart, explore_filter_header_test.dart and flutter-functional-ux-phase4.md; applied only the transferable rules of explicit state, comfortable hit regions, narrow/large-text layout checks, preserved callbacks and deterministic fixtures.
+- Apple HIG Buttons was rechecked on 2026-12-12: keep the preferred action visually prominent, preserve at least 44 × 44 pt hit regions, use clear labels and rely on style rather than oversized geometry to establish hierarchy.
+
+
 ## Current M04.4 route addition — 2026-12-12
 
 The M02 history below remains the camera/sensing truth baseline, but Readiness now has one additional **audio-only** path.

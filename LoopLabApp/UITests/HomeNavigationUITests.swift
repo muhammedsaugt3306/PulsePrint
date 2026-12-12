@@ -62,7 +62,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertFalse(app.buttons["yourLoop.edit"].exists)
         XCTAssertFalse(app.buttons["yourLoop.remix"].exists)
         XCTAssertFalse(app.buttons["yourLoop.share"].exists)
-        XCTAssertFalse(app.navigationBars["Camera Consent & Positioning"].exists)
+        XCTAssertFalse(app.navigationBars["Camera Setup"].exists)
         captureScreenshot(of: app, named: "YourLoop-saved-metadata")
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -200,12 +200,12 @@ final class HomeNavigationUITests: XCTestCase {
 
         continueButton.tap()
         XCTAssertTrue(
-            app.navigationBars["Camera Consent & Positioning"].waitForExistence(timeout: 5)
+            app.navigationBars["Camera Setup"].waitForExistence(timeout: 5)
         )
         let selectedKit = app.staticTexts["Afro Groove"]
         XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
         XCTAssertEqual(selectedKit.label, "Afro Groove")
-        XCTAssertTrue(app.staticTexts["Camera access has not started."].exists)
+        XCTAssertTrue(app.staticTexts["readiness.cameraNotStarted"].exists)
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(kitOption.waitForExistence(timeout: 5))
@@ -344,11 +344,11 @@ final class HomeNavigationUITests: XCTestCase {
         let scrollView = app.scrollViews["readiness.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            app.staticTexts["Before camera sensing starts"].waitForExistence(timeout: 5)
+            app.staticTexts["Set up camera sensing"].waitForExistence(timeout: 5)
         )
         captureScreenshot(of: app, named: "Readiness-integration-pending")
 
-        let cameraNotStarted = app.staticTexts["Camera access has not started."]
+        let cameraNotStarted = app.staticTexts["readiness.cameraNotStarted"]
         for _ in 0..<4 where !cameraNotStarted.isHittable {
             scrollView.swipeUp()
         }
@@ -427,6 +427,8 @@ final class HomeNavigationUITests: XCTestCase {
             assertMinimumHitTarget(button)
         }
 
+        captureScreenshot(of: app, named: "LiveJam-playing")
+
         let bassSolo = app.buttons["liveJam.solo.bass"]
         XCTAssertEqual(bassSolo.label, "Solo Bass")
         bassSolo.tap()
@@ -496,7 +498,7 @@ final class HomeNavigationUITests: XCTestCase {
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(
-            app.staticTexts["Before camera sensing starts"].waitForExistence(timeout: 5)
+            app.staticTexts["Set up camera sensing"].waitForExistence(timeout: 5)
         )
         XCTAssertEqual(app.staticTexts["readiness.selectedKit"].label, "Afro Groove")
     }
@@ -951,7 +953,7 @@ final class HomeNavigationUITests: XCTestCase {
         soundKitContinue.tap()
 
         XCTAssertTrue(
-            app.navigationBars["Camera Consent & Positioning"]
+            app.navigationBars["Camera Setup"]
                 .waitForExistence(timeout: 5)
         )
     }

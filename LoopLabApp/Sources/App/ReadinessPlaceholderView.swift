@@ -24,7 +24,7 @@ struct ReadinessView: View {
                 unavailableContent
             }
         }
-        .navigationTitle("Camera Consent & Positioning")
+        .navigationTitle("Camera Setup")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -66,7 +66,7 @@ struct ReadinessView: View {
 
     private var introduction: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Before camera sensing starts")
+            Text("Set up camera sensing")
                 .font(.title2.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
@@ -74,7 +74,7 @@ struct ReadinessView: View {
                 .accessibilityIdentifier("readiness.introductionHeading")
                 .accessibilityAddTraits(.isHeader)
 
-            Text("Understand what the camera is for, then position yourself for a stable jam.")
+            Text("Review the camera use and position your phone. Nothing starts automatically.")
                 .font(.body)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
@@ -95,39 +95,49 @@ struct ReadinessView: View {
 
     private var cameraExplanation: some View {
         VStack(alignment: .leading, spacing: 12) {
-            sectionLabel("WHY THE CAMERA")
+            sectionLabel("CAMERA USE")
 
-            Text("Loop Lab will use the front camera during a jam so body movement can shape the music.")
+            Text("During a jam, Loop Lab can use the front camera to sense movement that shapes the music.")
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Camera access has not started.")
-                .font(.body.weight(.medium))
-                .accessibilityIdentifier("readiness.cameraNotStarted")
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    .frame(width: 28, height: 28)
+                    .accessibilityHidden(true)
 
-            Text("Camera permission has not been requested and no camera session is running.")
-                .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Camera is off")
+                        .font(.headline)
+                        .accessibilityIdentifier("readiness.cameraNotStarted")
+
+                    Text("Permission hasn’t been requested.")
+                        .font(.subheadline)
+                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
     }
 
     private var positioningGuidance: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 14) {
             sectionLabel("POSITION FOR SENSING")
-                .padding(.bottom, 8)
 
             guidanceRow(
+                systemImage: "person.crop.rectangle",
                 title: "Face and upper chest in frame",
                 detail: "Leave enough space for natural movement."
             )
-            Divider()
             guidanceRow(
+                systemImage: "iphone",
                 title: "Keep the phone steady",
                 detail: "Use a stable surface or a secure grip."
             )
-            Divider()
             guidanceRow(
+                systemImage: "sun.max",
                 title: "Use even light when possible",
                 detail: "Avoid strong backlight or a very dark room."
             )
@@ -135,9 +145,8 @@ struct ReadinessView: View {
     }
 
     private var currentStatus: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 10) {
             sectionLabel("CURRENT STATUS")
-                .padding(.bottom, 8)
 
             statusRow(
                 title: "Camera access",
@@ -145,7 +154,6 @@ struct ReadinessView: View {
                     ? "Test fixture"
                     : "Not started"
             )
-            Divider()
             statusRow(
                 title: "Sensing readiness",
                 value: readinessStore.state.sensing == .readyUITestFixture
@@ -171,19 +179,30 @@ struct ReadinessView: View {
         }
     }
 
-    private func guidanceRow(title: String, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(title)
-                .font(.headline)
-                .fixedSize(horizontal: false, vertical: true)
+    private func guidanceRow(
+        systemImage: String,
+        title: String,
+        detail: String
+    ) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
 
-            Text(detail)
-                .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 15)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 
     private func statusRow(title: String, value: String) -> some View {
@@ -200,7 +219,7 @@ struct ReadinessView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 14)
+        .padding(.vertical, 6)
     }
 
     private func sectionLabel(_ text: String) -> some View {
@@ -214,9 +233,7 @@ struct ReadinessView: View {
     }
 
     private var continueFooter: some View {
-        VStack(spacing: 0) {
-            Divider()
-
+        VStack(spacing: 4) {
             Button(action: onContinue) {
                 Text("Continue")
                     .font(.headline)
@@ -278,28 +295,16 @@ struct ReadinessView: View {
 }
 
 private struct ReadinessContinueButtonStyle: ButtonStyle {
-    @Environment(\.colorScheme) private var colorScheme
     let isEnabled: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        let labelColor = AccessibleSemanticColors.label(for: colorScheme)
-        let backgroundColor = AccessibleSemanticColors.background(for: colorScheme)
-
-        return configuration.label
-            .foregroundStyle(
-                isEnabled ? backgroundColor : labelColor
-            )
+        configuration.label
+            .foregroundStyle(isEnabled ? Color.white : LoopLabTheme.primaryText)
             .background(
-                isEnabled ? labelColor : labelColor.opacity(0.08)
+                isEnabled
+                    ? (configuration.isPressed ? LoopLabTheme.pressedBlue : LoopLabTheme.actionBlue)
+                    : LoopLabTheme.secondarySurface,
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
-            .overlay {
-                Rectangle()
-                    .strokeBorder(
-                        labelColor.opacity(isEnabled ? 1.0 : 0.46),
-                        lineWidth: 1
-                    )
-                    .allowsHitTesting(false)
-            }
-            .opacity(configuration.isPressed ? 0.78 : 1.0)
     }
 }

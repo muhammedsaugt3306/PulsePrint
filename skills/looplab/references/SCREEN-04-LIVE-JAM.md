@@ -1,5 +1,21 @@
 # Screen 04 — Live Jam
 
+## M06 Impeccable convergence update — 2026-12-12
+
+- The Live Jam stage keeps the existing open, non-card layout and all real M04.4–M04.6 audio behavior.
+- The percussion lane now uses the stable **music.note** SF Symbol so the icon does not disappear on the supported iOS baseline.
+- The real 16-step pattern remains authored from Composition; the current sample-time playhead is made more legible with a 14-pt step height, brand tint on an empty current step, and solid action blue only when the current step is also a real audible event.
+- This does **not** create a decorative timer, fake event, fake meter or synthetic animation. The playhead still comes only from the audio-clock transport.
+- Mute/Solo semantics, 44-pt controls, session ownership, interruption behavior and background behavior are unchanged.
+- XCUITest now exports a normal-size **LiveJam-playing** screenshot on both standard iPhone 13 and compact iPhone 13 mini in addition to the existing AX3 light/dark evidence.
+
+### Preflight record
+
+- Loop Lab: UI-DESIGN-STANDARD.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, LIVE-JAM-EXPERIENCE.md, M06-SCREEN-BY-SCREEN-PLAN.md, TWXSTARS-UIUX-RULES.md, current source and tests.
+- TWXstars: current bottom-navigation semantics/state implementation, large-text/narrow-width UI tests and functional-UX preservation notes; no Flutter visual styling is copied.
+- Apple HIG Buttons was rechecked on 2026-12-12. Prominent actions stay singular, hit regions stay at least 44 pt, and button hierarchy is not created by simply enlarging controls.
+
+
 ## Current M04.4 truth boundary — 2026-12-12
 
 The M02 shell history below remains useful regression history, but it is no longer the current production-audio contract.

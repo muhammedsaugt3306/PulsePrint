@@ -135,7 +135,7 @@ struct SoundKitView: View {
                 .accessibilityAddTraits(.isHeader)
 
             instrumentRole(
-                track: .percussion, symbol: "drum.fill", title: "Drums / percussion",
+                track: .percussion, symbol: "music.note", title: "Drums / percussion",
                 previewName: "drums", description: "Set the rhythm and movement.",
                 identifier: "percussion"
             )

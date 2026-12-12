@@ -157,7 +157,7 @@ struct LiveJamView: View {
                 LiveJamTrackLane(
                     track: .percussion,
                     title: "Drums / percussion",
-                    systemImage: "drum.fill",
+                    systemImage: "music.note",
                     activeSteps: audioController.patternSteps(for: .percussion),
                     currentStep: audioController.transportPosition?.stepIndex,
                     barNumber: audioController.barNumber,
@@ -510,12 +510,20 @@ private struct LiveJamTrackLane: View {
 
                             RoundedRectangle(cornerRadius: 3, style: .continuous)
                                 .fill(
-                                    isEvent && !isMuted && !isSilencedBySolo
-                                        ? LoopLabTheme.interactiveBlue.opacity(0.58)
-                                        : LoopLabTheme.secondarySurface
+                                    isPlayhead
+                                        ? (
+                                            isEvent && !isMuted && !isSilencedBySolo
+                                                ? LoopLabTheme.actionBlue
+                                                : LoopLabTheme.brandTint
+                                        )
+                                        : (
+                                            isEvent && !isMuted && !isSilencedBySolo
+                                                ? LoopLabTheme.interactiveBlue.opacity(0.68)
+                                                : LoopLabTheme.secondarySurface
+                                        )
                                 )
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 12)
+                                .frame(height: 14)
                                 .overlay {
                                     RoundedRectangle(cornerRadius: 3, style: .continuous)
                                         .stroke(

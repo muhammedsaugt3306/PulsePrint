@@ -5,6 +5,19 @@ Date: 2026-12-11.
 Design authority: product owner + Apple HIG + Loop Lab product contracts.
 Visual reference: FACEBOOK-INSPIRED-VISUAL-DIRECTION.md.
 
+## 2026-12-12 Impeccable convergence pass
+
+A screenshot-driven convergence pass is active across the four implemented main-flow screens. It is not a redesign and it does not change domain ownership.
+
+Observed real-simulator findings and bounded corrections:
+- **Home:** hierarchy is clean; the New Jam control is changed from the oversized system capsule treatment to a 48-pt prominent rounded rectangle while preserving the same action and identifier.
+- **Sound Kit:** the percussion row reserved icon space but drum.fill did not render in the captured supported-baseline simulator. It is replaced with the stable music.note symbol; preview/select behavior is unchanged.
+- **Readiness:** the captured screen is too text-heavy and separator-driven. Copy is distilled, the nav title becomes **Camera Setup**, guidance uses concise icon-led rows, divider lines are removed, and the disabled/active Continue surface uses the same restrained rounded-rectangle language as the rest of the flow. Truth states remain unchanged.
+- **Live Jam:** AX3 evidence is healthy but is not a valid proxy for normal-size product aesthetics. A new normal-size **LiveJam-playing** screenshot is added to every standard/compact UI run. The real audio-clock playhead receives a stronger but truthful visual treatment; no fake movement or telemetry is introduced.
+
+Acceptance for this pass requires the normal-size screenshots, standard + compact regressions, unchanged AX3 audits, preserved 44-pt targets, and no callback/route/audio/sensing behavior regressions.
+
+
 ## 1. Purpose
 
 This plan turns the user's request for a Facebook-inspired blue-and-white identity into a coherent native iOS experience.

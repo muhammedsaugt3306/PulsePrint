@@ -86,7 +86,7 @@ struct HomeView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonBorderShape(.roundedRectangle(radius: 14))
             .tint(LoopLabTheme.actionBlue)
             .accessibilityIdentifier("home.newJam")
             .accessibilityHint("Opens the Sound Kit to start a new jam.")
