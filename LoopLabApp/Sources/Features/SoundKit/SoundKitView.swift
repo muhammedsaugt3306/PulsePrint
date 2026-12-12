@@ -1,22 +1,22 @@
 import SwiftUI
 import UIKit
+import LoopLabCore
 
 private enum SoundKitTextStyle {
-    static var secondary: Color {
-        Color(uiColor: .label).opacity(0.72)
-    }
+    static var secondary: Color { Color(uiColor: .secondaryLabel) }
 }
 
 struct SoundKitView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     @Bindable var sessionStore: JamSessionStore
+    @Bindable var previewController: SoundKitPreviewController
 
     let sessionID: UUID
     let onContinue: () -> Void
 
     private var activeSession: JamSession? {
-        guard let session = sessionStore.currentSession, session.id == sessionID else {
-            return nil
-        }
+        guard let session = sessionStore.currentSession, session.id == sessionID else { return nil }
         return session
     }
 
@@ -30,11 +30,12 @@ struct SoundKitView: View {
         }
         .navigationTitle("Sound Kit")
         .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { previewController.stop() }
     }
 
     private func soundKitContent(for session: JamSession) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 30) {
+            VStack(alignment: .leading, spacing: 24) {
                 introduction
                 kitSelection(selectedKit: session.selectedKit)
                 instrumentRoles
@@ -45,7 +46,7 @@ struct SoundKitView: View {
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .background(Color(uiColor: .systemBackground))
+        .background(AccessibleSemanticColors.background(for: colorScheme))
         .scrollIndicators(.hidden)
         .accessibilityIdentifier("soundKit.scroll")
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -54,10 +55,10 @@ struct SoundKitView: View {
     }
 
     private var introduction: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("Choose your sound")
-                .font(.largeTitle.weight(.semibold))
-                .tracking(-0.5)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
@@ -69,39 +70,42 @@ struct SoundKitView: View {
     }
 
     private func kitSelection(selectedKit: SoundKit?) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("AVAILABLE KIT")
-                .font(.caption.weight(.semibold))
-                .tracking(1.1)
-                .foregroundStyle(SoundKitTextStyle.secondary)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Available kit")
+                .font(.headline)
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .accessibilityAddTraits(.isHeader)
 
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
                 Button {
                     _ = sessionStore.selectKit(.afroGroove, for: sessionID)
                 } label: {
-                    HStack(alignment: .center, spacing: 16) {
+                    HStack(alignment: .center, spacing: 12) {
                         Text(SoundKit.afroGroove.rawValue)
                             .font(.headline.weight(.semibold))
-                            .foregroundStyle(.primary)
-
+                            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                         Spacer(minLength: 8)
-
-                        Image(
-                            systemName: selectedKit == .afroGroove
-                                ? "checkmark.circle.fill"
-                                : "circle"
-                        )
-                        .font(.system(size: 22, weight: .medium))
-                        .foregroundStyle(.primary)
-                        .accessibilityHidden(true)
+                        Image(systemName: selectedKit == .afroGroove ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 21, weight: .medium))
+                            .foregroundStyle(
+                                selectedKit == .afroGroove
+                                    ? LoopLabTheme.interactive(for: colorScheme)
+                                    : Color(uiColor: .secondaryLabel)
+                            )
+                            .accessibilityHidden(true)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 16)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 13)
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(SoundKitOptionButtonStyle(isSelected: selectedKit == .afroGroove))
+                .buttonStyle(.plain)
+                .background(
+                    selectedKit == .afroGroove
+                        ? LoopLabTheme.selectedSurface(for: colorScheme)
+                        : Color(uiColor: .secondarySystemBackground),
+                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                )
                 .accessibilityLabel(SoundKit.afroGroove.rawValue)
                 .accessibilityValue(selectedKit == .afroGroove ? "Selected" : "Not selected")
                 .accessibilityHint("Selects Afro Groove for this jam.")
@@ -111,75 +115,125 @@ struct SoundKitView: View {
                     .font(.subheadline)
                     .foregroundStyle(SoundKitTextStyle.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 16)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay {
-                Rectangle()
-                    .strokeBorder(
-                        Color.primary.opacity(selectedKit == .afroGroove ? 0.68 : 0.24),
-                        lineWidth: selectedKit == .afroGroove ? 1.5 : 1
-                    )
-                    .allowsHitTesting(false)
+                    .padding(.horizontal, 4)
             }
         }
     }
 
     private var instrumentRoles: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("THREE PARTS OF THE GROOVE")
-                .font(.caption.weight(.semibold))
-                .tracking(1.1)
-                .foregroundStyle(SoundKitTextStyle.secondary)
-                .padding(.bottom, 8)
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Instruments")
+                .font(.headline)
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .accessibilityAddTraits(.isHeader)
 
             instrumentRole(
-                title: "Drums / percussion",
-                description: "Set the rhythm and movement."
+                track: .percussion, symbol: "drum.fill", title: "Drums / percussion",
+                previewName: "drums", description: "Set the rhythm and movement.",
+                identifier: "percussion"
             )
-            Divider()
             instrumentRole(
-                title: "Bass",
-                description: "Anchor the groove and give it weight."
+                track: .bass, symbol: "waveform", title: "Bass",
+                previewName: "bass", description: "Anchor the groove and give it weight.",
+                identifier: "bass"
             )
-            Divider()
             instrumentRole(
-                title: "Keys / melody",
-                description: "Carry the tune and its harmony."
+                track: .keys, symbol: "pianokeys", title: "Keys / melody",
+                previewName: "keys", description: "Carry the tune and its harmony.",
+                identifier: "keys"
             )
+
+            if case .failed = previewController.state {
+                Text("That preview couldn't start. Tap Retry to try again.")
+                    .font(.footnote)
+                    .foregroundStyle(SoundKitTextStyle.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("soundKit.preview.error")
+            }
         }
     }
 
     private func instrumentRole(
+        track: InstrumentTrack,
+        symbol: String,
         title: String,
-        description: String
+        previewName: String,
+        description: String,
+        identifier: String
     ) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(title)
-                .font(.headline)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
+        let isPreparing = previewController.state == .preparing(track)
+        let isPlaying = previewController.state == .playing(track)
+        let isFailed = previewController.state == .failed(track)
+        let visibleAction = isPreparing ? "Cancel" : isPlaying ? "Stop" : isFailed ? "Retry" : "Preview"
+        let accessibleAction = isPreparing
+            ? "Cancel \(previewName) preview"
+            : isPlaying
+                ? "Stop \(previewName) preview"
+                : isFailed
+                    ? "Try \(previewName) preview again"
+                    : "Preview \(previewName)"
 
-            Text(description)
-                .font(.body)
-                .foregroundStyle(SoundKitTextStyle.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+        return HStack(alignment: .center, spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(LoopLabTheme.interactive(for: colorScheme))
+                .frame(width: 28)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(description)
+                    .font(.subheadline)
+                    .foregroundStyle(SoundKitTextStyle.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                Task { await previewController.togglePreview(track) }
+            } label: {
+                HStack(spacing: 6) {
+                    if isPreparing {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: isPlaying ? "stop.fill" : "play.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    Text(visibleAction)
+                        .font(.subheadline.weight(.semibold))
+                        .fixedSize()
+                }
+                .foregroundStyle(isPlaying ? Color.white : LoopLabTheme.interactive(for: colorScheme))
+                .padding(.horizontal, 11)
+                .frame(minWidth: 88, minHeight: 44)
+                .background(
+                    isPlaying ? LoopLabTheme.brandBlue : LoopLabTheme.selectedSurface(for: colorScheme),
+                    in: Capsule()
+                )
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(accessibleAction)
+            .accessibilityValue(isPlaying ? "Playing" : isPreparing ? "Preparing" : "Ready")
+            .accessibilityHint("Plays a short local preview of \(title). Only one instrument preview plays at a time.")
+            .accessibilityIdentifier("soundKit.preview.\(identifier)")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 15)
+        .padding(.vertical, 5)
     }
 
     private func continueFooter(isEnabled: Bool) -> some View {
         VStack(spacing: 0) {
-            Divider()
-
-            Button(action: onContinue) {
+            Button {
+                previewController.stop()
+                onContinue()
+            } label: {
                 Text("Continue")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
-                    .frame(minHeight: 48)
+                    .frame(minHeight: 50)
             }
             .buttonStyle(SoundKitContinueButtonStyle(isEnabled: isEnabled))
             .disabled(!isEnabled)
@@ -194,13 +248,14 @@ struct SoundKitView: View {
             .frame(maxWidth: 608)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(uiColor: .systemBackground))
+        .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 
     private var unavailableContent: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("This jam is no longer available.")
                 .font(.title2.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .accessibilityAddTraits(.isHeader)
             Text("Return to Home and start a new jam.")
                 .font(.body)
@@ -209,20 +264,7 @@ struct SoundKitView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(uiColor: .systemBackground))
-    }
-}
-
-private struct SoundKitOptionButtonStyle: ButtonStyle {
-    let isSelected: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(
-                Color.primary.opacity(
-                    configuration.isPressed ? 0.12 : (isSelected ? 0.06 : 0)
-                )
-            )
+        .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 }
 
@@ -231,23 +273,12 @@ private struct SoundKitContinueButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(
-                isEnabled
-                    ? Color(uiColor: .systemBackground)
-                    : Color(uiColor: .label)
-            )
+            .foregroundStyle(isEnabled ? Color.white : Color(uiColor: .secondaryLabel))
             .background(
                 isEnabled
-                    ? Color(uiColor: .label)
-                    : Color(uiColor: .label).opacity(0.08)
+                    ? (configuration.isPressed ? LoopLabTheme.brandPressed : LoopLabTheme.brandBlue)
+                    : Color(uiColor: .tertiarySystemFill),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
-            .overlay {
-                Rectangle()
-                    .strokeBorder(
-                        Color(uiColor: .label).opacity(isEnabled ? 1.0 : 0.46),
-                        lineWidth: 1
-                    )
-            }
-            .opacity(configuration.isPressed ? 0.78 : 1.0)
     }
 }

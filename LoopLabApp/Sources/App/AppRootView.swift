@@ -17,6 +17,7 @@ struct AppRootView: View {
                 case .soundKit(let sessionID):
                     SoundKitView(
                         sessionStore: coordinator.sessionStore,
+                        previewController: coordinator.soundKitPreviewController,
                         sessionID: sessionID,
                         onContinue: {
                             _ = coordinator.continueToReadiness(sessionID: sessionID)

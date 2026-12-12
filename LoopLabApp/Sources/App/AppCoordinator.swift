@@ -19,16 +19,19 @@ final class AppCoordinator {
     let homeViewModel: HomeViewModel
     let sessionStore: JamSessionStore
     let readinessStore: ReadinessStore
+    let soundKitPreviewController: SoundKitPreviewController
 
     init(
         repository: (any LoopLibraryRepository)? = nil,
-        readinessState: ReadinessPresentationState = .integrationPending
+        readinessState: ReadinessPresentationState = .integrationPending,
+        previewController: SoundKitPreviewController? = nil
     ) {
         let libraryRepository = repository ?? EmptyLoopLibraryRepository()
         self.libraryRepository = libraryRepository
         homeViewModel = HomeViewModel(repository: libraryRepository)
         sessionStore = JamSessionStore()
         readinessStore = ReadinessStore(initialState: readinessState)
+        soundKitPreviewController = previewController ?? SoundKitPreviewController()
     }
 
     func beginNewJam() {

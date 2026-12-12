@@ -2,7 +2,7 @@ import AVFoundation
 import LoopLabCore
 
 @MainActor
-final class LoopAudioEngine {
+final class LoopAudioEngine: LoopAudioPlayback {
     enum State: Equatable {
         case idle
         case preparing
@@ -15,6 +15,7 @@ final class LoopAudioEngine {
     enum PlaybackError: Error {
         case compositionNotPrepared
         case bufferAllocationFailed
+        case trackNotPrepared
     }
 
     private let engine = AVAudioEngine()
@@ -24,6 +25,8 @@ final class LoopAudioEngine {
     private var preparationID = UUID()
 
     private(set) var state: State = .idle
+    private(set) var activePreviewTrack: InstrumentTrack?
+    var onPlaybackInterrupted: (@MainActor () -> Void)?
 
     init() {
         let format = AVAudioFormat(
@@ -49,6 +52,7 @@ final class LoopAudioEngine {
         engine.stop()
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
         buffers.removeAll()
+        activePreviewTrack = nil
         state = .preparing
 
         let rendered: RenderedCompositionAudio
@@ -107,8 +111,9 @@ final class LoopAudioEngine {
         guard !buffers.isEmpty else {
             throw PlaybackError.compositionNotPrepared
         }
-        guard state != .playing else { return }
+        guard state != .playing || activePreviewTrack != nil else { return }
 
+        playerNodes.values.forEach { $0.stop() }
         let audioSession = AVAudioSession.sharedInstance()
         try audioSession.setCategory(.playback, mode: .default, options: [])
         try audioSession.setActive(true)
@@ -129,6 +134,23 @@ final class LoopAudioEngine {
             player.play()
         }
 
+        activePreviewTrack = nil
+        state = .playing
+    }
+
+    func playPreview(_ track: InstrumentTrack) throws {
+        guard let buffer = buffers[track], let player = playerNodes[track] else {
+            throw PlaybackError.trackNotPrepared
+        }
+        playerNodes.values.forEach { $0.stop() }
+        let audioSession = AVAudioSession.sharedInstance()
+        try audioSession.setCategory(.playback, mode: .default, options: [])
+        try audioSession.setActive(true)
+        engine.prepare()
+        if !engine.isRunning { try engine.start() }
+        player.scheduleBuffer(buffer, at: nil, options: [])
+        player.play()
+        activePreviewTrack = track
         state = .playing
     }
 
@@ -148,12 +170,14 @@ final class LoopAudioEngine {
     }
 
     func stop() {
+        preparationID = UUID()
         playerNodes.values.forEach { $0.stop() }
         engine.stop()
         try? AVAudioSession.sharedInstance().setActive(
             false,
             options: [.notifyOthersOnDeactivation]
         )
+        activePreviewTrack = nil
         state = buffers.isEmpty ? .idle : .ready
     }
 
@@ -210,6 +234,7 @@ final class LoopAudioEngine {
         if type == .began {
             playerNodes.values.forEach { $0.pause() }
             state = .interrupted
+            onPlaybackInterrupted?()
         } else if type == .ended, state == .interrupted {
             // Do not resume audio unexpectedly. The next explicit Play starts a clean loop.
             playerNodes.values.forEach { $0.stop() }
@@ -226,6 +251,7 @@ final class LoopAudioEngine {
         if reason == .oldDeviceUnavailable {
             playerNodes.values.forEach { $0.pause() }
             state = .interrupted
+            onPlaybackInterrupted?()
         }
     }
 }

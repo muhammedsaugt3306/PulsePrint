@@ -217,6 +217,32 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testSoundKitShowsThreeAccessibleInstrumentPreviewActions() {
+        let app = XCUIApplication()
+        launchFresh(app)
+        app.buttons["home.newJam"].tap()
+
+        let scrollView = app.scrollViews["soundKit.scroll"]
+        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        scrollView.swipeUp()
+
+        let expectedButtons = [
+            ("soundKit.preview.percussion", "Preview drums"),
+            ("soundKit.preview.bass", "Preview bass"),
+            ("soundKit.preview.keys", "Preview keys")
+        ]
+
+        for (identifier, label) in expectedButtons {
+            let button = app.buttons[identifier]
+            XCTAssertTrue(button.waitForExistence(timeout: 5))
+            XCTAssertEqual(button.label, label)
+            assertMinimumHitTarget(button)
+        }
+
+        XCTAssertTrue(app.buttons["soundKit.continue"].exists)
+    }
+
+    @MainActor
     func testSoundKitPassesAppleAccessibilityAudit() throws {
         let app = XCUIApplication()
         launchFresh(app)
