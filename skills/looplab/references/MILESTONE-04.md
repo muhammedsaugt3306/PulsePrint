@@ -1,6 +1,6 @@
 # Milestone 04 — Local audio engine and first sound kit
 
-Status: **ACTIVE — M04.2 passed Build #269; M04.3 transport passed Build #274; M04.4 touch-only base groove/lifecycle passed Build #290; M06 Live Jam stage passed Build #292. Release Build #293 packages that green stage and is public/integrity-verified. M04.5 real per-track mute passed Build #294. M04.6 real single-track solo is the current slice. Physical-iPhone listening remains the blocking sound-quality gate.**
+Status: **ACTIVE — M04.2 passed Build #269; M04.3 transport passed Build #274; M04.4 touch-only base groove/lifecycle passed Build #290; M06 Live Jam stage passed Build #292. Release Build #293 packages that green stage and is public/integrity-verified. M04.5 real per-track mute passed Build #294. M04.6 real single-track Solo passed Build #297. Physical-iPhone listening remains the blocking sound-quality gate.**
 
 ## Objective
 Turn the authored composition model into reliable, coherent, locally rendered music on iPhone, without requiring the camera or network.
@@ -196,3 +196,14 @@ Source review stopped Build #277 before acceptance. The hardened commit `3b31a03
 - Unit tests prove real playback gains, solo transfer, mute preservation and inactive-state rejection.
 - UI tests prove all three Solo controls exist with 44-point minimum hit regions and truthful Solo/Unsolo labels.
 - Standard and compact iPhone regressions, including AX3 audits, must pass before M04.6 is accepted.
+
+
+## Build #297 — M04.6 single-track Solo automated gate GREEN (2026-12-12)
+
+- Exact app commit: b3985610f794d0e69cebbefa36a05d06a4b8c860.
+- LoopLabCore: **14/14**.
+- Standard iPhone 13: **89/89 app unit + 24/24 UI**.
+- Compact iPhone 13 mini: **89/89 app unit + 24/24 UI**.
+- Total: **240/240 test executions, 0 failures**.
+- Both Xcode test steps, screenshot export and artifact deployment completed successfully.
+- This closes the automated M04.6 Solo gate only. Physical speaker/headphone listening, loop-seam, interruption/route and longer stability evidence remain open.

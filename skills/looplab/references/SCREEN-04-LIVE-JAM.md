@@ -382,6 +382,15 @@ This slice turns the real M04.4 playback state into the richer Live Jam stage re
 - Accessibility hardening: normal text sizes keep Solo and Mute inline; accessibility Dynamic Type moves the mixer controls below the lane identity rather than shrinking labels or touch targets.
 
 
+### Build #297 — Solo gate accepted
+
+- Exact Solo commit b3985610f794d0e69cebbefa36a05d06a4b8c860 passed the full standard + compact workflow.
+- LoopLabCore 14/14; standard iPhone 13 89 app unit + 24 UI; compact iPhone 13 mini 89 app unit + 24 UI; **240/240 total, 0 failures**.
+- The existing AX3 Live Jam audits passed in light and dark appearance on both simulator sizes.
+- This is automated evidence only; physical-iPhone sound and interaction review remains separate.
+
+
+
 ## Planned Finish bridge
 
 The future Finish action is governed by [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md). It remains hidden until the coordinator/session/result ownership described there exists and has focused tests.
