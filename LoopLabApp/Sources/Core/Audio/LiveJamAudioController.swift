@@ -197,7 +197,7 @@ final class LiveJamAudioController {
     }
 
     private func handleInterruption() {
-        guard state == .playing || state == .preparing else { return }
+        guard state == .playing || state == .preparing || state == .paused else { return }
         generation = UUID()
         projectionTask?.cancel()
         projectionTask = nil

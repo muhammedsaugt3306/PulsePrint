@@ -17,6 +17,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         case compositionNotPrepared
         case bufferAllocationFailed
         case trackNotPrepared
+        case playbackNotResumable
     }
 
     private let engine = AVAudioEngine()
@@ -208,7 +209,9 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     }
 
     func resume() throws {
-        guard state == .paused else { return }
+        guard state == .paused else {
+            throw PlaybackError.playbackNotResumable
+        }
         if !engine.isRunning {
             try engine.start()
         }

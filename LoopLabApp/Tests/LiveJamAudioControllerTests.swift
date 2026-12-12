@@ -106,6 +106,38 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(playback.shutdownCount, 0)
     }
 
+    func testInterruptionAfterScenePauseUpgradesPausedStateToInterrupted() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 2, beat: 1)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.suspendForBackground()
+        XCTAssertEqual(controller.state, .paused)
+
+        playback.interrupt()
+
+        XCTAssertEqual(controller.state, .interrupted)
+        XCTAssertTrue(controller.lastFailureMessage?.contains("audio interruption") == true)
+        XCTAssertEqual(playback.resumeCount, 0)
+    }
+
+    func testResumeFailureNeverClaimsPlaybackRestarted() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 1, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.pause()
+        playback.shouldFailResume = true
+
+        controller.resume()
+
+        XCTAssertEqual(controller.state, .failed)
+        XCTAssertEqual(playback.resumeCount, 0)
+        XCTAssertTrue(controller.lastFailureMessage?.contains("resume") == true)
+    }
+
     func testAudioInterruptionStopsAndRequiresExplicitRestart() async {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 1, beat: 0)
