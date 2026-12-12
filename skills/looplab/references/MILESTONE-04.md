@@ -1,6 +1,6 @@
 # Milestone 04 — Local audio engine and first sound kit
 
-Status: **ACTIVE — M04.1 implementation added; Bitrise compile/test and physical playback verification are pending. Work remains isolated from M03 camera capture.**
+Status: **ACTIVE — M04.1 implementation added; full regression Build #254 is on hold before worker start, so compile/test and physical playback verification are pending. Work remains isolated from M03 camera capture.**
 
 ## Objective
 Turn the authored composition model into reliable, coherent, locally rendered music on iPhone, without requiring the camera or network.
