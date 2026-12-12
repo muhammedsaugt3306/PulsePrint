@@ -61,6 +61,47 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(playback.playCount, 0)
     }
 
+    func testBackgroundDuringPreparationInvalidatesLateStart() async {
+        let playback = FakeFullPlayback()
+        playback.prepareDelayNanoseconds = 50_000_000
+        let controller = LiveJamAudioController(playback: playback)
+
+        let task = Task {
+            await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        }
+        try? await Task.sleep(for: .milliseconds(5))
+        controller.suspendForBackground()
+        await task.value
+
+        XCTAssertEqual(controller.state, .interrupted)
+        XCTAssertEqual(playback.playCount, 0)
+        XCTAssertTrue(controller.lastFailureMessage?.contains("foreground") == true)
+    }
+
+    func testBackgroundDuringPlaybackPausesWithoutAutoResuming() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 2, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.suspendForBackground()
+
+        XCTAssertEqual(controller.state, .paused)
+        XCTAssertEqual(playback.pauseCount, 1)
+        XCTAssertEqual(playback.resumeCount, 0)
+    }
+
+    func testInjectedSharedPlaybackOwnerIsNotShutdownByController() async {
+        let playback = FakeFullPlayback()
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.shutdown()
+
+        XCTAssertEqual(controller.state, .idle)
+        XCTAssertEqual(playback.shutdownCount, 0)
+    }
+
     func testAudioInterruptionStopsAndRequiresExplicitRestart() async {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 1, beat: 0)

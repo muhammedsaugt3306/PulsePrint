@@ -24,12 +24,14 @@ final class AppCoordinator {
     let homeViewModel: HomeViewModel
     let sessionStore: JamSessionStore
     let readinessStore: ReadinessStore
+    let audioEngineOwner: LoopAudioEngineOwner
     let soundKitPreviewController: SoundKitPreviewController
     let liveJamAudioController: LiveJamAudioController
 
     init(
         repository: (any LoopLibraryRepository)? = nil,
         readinessState: ReadinessPresentationState = .integrationPending,
+        audioEngineOwner: LoopAudioEngineOwner? = nil,
         previewController: SoundKitPreviewController? = nil,
         liveJamAudioController: LiveJamAudioController? = nil
     ) {
@@ -38,8 +40,13 @@ final class AppCoordinator {
         homeViewModel = HomeViewModel(repository: libraryRepository)
         sessionStore = JamSessionStore()
         readinessStore = ReadinessStore(initialState: readinessState)
-        soundKitPreviewController = previewController ?? SoundKitPreviewController()
-        self.liveJamAudioController = liveJamAudioController ?? LiveJamAudioController()
+
+        let sharedAudioOwner = audioEngineOwner ?? LoopAudioEngineOwner()
+        self.audioEngineOwner = sharedAudioOwner
+        soundKitPreviewController = previewController
+            ?? SoundKitPreviewController(playback: sharedAudioOwner)
+        self.liveJamAudioController = liveJamAudioController
+            ?? LiveJamAudioController(playback: sharedAudioOwner)
     }
 
     func beginNewJam() {

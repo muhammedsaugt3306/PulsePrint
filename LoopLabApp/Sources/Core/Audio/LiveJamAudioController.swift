@@ -19,6 +19,7 @@ final class LiveJamAudioController {
     private(set) var lastFailureMessage: String?
 
     @ObservationIgnored private var playback: (any LoopFullAudioPlayback)?
+    @ObservationIgnored private let ownsPlayback: Bool
     @ObservationIgnored private var projectionTask: Task<Void, Never>?
     @ObservationIgnored private var generation = UUID()
 
@@ -31,10 +32,8 @@ final class LiveJamAudioController {
         projectionInterval: Duration = .milliseconds(100)
     ) {
         self.playback = playback
+        ownsPlayback = playback == nil
         self.projectionInterval = projectionInterval
-        playback?.onPlaybackInterrupted = { [weak self] in
-            self?.handleInterruption()
-        }
     }
 
     var barNumber: Int? {
@@ -78,6 +77,9 @@ final class LiveJamAudioController {
 
         do {
             let audio = playbackService
+            audio.onPlaybackInterrupted = { [weak self] in
+                self?.handleInterruption()
+            }
             try await audio.prepare(composition)
             guard generation == requestID else { return }
 
@@ -126,6 +128,23 @@ final class LiveJamAudioController {
         }
     }
 
+    func suspendForBackground() {
+        switch state {
+        case .playing:
+            pause()
+        case .preparing:
+            generation = UUID()
+            projectionTask?.cancel()
+            projectionTask = nil
+            playback?.stop()
+            transportPosition = nil
+            state = .interrupted
+            lastFailureMessage = "Playback stopped when Loop Lab left the foreground. Tap Restart groove."
+        case .idle, .paused, .interrupted, .failed:
+            break
+        }
+    }
+
     func stop() {
         generation = UUID()
         projectionTask?.cancel()
@@ -139,7 +158,9 @@ final class LiveJamAudioController {
 
     func shutdown() {
         stop()
-        playback?.shutdown()
+        if ownsPlayback {
+            playback?.shutdown()
+        }
         playback = nil
     }
 
@@ -149,9 +170,6 @@ final class LiveJamAudioController {
         }
 
         let engine = LoopAudioEngine()
-        engine.onPlaybackInterrupted = { [weak self] in
-            self?.handleInterruption()
-        }
         playback = engine
         return engine
     }

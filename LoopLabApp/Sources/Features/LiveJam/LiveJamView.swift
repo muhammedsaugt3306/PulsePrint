@@ -38,7 +38,7 @@ struct LiveJamView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
-                audioController.pause()
+                audioController.suspendForBackground()
             }
         }
     }

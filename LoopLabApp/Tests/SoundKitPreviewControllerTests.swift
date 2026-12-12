@@ -128,7 +128,7 @@ final class SoundKitPreviewControllerTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(playback.stopCount, 2)
     }
 
-    func testShutdownStopsAndReleasesThePlaybackService() async {
+    func testShutdownDoesNotDestroyAnInjectedSharedPlaybackOwner() async {
         let playback = FakeLoopAudioPlayback()
         let controller = SoundKitPreviewController(playback: playback)
 
@@ -136,7 +136,8 @@ final class SoundKitPreviewControllerTests: XCTestCase {
         controller.shutdown()
 
         XCTAssertEqual(controller.state, .idle)
-        XCTAssertEqual(playback.shutdownCount, 1)
+        XCTAssertEqual(playback.shutdownCount, 0)
+        XCTAssertGreaterThanOrEqual(playback.stopCount, 2)
     }
 }
 

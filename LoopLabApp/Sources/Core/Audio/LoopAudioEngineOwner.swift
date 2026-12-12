@@ -1,0 +1,75 @@
+import LoopLabCore
+
+/// App-lifetime, lazy owner of Loop Lab's single AVAudioEngine service.
+///
+/// Creating this owner does not create or activate AVAudioEngine. The concrete
+/// engine is allocated only when an explicit preview or Live Jam playback
+/// request needs it.
+@MainActor
+final class LoopAudioEngineOwner: LoopAudioPlayback, LoopFullAudioPlayback {
+    private var engine: LoopAudioEngine?
+    private var interruptionHandler: (@MainActor () -> Void)?
+
+    var onPlaybackInterrupted: (@MainActor () -> Void)? {
+        get { interruptionHandler }
+        set {
+            interruptionHandler = newValue
+            engine?.onPlaybackInterrupted = newValue
+        }
+    }
+
+    func prepare(_ composition: Composition) async throws {
+        try await service.prepare(composition)
+    }
+
+    func playPreview(
+        _ track: InstrumentTrack,
+        onCompletion: (@MainActor () -> Void)?
+    ) throws {
+        try service.playPreview(track, onCompletion: onCompletion)
+    }
+
+    func play() throws {
+        try service.play()
+    }
+
+    func pause() {
+        engine?.pause()
+    }
+
+    func resume() throws {
+        guard let engine else {
+            throw LoopAudioEngine.PlaybackError.compositionNotPrepared
+        }
+        try engine.resume()
+    }
+
+    func stop() {
+        engine?.stop()
+    }
+
+    func currentTransportPosition() -> LoopTransportPosition? {
+        engine?.currentTransportPosition()
+    }
+
+    func shutdown() {
+        engine?.shutdown()
+        engine = nil
+        interruptionHandler = nil
+    }
+
+    var hasCreatedEngine: Bool {
+        engine != nil
+    }
+
+    private var service: LoopAudioEngine {
+        if let engine {
+            return engine
+        }
+
+        let engine = LoopAudioEngine()
+        engine.onPlaybackInterrupted = interruptionHandler
+        self.engine = engine
+        return engine
+    }
+}

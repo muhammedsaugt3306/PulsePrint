@@ -16,13 +16,12 @@ final class SoundKitPreviewController {
     private(set) var state: State = .idle
 
     @ObservationIgnored private var playback: (any LoopAudioPlayback)?
+    @ObservationIgnored private let ownsPlayback: Bool
     @ObservationIgnored private var generation = UUID()
 
     init(playback: (any LoopAudioPlayback)? = nil) {
         self.playback = playback
-        playback?.onPlaybackInterrupted = { [weak self] in
-            self?.handlePlaybackInterruption()
-        }
+        ownsPlayback = playback == nil
     }
 
     func togglePreview(_ track: InstrumentTrack) async {
@@ -45,6 +44,9 @@ final class SoundKitPreviewController {
 
         do {
             let audio = playbackService
+            audio.onPlaybackInterrupted = { [weak self] in
+                self?.handlePlaybackInterruption()
+            }
             try await audio.prepare(composition)
             guard !Task.isCancelled, generation == requestID else { return }
 
@@ -78,7 +80,9 @@ final class SoundKitPreviewController {
 
     func shutdown() {
         stop()
-        playback?.shutdown()
+        if ownsPlayback {
+            playback?.shutdown()
+        }
         playback = nil
     }
 
@@ -96,9 +100,6 @@ final class SoundKitPreviewController {
     private var playbackService: any LoopAudioPlayback {
         if let playback { return playback }
         let engine = LoopAudioEngine()
-        engine.onPlaybackInterrupted = { [weak self] in
-            self?.handlePlaybackInterruption()
-        }
         playback = engine
         return engine
     }
