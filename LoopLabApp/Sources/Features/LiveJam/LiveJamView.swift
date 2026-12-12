@@ -41,7 +41,6 @@ struct LiveJamView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: onFinish) {
                         Text("Finish")
-                            .font(.headline)
                     }
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
