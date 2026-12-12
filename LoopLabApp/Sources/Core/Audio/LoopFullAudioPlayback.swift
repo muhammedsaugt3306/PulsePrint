@@ -10,5 +10,6 @@ protocol LoopFullAudioPlayback: AnyObject {
     func resume() async throws
     func stop()
     func currentTransportPosition() -> LoopTransportPosition?
+    func setTrackGain(_ gain: Float, for track: InstrumentTrack)
     func shutdown()
 }
