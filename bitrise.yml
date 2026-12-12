@@ -320,6 +320,3 @@ workflows:
           inputs:
             - is_enable_public_page: "false"
             - notify_user_groups: none
-    triggers:
-      push:
-        - branch: codex/m03-device-bootstrap-smartspectra-20261211

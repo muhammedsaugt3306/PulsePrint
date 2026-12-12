@@ -3,7 +3,8 @@ import UIKit
 import LoopLabCore
 
 private enum SoundKitTextStyle {
-    static var secondary: Color { Color(uiColor: .secondaryLabel) }
+    // Keep hierarchy through size and spacing rather than low-contrast text.
+    static var secondary: Color { Color(uiColor: .label) }
 }
 
 struct SoundKitView: View {
@@ -212,9 +213,13 @@ struct SoundKitView: View {
                         .font(.subheadline.weight(.semibold))
                         .fixedSize()
                 }
-                .foregroundStyle(isPlaying ? Color.white : LoopLabTheme.interactiveBlue)
+                .foregroundStyle(
+                    isPlaying
+                        ? Color.white
+                        : (colorScheme == .dark ? LoopLabTheme.interactiveBlue : LoopLabTheme.pressedBlue)
+                )
                 .padding(.horizontal, 11)
-                .frame(minWidth: 88, minHeight: 44)
+                .frame(minWidth: 92, minHeight: 48)
                 .background(
                     isPlaying ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint,
                     in: Capsule()
@@ -279,11 +284,11 @@ private struct SoundKitContinueButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(isEnabled ? Color.white : Color(uiColor: .secondaryLabel))
+            .foregroundStyle(isEnabled ? Color.white : Color(uiColor: .label))
             .background(
                 isEnabled
                     ? (configuration.isPressed ? LoopLabTheme.pressedBlue : LoopLabTheme.actionBlue)
-                    : Color(uiColor: .tertiarySystemFill),
+                    : Color(uiColor: .secondarySystemBackground),
                 in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
     }
