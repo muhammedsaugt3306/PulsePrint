@@ -95,3 +95,13 @@ Telemetry is enabled by default in the SDK.
 - https://smartspectra.presagetech.com/docs/swift/option-1-api-key/
 - https://smartspectra.presagetech.com/docs/swift/option-2-oauth/
 - https://presagetech.com/docs/smartspectra-sdk/telemetry-and-privacy
+
+## Pinned M03 baseline — 2026-12-11
+
+- Swift package: `https://github.com/Presage-Security/SmartSpectra-Swift/`
+- Exact stable: `3.5.0` / tag `v3.5.0`
+- Tag commit: `92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d`
+- Binary checksum from Presage Package.swift: `6ddbccaa3b4f30ec109b3f137f601ea6f5b056fce6026e72e70d0fddb7b1a451`
+- Current prerelease observed: `v3.6.0-rc.1`; do not use as baseline.
+
+Initial request: `SmartSpectraConfig.breathingMetrics + [.pulseRate, .expressions]`. Do not request HRV, arterial-pressure trace, landmarks, blinking, talking or EDA until a defined product use requires them. SDK timestamps are absolute microseconds since Unix/Linux epoch; convert to seconds for LoopLabCore `TimeInterval`. Confidence is 0...100. The linked-SDK build keeps telemetry and image output disabled and must not start capture merely by constructing/configuring the service.

@@ -36,6 +36,17 @@ workflows:
                 cd "$BITRISE_SOURCE_DIR/LoopLabApp"
                 xcodegen generate --spec project.yml
                 test -d LoopLab.xcodeproj
+
+                lock_dir="LoopLab.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"
+                mkdir -p "$lock_dir" "$BITRISE_DEPLOY_DIR"
+                if [ -f "$BITRISE_SOURCE_DIR/LoopLabApp/Package.resolved" ]; then
+                  cp "$BITRISE_SOURCE_DIR/LoopLabApp/Package.resolved" "$lock_dir/Package.resolved"
+                fi
+                xcodebuild -resolvePackageDependencies -project LoopLab.xcodeproj -scheme LoopLab
+                test -f "$lock_dir/Package.resolved"
+                cp "$lock_dir/Package.resolved" "$BITRISE_DEPLOY_DIR/LoopLab-Package.resolved"
+                echo "Resolved package lock:"
+                cat "$lock_dir/Package.resolved"
                 scheme_path="LoopLab.xcodeproj/xcshareddata/xcschemes/LoopLab.xcscheme"
                 test -f "$scheme_path"
                 echo "Generated LoopLab.xcodeproj successfully."
@@ -180,3 +191,132 @@ workflows:
     triggers:
       push:
         - branch: codex/m02-native-ios-foundation-20261210
+
+  m03_device_bootstrap:
+    description: Build and package an unsigned Release ARM64 Loop Lab IPA for real-device sideload bootstrap.
+    steps:
+      - git-clone@8.5.4: {}
+      - script@1.2.1:
+          title: Run LoopLabCore tests and install XcodeGen
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                cd "$BITRISE_SOURCE_DIR/LoopLabCore"
+                swift test
+                if ! command -v xcodegen >/dev/null 2>&1; then
+                  brew install xcodegen
+                fi
+      - script@1.2.1:
+          title: Generate native Xcode project
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                cd "$BITRISE_SOURCE_DIR/LoopLabApp"
+                xcodegen generate --spec project.yml
+                test -d LoopLab.xcodeproj
+
+                lock_dir="LoopLab.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"
+                mkdir -p "$lock_dir" "$BITRISE_DEPLOY_DIR"
+                if [ -f "$BITRISE_SOURCE_DIR/LoopLabApp/Package.resolved" ]; then
+                  cp "$BITRISE_SOURCE_DIR/LoopLabApp/Package.resolved" "$lock_dir/Package.resolved"
+                fi
+                xcodebuild -resolvePackageDependencies -project LoopLab.xcodeproj -scheme LoopLab
+                test -f "$lock_dir/Package.resolved"
+                cp "$lock_dir/Package.resolved" "$BITRISE_DEPLOY_DIR/LoopLab-Package.resolved"
+                echo "Resolved package lock:"
+                cat "$lock_dir/Package.resolved"
+      - script@1.2.1:
+          title: Build unsigned Release ARM64 iPhone app
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                derived="$BITRISE_SOURCE_DIR/.derived-device"
+                rm -rf "$derived"
+                cd "$BITRISE_SOURCE_DIR/LoopLabApp"
+                xcodebuild                   -project LoopLab.xcodeproj                   -scheme LoopLab                   -configuration Release                 -sdk iphoneos                   -destination 'generic/platform=iOS'                   -derivedDataPath "$derived"                   MARKETING_VERSION=0.1.0                   CURRENT_PROJECT_VERSION="$BITRISE_BUILD_NUMBER"                   CODE_SIGNING_ALLOWED=NO                   CODE_SIGNING_REQUIRED=NO                   CODE_SIGN_IDENTITY=""                   DEVELOPMENT_TEAM=""                   build
+      - script@1.2.1:
+          title: Inspect and package unsigned IPA
+          inputs:
+            - runner_bin: /bin/bash
+            - content: |-
+                set -euo pipefail
+                derived="$BITRISE_SOURCE_DIR/.derived-device"
+                app_path="$derived/Build/Products/Release-iphoneos/LoopLab.app"
+                executable="$app_path/LoopLab"
+                test -d "$app_path"
+                test -f "$executable"
+
+                bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app_path/Info.plist")"
+                minimum_os="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app_path/Info.plist")"
+                marketing_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app_path/Info.plist")"
+                build_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app_path/Info.plist")"
+                executable_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_path/Info.plist")"
+                archs="$(lipo -archs "$executable")"
+
+                test "$bundle_id" = "com.looplab.ios"
+                test "$marketing_version" = "0.1.0"
+                test "$build_version" = "$BITRISE_BUILD_NUMBER"
+                test "$executable_name" = "LoopLab"
+                echo "$archs" | grep -qw arm64
+                if codesign --verify "$app_path" >/dev/null 2>&1; then
+                  echo "Expected an unsigned bootstrap app, but codesign verification succeeded."
+                  exit 1
+                fi
+
+                package_root="$BITRISE_SOURCE_DIR/.device-package"
+                rm -rf "$package_root"
+                mkdir -p "$package_root/Payload"
+                cp -R "$app_path" "$package_root/Payload/LoopLab.app"
+
+                unsigned_dir="$BITRISE_SOURCE_DIR/.unsigned-artifact"
+                rm -rf "$unsigned_dir"
+                mkdir -p "$unsigned_dir"
+
+                ipa="$unsigned_dir/LoopLab-M03-DeviceBootstrap-unsigned.ipa"
+                (
+                  cd "$package_root"
+                  zip -qry "$ipa" Payload
+                )
+                unzip -tq "$ipa"
+
+                sha256="$(shasum -a 256 "$ipa" | awk '{print $1}')"
+                manifest="$unsigned_dir/LoopLab-M03-DeviceBootstrap-manifest.txt"
+                cat > "$manifest" <<EOF
+                product=Loop Lab
+                artifact=unsigned-release-device-bootstrap
+                bundle_id=$bundle_id
+                minimum_os=$minimum_os
+                marketing_version=$marketing_version
+                build_version=$build_version
+                executable=$executable_name
+                architectures=$archs
+                sha256=$sha256
+                commit=$BITRISE_GIT_COMMIT
+                configuration=Release
+                signing=unsigned-requires-resign-before-install
+                EOF
+
+                delivery="$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-unsigned-IPA.zip"
+                (
+                  cd "$unsigned_dir"
+                  zip -qry "$delivery" LoopLab-M03-DeviceBootstrap-unsigned.ipa LoopLab-M03-DeviceBootstrap-manifest.txt
+                )
+                unzip -tq "$delivery"
+                cp "$manifest" "$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-manifest.txt"
+
+                echo "Bundle ID: $bundle_id"
+                echo "Minimum OS: $minimum_os"
+                echo "Marketing version: $marketing_version"
+                echo "Build version: $build_version"
+                echo "Configuration: Release"
+                echo "Architectures: $archs"
+                echo "IPA SHA-256: $sha256"
+                echo "Delivery wrapper: $delivery"
+                ls -lh "$ipa" "$delivery"
+      - deploy-to-bitrise-io@3.0.0:
+          inputs:
+            - is_enable_public_page: "false"
+            - notify_user_groups: none

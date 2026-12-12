@@ -7,6 +7,9 @@ options:
 packages:
   LoopLabCore:
     path: ../LoopLabCore
+  SmartSpectra:
+    url: https://github.com/Presage-Security/SmartSpectra-Swift/
+    exactVersion: 3.5.0
 targets:
   LoopLab:
     type: application
@@ -15,15 +18,19 @@ targets:
       - path: Sources
     dependencies:
       - package: LoopLabCore
+      - package: SmartSpectra
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.looplab.ios
         PRODUCT_NAME: LoopLab
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "6.0"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "Loop Lab"
+        INFOPLIST_KEY_NSCameraUsageDescription: "Loop Lab uses the front camera during a jam so live physiological signals and movement can shape the music."
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         SUPPORTS_MACCATALYST: NO
   LoopLabAppTests:
@@ -45,6 +52,7 @@ targets:
       - path: UITests
     dependencies:
       - target: LoopLab
+      - package: LoopLabCore
     settings:
       base:
         SWIFT_VERSION: "6.0"

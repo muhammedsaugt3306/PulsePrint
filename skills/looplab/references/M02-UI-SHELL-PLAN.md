@@ -1,13 +1,13 @@
 # Loop Lab — M02 UI shell and page-by-page build plan
 
-Status: **Design contract for M02. Grayscale structure only; final visual styling is deliberately deferred.**
+Status: **Historical M02 engineering/screen contract. Its grayscale presentation was scaffolding only; current visual direction is documented in M06-SCREEN-BY-SCREEN-PLAN.md.**
 Date: 2026-12-10.
 
 ## Why this document exists
 
 The user wants every page to work, remain synchronized with the rest of the app, and be tested before the next page is started. This document turns that into an implementation gate.
 
-This is the M02 native-app shell, not the final visual-design milestone. The user's admired interface reference has not yet been supplied in this working session. Until it is inspected and the user approves the interpretation, do not invent a colour palette, typeface, texture, illustration style or decorative treatment. Use functional grayscale wireframes only.
+This is the M02 native-app shell, not the final visual-design milestone. The user has since requested a Facebook-inspired blue-and-white visual direction. Keep the M02 route, state, lifecycle and acceptance contracts here; use FACEBOOK-INSPIRED-VISUAL-DIRECTION.md and M06-SCREEN-BY-SCREEN-PLAN.md for current visual design. Do not treat the old grayscale wireframes as the final appearance.
 
 The six product screens below are the agreed compact scope. Settings & Privacy is a supporting destination. Native iOS permission, alert, confirmation and share sheets are system surfaces, not extra custom screens.
 
@@ -38,7 +38,7 @@ Do not add a separate New Jam page, Finish page or permanent Library tab. New Ja
 
 ## Screen contracts
 
-Each screen is described at the level of user purpose, grayscale hierarchy, actions, state ownership, lifecycle, and acceptance tests. Exact typography, colour, texture, icon style and motion remain undecided until the user-supplied reference is reviewed.
+Each screen is described at the level of user purpose, structural hierarchy, actions, state ownership, lifecycle and acceptance tests. Exact M02 visual styling was deliberately deferred; the current working visual system is now defined in the M06 documents.
 
 ### 1. Home / My Loops
 
@@ -308,7 +308,7 @@ The user confirmed SwiftUI as the native implementation framework and explicitly
 
 The user wants a crafted, distinctive music-making product rather than a generic dashboard. Avoid decorative gradients, gratuitous glassmorphism, floating card grids, fake waveforms, meaningless charts and controls that have no real action. This is a design constraint, not a final aesthetic selection.
 
-The user has not yet supplied an admired app reference. That does not block the functional grayscale M02 shell. It does block final decisions about palette, typeface, textures, custom icon style and motion. Continue with one useful screen at a time and request approval of the visual reference before M06 styling.
+The user has since supplied a Facebook-inspired blue-and-white visual direction. M02 remains a historical grayscale engineering baseline. M06 uses the new direction and a real Home prototype for visual approval.
 
 
 ## Latest Home gate status — 2026-12-10

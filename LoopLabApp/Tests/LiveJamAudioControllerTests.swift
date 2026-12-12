@@ -1,0 +1,432 @@
+import XCTest
+import LoopLabCore
+@testable import LoopLab
+
+@MainActor
+final class LiveJamAudioControllerTests: XCTestCase {
+    func testStartPreparesEightBarAfroGrooveAndBeginsPlayback() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        let sessionID = UUID(uuidString: "A17E2B8C-3D41-4E67-9A12-6C5D4F3B2A10")!
+        await controller.start(sessionID: sessionID, selectedKit: .afroGroove)
+
+        XCTAssertEqual(controller.state, .playing)
+        XCTAssertEqual(controller.activeSessionID, sessionID)
+        XCTAssertEqual(controller.barNumber, 1)
+        XCTAssertEqual(controller.stepNumber, 1)
+        XCTAssertEqual(playback.playCount, 1)
+
+        let composition = try XCTUnwrap(playback.preparedCompositions.first)
+        XCTAssertEqual(composition.bars, 8)
+        XCTAssertEqual(composition.tempoBPM, 96)
+        XCTAssertFalse(composition.events.isEmpty)
+
+        let expectedPercussionSteps = Array(
+            Set(
+                composition.events
+                    .filter { $0.track == .percussion && $0.bar == 0 }
+                    .map(\.step)
+            )
+        ).sorted()
+        XCTAssertEqual(
+            controller.patternSteps(for: .percussion),
+            expectedPercussionSteps
+        )
+    }
+
+    func testPatternStepsFollowTheCurrentAudioClockBar() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 3, beat: 0, step: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        let composition = try XCTUnwrap(playback.preparedCompositions.first)
+        let expectedBassSteps = Array(
+            Set(
+                composition.events
+                    .filter { $0.track == .bass && $0.bar == 3 }
+                    .map(\.step)
+            )
+        ).sorted()
+
+        XCTAssertEqual(controller.patternSteps(for: .bass), expectedBassSteps)
+    }
+
+    func testTrackMuteChangesRealPlaybackGainAndCanBeRestored() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        XCTAssertFalse(controller.isTrackMuted(.bass))
+        controller.toggleMute(.bass)
+        XCTAssertTrue(controller.isTrackMuted(.bass))
+        XCTAssertEqual(playback.trackGains[.bass], 0)
+
+        controller.toggleMute(.bass)
+        XCTAssertFalse(controller.isTrackMuted(.bass))
+        XCTAssertEqual(playback.trackGains[.bass], 1)
+    }
+
+    func testTrackMuteIsIgnoredWhenGrooveIsNotActive() {
+        let playback = FakeFullPlayback()
+        let controller = LiveJamAudioController(playback: playback)
+
+        controller.toggleMute(.keys)
+
+        XCTAssertFalse(controller.isTrackMuted(.keys))
+        XCTAssertNil(playback.trackGains[.keys])
+    }
+
+    func testTrackSoloUsesRealPlaybackGainsAndRestoresMuteMix() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.toggleMute(.bass)
+        controller.toggleSolo(.keys)
+
+        XCTAssertTrue(controller.isTrackSoloed(.keys))
+        XCTAssertEqual(controller.soloedTrack, .keys)
+        XCTAssertEqual(playback.trackGains[.percussion], 0)
+        XCTAssertEqual(playback.trackGains[.bass], 0)
+        XCTAssertEqual(playback.trackGains[.keys], 1)
+
+        controller.toggleSolo(.keys)
+
+        XCTAssertNil(controller.soloedTrack)
+        XCTAssertFalse(controller.isTrackSoloed(.keys))
+        XCTAssertEqual(playback.trackGains[.percussion], 1)
+        XCTAssertEqual(playback.trackGains[.bass], 0)
+        XCTAssertEqual(playback.trackGains[.keys], 1)
+        XCTAssertTrue(controller.isTrackMuted(.bass))
+    }
+
+    func testMutedSoloedTrackStaysSilentUntilUnmuted() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.toggleSolo(.keys)
+        controller.toggleMute(.keys)
+
+        XCTAssertEqual(controller.soloedTrack, .keys)
+        XCTAssertTrue(controller.isTrackMuted(.keys))
+        XCTAssertEqual(playback.trackGains[.percussion], 0)
+        XCTAssertEqual(playback.trackGains[.bass], 0)
+        XCTAssertEqual(playback.trackGains[.keys], 0)
+
+        controller.toggleMute(.keys)
+
+        XCTAssertFalse(controller.isTrackMuted(.keys))
+        XCTAssertEqual(playback.trackGains[.keys], 1)
+    }
+
+    func testSoloTransfersBetweenTracksWithoutChangingMuteState() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.toggleMute(.percussion)
+        controller.toggleSolo(.bass)
+        controller.toggleSolo(.keys)
+
+        XCTAssertEqual(controller.soloedTrack, .keys)
+        XCTAssertTrue(controller.isTrackMuted(.percussion))
+        XCTAssertEqual(playback.trackGains[.percussion], 0)
+        XCTAssertEqual(playback.trackGains[.bass], 0)
+        XCTAssertEqual(playback.trackGains[.keys], 1)
+    }
+
+    func testStopClearsSoloAndMuteStateBeforeNextJam() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.toggleMute(.bass)
+        controller.toggleSolo(.keys)
+        controller.stop()
+
+        XCTAssertNil(controller.soloedTrack)
+        XCTAssertTrue(controller.mutedTracks.isEmpty)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        XCTAssertNil(controller.soloedTrack)
+        XCTAssertTrue(controller.mutedTracks.isEmpty)
+        XCTAssertEqual(playback.trackGains[.percussion], 1)
+        XCTAssertEqual(playback.trackGains[.bass], 1)
+        XCTAssertEqual(playback.trackGains[.keys], 1)
+    }
+
+    func testTrackSoloIsIgnoredWhenGrooveIsNotActive() {
+        let playback = FakeFullPlayback()
+        let controller = LiveJamAudioController(playback: playback)
+
+        controller.toggleSolo(.keys)
+
+        XCTAssertNil(controller.soloedTrack)
+        XCTAssertNil(playback.trackGains[.keys])
+    }
+
+    func testPauseAndResumeKeepTheCurrentSessionAndUsePlaybackOwner() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 3, beat: 1)
+        let controller = LiveJamAudioController(playback: playback)
+
+        let sessionID = UUID()
+        await controller.start(sessionID: sessionID, selectedKit: .afroGroove)
+        controller.pause()
+
+        XCTAssertEqual(controller.state, .paused)
+        XCTAssertEqual(controller.barNumber, 4)
+        XCTAssertEqual(playback.pauseCount, 1)
+
+        await controller.resume()
+
+        XCTAssertEqual(controller.state, .playing)
+        XCTAssertEqual(controller.activeSessionID, sessionID)
+        XCTAssertEqual(playback.resumeCount, 1)
+    }
+
+    func testStopInvalidatesLatePreparationAndPreventsPlayback() async {
+        let playback = FakeFullPlayback()
+        playback.prepareDelayNanoseconds = 50_000_000
+        let controller = LiveJamAudioController(playback: playback)
+        let sessionID = UUID()
+
+        let task = Task {
+            await controller.start(sessionID: sessionID, selectedKit: .afroGroove)
+        }
+        try? await Task.sleep(for: .milliseconds(5))
+        controller.stop()
+        await task.value
+
+        XCTAssertEqual(controller.state, .idle)
+        XCTAssertNil(controller.activeSessionID)
+        XCTAssertEqual(playback.playCount, 0)
+    }
+
+    func testBackgroundDuringPreparationInvalidatesLateStart() async {
+        let playback = FakeFullPlayback()
+        playback.prepareDelayNanoseconds = 50_000_000
+        let controller = LiveJamAudioController(playback: playback)
+
+        let task = Task {
+            await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        }
+        try? await Task.sleep(for: .milliseconds(5))
+        controller.suspendForBackground()
+        await task.value
+
+        XCTAssertEqual(controller.state, .interrupted)
+        XCTAssertEqual(playback.playCount, 0)
+        XCTAssertTrue(controller.lastFailureMessage?.contains("foreground") == true)
+    }
+
+    func testBackgroundDuringPlaybackPausesWithoutAutoResuming() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 2, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.suspendForBackground()
+
+        XCTAssertEqual(controller.state, .paused)
+        XCTAssertEqual(playback.pauseCount, 1)
+        XCTAssertEqual(playback.resumeCount, 0)
+    }
+
+    func testInjectedSharedPlaybackOwnerIsNotShutdownByController() async {
+        let playback = FakeFullPlayback()
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.shutdown()
+
+        XCTAssertEqual(controller.state, .idle)
+        XCTAssertEqual(playback.shutdownCount, 0)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        XCTAssertEqual(playback.playCount, 2)
+        XCTAssertEqual(playback.shutdownCount, 0)
+    }
+
+    func testInterruptionAfterScenePauseUpgradesPausedStateToInterrupted() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 2, beat: 1)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.suspendForBackground()
+        XCTAssertEqual(controller.state, .paused)
+
+        playback.interrupt()
+
+        XCTAssertEqual(controller.state, .interrupted)
+        XCTAssertTrue(controller.lastFailureMessage?.contains("audio interruption") == true)
+        XCTAssertEqual(playback.resumeCount, 0)
+    }
+
+    func testResumeFailureNeverClaimsPlaybackRestarted() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 1, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.pause()
+        playback.shouldFailResume = true
+
+        await controller.resume()
+
+        XCTAssertEqual(controller.state, .failed)
+        XCTAssertEqual(playback.resumeCount, 0)
+        XCTAssertTrue(controller.lastFailureMessage?.contains("resume") == true)
+    }
+
+    func testAudioInterruptionStopsAndRequiresExplicitRestart() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 1, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        playback.interrupt()
+
+        XCTAssertEqual(controller.state, .interrupted)
+        XCTAssertNil(controller.transportPosition)
+        XCTAssertTrue(controller.lastFailureMessage?.contains("audio interruption") == true)
+        XCTAssertGreaterThanOrEqual(playback.stopCount, 2)
+    }
+
+    func testPlaybackFailureIsTruthfulAndRetryable() async {
+        let playback = FakeFullPlayback()
+        playback.shouldFailPlay = true
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        XCTAssertEqual(controller.state, .failed)
+        XCTAssertNotNil(controller.lastFailureMessage)
+        XCTAssertEqual(playback.playCount, 0)
+    }
+
+    func testProjectionReadsAudioClockInsteadOfInventingWallClockPosition() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 5, beat: 2, step: 10)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        XCTAssertEqual(controller.barNumber, 6)
+        XCTAssertEqual(controller.beatNumber, 3)
+        XCTAssertEqual(controller.stepNumber, 11)
+
+        playback.position = position(bar: 6, beat: 0, step: 1)
+        try? await Task.sleep(for: .milliseconds(30))
+
+        XCTAssertEqual(controller.barNumber, 7)
+        XCTAssertEqual(controller.beatNumber, 1)
+        XCTAssertEqual(controller.stepNumber, 2)
+    }
+
+    private func position(
+        bar: Int,
+        beat: Int,
+        step: Int = 0
+    ) -> LoopTransportPosition {
+        LoopTransportPosition(
+            loopIteration: 0,
+            barIndex: bar,
+            beatIndex: beat,
+            stepIndex: step,
+            sampleTimeWithinLoop: 0,
+            loopProgress: 0,
+            barProgress: 0,
+            beatProgress: 0,
+            stepProgress: 0,
+            framesUntilNextBar: 1
+        )
+    }
+}
+
+@MainActor
+private final class FakeFullPlayback: LoopFullAudioPlayback {
+    enum Failure: Error {
+        case prepare
+        case play
+        case resume
+    }
+
+    var onPlaybackInterrupted: (@MainActor () -> Void)?
+    var preparedCompositions: [Composition] = []
+    var position: LoopTransportPosition?
+    var prepareDelayNanoseconds: UInt64 = 0
+    var shouldFailPrepare = false
+    var shouldFailPlay = false
+    var shouldFailResume = false
+    var playCount = 0
+    var pauseCount = 0
+    var resumeCount = 0
+    var stopCount = 0
+    var shutdownCount = 0
+    var trackGains: [InstrumentTrack: Float] = [:]
+
+    func prepare(_ composition: Composition) async throws {
+        preparedCompositions.append(composition)
+        if prepareDelayNanoseconds > 0 {
+            try await Task.sleep(nanoseconds: prepareDelayNanoseconds)
+        }
+        if shouldFailPrepare {
+            throw Failure.prepare
+        }
+    }
+
+    func play() async throws {
+        if shouldFailPlay {
+            throw Failure.play
+        }
+        playCount += 1
+    }
+
+    func pause() {
+        pauseCount += 1
+    }
+
+    func resume() async throws {
+        if shouldFailResume {
+            throw Failure.resume
+        }
+        resumeCount += 1
+    }
+
+    func stop() {
+        stopCount += 1
+    }
+
+    func currentTransportPosition() -> LoopTransportPosition? {
+        position
+    }
+
+    func setTrackGain(_ gain: Float, for track: InstrumentTrack) {
+        trackGains[track] = gain
+    }
+
+    func shutdown() {
+        shutdownCount += 1
+    }
+
+    func interrupt() {
+        onPlaybackInterrupted?()
+    }
+}

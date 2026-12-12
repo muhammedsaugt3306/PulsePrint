@@ -5,6 +5,8 @@ Status: Planned; depends on M03 real signal proof and M04 playable audio engine.
 ## Objective
 Make the music respond to actual live SmartSpectra inputs in a way users can hear, understand and intentionally play.
 
+Read [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md) as the user-facing interaction contract. Every accepted signal-to-music change must produce a truthful, concise on-screen explanation tied to the actual musical event; raw SDK callbacks must never be presented as completed effects.
+
 ## Core Live Jam behaviour
 - User chooses a kit before capture.
 - A complete authored base groove starts immediately; the user does not wait for sensor warm-up in silence.
@@ -40,6 +42,7 @@ Choose the mode that gives the best signal integrity and experience. If facial m
 
 ## Acceptance criteria
 - [ ] A real live signal causes a repeatable audible and visible musical change.
+- [ ] The UI explains the musical consequence only after the composition/audio layer accepts and applies or schedules it.
 - [ ] Base groove starts before signal warm-up completes.
 - [ ] Different valid input patterns create distinguishable but coherent arrangements.
 - [ ] Invalid/stale signals never create fake changes.

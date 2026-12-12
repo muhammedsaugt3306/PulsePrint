@@ -488,3 +488,39 @@ Before product-owner screenshot approval:
 - Full tests also passed: core 14/14; standard 27/27 + 22/22; compact 27/27 + 22/22.
 - Build #135 had one transient compact app-termination failure; exact-head Build #136 passed without a launch-helper change.
 - Bitrise SUCCESS; cost 0 credits.
+
+### Build #146 — SmartSpectra 3.5 linked regression GREEN (2026-12-11)
+
+- Exact commit `6ed7772ddce598b2ae999a9a1ea0be0966bb5bb6`.
+- Stored Bitrise YAML was explicitly synced before the run.
+- Package resolution succeeded: `Presage-Security/SmartSpectra-Swift` @ 3.5.0, revision `92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d`.
+- LoopLabCore 14/14.
+- Standard iPhone 13: app unit 30/30; UI 22/22.
+- Compact iPhone 13 mini: app unit 30/30; UI 22/22.
+- Total 118/118; both Xcode steps SUCCESS.
+- Dual-device screenshot export and deploy SUCCESS.
+- `LoopLab-Package.resolved` exported as an artifact.
+- Cost 0 credits.
+
+The next build uses the committed Xcode-generated lockfile. Since that commit changes only dependency lock/docs and preserves the exact resolved 3.5.0 revision already tested in #146, a device bootstrap build is sufficient before VPS publication; no app/test-source delta is introduced.
+
+### Build #147 — locked device package GREEN (2026-12-11)
+
+- Exact commit `3b51778a2de9f5881913d2007940f952d8c8529b`.
+- Uses committed Xcode-generated `LoopLabApp/Package.resolved`.
+- SmartSpectra 3.5.0 / revision `92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d` re-resolved successfully.
+- ARM64 generic iPhone build, unsigned IPA inspection/package and deploy all succeeded.
+- IPA SHA-256 `77b9980c61557de5011437cae67a2dcf1ffd816736ff929bf2cf807c098d520d`.
+- Build SUCCESS; cost 0 credits.
+- Published through the verified VPS convention as `LoopLab-iOS-Build147-unsigned.ipa`, with public SHA matching CI.
+
+
+## Stored-config synchronization — 2026-12-12
+
+The Bitrise app had drifted from repository `bitrise.yml`: its stored configuration still auto-triggered `m03_device_bootstrap` for every push on the active M03 branch even though the repository workflow is intended to be manual after a green regression.
+
+- Repository YAML validated with zero errors and zero warnings.
+- Stored Bitrise YAML was replaced with the validated repository YAML.
+- Re-read verification confirms the stored M03 automatic push trigger is absent.
+- Redundant queued device builds #275 and #276 were aborted.
+- Release device packaging should now be invoked explicitly only after the source/test gate is green.

@@ -1,5 +1,39 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
+## M06 Impeccable convergence update — 2026-12-12
+
+This presentation pass supersedes the exact M02 shell wording below while preserving its truth boundary and state ownership.
+
+- Native navigation title is shortened to **Camera Setup**.
+- The page heading is **Set up camera sensing** with the concise explanation **Position your phone before sensing. Nothing starts automatically.**
+- Camera purpose is kept in plain language, followed by the explicit real state **Camera is off** and **Permission hasn’t been requested.**
+- Positioning guidance keeps three concise icon-led instructions — face/upper chest in frame, keep the phone steady, use even light — without secondary explanatory lines or separator rules. The detailed teaching belongs in Control Guide, not the setup gate.
+- Camera and sensing status remain separate and truthful. Production remains **Not started / Not connected**; the sensing Continue action remains disabled until genuine readiness exists.
+- The fixed footer no longer uses a decorative top divider. The primary Continue treatment is a restrained 14-pt rounded rectangle; **Play without camera** remains the clear secondary path.
+- No callback, route, JamSession identity, ReadinessStore rule, camera lifecycle or SmartSpectra behavior changes in this pass.
+- The production-pending screenshot remains a required normal-size visual artifact on standard and compact iPhones; AX3 light/dark audits remain unchanged.
+
+### Preflight record
+
+- Loop Lab: UI-DESIGN-STANDARD.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, M06-SCREEN-BY-SCREEN-PLAN.md, TWXSTARS-UIUX-RULES.md, this screen contract and the current SwiftUI/XCUITest implementation.
+- TWXstars: custom_bottom_nav_bar.dart, explore_filter_header_test.dart and flutter-functional-ux-phase4.md; applied only the transferable rules of explicit state, comfortable hit regions, narrow/large-text layout checks, preserved callbacks and deterministic fixtures.
+- Apple HIG Buttons was rechecked on 2026-12-12: keep the preferred action visually prominent, preserve at least 44 × 44 pt hit regions, use clear labels and rely on style rather than oversized geometry to establish hierarchy.
+
+
+## Current M04.4 route addition — 2026-12-12
+
+The M02 history below remains the camera/sensing truth baseline, but Readiness now has one additional **audio-only** path.
+
+- Production camera access remains **Not started** and sensing remains **Not connected**.
+- The existing sensing Continue action remains disabled until M03 supplies genuine readiness.
+- A separate **Play without camera** action is allowed because M04 local audio is real. It enters `LiveJamMode.touchOnly` without requesting camera permission or starting SmartSpectra.
+- The touch-only action does not mutate `ReadinessStore`; it cannot turn integration-pending into ready.
+- Touch-only Live Jam must label camera sensing **Off — touch only**.
+- The real base groove can play independently of camera readiness. This is not a workaround that weakens M03; it is a separate product mode and physical-audio test path.
+- Both bottom actions remain native Buttons with at least 44 pt accessible hit regions. Large Dynamic Type must leave the scroll content reachable above the combined footer.
+- Build #279 is the current hardened M04.4 regression gate.
+
+
 Status: **Build #130 passes Readiness on standard iPhone 13 and compact iPhone 13 mini under the durable one-audit-per-screen contract. The full workflow is 112/112 green. Production remains truthful: camera access Not started, sensing Not connected, Continue disabled outside the DEBUG navigation fixture. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
@@ -347,3 +381,17 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] The moving-node repeated-audit failures from #126–127 are eliminated without suppressing a visible audit issue.
 - [ ] Production camera/SmartSpectra remains M03 work.
 - [ ] Manual screenshot, VoiceOver and physical-iPhone review remain open.
+
+
+## M04.4 Readiness layout adjustment — Build #280 follow-up
+
+Adding **Play without camera** correctly preserved the sensing gate, but it made the fixed footer taller. At AX3, the previous `largeTitle` introduction consumed too much of the remaining scroll viewport and left the explanation partly intersecting the footer boundary during Apple's screen audit.
+
+The production correction is intentionally small:
+
+- introduction heading uses native `title2` instead of an oversized `largeTitle`;
+- top-level content spacing is 24 pt instead of 30 pt;
+- heading-to-explanation spacing is 8 pt instead of 12 pt;
+- **Play without camera** keeps a robust 48 pt minimum hit height.
+
+Copy, navigation, camera truth, disabled sensing Continue behavior and Apple audit thresholds remain unchanged.

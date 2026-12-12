@@ -1,10 +1,15 @@
 import Foundation
 import Observation
 
+enum LiveJamMode: Hashable {
+    case sensing
+    case touchOnly
+}
+
 enum AppRoute: Hashable {
     case soundKit(sessionID: UUID)
     case readiness(sessionID: UUID)
-    case liveJam(sessionID: UUID)
+    case liveJam(sessionID: UUID, mode: LiveJamMode)
     case savedLoop(loopID: UUID)
     case controlGuide
     case settings
@@ -19,16 +24,29 @@ final class AppCoordinator {
     let homeViewModel: HomeViewModel
     let sessionStore: JamSessionStore
     let readinessStore: ReadinessStore
+    let audioEngineOwner: LoopAudioEngineOwner
+    let soundKitPreviewController: SoundKitPreviewController
+    let liveJamAudioController: LiveJamAudioController
 
     init(
         repository: (any LoopLibraryRepository)? = nil,
-        readinessState: ReadinessPresentationState = .integrationPending
+        readinessState: ReadinessPresentationState = .integrationPending,
+        audioEngineOwner: LoopAudioEngineOwner? = nil,
+        previewController: SoundKitPreviewController? = nil,
+        liveJamAudioController: LiveJamAudioController? = nil
     ) {
         let libraryRepository = repository ?? EmptyLoopLibraryRepository()
         self.libraryRepository = libraryRepository
         homeViewModel = HomeViewModel(repository: libraryRepository)
         sessionStore = JamSessionStore()
         readinessStore = ReadinessStore(initialState: readinessState)
+
+        let sharedAudioOwner = audioEngineOwner ?? LoopAudioEngineOwner()
+        self.audioEngineOwner = sharedAudioOwner
+        soundKitPreviewController = previewController
+            ?? SoundKitPreviewController(playback: sharedAudioOwner)
+        self.liveJamAudioController = liveJamAudioController
+            ?? LiveJamAudioController(playback: sharedAudioOwner)
     }
 
     func beginNewJam() {
@@ -64,7 +82,20 @@ final class AppCoordinator {
             return false
         }
 
-        path.append(.liveJam(sessionID: sessionID))
+        path.append(.liveJam(sessionID: sessionID, mode: .sensing))
+        return true
+    }
+
+    @discardableResult
+    func continueToTouchOnlyLiveJam(sessionID: UUID) -> Bool {
+        guard let session = sessionStore.currentSession,
+              session.id == sessionID,
+              session.selectedKit != nil,
+              path.last == .readiness(sessionID: sessionID) else {
+            return false
+        }
+
+        path.append(.liveJam(sessionID: sessionID, mode: .touchOnly))
         return true
     }
 

@@ -8,15 +8,18 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-Product direction is approved and Milestone 01 (music engine core) is complete. Milestone 02 (native iOS foundation and app architecture) remains active on branch `codex/m02-native-ios-foundation-20261210`; PR #1 is open, draft and unmerged. M03 has not started.
+M00 and M01 are complete. M02 is complete at engineering-foundation scope. The active branch is `codex/m03-device-bootstrap-smartspectra-20261211`; M03 SmartSpectra proof and M04 local audio are active in parallel, while M06 visual refinement proceeds in bounded slices.
 
-Build #130 first closed the automated M02 simulator gate on source/test commit `3b4d429b` with **112/112 successful executions**. Build #136 then reran the same app/test source under the hardened artifact workflow and also passed core 14/14, standard iPhone 13 app-unit 27/27 + UI 22/22, and compact iPhone 13 mini app-unit 27/27 + UI 22/22. Build #136 additionally preserves separate private screenshot/manifests for both simulator sizes. Both builds cost 0 Bitrise credits.
+- **M03:** SmartSpectra 3.5.0 is pinned, linked and privacy-first configured. Production capture remains intentionally dormant until the real-device consent/lifecycle gate is completed. Build #270 is the latest verified public unsigned **Release** ARM64 sideload artifact from the M04.2 source.
+- **M04.1:** deterministic three-track PCM rendering and AVAudioEngine ownership are implemented.
+- **M04.2:** real one-bar percussion, bass and keys auditions passed Build #269; Build #270 packages the same tested source in Release configuration.
+- **M04.3:** the full-loop bar/beat transport is driven by AVAudioPlayerNode sample time, not a UI timer. Exact-head Build #274 passed **184/184** executions including LoopLabCore.
+- **M04.4:** a truthful **Play without camera** route now starts the real eight-bar Afro Groove in Live Jam, with audio-clock bar position, Pause/Resume, route/background/interruption handling and no fake sensing. Build #277 is its first full cross-device regression.
+- **M06:** the working product direction is Facebook-inspired blue-and-white without cloning Facebook. The grayscale M02 shell is historical scaffolding, not the visual target.
 
-M02 is **not yet manually approved**. Product-owner screenshot approval, actual VoiceOver spoken-navigation/focus-order review, and a physical-iPhone M02 smoke review remain required. PR #1 stays draft/unmerged and M03 must not start until those manual gates close.
+Physical-iPhone listening remains mandatory before accepting the sound palette, loop seam, speaker/headphone balance, interruption feel or thermal performance. Real pulse/breathing/expression proof also remains an M03 physical-device gate.
 
-The platform-independent Swift package at LoopLabCore/ has 14 authored unit tests. GitHub Actions run 48440278253 passed: 14 tests executed, 0 failures. This core package verifies signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove SmartSpectra or physical-device behaviour.
-
-The GitHub repository may still be named PulsePrint until the owner manually renames it. The product name is Loop Lab.
+The repository may still be named PulsePrint until the owner renames it. The product name is **Loop Lab**.
 
 ## Product decisions
 
@@ -55,7 +58,7 @@ The durable skill and references live in skills/looplab/:
 - [Screen architecture](skills/looplab/references/SCREEN-ARCHITECTURE.md)
 - [Milestone 00 — Product direction](skills/looplab/references/MILESTONE-00-PRODUCT-DIRECTION.md) — complete
 - [Milestone 01](skills/looplab/references/MILESTONE-01.md) — complete
-- [Milestone 02](skills/looplab/references/MILESTONE-02.md) — active
+- [Milestone 02](skills/looplab/references/MILESTONE-02.md) — complete at engineering-foundation scope
 - [Milestone 03](skills/looplab/references/MILESTONE-03.md)
 - [Milestone 04](skills/looplab/references/MILESTONE-04.md)
 - [Milestone 05](skills/looplab/references/MILESTONE-05.md)

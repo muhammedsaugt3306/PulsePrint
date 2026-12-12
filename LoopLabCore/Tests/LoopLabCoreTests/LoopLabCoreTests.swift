@@ -121,6 +121,7 @@ final class LoopLabCoreTests: XCTestCase {
         )
         let first = composer.compose(request)
         let second = composer.compose(request)
+        XCTAssertEqual(first.bars, request.bars)
         XCTAssertEqual(first, second)
         XCTAssertEqual(first.meterNumerator, 4)
         XCTAssertEqual(first.meterDenominator, 4)

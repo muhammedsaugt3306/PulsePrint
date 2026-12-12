@@ -1,0 +1,203 @@
+import Foundation
+import XCTest
+import LoopLabCore
+@testable import LoopLab
+
+@MainActor
+final class LoopAudioEngineOwnerTests: XCTestCase {
+    func testOwnerDoesNotCreateEngineUntilAudioIsRequested() {
+        let owner = LoopAudioEngineOwner()
+
+        XCTAssertFalse(owner.hasCreatedEngine)
+        owner.stop()
+        owner.pause()
+        XCTAssertFalse(owner.hasCreatedEngine)
+    }
+
+    func testPrepareLazilyCreatesTheSingleEngine() async throws {
+        let owner = LoopAudioEngineOwner()
+        let composition = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 0,
+                bars: 1,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+
+        try await owner.prepare(composition)
+
+        XCTAssertTrue(owner.hasCreatedEngine)
+        owner.shutdown()
+        XCTAssertFalse(owner.hasCreatedEngine)
+    }
+
+    func testResumeFailsUnlessPreparedPlaybackIsActuallyPaused() async throws {
+        let owner = LoopAudioEngineOwner()
+        let composition = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 0,
+                bars: 1,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+
+        try await owner.prepare(composition)
+
+        do {
+            try await owner.resume()
+            XCTFail("Resume should fail unless prepared playback is actually paused.")
+        } catch {
+            // Expected: preparation alone is not a resumable playback state.
+        }
+        owner.shutdown()
+    }
+
+    func testStaleActivationCannotQueueDeactivationBehindNewerPlayback() async throws {
+        let sessionWorker = ControllableAudioSessionWorker()
+        let engine = LoopAudioEngine(audioSessionWorker: sessionWorker)
+        let composition = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 0,
+                bars: 1,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+
+        try await engine.prepare(composition)
+
+        let firstPlay = Task { @MainActor in
+            try await engine.play()
+        }
+        let firstActivationQueued = await sessionWorker.waitForActivationCount(1)
+        XCTAssertTrue(firstActivationQueued)
+
+        let secondPlay = Task { @MainActor in
+            try await engine.play()
+        }
+        let secondActivationQueued = await sessionWorker.waitForActivationCount(2)
+        XCTAssertTrue(secondActivationQueued)
+
+        sessionWorker.resumeNextActivation(with: .success(()))
+
+        do {
+            try await firstPlay.value
+            XCTFail("The superseded activation must be rejected.")
+        } catch is CancellationError {
+            // Expected.
+        } catch {
+            XCTFail("Expected CancellationError, got \(error).")
+        }
+
+        XCTAssertEqual(
+            sessionWorker.scheduledDeactivationCount,
+            0,
+            "A stale activation must not enqueue deactivation behind newer playback."
+        )
+
+        sessionWorker.resumeNextActivation(
+            with: .failure(TestAudioSessionError.intentional)
+        )
+        do {
+            try await secondPlay.value
+            XCTFail("The injected second activation failure should propagate.")
+        } catch TestAudioSessionError.intentional {
+            // Expected; the real AVAudioEngine never starts in this regression test.
+        } catch {
+            XCTFail("Expected the injected audio-session failure, got \(error).")
+        }
+
+        XCTAssertEqual(sessionWorker.scheduledDeactivationCount, 0)
+        engine.stop()
+        XCTAssertEqual(sessionWorker.scheduledDeactivationCount, 1)
+    }
+
+    func testCoordinatorSharesOneLazyAudioOwnerAcrossPlaybackSurfaces() {
+        let coordinator = AppCoordinator()
+
+        XCTAssertFalse(coordinator.audioEngineOwner.hasCreatedEngine)
+        XCTAssertNotNil(coordinator.soundKitPreviewController)
+        XCTAssertNotNil(coordinator.liveJamAudioController)
+        XCTAssertFalse(coordinator.audioEngineOwner.hasCreatedEngine)
+    }
+}
+
+
+private enum TestAudioSessionError: Error {
+    case intentional
+}
+
+private final class ControllableAudioSessionWorker: AudioSessionWorking, @unchecked Sendable {
+    private let lock = NSLock()
+    private var activationContinuations: [CheckedContinuation<Void, Error>] = []
+    private var activationRequests = 0
+    private var deactivationRequests = 0
+
+    var scheduledDeactivationCount: Int {
+        lock.withLock { deactivationRequests }
+    }
+
+    func activatePlayback() async throws {
+        try await withCheckedThrowingContinuation { continuation in
+            lock.withLock {
+                activationRequests += 1
+                activationContinuations.append(continuation)
+            }
+        }
+    }
+
+    func deactivate() async {
+        // Preparation deactivation is deliberately immediate in this test fake.
+    }
+
+    func scheduleDeactivation() {
+        lock.withLock {
+            deactivationRequests += 1
+        }
+    }
+
+    func waitForActivationCount(
+        _ expectedCount: Int,
+        attempts: Int = 1_000
+    ) async -> Bool {
+        for _ in 0..<attempts {
+            let hasExpectedCount = lock.withLock {
+                activationRequests >= expectedCount
+            }
+            if hasExpectedCount {
+                return true
+            }
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+
+        return lock.withLock {
+            activationRequests >= expectedCount
+        }
+    }
+
+    func resumeNextActivation(with result: Result<Void, Error>) {
+        let continuation = lock.withLock {
+            activationContinuations.isEmpty
+                ? nil
+                : activationContinuations.removeFirst()
+        }
+
+        switch result {
+        case .success:
+            continuation?.resume()
+        case .failure(let error):
+            continuation?.resume(throwing: error)
+        }
+    }
+}
