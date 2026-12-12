@@ -42,8 +42,9 @@ struct LiveJamView: View {
                     Button(action: onFinish) {
                         Text("Finish")
                             .font(.headline)
-                            .frame(minWidth: 44, minHeight: 44)
                     }
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
                     .accessibilityIdentifier("liveJam.finish")
                     .accessibilityHint("Ends this jam and opens its temporary result.")
                 }
