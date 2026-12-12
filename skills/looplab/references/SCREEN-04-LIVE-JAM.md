@@ -10,7 +10,7 @@ The M02 shell history below remains useful regression history, but it is no long
 - `LiveJamAudioController`, owned by `AppCoordinator`, prepares the deterministic eight-bar Afro Groove and drives the real `LoopAudioEngine`. `LiveJamView` does not own AVAudioEngine.
 - Playback state is truthful: Starting, Playing, Paused, Interrupted/failed. Bar position is shown only from the M04.3 AVAudioPlayerNode sample-time transport.
 - Touch-only mode labels camera sensing **Off — touch only**. Sensing mode still labels it **Not connected** until M03 integration is real.
-- Pause/Resume are now legitimate because they call the real audio owner. Back stops playback. Backgrounding pauses; foregrounding never silently resumes. Audio interruptions stop and require explicit restart.
+- Pause/Resume are legitimate because they call the real audio owner. M04.5 adds separate real Mute/Unmute actions for each instrument lane, backed by AVAudioPlayerNode gain. Back stops playback. Backgrounding pauses; foregrounding never silently resumes. Audio interruptions stop and require explicit restart.
 - No Finish action is exposed yet because the real result/save flow is M07.
 - No pulse, breathing, LIFT, SPARK, telemetry, waveform or track-activity success state is shown until the respective real owners accept/apply it.
 - Build #277 is the first full M04.4 simulator gate; this document does not mark it green before that result.
@@ -336,3 +336,13 @@ This slice turns the real M04.4 playback state into the richer Live Jam stage re
 - The captured AX3 screenshot showed the problem clearly: the prior title/copy hierarchy consumed too much vertical space and the redundant selected-kit label entered the lower viewport partially.
 - Production correction: normal Live Jam title is reduced to title3; accessibility sizes use headline; explanatory copy is shorter; section spacing is tightened; the redundant SELECTED KIT heading is removed; Afro Groove and the real BAR n / 8 value form one compact summary row.
 - The strict fresh-launch Apple audit remains enabled. Build #292 is the required replacement full standard + compact regression.
+
+
+## M04.5 / M06 lane interaction update — 2026-12-12
+
+- Each real instrument lane has one compact Mute/Unmute action.
+- Mute does not change the composition, step pattern or transport. It changes only that track player's real gain.
+- The playhead remains driven by the audio sample clock. There is no decorative meter or fake activity animation.
+- Muted lanes keep their authored pattern visible but subdued; the user can still understand the arrangement.
+- VoiceOver receives explicit Mute/Unmute labels and state; targets remain at least 44 × 44 pt.
+- This slice intentionally does not add Solo, step editing or Finish. Those require their own state/interaction contracts.
