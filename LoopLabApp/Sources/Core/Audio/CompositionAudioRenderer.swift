@@ -22,13 +22,13 @@ enum CompositionAudioRenderError: Error, Equatable {
 
 struct CompositionAudioRenderer: Sendable {
     static let defaultSampleRate = 44_100.0
-    private static let maximumDuration: TimeInterval = 120
+    private static let maximumDuration: TimeInterval = 60
 
     func render(
         _ composition: Composition,
         sampleRate: Double = Self.defaultSampleRate
     ) throws -> RenderedCompositionAudio {
-        guard sampleRate.isFinite, (8_000...192_000).contains(sampleRate) else {
+        guard sampleRate.isFinite, (8_000...48_000).contains(sampleRate) else {
             throw CompositionAudioRenderError.invalidSampleRate
         }
         guard composition.tempoBPM.isFinite, composition.tempoBPM > 0 else {
