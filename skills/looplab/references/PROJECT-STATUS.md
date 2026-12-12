@@ -33,7 +33,7 @@ Product name: **Loop Lab**.
 - Added a single-owner AVAudioEngine service with three looping AVAudioPlayerNode tracks, independent track gain, master gain and explicit pause/resume/stop.
 - Rendering runs in a detached preparation task; it is not performed on the audio render callback. The engine is not connected to UI and does not start automatically.
 - Added tests for 8-bar duration, three audible track buffers, deterministic PCM, bounded finite output, loop-boundary bass-tail wrapping, sample-rate validation and maximum duration.
-- This first slice does not yet expose a bar-accurate transport clock/playhead or live note-level editing; AVAudioPlayerNode loops the pre-rendered buffer. CI verification is the next gate.
+- This first slice does not yet expose a bar-accurate transport clock/playhead or live note-level editing; AVAudioPlayerNode loops the pre-rendered buffer. PCM allocation is bounded to 8–48 kHz and 60 seconds. CI verification is the next gate.
 - CI compile/test is pending. Physical-iPhone playback, sound quality, loop seam, interruption and route testing remain unverified.
 
 ## Latest acceptance-artifact verification — Build #136 GREEN (2026-12-11)
