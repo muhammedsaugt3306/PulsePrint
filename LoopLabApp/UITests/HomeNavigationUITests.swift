@@ -494,10 +494,12 @@ final class HomeNavigationUITests: XCTestCase {
         let title = app.staticTexts["liveJam.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertTrue(title.isHittable, "The Live Jam title must be visible before contrast is audited. frame=\(title.frame) scroll=\(scrollView.frame)")
-        let selectedKitHeading = app.staticTexts["liveJam.selectedKitHeading"]
-        XCTAssertTrue(selectedKitHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(selectedKitHeading.isHittable, "Selected Kit heading must be visible before contrast is audited. frame=\(selectedKitHeading.frame) scroll=\(scrollView.frame)")
-        XCTAssertTrue(app.staticTexts["liveJam.selectedKit"].exists)
+        let selectedKit = app.staticTexts["liveJam.selectedKit"]
+        XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            waitForElementFullyVisible(selectedKit, in: scrollView, timeout: 5),
+            "The selected kit must be fully visible before the fresh-launch audit. frame=\(selectedKit.frame) scroll=\(scrollView.frame)"
+        )
         XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.cameraStatus"].exists)
         print("LIVEJAM_A11Y_GEOMETRY|appearance=light|title=\(title.frame)|scroll=\(scrollView.frame)")
@@ -539,10 +541,12 @@ final class HomeNavigationUITests: XCTestCase {
         let title = app.staticTexts["liveJam.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertTrue(title.isHittable, "The Live Jam title must be visible before contrast is audited. frame=\(title.frame) scroll=\(scrollView.frame)")
-        let selectedKitHeading = app.staticTexts["liveJam.selectedKitHeading"]
-        XCTAssertTrue(selectedKitHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(selectedKitHeading.isHittable, "Selected Kit heading must be visible before contrast is audited. frame=\(selectedKitHeading.frame) scroll=\(scrollView.frame)")
-        XCTAssertTrue(app.staticTexts["liveJam.selectedKit"].exists)
+        let selectedKit = app.staticTexts["liveJam.selectedKit"]
+        XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            waitForElementFullyVisible(selectedKit, in: scrollView, timeout: 5),
+            "The selected kit must be fully visible before the fresh-launch audit. frame=\(selectedKit.frame) scroll=\(scrollView.frame)"
+        )
         XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.cameraStatus"].exists)
         print("LIVEJAM_A11Y_GEOMETRY|appearance=dark|title=\(title.frame)|scroll=\(scrollView.frame)")

@@ -4,6 +4,7 @@ import LoopLabCore
 struct LiveJamView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @Bindable var sessionStore: JamSessionStore
     @Bindable var audioController: LiveJamAudioController
@@ -47,7 +48,7 @@ struct LiveJamView: View {
     private func liveJamContent(selectedKit: SoundKit) -> some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 24) {
                     introduction
                     sessionSummary(selectedKit)
                     instrumentStage
@@ -57,7 +58,7 @@ struct LiveJamView: View {
                 .frame(maxWidth: 560, alignment: .leading)
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
-                .padding(.bottom, 28)
+                .padding(.bottom, 24)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .background(AccessibleSemanticColors.background(for: colorScheme))
             }
@@ -76,7 +77,11 @@ struct LiveJamView: View {
     private var introduction: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(titleText)
-                .font(.title2.weight(.semibold))
+                .font(
+                    dynamicTypeSize.isAccessibilitySize
+                        ? .headline.weight(.semibold)
+                        : .title3.weight(.semibold)
+                )
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .background(AccessibleSemanticColors.background(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
@@ -84,8 +89,8 @@ struct LiveJamView: View {
                 .accessibilityAddTraits(.isHeader)
 
             Text(mode == .touchOnly
-                 ? "You’re playing locally. Camera sensing is off."
-                 : "The base groove is local. Camera sensing is still waiting for real readiness.")
+                 ? "Playing locally. Camera sensing is off."
+                 : "Base groove is local. Camera sensing is waiting for readiness.")
                 .font(.body)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
@@ -95,9 +100,9 @@ struct LiveJamView: View {
     private var titleText: String {
         switch audioController.state {
         case .preparing:
-            return "Starting your groove"
+            return "Starting groove"
         case .playing:
-            return "Your groove is playing"
+            return "Groove playing"
         case .paused:
             return "Groove paused"
         case .interrupted:
@@ -110,31 +115,23 @@ struct LiveJamView: View {
     }
 
     private func sessionSummary(_ selectedKit: SoundKit) -> some View {
-        HStack(alignment: .bottom, spacing: 20) {
-            VStack(alignment: .leading, spacing: 6) {
-                sectionLabel("SELECTED KIT", identifier: "liveJam.selectedKitHeading")
-
-                Text(selectedKit.rawValue)
-                    .font(.headline)
-                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                    .accessibilityIdentifier("liveJam.selectedKit")
-            }
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+            Text(selectedKit.rawValue)
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("liveJam.selectedKit")
 
             Spacer(minLength: 8)
 
             if let barNumber = audioController.barNumber {
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text("BAR")
-                        .font(.caption.weight(.semibold))
-                        .tracking(0.8)
-                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-
-                    Text("\(barNumber) / \(audioController.totalBars)")
-                        .font(.headline.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(LoopLabTheme.interactiveBlue)
-                        .accessibilityIdentifier("liveJam.barPosition")
-                }
+                Text("BAR \(barNumber) / \(audioController.totalBars)")
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.trailing)
+                    .accessibilityIdentifier("liveJam.barPosition")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
