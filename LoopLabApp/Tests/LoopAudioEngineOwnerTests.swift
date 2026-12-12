@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 import LoopLabCore
 @testable import LoopLab
@@ -79,12 +80,14 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
         let firstPlay = Task { @MainActor in
             try await engine.play()
         }
-        XCTAssertTrue(await sessionWorker.waitForActivationCount(1))
+        let firstActivationQueued = await sessionWorker.waitForActivationCount(1)
+        XCTAssertTrue(firstActivationQueued)
 
         let secondPlay = Task { @MainActor in
             try await engine.play()
         }
-        XCTAssertTrue(await sessionWorker.waitForActivationCount(2))
+        let secondActivationQueued = await sessionWorker.waitForActivationCount(2)
+        XCTAssertTrue(secondActivationQueued)
 
         sessionWorker.resumeNextActivation(with: .success(()))
 
@@ -142,17 +145,15 @@ private final class ControllableAudioSessionWorker: AudioSessionWorking, @unchec
     private var deactivationRequests = 0
 
     var scheduledDeactivationCount: Int {
-        lock.lock()
-        defer { lock.unlock() }
-        return deactivationRequests
+        lock.withLock { deactivationRequests }
     }
 
     func activatePlayback() async throws {
         try await withCheckedThrowingContinuation { continuation in
-            lock.lock()
-            activationRequests += 1
-            activationContinuations.append(continuation)
-            lock.unlock()
+            lock.withLock {
+                activationRequests += 1
+                activationContinuations.append(continuation)
+            }
         }
     }
 
@@ -161,9 +162,9 @@ private final class ControllableAudioSessionWorker: AudioSessionWorking, @unchec
     }
 
     func scheduleDeactivation() {
-        lock.lock()
-        deactivationRequests += 1
-        lock.unlock()
+        lock.withLock {
+            deactivationRequests += 1
+        }
     }
 
     func waitForActivationCount(
@@ -171,26 +172,26 @@ private final class ControllableAudioSessionWorker: AudioSessionWorking, @unchec
         attempts: Int = 1_000
     ) async -> Bool {
         for _ in 0..<attempts {
-            lock.lock()
-            let hasExpectedCount = activationRequests >= expectedCount
-            lock.unlock()
+            let hasExpectedCount = lock.withLock {
+                activationRequests >= expectedCount
+            }
             if hasExpectedCount {
                 return true
             }
             try? await Task.sleep(for: .milliseconds(1))
         }
 
-        lock.lock()
-        defer { lock.unlock() }
-        return activationRequests >= expectedCount
+        return lock.withLock {
+            activationRequests >= expectedCount
+        }
     }
 
     func resumeNextActivation(with result: Result<Void, Error>) {
-        lock.lock()
-        let continuation = activationContinuations.isEmpty
-            ? nil
-            : activationContinuations.removeFirst()
-        lock.unlock()
+        let continuation = lock.withLock {
+            activationContinuations.isEmpty
+                ? nil
+                : activationContinuations.removeFirst()
+        }
 
         switch result {
         case .success:
