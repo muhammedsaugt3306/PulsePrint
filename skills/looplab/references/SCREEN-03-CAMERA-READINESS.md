@@ -361,3 +361,17 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] The moving-node repeated-audit failures from #126–127 are eliminated without suppressing a visible audit issue.
 - [ ] Production camera/SmartSpectra remains M03 work.
 - [ ] Manual screenshot, VoiceOver and physical-iPhone review remain open.
+
+
+## M04.4 Readiness layout adjustment — Build #280 follow-up
+
+Adding **Play without camera** correctly preserved the sensing gate, but it made the fixed footer taller. At AX3, the previous `largeTitle` introduction consumed too much of the remaining scroll viewport and left the explanation partly intersecting the footer boundary during Apple's screen audit.
+
+The production correction is intentionally small:
+
+- introduction heading uses native `title2` instead of an oversized `largeTitle`;
+- top-level content spacing is 24 pt instead of 30 pt;
+- heading-to-explanation spacing is 8 pt instead of 12 pt;
+- **Play without camera** keeps a robust 48 pt minimum hit height.
+
+Copy, navigation, camera truth, disabled sensing Continue behavior and Apple audit thresholds remain unchanged.

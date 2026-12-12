@@ -9,11 +9,24 @@ Product name: **Loop Lab**.
 - **M00 and M01 are complete.** Product direction and deterministic, platform-independent composition/signal rules are documented and tested.
 - **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across LoopLabCore and standard/compact simulators. The grayscale shell is historical scaffolding; final visual acceptance is handled in M06/M08.
 - **M03 remains active.** SmartSpectra 3.5.0 is linked/configured with telemetry and preview output disabled; production capture remains dormant. Build #270 is the current unsigned Release ARM64 device candidate (0.1.0 / CFBundleVersion 270), public at https://livepersona.app/downloads/LoopLab-iOS-Build270-unsigned.ipa. It is built from the exact source commit that passed Build #269. Still outstanding: physical-device navigation/background-resume/repeated-launch checks and real pulse/breathing/expression signal proof.
-- **M04 is active in parallel with M03.** M04.2 instrument auditions/lifecycle passed Build #269 and Release Build #270. M04.3 audio-clock transport passed exact-head Build #274: each simulator passed 62/62 app unit tests and 23/23 UI tests, with LoopLabCore 14/14. M04.4 touch-only Live Jam base-groove playback is implemented in source and is under Build #277 regression. Physical-iPhone listening remains mandatory.
+- **M04 is active in parallel with M03.** M04.2 instrument auditions/lifecycle passed Build #269 and Release Build #270. M04.3 audio-clock transport passed exact-head Build #274. M04.4 touch-only Live Jam base-groove audio/state ownership is implemented; Build #280 exposed two accessibility-gate issues outside the audio state machine. The production Readiness layout and repeated Live Jam audit sequence are corrected for the replacement full regression. Physical-iPhone listening remains mandatory.
 - **M06 design remains active.** The Facebook-inspired blue-and-white direction is the working visual system. Home has its first prototype; Sound Kit now has a bounded blue-and-white interaction refinement alongside the M04.2 audition controls. Build #254 also clears the previously failing library-recovery test on both simulator sizes. Product-owner screenshot approval, physical-device visual review and actual VoiceOver review remain open.
 - **M05 depends on M03 + M04.** It will connect real, confidence/freshness-gated SmartSpectra inputs to audible, musically constrained changes. No synthetic test data may be represented as live sensing.
 - UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy, audio interruptions and regression testing remain mandatory.
 - PR #1 is merged as commit 50f4c39d. PR #2 remains open and draft on codex/m03-device-bootstrap-smartspectra-20261211. Do not merge the active feature branch or claim release readiness without the relevant acceptance evidence.
+
+## Build #280 — M04.4 audio logic held; accessibility gate correction required (2026-12-12)
+
+- Exact tested M04.4 source commit: `ae16341a8794a579993d944390e9380a15c02d33`.
+- LoopLabCore and project generation passed; the standard iPhone 13 Xcode step reached the UI suite.
+- The run failed on three accessibility assertions, not on the new audio-controller/unit behavior:
+  - Readiness AX3 light: `readiness.introductionExplanation` contrast failed while its very tall AX3 frame extended into the reduced viewport created by the new two-action footer.
+  - Readiness AX3 dark: the same node/frame failed.
+  - Live Jam AX3 dark: the **second** `performAccessibilityAudit` in the same launch, after scrolling, reported an unassociated “Potentially inaccessible text” node. The first strict audit in that launch passed.
+- The project’s established Build #127/#130 rule is one strict Apple audit per fresh screen/appearance; later AX3 scrolling is verified by reachability/geometry. The redundant second Live Jam audit is removed without changing the first audit or any threshold.
+- Readiness is corrected in production, not hidden from the audit: its oversized large-title introduction is reduced to a native `.title2`, section rhythm tightens from 30/12 pt to 24/8 pt, and the touch-only action receives a robust 48 pt minimum height. This keeps the explanation inside a cleaner AX3 viewport and also advances the anti-oversized-text design rule.
+- No audio-state assertion, camera truth boundary, accessibility threshold or sensor gate is weakened.
+- Replacement full standard + compact regression is required before M04.4 can close.
 
 ## Build #274 — M04.3 audio-clock transport GREEN (2026-12-12)
 

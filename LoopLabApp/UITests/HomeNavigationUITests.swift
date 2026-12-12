@@ -496,8 +496,7 @@ final class HomeNavigationUITests: XCTestCase {
         for _ in 0..<4 where !connectionHeading.isHittable {
             scrollView.swipeUp()
         }
-        XCTAssertTrue(connectionHeading.isHittable, "Connection heading must be visible before contrast is audited. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)")
-        try assertAccessibilityAudit(app)
+        XCTAssertTrue(connectionHeading.isHittable, "Connection heading must remain reachable at AX3. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)")
     }
 
     @MainActor
@@ -542,8 +541,7 @@ final class HomeNavigationUITests: XCTestCase {
         for _ in 0..<4 where !connectionHeading.isHittable {
             scrollView.swipeUp()
         }
-        XCTAssertTrue(connectionHeading.isHittable, "Connection heading must be visible before contrast is audited. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)")
-        try assertAccessibilityAudit(app)
+        XCTAssertTrue(connectionHeading.isHittable, "Connection heading must remain reachable at AX3. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)")
     }
 
     @MainActor

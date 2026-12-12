@@ -248,3 +248,12 @@ There is one app-lifetime `LoopAudioEngineOwner`. Sound Kit and Live Jam are cli
 ### Pause/interruption truth rule
 
 A UI Paused state is valid only while the native engine is actually resumable. If an audio-session interruption or output-route removal changes native state after pause, the controller must become Interrupted and require Restart. `resume()` must throw rather than silently no-op when native playback is not resumable. Re-entering foreground never auto-resumes.
+
+
+## Current M04.4 gate note — Build #280
+
+- The final audio/state-machine source reached CI; Build #280 failed only at accessibility UI gates.
+- Do not change or weaken the audio ownership/lifecycle rules in response to #280.
+- Readiness's new two-action footer requires a more compact native introduction hierarchy at AX3; use `.title2` rather than the historical oversized `.largeTitle`.
+- Keep exactly one strict Apple accessibility audit per fresh screen/appearance. After that, scrolled AX3 sections are verified through explicit reachability/geometry assertions, matching the proven Build #130 contract; do not stack repeated whole-screen audits in one launch.
+- M04.4 remains open until a complete standard + compact regression is green and a Release IPA from that green source is physically listened to.

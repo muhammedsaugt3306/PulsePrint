@@ -170,3 +170,13 @@ The first hardened runs were deliberately stopped when further source-level life
 - Unit coverage now includes background-during-preparation, background-during-playing, interruption-after-pause, resume failure, lazy shared-engine creation, and shared-owner retention after child shutdown.
 
 Build #280 on source commit `ae16341a8794a579993d944390e9380a15c02d33` is the full replacement gate.
+
+
+## Build #280 accessibility follow-up — 2026-12-12
+
+The final M04.4 audio/state-machine source reached the standard simulator gate, but Build #280 did not close the milestone. Its three failures were accessibility/UI-gate findings rather than playback-state failures.
+
+- The new two-action Readiness footer reduced the AX3 scroll viewport enough that the old oversized `largeTitle` introduction caused the explanation node to extend into the footer boundary. The production screen now uses the more appropriate native `title2` role and tighter 24/8 pt section rhythm; no audit is suppressed.
+- Live Jam's fresh-launch dark AX3 audit passed. A second audit after scrolling in the same launch produced an unassociated text finding. Following the already-established Build #127/#130 audit contract, each screen/appearance keeps one strict fresh-launch Apple audit; later scroll sections use explicit reachability/geometry assertions.
+- The M04.4 audio controller, single-engine ownership, interruption/restart rules and touch-only truth boundaries are unchanged by this correction.
+- A replacement complete standard + compact regression is mandatory.

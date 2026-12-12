@@ -32,7 +32,7 @@ struct ReadinessView: View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 30) {
+                    VStack(alignment: .leading, spacing: 24) {
                         introduction
                             .id("readiness.introduction")
                         selectedKitSection(selectedKit)
@@ -65,10 +65,9 @@ struct ReadinessView: View {
     }
 
     private var introduction: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("Before camera sensing starts")
-                .font(.largeTitle.weight(.semibold))
-                .tracking(-0.5)
+                .font(.title2.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .background(AccessibleSemanticColors.background(for: colorScheme))
@@ -245,7 +244,7 @@ struct ReadinessView: View {
                 Text("Play without camera")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
-                    .frame(minHeight: 44)
+                    .frame(minHeight: 48)
             }
             .buttonStyle(.plain)
             .foregroundStyle(LoopLabTheme.interactiveBlue)
