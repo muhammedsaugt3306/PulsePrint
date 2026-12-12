@@ -106,7 +106,7 @@ final class LoopAudioEngine {
             }
 
             player.stop()
-            player.scheduleBuffer(buffer, at: nil, options: [.loops])
+            player.scheduleBuffer(buffer, at: nil, options: .loops)
             player.play()
         }
 
