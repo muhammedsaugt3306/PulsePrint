@@ -83,7 +83,7 @@ final class LiveJamAudioController {
             try await audio.prepare(composition)
             guard generation == requestID else { return }
 
-            try audio.play()
+            try await audio.play()
             guard generation == requestID else {
                 audio.stop()
                 return
@@ -113,11 +113,11 @@ final class LiveJamAudioController {
         state = .paused
     }
 
-    func resume() {
+    func resume() async {
         guard state == .paused else { return }
 
         do {
-            try playback?.resume()
+            try await playback?.resume()
             state = .playing
             refreshTransport()
             startProjection()

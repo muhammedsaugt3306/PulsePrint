@@ -50,7 +50,7 @@ final class SoundKitPreviewController {
             try await audio.prepare(composition)
             guard !Task.isCancelled, generation == requestID else { return }
 
-            try audio.playPreview(track, onCompletion: { [weak self] in
+            try await audio.playPreview(track, onCompletion: { [weak self] in
                 guard let self, generation == requestID else { return }
                 state = .idle
             })

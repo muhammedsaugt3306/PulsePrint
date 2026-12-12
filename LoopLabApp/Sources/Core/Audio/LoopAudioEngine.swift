@@ -29,6 +29,8 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     private var previewCompletion: (@MainActor () -> Void)?
     private var transportConfiguration: LoopTransportConfiguration?
     private var pausedTransportPosition: LoopTransportPosition?
+    private let audioSessionWorker = AudioSessionWorker()
+    private var sessionOperationID = UUID()
 
     private(set) var state: State = .idle
     private(set) var activePreviewTrack: InstrumentTrack?
@@ -53,6 +55,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     func prepare(_ composition: Composition) async throws {
         let currentPreparationID = UUID()
         preparationID = currentPreparationID
+        sessionOperationID = UUID()
         previewPlaybackID = UUID()
         previewCompletion = nil
         transportConfiguration = nil
@@ -60,10 +63,14 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
 
         playerNodes.values.forEach { $0.stop() }
         engine.stop()
-        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
         buffers.removeAll()
         activePreviewTrack = nil
         state = .preparing
+
+        await audioSessionWorker.deactivate()
+        guard preparationID == currentPreparationID else {
+            throw CancellationError()
+        }
 
         let rendered: RenderedCompositionAudio
         do {
@@ -123,20 +130,24 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         }
     }
 
-    func play() throws {
+    func play() async throws {
         guard !buffers.isEmpty else {
             throw PlaybackError.compositionNotPrepared
         }
         guard state != .playing || activePreviewTrack != nil else { return }
 
+        let currentSessionOperationID = UUID()
+        sessionOperationID = currentSessionOperationID
         previewPlaybackID = UUID()
         previewCompletion = nil
         pausedTransportPosition = nil
         playerNodes.values.forEach { $0.stop() }
-        pausedTransportPosition = nil
-        let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.playback, mode: .default, options: [])
-        try audioSession.setActive(true)
+
+        try await audioSessionWorker.activatePlayback()
+        guard sessionOperationID == currentSessionOperationID else {
+            audioSessionWorker.scheduleDeactivation()
+            throw CancellationError()
+        }
 
         engine.prepare()
         if !engine.isRunning {
@@ -167,15 +178,21 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     func playPreview(
         _ track: InstrumentTrack,
         onCompletion: (@MainActor () -> Void)? = nil
-    ) throws {
+    ) async throws {
         guard let buffer = buffers[track], let player = playerNodes[track] else {
             throw PlaybackError.trackNotPrepared
         }
 
+        let currentSessionOperationID = UUID()
+        sessionOperationID = currentSessionOperationID
         playerNodes.values.forEach { $0.stop() }
-        let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.playback, mode: .default, options: [])
-        try audioSession.setActive(true)
+
+        try await audioSessionWorker.activatePlayback()
+        guard sessionOperationID == currentSessionOperationID else {
+            audioSessionWorker.scheduleDeactivation()
+            throw CancellationError()
+        }
+
         engine.prepare()
         if !engine.isRunning { try engine.start() }
 
@@ -208,13 +225,19 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         state = .paused
     }
 
-    func resume() throws {
+    func resume() async throws {
         guard state == .paused else {
             throw PlaybackError.playbackNotResumable
         }
-        let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.playback, mode: .default, options: [])
-        try audioSession.setActive(true)
+
+        let currentSessionOperationID = UUID()
+        sessionOperationID = currentSessionOperationID
+        try await audioSessionWorker.activatePlayback()
+        guard sessionOperationID == currentSessionOperationID, state == .paused else {
+            audioSessionWorker.scheduleDeactivation()
+            throw CancellationError()
+        }
+
         if !engine.isRunning {
             try engine.start()
         }
@@ -225,15 +248,13 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
 
     func stop() {
         preparationID = UUID()
+        sessionOperationID = UUID()
         previewPlaybackID = UUID()
         previewCompletion = nil
         pausedTransportPosition = nil
         playerNodes.values.forEach { $0.stop() }
         engine.stop()
-        try? AVAudioSession.sharedInstance().setActive(
-            false,
-            options: [.notifyOthersOnDeactivation]
-        )
+        audioSessionWorker.scheduleDeactivation()
         activePreviewTrack = nil
         state = buffers.isEmpty ? .idle : .ready
     }
@@ -279,10 +300,8 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         // This runs on the main actor, not inside AVAudioPlayerNode's completion callback.
         playerNodes.values.forEach { $0.stop() }
         engine.stop()
-        try? AVAudioSession.sharedInstance().setActive(
-            false,
-            options: [.notifyOthersOnDeactivation]
-        )
+        sessionOperationID = UUID()
+        audioSessionWorker.scheduleDeactivation()
         activePreviewTrack = nil
         pausedTransportPosition = nil
         state = buffers.isEmpty ? .idle : .ready
@@ -331,6 +350,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
 
         if type == .began {
             playerNodes.values.forEach { $0.pause() }
+            sessionOperationID = UUID()
             previewPlaybackID = UUID()
             previewCompletion = nil
             pausedTransportPosition = nil
@@ -351,6 +371,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
 
         if reason == .oldDeviceUnavailable {
             playerNodes.values.forEach { $0.pause() }
+            sessionOperationID = UUID()
             previewPlaybackID = UUID()
             previewCompletion = nil
             pausedTransportPosition = nil

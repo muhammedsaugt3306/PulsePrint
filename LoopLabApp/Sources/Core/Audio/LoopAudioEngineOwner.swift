@@ -25,23 +25,23 @@ final class LoopAudioEngineOwner: LoopAudioPlayback, LoopFullAudioPlayback {
     func playPreview(
         _ track: InstrumentTrack,
         onCompletion: (@MainActor () -> Void)?
-    ) throws {
-        try service.playPreview(track, onCompletion: onCompletion)
+    ) async throws {
+        try await service.playPreview(track, onCompletion: onCompletion)
     }
 
-    func play() throws {
-        try service.play()
+    func play() async throws {
+        try await service.play()
     }
 
     func pause() {
         engine?.pause()
     }
 
-    func resume() throws {
+    func resume() async throws {
         guard let engine else {
             throw LoopAudioEngine.PlaybackError.compositionNotPrepared
         }
-        try engine.resume()
+        try await engine.resume()
     }
 
     func stop() {

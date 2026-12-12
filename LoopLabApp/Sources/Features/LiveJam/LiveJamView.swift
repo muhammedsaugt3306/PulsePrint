@@ -214,7 +214,11 @@ struct LiveJamView: View {
                 transportButton(
                     title: "Resume groove",
                     identifier: "liveJam.resume",
-                    action: audioController.resume
+                    action: {
+                        Task {
+                            await audioController.resume()
+                        }
+                    }
                 )
             case .interrupted, .failed:
                 transportButton(
