@@ -716,3 +716,11 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - M04.2 no longer uses a fixed 2.5-second timer. The preview ends from AVAudioPlayerNode's data-played-back callback, marshalled to the main actor. ScenePhase backgrounding and route exit stop playback; interruption state is explicit and never auto-resumes.
 - The previous M02 test run on commit 3ed9521 was stopped because the audio-completion change supersedes it. Run one full regression and one Release device-bootstrap build after this commit.
 - Do not upload Build #260. Only a verified Release build from the corrected workflow can be promoted to the public downloads area.
+
+
+## Release manifest synchronization — 2026-12-12
+
+- Build #265 was confirmed to have used the old stored Debug workflow, so its IPA remains non-distributable.
+- The Bitrise-stored workflow now explicitly builds Release, packages Release-iphoneos/LoopLab.app, labels the artifact unsigned-release-device-bootstrap and writes configuration=Release in the manifest.
+- The repository bitrise.yml is aligned with the stored config. Its manifest heredoc indentation was corrected and the YAML validator now returns zero errors and zero warnings.
+- The next automatic M03 build is the first candidate after the stored/repository config synchronization. Verify its build-specific YAML and manifest before uploading.

@@ -296,7 +296,7 @@ workflows:
                 sha256=$sha256
                 commit=$BITRISE_GIT_COMMIT
                 configuration=Release
-signing=unsigned-requires-resign-before-install
+                signing=unsigned-requires-resign-before-install
                 EOF
 
                 delivery="$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-unsigned-IPA.zip"
