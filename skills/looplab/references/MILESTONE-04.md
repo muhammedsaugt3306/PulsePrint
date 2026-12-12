@@ -45,7 +45,7 @@ Additional kits, public music feed, cloud generation and full DAW features.
 The first vertical slice is implemented; it is not yet accepted as working audio.
 
 - LoopLabCore Composition now preserves its explicit bar count, so the renderer does not have to infer loop length from the last event.
-- CompositionAudioRenderer converts the authored composition into three deterministic mono PCM tracks at 44.1 kHz by default. It uses the existing 16-step-per-bar grid and preserves tempo, meter, seed and event positions.
+- CompositionAudioRenderer converts the authored composition into three deterministic mono PCM tracks at 44.1 kHz by default (bounded to 8–48 kHz and 60 seconds to limit memory use). It uses the existing 16-step-per-bar grid and preserves tempo, meter, seed and event positions.
 - The first timbres are original procedural synthesis for kick, clap, closed/open hat, bass and electric-piano-like keys. This avoids shipping an unverified third-party soundbank or sample licence during the first proof.
 - LoopAudioEngine is the single owner of AVAudioEngine, three AVAudioPlayerNode instances, the playback AVAudioSession configuration and track/master gain. It loops prepared buffers and does not auto-resume unexpectedly after interruptions or headphone removal.
 - PCM is generated in a detached preparation task before playback. No synthesis, allocation, decoding, camera work, network work or SwiftUI publication is placed on the audio render callback.
