@@ -773,3 +773,11 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Sound Kit and Live Jam now share one lazy `LoopAudioEngineOwner` from AppCoordinator. There is no second retained native engine per surface.
 - The shared owner does not allocate AVAudioEngine on Home/app launch; allocation occurs on first explicit audio request.
 - Build #278 tests hardened source commit `3b31a03d5049e9f04cdc18b558aedbcdc4d67efd`.
+
+
+## M04.4 final source gate (2026-12-12)
+
+- Builds #277–#279 were intentionally superseded during pre-acceptance source review; they must not be counted as M04.4 acceptance runs.
+- Final source commit for the next gate: `ae16341a8794a579993d944390e9380a15c02d33`.
+- Additional hardening: shared-owner retention after child shutdown, background preparation invalidation, paused/interrupted reconciliation, truthful non-resumable errors, audio-session reactivation on Resume, and output-route removal while paused.
+- Build #280 is the current full standard + compact regression.

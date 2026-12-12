@@ -154,3 +154,19 @@ Corrections:
 - New tests cover lazy allocation, shared composition-root ownership, preparing-background cancellation, playing-background pause/no auto-resume, and non-destruction of injected shared playback.
 
 Build #277 was intentionally aborted when these issues were found. Build #278 is the hardened M04.4 gate.
+
+
+## Final pre-gate state-machine review — 2026-12-12
+
+The first hardened runs were deliberately stopped when further source-level lifecycle defects were found; they are not failed product evidence.
+
+- Build #278 was superseded because an injected shared playback owner was stopped but its child controller dropped the reference during `shutdown()`, allowing a later reuse to create a private engine.
+- Build #279 was superseded because a scene-phase pause can be followed by an iOS audio-session interruption. The engine could become interrupted while the controller still appeared paused, and the old `resume()` contract silently no-op'd.
+- Injected/shared dependencies are now retained by child controllers; only self-owned fallback engines are destroyed.
+- `LoopAudioEngine.resume()` now throws when the engine is not actually paused/resumable.
+- `LiveJamAudioController` treats interruption from Playing, Preparing **or Paused** as an explicit Interrupted/Restart state.
+- Resume reactivates the playback audio session before restarting the engine/players; failure is surfaced instead of claiming Playing.
+- Headphone/output removal is handled while Playing or Paused and clears cached paused transport before requiring restart.
+- Unit coverage now includes background-during-preparation, background-during-playing, interruption-after-pause, resume failure, lazy shared-engine creation, and shared-owner retention after child shutdown.
+
+Build #280 on source commit `ae16341a8794a579993d944390e9380a15c02d33` is the full replacement gate.

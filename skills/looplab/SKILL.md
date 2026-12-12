@@ -243,3 +243,8 @@ A one-shot Sound Kit audition must stop from the audio player's actual completio
 ### M04.4 native-resource rule
 
 There is one app-lifetime `LoopAudioEngineOwner`. Sound Kit and Live Jam are clients, not owners. The owner creates the concrete AVAudioEngine lazily on the first explicit audio action. A child controller may stop playback but must not destroy an injected/shared owner. Backgrounding while preparation is incomplete must invalidate the pending generation; audio must never begin after the app has left foreground.
+
+
+### Pause/interruption truth rule
+
+A UI Paused state is valid only while the native engine is actually resumable. If an audio-session interruption or output-route removal changes native state after pause, the controller must become Interrupted and require Restart. `resume()` must throw rather than silently no-op when native playback is not resumable. Re-entering foreground never auto-resumes.
