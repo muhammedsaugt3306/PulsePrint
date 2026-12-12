@@ -1,6 +1,6 @@
 # Milestone 04 — Local audio engine and first sound kit
 
-Status: **ACTIVE — M04.2 passed Build #269; M04.3 audio-clock transport passed Build #274; M04.4 full touch-only base-groove/lifecycle regression passes Build #290. Release Build #288 is public and integrity-verified. Physical-iPhone listening is now the blocking M04 acceptance gate; truthful 16-step Live Jam lane/playhead work may proceed in M06 without claiming M04 sound quality complete.**
+Status: **ACTIVE — M04.2 passed Build #269; M04.3 transport passed Build #274; M04.4 touch-only base groove/lifecycle passed Build #290; M06 Live Jam stage passed Build #292. Release Build #293 packages that green stage and is public/integrity-verified. M04.5 real per-track mute is implemented and awaiting full regression. Physical-iPhone listening remains the blocking sound-quality gate.**
 
 ## Objective
 Turn the authored composition model into reliable, coherent, locally rendered music on iPhone, without requiring the camera or network.
@@ -154,3 +154,15 @@ Source review stopped Build #277 before acceptance. The hardened commit `3b31a03
 - Public Release IPA: https://livepersona.app/downloads/LoopLab-iOS-Build288-unsigned.ipa.
 - Public SHA-256 verified: e0e54a9ce1ac4d3717a5c9242139dff54085834136126879f146c0aabec5c2b0.
 - Physical iPhone listening/lifecycle remains mandatory: previews, three-track groove, bar 8→1 seam, pause/resume, background, interruptions/routes and 10–20 minute stability.
+
+
+## M04.5 — real per-track mute controls (2026-12-12)
+
+- Live Jam now exposes separate Mute/Unmute actions for percussion, bass and keys.
+- The control changes the real AVAudioPlayerNode gain through the shared LoopAudioEngineOwner; it does not alter the authored Composition or transport clock.
+- Muting a track leaves its player scheduled, so the sample-time transport remains truthful and synchronized.
+- Muted state is owned by LiveJamAudioController and is reset for a new/restarted session; stale mute state cannot leak into another jam.
+- Mute is available only while the groove is playing or paused.
+- The lane remains visually open: no new card or meter is introduced. Muted authored steps are visually subdued and VoiceOver reports the track mute state.
+- Unit coverage verifies real gain changes and that mute is ignored while inactive. UI coverage verifies all three actions and 44-point minimum hit targets.
+- Full standard/compact CI regression is required before this slice is accepted.
