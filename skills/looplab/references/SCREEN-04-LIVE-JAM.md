@@ -326,3 +326,13 @@ This slice turns the real M04.4 playback state into the richer Live Jam stage re
 - LiveJamAudioControllerTests prove lane steps come from the same Composition prepared for playback and follow the current audio-clock bar.
 - Touch-only UI coverage requires all three accessible instrument lanes plus real bar/step position before Pause/Resume.
 - Existing strict fresh-launch AX3 Apple audits remain enabled on both simulator sizes and appearances.
+
+
+### Build #291 — first real-stage accessibility finding
+
+- Source compiled and the standard iPhone 13 suite reached the Live Jam AX3 audits.
+- The only reported failures were light/dark Text clipped findings for the historical SELECTED KIT micro-heading.
+- The real stage, transport projection and audio state machine did not report a failure.
+- The captured AX3 screenshot showed the problem clearly: the prior title/copy hierarchy consumed too much vertical space and the redundant selected-kit label entered the lower viewport partially.
+- Production correction: normal Live Jam title is reduced to title3; accessibility sizes use headline; explanatory copy is shorter; section spacing is tightened; the redundant SELECTED KIT heading is removed; Afro Groove and the real BAR n / 8 value form one compact summary row.
+- The strict fresh-launch Apple audit remains enabled. Build #292 is the required replacement full standard + compact regression.
