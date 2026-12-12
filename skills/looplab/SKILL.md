@@ -276,3 +276,12 @@ A UI Paused state is valid only while the native engine is actually resumable. I
 - Never drive the playhead from a SwiftUI/wall-clock timer, random animation or sensing callback.
 - Sensor feedback remains absent until M03/M05 proves and applies real accepted signals.
 - Keep lanes visually open and calm: spacing before borders/cards; shared blue-white tokens; native type; SF Symbols; accessible combined lane summaries.
+
+
+## M04.5 Live Jam mute rule — 2026-12-12
+
+- Per-track Mute/Unmute must change the real player gain through the shared audio owner; never fake muted state in SwiftUI.
+- Muting must not stop/schedule the reference player or replace the sample-time transport clock.
+- Muted authored steps remain visible but subdued; lane selection is a separate future interaction and must never implicitly mute.
+- New/restarted sessions reset all track gains to 1 and clear mutedTracks.
+- Build #293 is the public Release candidate for the Build #292-green stage and predates M04.5: https://livepersona.app/downloads/LoopLab-iOS-Build293-unsigned.ipa
