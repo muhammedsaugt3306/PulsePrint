@@ -242,3 +242,10 @@ This is the current M03.1 sideload artifact. It still intentionally contains no 
 - This confirms the first real-device bootstrap objective is materially progressed.
 - Still outstanding: basic navigation through available production routes, background/resume, repeated launch stability, device model/iOS version record and all live SmartSpectra signal proof.
 - The M03 production camera/SmartSpectra capture path remains deliberately dormant until the remaining bootstrap and consent/lifecycle gates are satisfied.
+
+
+## Release-build guard — 2026-12-12
+
+- The first M03 device-bootstrap workflow (Build #260) compiled and packaged the current M04.2 source, but its Xcode log explicitly shows Debug-iphoneos and -O0. It is a debug artifact and is not suitable as the release sideload candidate.
+- The m03_device_bootstrap workflow is being corrected to use Xcode Release configuration and Release-iphoneos output. The manifest must record configuration=Release.
+- Do not upload or distribute Build #260 as a release. Only a verified Release build from the corrected workflow can be promoted to the public downloads area.
