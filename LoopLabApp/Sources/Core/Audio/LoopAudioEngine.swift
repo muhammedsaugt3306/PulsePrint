@@ -50,11 +50,19 @@ final class LoopAudioEngine {
         buffers.removeAll()
         state = .preparing
 
-        let rendered = try await Task.detached(priority: .userInitiated) {
-            try CompositionAudioRenderer().render(composition)
-        }.value
+        let rendered: RenderedCompositionAudio
+        do {
+            rendered = try await Task.detached(priority: .userInitiated) {
+                try CompositionAudioRenderer().render(composition)
+            }.value
+        } catch {
+            if preparationID == currentPreparationID {
+                state = .idle
+            }
+            throw error
+        }
 
-        guard preparationID == currentPreparationID else {
+        guard !Task.isCancelled, preparationID == currentPreparationID else {
             throw CancellationError()
         }
 
@@ -148,7 +156,7 @@ final class LoopAudioEngine {
 
     func shutdown() {
         stop()
-        notificationObservers.forEach(NotificationCenter.default.removeObserver)
+        notificationObservers.forEach { NotificationCenter.default.removeObserver($0) }
         notificationObservers.removeAll()
     }
 
