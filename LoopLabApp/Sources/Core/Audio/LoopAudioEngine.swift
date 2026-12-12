@@ -26,6 +26,8 @@ final class LoopAudioEngine: LoopAudioPlayback {
     private var preparationID = UUID()
     private var previewPlaybackID = UUID()
     private var previewCompletion: (@MainActor () -> Void)?
+    private var transportConfiguration: LoopTransportConfiguration?
+    private var pausedTransportPosition: LoopTransportPosition?
 
     private(set) var state: State = .idle
     private(set) var activePreviewTrack: InstrumentTrack?
@@ -52,6 +54,8 @@ final class LoopAudioEngine: LoopAudioPlayback {
         preparationID = currentPreparationID
         previewPlaybackID = UUID()
         previewCompletion = nil
+        transportConfiguration = nil
+        pausedTransportPosition = nil
 
         playerNodes.values.forEach { $0.stop() }
         engine.stop()
@@ -85,6 +89,11 @@ final class LoopAudioEngine: LoopAudioPlayback {
         )!
 
         do {
+            let preparedTransport = try LoopTransportConfiguration(
+                composition: composition,
+                sampleRate: rendered.sampleRate,
+                frameCount: rendered.frameCount
+            )
             var preparedBuffers: [InstrumentTrack: AVAudioPCMBuffer] = [:]
             for trackAudio in rendered.tracks {
                 guard let buffer = AVAudioPCMBuffer(
@@ -103,6 +112,7 @@ final class LoopAudioEngine: LoopAudioPlayback {
             }
 
             buffers = preparedBuffers
+            transportConfiguration = preparedTransport
             state = .ready
         } catch {
             if preparationID == currentPreparationID {
@@ -120,7 +130,9 @@ final class LoopAudioEngine: LoopAudioPlayback {
 
         previewPlaybackID = UUID()
         previewCompletion = nil
+        pausedTransportPosition = nil
         playerNodes.values.forEach { $0.stop() }
+        pausedTransportPosition = nil
         let audioSession = AVAudioSession.sharedInstance()
         try audioSession.setCategory(.playback, mode: .default, options: [])
         try audioSession.setActive(true)
@@ -189,7 +201,8 @@ final class LoopAudioEngine: LoopAudioPlayback {
     }
 
     func pause() {
-        guard state == .playing else { return }
+        guard state == .playing, activePreviewTrack == nil else { return }
+        pausedTransportPosition = currentTransportPosition()
         playerNodes.values.forEach { $0.pause() }
         state = .paused
     }
@@ -201,12 +214,14 @@ final class LoopAudioEngine: LoopAudioPlayback {
         }
         playerNodes.values.forEach { $0.play() }
         state = .playing
+        pausedTransportPosition = nil
     }
 
     func stop() {
         preparationID = UUID()
         previewPlaybackID = UUID()
         previewCompletion = nil
+        pausedTransportPosition = nil
         playerNodes.values.forEach { $0.stop() }
         engine.stop()
         try? AVAudioSession.sharedInstance().setActive(
@@ -223,6 +238,27 @@ final class LoopAudioEngine: LoopAudioPlayback {
 
     func setMasterGain(_ gain: Float) {
         engine.mainMixerNode.outputVolume = min(max(gain, 0), 1)
+    }
+
+    func currentTransportPosition() -> LoopTransportPosition? {
+        guard let transportConfiguration else { return nil }
+
+        if state == .paused {
+            return pausedTransportPosition
+        }
+
+        guard state == .playing,
+              activePreviewTrack == nil,
+              let referencePlayer = playerNodes[.percussion],
+              let nodeTime = referencePlayer.lastRenderTime,
+              let playerTime = referencePlayer.playerTime(forNodeTime: nodeTime) else {
+            return nil
+        }
+
+        return LoopTransportProjector.position(
+            sampleTime: Int64(playerTime.sampleTime),
+            configuration: transportConfiguration
+        )
     }
 
     func shutdown() {
@@ -242,6 +278,7 @@ final class LoopAudioEngine: LoopAudioPlayback {
             options: [.notifyOthersOnDeactivation]
         )
         activePreviewTrack = nil
+        pausedTransportPosition = nil
         state = buffers.isEmpty ? .idle : .ready
 
         let completion = previewCompletion
@@ -290,6 +327,7 @@ final class LoopAudioEngine: LoopAudioPlayback {
             playerNodes.values.forEach { $0.pause() }
             previewPlaybackID = UUID()
             previewCompletion = nil
+            pausedTransportPosition = nil
             state = .interrupted
             onPlaybackInterrupted?()
         } else if type == .ended, state == .interrupted {
