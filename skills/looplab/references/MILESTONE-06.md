@@ -1,6 +1,6 @@
 # Milestone 06 — Product UI/UX design and native SwiftUI screens
 
-Status: **Home prototype IMPLEMENTED; the first two CI runs found Home text-contrast issues. Both findings have been corrected in source; the next full standard/compact accessibility retest is pending. Physical-device review remains open. Full screen rollout stays staged behind the relevant M03–M07 functional owners.**
+Status: **Home prototype implemented. Build #221 passed the standard iPhone 13 suite and the compact iPhone 13 mini Home/Sound Kit/Readiness/Live Jam/Your Loop accessibility checks; the compact workflow ended on a testmanagerd SIGTERM_TIMEOUT while testLibraryFailureShowsRetryAndRecovers was starting. Exact-head retry Build #222 is running. Physical-device screenshot approval and actual VoiceOver review remain open. Full screen rollout stays staged behind M03–M07 functional owners.**
 
 ## Objective
 Deliver a distinctive, carefully crafted native iOS experience that feels like a real musical instrument, not a generic AI-generated interface.
