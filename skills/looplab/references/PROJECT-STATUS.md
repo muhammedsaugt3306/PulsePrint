@@ -9,12 +9,31 @@ Product name: **Loop Lab**.
 - **M00 and M01 are complete.** Product direction and deterministic, platform-independent composition/signal rules are documented and tested.
 - **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across LoopLabCore and standard/compact simulators. The grayscale shell is historical scaffolding; final visual acceptance is handled in M06/M08.
 - **M03 remains active.** SmartSpectra 3.5.0 is linked/configured with telemetry and preview output disabled; production capture remains dormant. Build #288 is the current unsigned Release ARM64 device candidate (0.1.0 / CFBundleVersion 288), public at https://livepersona.app/downloads/LoopLab-iOS-Build288-unsigned.ipa. Build #290 passes the current branch after a test-only Swift 6 harness correction; the app source is identical to Build #288. Still outstanding: physical-device navigation/background-resume/repeated-launch checks and real pulse/breathing/expression signal proof.
-- **M04 is active in parallel with M03.** M04.2 instrument auditions/lifecycle passed Build #269. M04.3 audio-clock transport passed Build #274. M04.4 touch-only Live Jam base groove, shared lazy audio owner, Pause/Resume, background/interruption handling and truthful camera-off state now pass full Build #290 on both simulator sizes. Release Build #288 is public and byte-for-byte verified. Physical-iPhone listening remains the open acceptance gate.
+- **M04 is active in parallel with M03.** M04.2 passed Build #269; M04.3 transport passed Build #274; M04.4 touch-only Live Jam/lifecycle passed Build #290; the real three-lane Live Jam stage passed Build #292. Release Build #293 packages that green source and is public/checksum-verified. M04.5 real per-track mute is now implemented and awaiting full regression. Physical-iPhone listening remains the open acceptance gate.
 - **M06 design remains active.** The Facebook-inspired blue-and-white direction is the working visual system. Home has its first prototype; Sound Kit now has a bounded blue-and-white interaction refinement alongside the M04.2 audition controls. Build #254 also clears the previously failing library-recovery test on both simulator sizes. Product-owner screenshot approval, physical-device visual review and actual VoiceOver review remain open.
 - **M05 depends on M03 + M04.** It will connect real, confidence/freshness-gated SmartSpectra inputs to audible, musically constrained changes. No synthetic test data may be represented as live sensing.
 - UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy, audio interruptions and regression testing remain mandatory.
 - PR #1 is merged as commit 50f4c39d. PR #2 remains open and draft on codex/m03-device-bootstrap-smartspectra-20261211. Do not merge the active feature branch or claim release readiness without the relevant acceptance evidence.
 
+
+
+## Build #293 — current green Live Jam Release IPA (2026-12-12)
+
+- Workflow m03_device_bootstrap: SUCCESS on commit 4634914bc7218915e2f59d7db1c45f39cc971f8f.
+- Release configuration, Release-iphoneos, arm64, iOS 17+, bundle com.looplab.ios.
+- Version 0.1.0 / CFBundleVersion 293.
+- SHA-256: a7467873377277c355bc527dd6cad15d4743335203b10222fadc5c7c4b92ac8f.
+- Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build293-unsigned.ipa
+- Server-side file and public re-download both match the Bitrise manifest byte-for-byte.
+- This IPA contains the Build #292-green Live Jam stage. It predates the new M04.5 mute controls.
+
+## M04.5 — real per-track mute slice (2026-12-12)
+
+- Added real Mute/Unmute for percussion, bass and keys through the shared LoopAudioEngineOwner.
+- Muting changes AVAudioPlayerNode gain only; composition and sample-time transport remain unchanged.
+- LiveJamAudioController owns mutedTracks and resets it for a new/restarted session.
+- Added unit and UI coverage for real gain changes, inactive-state rejection and minimum hit targets.
+- Full standard + compact CI regression is pending before acceptance.
 
 ## Build #288 / #290 — current M04.4 Release + regression gate GREEN (2026-12-12)
 
