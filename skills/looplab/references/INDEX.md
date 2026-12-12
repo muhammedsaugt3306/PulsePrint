@@ -8,6 +8,7 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 - MILESTONE-11-FUTURE.md — explicitly deferred post-V1 ideas.
 - PROJECT-STATUS.md — current verified project state.
 - PRODUCT.md, OUTPUT-DIRECTION.md, LIVE-JAM-INTERACTION.md, LIVE-JAM-EXPERIENCE.md and MUSIC-ENGINE.md — product, live interaction, screen feedback and music behaviour.
+- FINISH-RESULT-FLOW.md — truthful Live Jam completion, transient result ownership and the bridge into M07 persistence.
 
 ## Design and UI/UX
 - VISUAL-REFERENCE-PROTOCOL.md — user-led reference process and native-prototype approval gate.

@@ -1,9 +1,20 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: Planned; depends on M04 audio rendering and M05 composition integration.
+Status: Planned; the transient Finish/result bridge is specified in [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md) and remains blocked on the current M04.6 Solo acceptance gate. Durable persistence still depends on the later M07 implementation.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
+
+## M07.0 bridge — Finish into a truthful transient result
+
+Before durable persistence, Live Jam may gain one narrow completion slice after M04.6 is green:
+- Finish validates the exact current session/route and captures the actual active Composition before playback stops.
+- The New Jam stack is replaced by a lightweight transient result route so Back cannot reveal/restart the finished Live Jam.
+- The result shows only composition-derived facts and clearly states that it is **not saved yet**.
+- No Save, Replay, Remix, Edit, Share or Export action is enabled until its real owner exists.
+- The transient model stores no raw camera frames or raw physiological time series.
+
+This bridge is intentionally designed so M07 persistence can later save the exact same composition rather than reconstructing a summary.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.

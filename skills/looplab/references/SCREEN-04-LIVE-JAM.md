@@ -364,3 +364,8 @@ This slice turns the real M04.4 playback state into the richer Live Jam stage re
 - Apple references checked: current HIG Buttons, Toggles and Accessibility plus SwiftUI accessibility modifiers. Solo behaves as a toggle button with a visible selected treatment; controls retain at least a 44 × 44 pt hit region and do not rely on color alone. The selected Solo label uses semantic primary text on the brand-tint surface instead of blue-on-blue tint, preserving stronger contrast in light and dark appearances.
 - Existing behavior preserved: one audio owner, sample-time transport, authored patterns, pause/resume/restart, Mute state, scene/interruption handling and truthful sensing status.
 - Accessibility hardening: normal text sizes keep Solo and Mute inline; accessibility Dynamic Type moves the mixer controls below the lane identity rather than shrinking labels or touch targets.
+
+
+## Planned Finish bridge
+
+The future Finish action is governed by [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md). It remains hidden until the coordinator/session/result ownership described there exists and has focused tests.

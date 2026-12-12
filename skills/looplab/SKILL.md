@@ -51,6 +51,7 @@ Facial expression classes are not proof of a person's actual emotion, personalit
 - No Loop Lab-owned backend is needed for local creation, saved loops and native sharing.
 - The user can learn optional expression commands: LIFT and SPARK, subject to physical-device reliability testing.
 - The final artifact is a playable, replayable loop plus a designed cover; local save, remix and share are core product goals.
+- Finish must be a real lifecycle transition: capture the actual active composition before stopping resources, route to an app-owned transient result, and never imply that result is saved until M07 persistence succeeds. See references/FINISH-RESULT-FLOW.md.
 
 ## Proposed live input semantics
 
@@ -155,6 +156,7 @@ The repository may still be named PulsePrint until the user manually renames it.
 - references/PRODUCT.md
 - references/LIVE-JAM-INTERACTION.md
 - references/LIVE-JAM-EXPERIENCE.md
+- references/FINISH-RESULT-FLOW.md
 - references/MUSIC-ENGINE.md
 - references/UI-DESIGN-STANDARD.md
 - references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md

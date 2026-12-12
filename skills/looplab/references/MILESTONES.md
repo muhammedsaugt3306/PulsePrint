@@ -68,6 +68,7 @@ Detailed plan: [MILESTONE-06.md](MILESTONE-06.md). Screen-by-screen plan: [M06-S
 Deliver the finished loop, original cover card, deterministic local library, replay, small editing/remix tools, audio export and native share. Saved loops work offline without camera access.
 
 Detailed plan: [MILESTONE-07.md](MILESTONE-07.md).
+Finish/result bridge: [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md).
 
 ### M08 — Hardening
 Prove camera/audio lifecycle, interruption recovery, stale-event protection, performance, battery/thermal behaviour, privacy, data deletion and accessibility.
