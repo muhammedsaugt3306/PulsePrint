@@ -365,6 +365,47 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
         XCTAssertFalse(continueButton.isEnabled)
         assertMinimumHitTarget(continueButton)
+
+        let touchOnlyButton = app.buttons["readiness.touchOnly"]
+        XCTAssertTrue(touchOnlyButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(touchOnlyButton.isEnabled)
+        XCTAssertEqual(touchOnlyButton.label, "Play without camera")
+        assertMinimumHitTarget(touchOnlyButton)
+    }
+
+    @MainActor
+    func testReadinessTouchOnlyStartsTheRealLocalGroove() {
+        let app = XCUIApplication()
+        launchFresh(app)
+        openReadiness(in: app)
+
+        let touchOnlyButton = app.buttons["readiness.touchOnly"]
+        XCTAssertTrue(touchOnlyButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(touchOnlyButton.isEnabled)
+        assertMinimumHitTarget(touchOnlyButton)
+        touchOnlyButton.tap()
+
+        XCTAssertTrue(app.navigationBars["Live Jam"].waitForExistence(timeout: 5))
+        let audioStatus = app.staticTexts["liveJam.audioStatus"]
+        XCTAssertTrue(audioStatus.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            waitForLabel("Playing", on: audioStatus, timeout: 8),
+            "Touch-only Live Jam should start the real local groove."
+        )
+        XCTAssertEqual(app.staticTexts["liveJam.cameraStatus"].label, "Off — touch only")
+        XCTAssertTrue(app.staticTexts["liveJam.barPosition"].waitForExistence(timeout: 5))
+
+        let pauseButton = app.buttons["liveJam.pause"]
+        XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(pauseButton)
+        pauseButton.tap()
+
+        let resumeButton = app.buttons["liveJam.resume"]
+        XCTAssertTrue(resumeButton.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(resumeButton)
+        resumeButton.tap()
+
+        XCTAssertTrue(app.buttons["liveJam.pause"].waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -392,18 +433,19 @@ final class HomeNavigationUITests: XCTestCase {
         let selectedKit = app.staticTexts["liveJam.selectedKit"]
         XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
         XCTAssertEqual(selectedKit.label, "Afro Groove")
-        XCTAssertEqual(app.staticTexts["liveJam.audioStatus"].label, "Not connected")
+        let audioStatus = app.staticTexts["liveJam.audioStatus"]
+        XCTAssertTrue(audioStatus.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            waitForLabel("Playing", on: audioStatus, timeout: 8),
+            "The base groove should start independently of sensing readiness."
+        )
         XCTAssertEqual(app.staticTexts["liveJam.cameraStatus"].label, "Not connected")
         XCTAssertFalse(
             app.staticTexts["liveJam.kitSelected"].exists,
             "The selected kit is already presented in its own section; avoid redundant copy."
         )
-        XCTAssertEqual(
-            app.staticTexts["liveJam.title"].label,
-            "Live Jam is not active yet"
-        )
-        XCTAssertFalse(app.buttons["liveJam.play"].exists)
-        XCTAssertFalse(app.buttons["liveJam.pause"].exists)
+        XCTAssertTrue(app.staticTexts["liveJam.barPosition"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["liveJam.pause"].exists)
         XCTAssertFalse(app.buttons["liveJam.finish"].exists)
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -433,6 +475,9 @@ final class HomeNavigationUITests: XCTestCase {
 
         let scrollView = app.scrollViews["liveJam.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        let audioStatus = app.staticTexts["liveJam.audioStatus"]
+        XCTAssertTrue(audioStatus.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLabel("Playing", on: audioStatus, timeout: 8))
 
         let title = app.staticTexts["liveJam.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
@@ -476,6 +521,9 @@ final class HomeNavigationUITests: XCTestCase {
 
         let scrollView = app.scrollViews["liveJam.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
+        let audioStatus = app.staticTexts["liveJam.audioStatus"]
+        XCTAssertTrue(audioStatus.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitForLabel("Playing", on: audioStatus, timeout: 8))
 
         let title = app.staticTexts["liveJam.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
@@ -919,6 +967,23 @@ final class HomeNavigationUITests: XCTestCase {
                 return false
             }
             return element.value as? String == expectedValue
+        }
+
+        let expectation = XCTNSPredicateExpectation(
+            predicate: predicate,
+            object: element
+        )
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    @MainActor
+    private func waitForLabel(
+        _ expectedLabel: String,
+        on element: XCUIElement,
+        timeout: TimeInterval
+    ) -> Bool {
+        let predicate = NSPredicate { object, _ in
+            (object as? XCUIElement)?.label == expectedLabel
         }
 
         let expectation = XCTNSPredicateExpectation(

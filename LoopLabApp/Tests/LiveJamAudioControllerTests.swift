@@ -1,0 +1,188 @@
+import XCTest
+import LoopLabCore
+@testable import LoopLab
+
+@MainActor
+final class LiveJamAudioControllerTests: XCTestCase {
+    func testStartPreparesEightBarAfroGrooveAndBeginsPlayback() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        let sessionID = UUID(uuidString: "A17E2B8C-3D41-4E67-9A12-6C5D4F3B2A10")!
+        await controller.start(sessionID: sessionID, selectedKit: .afroGroove)
+
+        XCTAssertEqual(controller.state, .playing)
+        XCTAssertEqual(controller.activeSessionID, sessionID)
+        XCTAssertEqual(controller.barNumber, 1)
+        XCTAssertEqual(playback.playCount, 1)
+
+        let composition = try XCTUnwrap(playback.preparedCompositions.first)
+        XCTAssertEqual(composition.bars, 8)
+        XCTAssertEqual(composition.tempoBPM, 96)
+        XCTAssertFalse(composition.events.isEmpty)
+    }
+
+    func testPauseAndResumeKeepTheCurrentSessionAndUsePlaybackOwner() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 3, beat: 1)
+        let controller = LiveJamAudioController(playback: playback)
+
+        let sessionID = UUID()
+        await controller.start(sessionID: sessionID, selectedKit: .afroGroove)
+        controller.pause()
+
+        XCTAssertEqual(controller.state, .paused)
+        XCTAssertEqual(controller.barNumber, 4)
+        XCTAssertEqual(playback.pauseCount, 1)
+
+        controller.resume()
+
+        XCTAssertEqual(controller.state, .playing)
+        XCTAssertEqual(controller.activeSessionID, sessionID)
+        XCTAssertEqual(playback.resumeCount, 1)
+    }
+
+    func testStopInvalidatesLatePreparationAndPreventsPlayback() async {
+        let playback = FakeFullPlayback()
+        playback.prepareDelayNanoseconds = 50_000_000
+        let controller = LiveJamAudioController(playback: playback)
+        let sessionID = UUID()
+
+        let task = Task {
+            await controller.start(sessionID: sessionID, selectedKit: .afroGroove)
+        }
+        try? await Task.sleep(for: .milliseconds(5))
+        controller.stop()
+        await task.value
+
+        XCTAssertEqual(controller.state, .idle)
+        XCTAssertNil(controller.activeSessionID)
+        XCTAssertEqual(playback.playCount, 0)
+    }
+
+    func testAudioInterruptionStopsAndRequiresExplicitRestart() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 1, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        playback.interrupt()
+
+        XCTAssertEqual(controller.state, .interrupted)
+        XCTAssertNil(controller.transportPosition)
+        XCTAssertTrue(controller.lastFailureMessage?.contains("audio interruption") == true)
+        XCTAssertGreaterThanOrEqual(playback.stopCount, 2)
+    }
+
+    func testPlaybackFailureIsTruthfulAndRetryable() async {
+        let playback = FakeFullPlayback()
+        playback.shouldFailPlay = true
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        XCTAssertEqual(controller.state, .failed)
+        XCTAssertNotNil(controller.lastFailureMessage)
+        XCTAssertEqual(playback.playCount, 0)
+    }
+
+    func testProjectionReadsAudioClockInsteadOfInventingWallClockPosition() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 5, beat: 2)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        XCTAssertEqual(controller.barNumber, 6)
+        XCTAssertEqual(controller.beatNumber, 3)
+
+        playback.position = position(bar: 6, beat: 0)
+        try? await Task.sleep(for: .milliseconds(30))
+
+        XCTAssertEqual(controller.barNumber, 7)
+        XCTAssertEqual(controller.beatNumber, 1)
+    }
+
+    private func position(bar: Int, beat: Int) -> LoopTransportPosition {
+        LoopTransportPosition(
+            loopIteration: 0,
+            barIndex: bar,
+            beatIndex: beat,
+            sampleTimeWithinLoop: 0,
+            loopProgress: 0,
+            barProgress: 0,
+            beatProgress: 0,
+            framesUntilNextBar: 1
+        )
+    }
+}
+
+@MainActor
+private final class FakeFullPlayback: LoopFullAudioPlayback {
+    enum Failure: Error {
+        case prepare
+        case play
+        case resume
+    }
+
+    var onPlaybackInterrupted: (@MainActor () -> Void)?
+    var preparedCompositions: [Composition] = []
+    var position: LoopTransportPosition?
+    var prepareDelayNanoseconds: UInt64 = 0
+    var shouldFailPrepare = false
+    var shouldFailPlay = false
+    var shouldFailResume = false
+    var playCount = 0
+    var pauseCount = 0
+    var resumeCount = 0
+    var stopCount = 0
+    var shutdownCount = 0
+
+    func prepare(_ composition: Composition) async throws {
+        preparedCompositions.append(composition)
+        if prepareDelayNanoseconds > 0 {
+            try await Task.sleep(nanoseconds: prepareDelayNanoseconds)
+        }
+        if shouldFailPrepare {
+            throw Failure.prepare
+        }
+    }
+
+    func play() throws {
+        if shouldFailPlay {
+            throw Failure.play
+        }
+        playCount += 1
+    }
+
+    func pause() {
+        pauseCount += 1
+    }
+
+    func resume() throws {
+        if shouldFailResume {
+            throw Failure.resume
+        }
+        resumeCount += 1
+    }
+
+    func stop() {
+        stopCount += 1
+    }
+
+    func currentTransportPosition() -> LoopTransportPosition? {
+        position
+    }
+
+    func shutdown() {
+        shutdownCount += 1
+    }
+
+    func interrupt() {
+        onPlaybackInterrupted?()
+    }
+}

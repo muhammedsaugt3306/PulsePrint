@@ -112,6 +112,31 @@ final class AppCoordinatorTests: XCTestCase {
         )
     }
 
+
+    func testProductionReadinessCanEnterTouchOnlyLiveJamWithoutPretendingSensingIsReady() {
+        let coordinator = AppCoordinator()
+        coordinator.beginNewJam()
+        guard let sessionID = coordinator.sessionStore.currentSession?.id else {
+            XCTFail("New Jam should create a session.")
+            return
+        }
+
+        XCTAssertTrue(coordinator.sessionStore.selectKit(.afroGroove, for: sessionID))
+        XCTAssertTrue(coordinator.continueToReadiness(sessionID: sessionID))
+        XCTAssertEqual(coordinator.readinessStore.state, .integrationPending)
+
+        XCTAssertTrue(coordinator.continueToTouchOnlyLiveJam(sessionID: sessionID))
+        XCTAssertFalse(coordinator.continueToTouchOnlyLiveJam(sessionID: sessionID))
+        XCTAssertEqual(
+            coordinator.path,
+            [
+                .soundKit(sessionID: sessionID),
+                .readiness(sessionID: sessionID),
+                .liveJam(sessionID: sessionID, mode: .touchOnly)
+            ]
+        )
+    }
+
     func testUITestReadinessFixtureCanContinueOnlyOnceForCurrentSession() {
         let coordinator = AppCoordinator(readinessState: .uiTestReady)
         coordinator.beginNewJam()
@@ -129,7 +154,7 @@ final class AppCoordinatorTests: XCTestCase {
             [
                 .soundKit(sessionID: sessionID),
                 .readiness(sessionID: sessionID),
-                .liveJam(sessionID: sessionID)
+                .liveJam(sessionID: sessionID, mode: .sensing)
             ]
         )
     }
