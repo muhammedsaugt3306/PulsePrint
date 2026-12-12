@@ -21,13 +21,14 @@ Select the LoopLab scheme and an iPhone Simulator in Xcode.
 
 From the repository root, generate the project, select an installed iPhone Simulator in Xcode, then use Product > Test. The Bitrise m02_ios_test workflow generates the project and uses Bitrise's prewarmed iOS Simulator to run the app unit and UI tests. It also runs LoopLabCore's Swift package tests.
 
-## Architecture in this first slice
+## Current architecture
 
 - App: app entry point and composition root.
 - AppCoordinator: value-based navigation path and new-jam routing.
 - JamSessionStore: one current local jam session; a rapid repeated New Jam tap cannot create a duplicate route/session.
 - Home: a presentation model backed by a local-library repository protocol and a native SwiftUI screen.
-- LoopLabCore: the existing deterministic music grammar and signal interpreter.
+- LoopLabCore: deterministic music grammar, signal interpreter and composition model.
+- Core/Audio: CompositionAudioRenderer creates deterministic offline PCM; LoopAudioEngine owns AVAudioEngine and the three track players. This is an M04.1 prototype and is not yet connected to production UI.
 
 The production repository currently returns an empty local library. It does not invent sample loops. Persistence and real saved-loop metadata are later M07 work.
 
@@ -35,6 +36,6 @@ Sound Kit and Live Jam have their own M02 shell gates. Your Loop now loads saved
 
 ## Design constraints
 
-The first Home screen is grayscale and structural, not the final visual identity. It uses native system typography and controls, a clear reading hierarchy, useful whitespace and direct actions. It intentionally avoids gradients, glass effects, decorative charts, fake waveforms, fabricated content and dashboard cards.
+The M02 grayscale shell is historical scaffolding, not the final visual identity. Current M06 work follows the user's Facebook-inspired blue-and-white direction. The Home prototype is the first bounded redesign; screenshot approval, physical-device review and VoiceOver review remain separate acceptance gates. Keep native system typography and controls, useful whitespace and direct actions. Avoid gradients, glass effects, decorative charts, fake waveforms, fabricated content and dashboard cards.
 
-No external UI skill is required. Follow the Loop Lab project skill, UI design standard and Apple's Human Interface Guidelines. The user's admired visual reference is still required before final colour, type, texture and motion decisions are approved.
+Audio rendering is not yet a production UI feature. Do not show play state, transport, playhead or track activity until the real engine is integrated and verified. Follow the Loop Lab project skill, UI design standard and Apple's Human Interface Guidelines.
