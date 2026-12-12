@@ -55,6 +55,33 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.patternSteps(for: .bass), expectedBassSteps)
     }
 
+    func testTrackMuteChangesRealPlaybackGainAndCanBeRestored() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        XCTAssertFalse(controller.isTrackMuted(.bass))
+        controller.toggleMute(.bass)
+        XCTAssertTrue(controller.isTrackMuted(.bass))
+        XCTAssertEqual(playback.trackGains[.bass], 0)
+
+        controller.toggleMute(.bass)
+        XCTAssertFalse(controller.isTrackMuted(.bass))
+        XCTAssertEqual(playback.trackGains[.bass], 1)
+    }
+
+    func testTrackMuteIsIgnoredWhenGrooveIsNotActive() {
+        let playback = FakeFullPlayback()
+        let controller = LiveJamAudioController(playback: playback)
+
+        controller.toggleMute(.keys)
+
+        XCTAssertFalse(controller.isTrackMuted(.keys))
+        XCTAssertNil(playback.trackGains[.keys])
+    }
+
     func testPauseAndResumeKeepTheCurrentSessionAndUsePlaybackOwner() async {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 3, beat: 1)
@@ -258,6 +285,7 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
     var resumeCount = 0
     var stopCount = 0
     var shutdownCount = 0
+    var trackGains: [InstrumentTrack: Float] = [:]
 
     func prepare(_ composition: Composition) async throws {
         preparedCompositions.append(composition)
@@ -293,6 +321,10 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
 
     func currentTransportPosition() -> LoopTransportPosition? {
         position
+    }
+
+    func setTrackGain(_ gain: Float, for track: InstrumentTrack) {
+        trackGains[track] = gain
     }
 
     func shutdown() {
