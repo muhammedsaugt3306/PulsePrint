@@ -33,8 +33,10 @@ final class SoundKitPreviewController {
 
     func togglePreview(_ track: InstrumentTrack) async {
         switch state {
-        case .preparing(let activeTrack) where activeTrack == track,
-             .playing(let activeTrack) where activeTrack == track:
+        case .preparing(let activeTrack) where activeTrack == track:
+            stop()
+            return
+        case .playing(let activeTrack) where activeTrack == track:
             stop()
             return
         default:

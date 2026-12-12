@@ -89,7 +89,7 @@ struct SoundKitView: View {
                             .font(.system(size: 21, weight: .medium))
                             .foregroundStyle(
                                 selectedKit == .afroGroove
-                                    ? LoopLabTheme.interactive(for: colorScheme)
+                                    ? LoopLabTheme.interactiveBlue
                                     : Color(uiColor: .secondaryLabel)
                             )
                             .accessibilityHidden(true)
@@ -102,7 +102,7 @@ struct SoundKitView: View {
                 .buttonStyle(.plain)
                 .background(
                     selectedKit == .afroGroove
-                        ? LoopLabTheme.selectedSurface(for: colorScheme)
+                        ? LoopLabTheme.brandTint
                         : Color(uiColor: .secondarySystemBackground),
                     in: RoundedRectangle(cornerRadius: 14, style: .continuous)
                 )
@@ -176,7 +176,7 @@ struct SoundKitView: View {
         return HStack(alignment: .center, spacing: 12) {
             Image(systemName: symbol)
                 .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(LoopLabTheme.interactive(for: colorScheme))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
                 .frame(width: 28)
                 .accessibilityHidden(true)
 
@@ -206,11 +206,11 @@ struct SoundKitView: View {
                         .font(.subheadline.weight(.semibold))
                         .fixedSize()
                 }
-                .foregroundStyle(isPlaying ? Color.white : LoopLabTheme.interactive(for: colorScheme))
+                .foregroundStyle(isPlaying ? Color.white : LoopLabTheme.interactiveBlue)
                 .padding(.horizontal, 11)
                 .frame(minWidth: 88, minHeight: 44)
                 .background(
-                    isPlaying ? LoopLabTheme.brandBlue : LoopLabTheme.selectedSurface(for: colorScheme),
+                    isPlaying ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint,
                     in: Capsule()
                 )
                 .contentShape(Capsule())
@@ -276,7 +276,7 @@ private struct SoundKitContinueButtonStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? Color.white : Color(uiColor: .secondaryLabel))
             .background(
                 isEnabled
-                    ? (configuration.isPressed ? LoopLabTheme.brandPressed : LoopLabTheme.brandBlue)
+                    ? (configuration.isPressed ? LoopLabTheme.pressedBlue : LoopLabTheme.actionBlue)
                     : Color(uiColor: .tertiarySystemFill),
                 in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
