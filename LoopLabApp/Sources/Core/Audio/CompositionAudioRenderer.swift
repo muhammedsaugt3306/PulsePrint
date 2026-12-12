@@ -165,7 +165,7 @@ struct CompositionAudioRenderer: Sendable {
                 sampleIndex: sampleIndex
             )
         case .bass:
-            return bassSample(midiNote: event.midiNote, time: time)
+            return bassSample(midiNote: event.midiNote, time: time, duration: duration)
         case .keys:
             return keysSample(midiNote: event.midiNote, time: time, duration: duration)
         }
@@ -214,10 +214,12 @@ struct CompositionAudioRenderer: Sendable {
         }
     }
 
-    private func bassSample(midiNote: Int, time: Double) -> Double {
+    private func bassSample(midiNote: Int, time: Double, duration: TimeInterval) -> Double {
         let frequency = midiFrequency(midiNote)
         let attack = min(time / 0.012, 1)
-        let envelope = attack * exp(-time * 2.65)
+        let releaseDuration = min(max(duration * 0.25, 0.04), 0.09)
+        let release = min(max((duration - time) / releaseDuration, 0), 1)
+        let envelope = attack * exp(-time * 2.65) * release
         let fundamental = sin(2 * Double.pi * frequency * time)
         let second = sin(2 * Double.pi * frequency * 2 * time) * 0.31
         let third = sin(2 * Double.pi * frequency * 3 * time) * 0.11
