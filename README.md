@@ -8,15 +8,19 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-Product direction is approved and Milestone 01 (music engine core) is complete. Milestone 02 (native iOS foundation and app architecture) remains active on branch `codex/m02-native-ios-foundation-20261210`; PR #1 is open, draft and unmerged. M03 has not started.
+**Canonical memory snapshot — 2026-12-12**
 
-Build #130 first closed the automated M02 simulator gate on source/test commit `3b4d429b` with **112/112 successful executions**. Build #136 then reran the same app/test source under the hardened artifact workflow and also passed core 14/14, standard iPhone 13 app-unit 27/27 + UI 22/22, and compact iPhone 13 mini app-unit 27/27 + UI 22/22. Build #136 additionally preserves separate private screenshot/manifests for both simulator sizes. Both builds cost 0 Bitrise credits.
+- **M00, M01 and M02 are complete.** M02 is closed at engineering-foundation scope; the old grayscale shell is historical scaffolding, not the current milestone.
+- **M03 is active:** SmartSpectra 3.5.0 is pinned/configured, but real consented camera lifecycle plus physical pulse/breathing/expression proof remain open.
+- **M04 is active:** real local Afro Groove playback, sample-time transport, three authored Live Jam lanes, per-track Mute and single-track Solo are implemented. **M04.6 Solo passed Build #297 with 240/240 automated executions.** Physical-iPhone speaker/headphone listening, loop-seam, interruption/route and longer stability evidence remain open.
+- **M06 is active:** the product uses the Facebook-inspired blue-and-white native direction plus the Impeccable/TWXstars/Apple preflight. The screenshot-driven Home → Sound Kit → Camera Setup → Live Jam convergence candidate is commit 3524227099facdf67bfea94b707a6a839d34086c. Build #300 passed the standard iPhone suite but hit a compact simulator background-assertion infrastructure error; Build #301 again passed standard and progressed through compact UI tests before Bitrise lost the worker connection. **Build #302 is the exact-head rerun; no source change was made for either CI infrastructure event.**
+- **M07.0 is queued next after the M06 convergence gate:** a truthful Finish → transient **Your Loop** result that captures the exact active Composition before playback stops. It must not pretend the loop is saved, replayable or shareable until the real M07 owners exist.
 
-M02 is **not yet manually approved**. Product-owner screenshot approval, actual VoiceOver spoken-navigation/focus-order review, and a physical-iPhone M02 smoke review remain required. PR #1 stays draft/unmerged and M03 must not start until those manual gates close.
+Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
 
-The platform-independent Swift package at LoopLabCore/ has 14 authored unit tests. GitHub Actions run 48440278253 passed: 14 tests executed, 0 failures. This core package verifies signal confidence/freshness handling, expression-command gating and deterministic composition. It is not yet an audio renderer and does not prove SmartSpectra or physical-device behaviour.
+**Memory rule:** implementation may remain on the active feature branch, but main must carry the latest verified project-memory snapshot after every accepted milestone or material gate change. Historical build notes are evidence only; they must never override this current-status block.
 
-The GitHub repository may still be named PulsePrint until the owner manually renames it. The product name is Loop Lab.
+The repository may still be named PulsePrint until the owner renames it. The product name is **Loop Lab**.
 
 ## Product decisions
 
@@ -55,7 +59,7 @@ The durable skill and references live in skills/looplab/:
 - [Screen architecture](skills/looplab/references/SCREEN-ARCHITECTURE.md)
 - [Milestone 00 — Product direction](skills/looplab/references/MILESTONE-00-PRODUCT-DIRECTION.md) — complete
 - [Milestone 01](skills/looplab/references/MILESTONE-01.md) — complete
-- [Milestone 02](skills/looplab/references/MILESTONE-02.md) — active
+- [Milestone 02](skills/looplab/references/MILESTONE-02.md) — complete at engineering-foundation scope
 - [Milestone 03](skills/looplab/references/MILESTONE-03.md)
 - [Milestone 04](skills/looplab/references/MILESTONE-04.md)
 - [Milestone 05](skills/looplab/references/MILESTONE-05.md)
@@ -81,9 +85,9 @@ The UI must look intentionally designed and native to iOS, not like a generic AI
 
 No secrets, API keys, OAuth configuration, signing credentials or personal data belong in this repository.
 
-## M02 screen implementation plan
+## Historical M02 shell reference
 
-The current six-screen grayscale shell and page-by-page acceptance gates are documented in [M02-UI-SHELL-PLAN.md](skills/looplab/references/M02-UI-SHELL-PLAN.md). Each page must work and pass focused tests, state/navigation checks and accessibility review before the next page is started. Final styling remains user-led and awaits the admired interface reference.
+The original six-screen grayscale shell and its M02 acceptance history remain in [M02-UI-SHELL-PLAN.md](skills/looplab/references/M02-UI-SHELL-PLAN.md) for reference only. Current visual implementation follows [M06-SCREEN-BY-SCREEN-PLAN.md](skills/looplab/references/M06-SCREEN-BY-SCREEN-PLAN.md), [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](skills/looplab/references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md) and [IMPECCABLE-NATIVE-IOS-REFERENCE.md](skills/looplab/references/IMPECCABLE-NATIVE-IOS-REFERENCE.md).
 
 - [Home / My Loops screen specification](skills/looplab/references/SCREEN-01-HOME.md) — Screen 01 implementation and automated gate; manual screenshot, VoiceOver and physical-iPhone review remain open.
 

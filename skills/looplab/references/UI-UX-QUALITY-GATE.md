@@ -5,6 +5,7 @@ This checklist applies to every screen, sheet, form, custom control, navigation 
 ## Before implementation
 - [ ] Read AGENTS.md and skills/looplab/SKILL.md.
 - [ ] Read UI-DESIGN-STANDARD.md and SCREEN-ARCHITECTURE.md.
+- [ ] Read IMPECCABLE-NATIVE-IOS-REFERENCE.md and the relevant native Impeccable playbooks.
 - [ ] Read TWXSTARS-ENGINEERING-REFERENCE.md.
 - [ ] Read TWXSTARS-UIUX-RULES.md.
 - [ ] Inspect the current SwiftUI screen, state owner, navigation and tests.
@@ -17,6 +18,17 @@ This checklist applies to every screen, sheet, form, custom control, navigation 
 
 ## Design review
 - [ ] Start with hierarchy and grayscale layout.
+- [ ] Typography uses native semantic text styles and Dynamic Type; large titles are reserved for screens that genuinely need them.
+- [ ] Body text remains comfortably readable; no text is shrunk merely to fit a fixed layout.
+- [ ] Headings, labels, metadata and body copy have a deliberate, consistent hierarchy.
+- [ ] Related content shares alignment edges; text baselines, icons and button labels are optically aligned.
+- [ ] Full-width primary button labels are centred unless the control's established pattern has a clear reason for leading alignment.
+- [ ] Button labels wrap cleanly at larger text sizes; peer actions have consistent sizing and alignment.
+- [ ] Visual control size is restrained without reducing any tappable target below 44 × 44 pt.
+- [ ] Native button styles and regular control sizing are the default; oversized controls require a task-specific reason.
+- [ ] Borders and dividers are used only when they clarify a real boundary; spacing/proximity is preferred to outlining every row or card.
+- [ ] No nested-card scaffolding, repeated decorative outlines or unnecessary layers of border/shadow/background.
+- [ ] Icon family, symbol weight, baseline and spacing are consistent.
 - [ ] Use a restrained, coherent visual language.
 - [ ] No decorative data, fake waveforms, meaningless badges or gratuitous effects.
 - [ ] Every control has a clear action and state.

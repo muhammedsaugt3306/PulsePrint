@@ -1,6 +1,6 @@
 # Screen 02 — Sound Kit
 
-Status: **Build #130 passes Sound Kit selection, state continuity, AX3 layout/touch-target and accessibility coverage on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full M02 automated pass. No camera/audio resource is introduced here. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
+Status: **M04.2 automated gate GREEN in Build #269. Standard and compact simulators each passed 55/55 app unit + 23/23 UI tests, including Sound Kit light/dark audits, AX3 and all three Preview hit targets. Build #270 is the public Release device candidate. Physical listening, screenshot approval and actual VoiceOver review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
 
@@ -13,9 +13,9 @@ Understand the first sound palette, choose it for the current jam, and continue 
 - The first and only available M02 kit is **Afro Groove**.
 - The kit contains three understandable instrument roles: drums/percussion, bass, and keys/melody.
 - The current JamSessionStore is the only owner of the selected kit. The view must not keep a second selected-kit copy.
-- The M02 screen is a functional grayscale shell. The user's admired visual reference has not been supplied; do not invent a final palette, typeface, texture or decorative style.
-- Sound preview is not available until M04 implements actual audio playback. Do not show a preview button, fake waveform, playback animation or claim that audio is playing.
-- Do not request camera permission or start camera/audio resources from this screen.
+- The M02 grayscale appearance is historical scaffolding. This bounded M04.2 slice applies the shared blue-and-white tokens to selected and audition states without claiming the entire M06 visual review is complete.
+- M04.2 provides three real local instrument auditions. The AVAudioEngine service is created only after an explicit Preview tap; no camera permission or sensing session starts here.
+- Do not show fake waveforms, fabricated progress or a playing state unless the real preview controller reports it.
 
 ## Layout contract
 
@@ -23,10 +23,10 @@ Understand the first sound palette, choose it for the current jam, and continue 
 2. Page heading: **Choose your sound**.
 3. One concise instruction: **Pick the musical palette for this jam.**
 4. One selectable kit row: **Afro Groove**, with a short description and a visible selected checkmark.
-5. A plain three-row explanation of the kit's parts:
-   - **Drums / percussion** — Set the rhythm and movement.
-   - **Bass** — Anchor the groove and give it weight.
-   - **Keys / melody** — Carry the tune and its harmony.
+5. Three instrument rows with a real, labelled Preview action:
+   - **Drums / percussion** — Set the rhythm and movement; Preview plays a one-bar percussion groove.
+   - **Bass** — Anchor the groove and give it weight; Preview plays a progression-safe bass phrase.
+   - **Keys / melody** — Carry the tune and its harmony; Preview plays a scale-safe motif.
 6. A full-width, safe-area-aware **Continue** action, disabled until the user explicitly selects Afro Groove.
 7. Content scrolls at large Dynamic Type sizes; Continue remains reachable in the bottom safe-area inset.
 
@@ -51,8 +51,22 @@ Understand the first sound palette, choose it for the current jam, and continue 
 | Returning from readiness | Selection remains visible and Continue remains enabled. |
 | Stale session route | Show a concise unavailable message; do not mutate another session or continue. |
 | Future kit unavailable | Do not show fictional Lo-Fi Room or Night Drive choices in this M02 slice. |
+| Preparing preview | The selected instrument shows a truthful preparing/cancel action; other instruments can replace it. |
+| Playing preview | The selected instrument shows Stop; no other track plays; the state clears after one bar. |
+| Preview failed | Show concise retry guidance; do not claim audio started. |
+| Route exit / interruption | Stop the preview and return to idle; never auto-resume unexpectedly. |
 
-There is no loading, offline, permission or audio-preview state on this screen because the screen performs no network, camera, persistence or audio work.
+The screen has no network or camera state. Audio audition has explicit preparing, playing, retryable-failure and idle states; it is local and starts only after a Preview tap.
+
+## Future M04 instrument-audition contract
+
+M04.2 implements the audition contract. Each of the three Afro Groove roles has a clearly labelled action that plays actual local audio:
+
+- Drums / percussion: a representative original hit or short groove.
+- Bass: a short note aligned to the authored progression.
+- Keys / melody: a short scale-safe motif or chord.
+
+Preview state must remain separate from the selected-kit state. Preview audio must stop cleanly on completion, route exit, replacement preview or interruption. Use a consistent instrument symbol plus visible name and accessible action label; never use icon-only meaning or fake waveforms. The first kit does not include guitar. See [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ## Accessibility and platform behaviour
 
@@ -62,7 +76,9 @@ There is no loading, offline, permission or audio-preview state on this screen b
 - Keep the kit description as a separate accessible text element beside the native selection button; do not bury visible supporting copy inside a custom button label.
 - Decorative selection borders must not participate in hit testing or block the native button action.
 - Treat the 01/02/03 role numbers as decorative and hide them from VoiceOver; the instrument names and explanations remain accessible.
-- Keep kit and Continue hit regions at least 44 × 44 pt.
+- Keep kit, each Preview action and Continue hit regions at least 44 × 44 pt.
+- Preview actions have explicit VoiceOver labels, values and hints; selected-kit state remains a separate accessible value.
+- Use the shared LoopLabTheme blue tokens for selected and active audition states in both appearances.
 - Use system semantic colours with adequate contrast in light and dark appearances.
 - Keep the native NavigationStack Back behaviour and safe areas.
 - No decorative animation; pressed feedback is provided by the kit ButtonStyle.
@@ -91,7 +107,7 @@ There is no loading, offline, permission or audio-preview state on this screen b
 
 ### Explicitly out of scope
 
-- Sound preview, playback, sampler, audio engine, sequencer or real-time playhead (M04).
+- Full-loop transport, sequencer, real-time playhead, mix controls and final sound-quality approval (remaining M04/M05).
 - SmartSpectra, camera permission, framing, position validation or live signal state (M03).
 - Additional kits, artwork, custom fonts, colour palette, textures or final visual styling (requires the user's admired reference and later M06 design review).
 - Saving kit assets or cloud sync.
@@ -100,9 +116,9 @@ There is no loading, offline, permission or audio-preview state on this screen b
 
 References inspected before implementation:
 
-- AGENTS.md, skills/looplab/SKILL.md, UI-DESIGN-STANDARD.md, SCREEN-ARCHITECTURE.md, M02-UI-SHELL-PLAN.md, MILESTONE-02.md, MILESTONES.md.
+- AGENTS.md, skills/looplab/SKILL.md, UI-DESIGN-STANDARD.md, FACEBOOK-INSPIRED-VISUAL-DIRECTION.md, SCREEN-ARCHITECTURE.md, M02-UI-SHELL-PLAN.md, MILESTONE-02.md, MILESTONE-04.md, MILESTONES.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md and its ios/typeset/layout/critique/audit.native/polish playbooks.
 - TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md.
-- TWXstars: influencer_home_screen.dart, for_you_screen.dart, search_screen.dart, video_controller_cache.dart, flutter-ui-phase1.md, flutter-ui-phase2.md, flutter-ui-phase3.md, flutter-functional-ux-phase4.md, for_you_navigation_test.dart, for_you_media_cards_test.dart.
+- TWXstars: influencer_home_screen.dart, for_you_screen.dart, search_screen.dart, video_controller_cache.dart and for_you_navigation_test.dart. Transferred lessons: explicit native-resource ownership/disposal, mounted/stale-request guards, preserving navigation/scroll state and testing actual transitions; no Flutter code or visual styling is copied.
 - Apple HIG: Buttons, Layout, Typography and Accessibility; SwiftUI Button and NavigationStack documentation.
 
 Transferred lessons: preserve a single source of truth through navigation, reject stale session actions, keep the view free of camera/audio resource ownership, use deterministic injected test state, preserve native actions and verify actual accessibility/hit regions. TWXstars Flutter source and styling are not copied.
@@ -149,3 +165,29 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] Standard + compact automated coverage green.
 - [x] Selection/restoration, Continue/Back continuity, touch targets and accessibility remain covered.
 - [ ] Screenshot approval, VoiceOver and physical-iPhone review remain open.
+
+
+## M04.2 implementation record — 2026-12-12
+
+- Added SoundKitPreviewController, injected from AppCoordinator, with lazy audio-engine creation and generation-safe asynchronous preparation.
+- Each instrument Preview action builds the same deterministic one-bar, 96 BPM Afro Groove composition and asks the engine to play only the corresponding track.
+- The one-bar audition is 2.5 seconds. The controller stops the engine at completion; the engine also stops on interruption or output-route removal.
+- Preview actions are independent from kit selection and do not start SmartSpectra or camera permission.
+- Added unit coverage for one-bar composition, requested track, switching, stop, auto-completion, preparation failure, cancellation race, interruption and shutdown.
+- Added UI coverage for all three accessible Preview actions and minimum hit targets.
+- Build #254 passed the M04.1 renderer tests but predates M04.2. Next full regression and physical-iPhone audition remain open.
+
+
+## M04.2 lifecycle correction — 2026-12-12
+
+The initial audition prototype used a 2.5-second task delay to stop the buffer. That was replaced with the AVAudioPlayerNode data-played-back callback so the UI state follows actual audio completion rather than a wall-clock estimate. ScenePhase now stops playback when the app leaves the active state. An interruption state gives the user a truthful recovery message without auto-resuming.
+
+
+## Build #269 automated acceptance
+
+- Sound Kit light and dark Apple accessibility audits passed on both iPhone 13 and iPhone 13 mini.
+- The Preview actions for drums, bass and keys all meet the minimum accessible hit target after the Build #266 regression finding.
+- Disabled Continue and the introductory explanation pass contrast in both appearances.
+- Selection/Continue/Back continuity and AX3 Dynamic Type still pass.
+- Audio-preview controller coverage is 11/11 on each simulator target.
+- Physical-device sound and spoken VoiceOver behaviour are still manual gates.

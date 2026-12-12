@@ -1,6 +1,6 @@
 # Loop Lab — screen architecture
 
-Status: Initial Live Jam flow approved; detailed screen layouts remain to be designed.  
+Status: Six-screen Live Jam flow approved; blue-and-white visual direction and screen-by-screen M06 plan are documented.  
 Last reviewed: 2026-12-10.
 
 ## Product navigation
@@ -127,7 +127,7 @@ Each final screen spec must document:
 
 ## M02 implementation contract
 
-The detailed M02 grayscale shell, exact six-screen count, supporting Settings & Privacy page, route/state ownership, per-screen actions/states and test acceptance criteria are in [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md). Use that document as the implementation contract.
+The M02 grayscale shell remains the historical route/state/acceptance baseline in [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md). Current visual direction and per-screen layout/state plan are in [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md) and [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md). Preserve M02 ownership and behaviour contracts while applying the new visual system.
 
 The user requires a strict page-by-page workflow: finish one page, verify its real actions/navigation/state transitions, pass focused unit/UI tests, accessibility/layout checks and record evidence before starting the next page. Do not implement six decorative placeholders in one batch. Do not proceed while the current page has a known reliability blocker.
 

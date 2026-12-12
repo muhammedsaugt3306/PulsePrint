@@ -1,6 +1,6 @@
 # Milestone 03 — SmartSpectra live integration and signal proof
 
-Status: **ACTIVE. M02 foundation is closed. Phase M03.0 is Device Bootstrap: produce an unsigned ARM64 IPA from the verified foundation, validate its package in CI, then sideload/re-sign and launch it on a physical iPhone before enabling SmartSpectra.**
+Status: **ACTIVE. M02 foundation is closed. SmartSpectra 3.5.0 is linked/configured with capture deliberately dormant. Build #288 is the current unsigned Release ARM64 IPA, public and integrity-verified; Build #290 passes the same app source plus a test-only Swift 6 harness correction. Physical navigation/background-resume/repeated-launch and real SmartSpectra signal proof remain outstanding.**
 
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
@@ -10,17 +10,17 @@ First prove that the verified native foundation can be packaged for a real iPhon
 Before adding SmartSpectra:
 - Build for `iphoneos` / ARM64 with code signing disabled in CI.
 - Package `Payload/LoopLab.app` as an **unsigned IPA**.
-- Verify the app bundle, executable architecture, deployment target and bundle identifier.
+- Verify the app bundle, executable architecture, deployment target, bundle identifier, CFBundleShortVersionString and CFBundleVersion.
 - Publish the unsigned IPA as a private Bitrise artifact.
 - Re-sign/sideload with Sideloadly, AltStore or an Xcode development identity outside Git.
-- Launch on a physical iPhone and record cold launch, Home navigation, background/resume and crash/no-crash result.
+- Launch on a physical iPhone and record app-open, Home navigation, background/resume and crash/no-crash results.
 - Do not call this App Store/TestFlight signing; it is a device-bootstrap artifact.
 
 M03.0 acceptance:
-- [ ] CI produces a reproducible unsigned ARM64 IPA.
-- [ ] IPA package inspection passes.
-- [ ] Re-signed IPA installs on a physical iPhone.
-- [ ] App cold-launches and basic navigation works without a crash.
+- [x] CI produces an unsigned ARM64 IPA with version metadata from the Bitrise build number.
+- [x] IPA package inspection passes, including bundle version 0.1.0 and CFBundleVersion 179 matching Bitrise Build #179.
+- [x] User confirms Build #179 was installed/sideloaded and the app opens on a physical iPhone.
+- [ ] Basic Home navigation and available screen transitions work without a crash.
 - [ ] Background/resume smoke passes.
 
 Only then enable the camera/SmartSpectra path.
@@ -59,3 +59,216 @@ Only then enable the camera/SmartSpectra path.
 
 ## Out of scope
 Music playback and musical effects are M04/M05. Do not infer a medical value or actual emotion from any SDK output.
+
+## M03.0 implementation slice A — CI device package
+
+The first implementation slice is intentionally independent of SmartSpectra:
+- add Bitrise workflow `m03_device_bootstrap`;
+- run LoopLabCore tests;
+- generate the Xcode project;
+- build Debug for generic `iphoneos` with signing disabled;
+- assert bundle ID `com.looplab.ios`, executable name and ARM64 architecture;
+- assert the app remains unsigned;
+- package `Payload/LoopLab.app` into `LoopLab-M03-DeviceBootstrap-unsigned.ipa`;
+- validate the zip and publish a SHA-256/package manifest.
+
+This proves device compilation and packaging only. Installation/launch remains a physical-iPhone gate.
+
+## Build #140 — ARM64/package proof passed; artifact deploy format failed
+
+Build #140 on commit `9ce6683b` proved:
+- LoopLabCore tests passed.
+- Xcode project generation passed.
+- Generic `iphoneos` build with signing disabled passed.
+- Unsigned app bundle inspection and IPA packaging passed.
+- The deploy step failed only because Bitrise treats a root-level `.ipa` as an installable and requires `Payload/*.app/embedded.mobileprovision`.
+
+Correction: keep the unsigned IPA outside `BITRISE_DEPLOY_DIR`, wrap it with its manifest in a generic ZIP artifact, and deploy that ZIP. The inner file remains a real `.ipa` for Sideloadly/AltStore to re-sign.
+
+## Build #142 — M03.0 CI device-bootstrap GREEN (2026-12-11)
+
+Exact commit: `d6c725876d8d0e915fbaebf4f827dddbfd5070c6`.
+
+Verified:
+- LoopLabCore test step passed.
+- Xcode project generation passed.
+- Unsigned generic `iphoneos` build passed.
+- App bundle inspection passed.
+- Bundle identifier: `com.looplab.ios`.
+- Minimum iOS: `17.0`.
+- Executable architecture: `arm64`.
+- App is intentionally unsigned.
+- Inner IPA archive validation passed.
+- Generic delivery ZIP validation passed.
+- IPA SHA-256: `b883374771c2c8604d60cbe377d1eba6937001eaa6c7312b9924ff093570d60c`.
+- Private Bitrise artifact: `LoopLab-M03-DeviceBootstrap-unsigned-IPA.zip`.
+- Manifest artifact: `LoopLab-M03-DeviceBootstrap-manifest.txt`.
+- Bitrise status SUCCESS; cost 0 credits.
+
+M03.0 CI/package acceptance is complete. Remaining M03.0 evidence must come from a physical iPhone after re-signing/sideloading the inner IPA: install, cold launch, basic navigation, background/resume and crash/no-crash result.
+
+## Build #142 — VPS delivery verified
+
+The verified unsigned IPA was transferred from Bitrise to the LivePersona production VPS through Termalin.
+
+- Server path: `/srv/livepersona-downloads/LoopLab-iOS-Build142-unsigned.ipa`
+- Public URL: `https://livepersona.app/downloads/LoopLab-iOS-Build142-unsigned.ipa`
+- Public response: HTTP 200, attachment filename set correctly.
+- Public-download SHA-256: `b883374771c2c8604d60cbe377d1eba6937001eaa6c7312b9924ff093570d60c`
+- CI IPA SHA-256: same value.
+- nginx now has a generic immutable route for future `LoopLab-iOS-Build[0-9]+-unsigned.ipa` files.
+
+Future device-bootstrap builds must use the same VPS delivery flow after verification.
+
+## M03.1 — linked SDK boundary (implementation started)
+
+Pinned dependency:
+- SmartSpectra unified latest stable: **v3.5.0** (2026-11-10).
+- v3.6.0-rc.1 is a prerelease and is not used.
+- Swift package: `https://github.com/Presage-Security/SmartSpectra-Swift/`, exact 3.5.0.
+- Tag commit: `92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d`.
+- Binary checksum declared by Presage: `6ddbccaa3b4f30ec109b3f137f601ea6f5b056fce6026e72e70d0fddb7b1a451`.
+
+First slice links the SDK, adds the camera usage description, adds one app-owned SmartSpectra lifecycle/translation service, keeps telemetry and preview output disabled, requests only breathing + pulse + expressions, and keeps `start(apiKey:)` disconnected from production UI until physical device-bootstrap smoke is confirmed. Credentials remain out of Git. CI captures the generated SwiftPM lockfile for commit after successful resolution.
+
+## Build #146 — M03.1 full cross-device regression GREEN (2026-12-11)
+
+Exact app/test commit: `6ed7772ddce598b2ae999a9a1ea0be0966bb5bb6`.
+
+- SmartSpectra resolved from the official Swift package at exact version **3.5.0**, revision `92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d`.
+- LoopLabCore: **14/14**.
+- Standard iPhone 13: app unit **30/30**, UI **22/22**.
+- Compact iPhone 13 mini: app unit **30/30**, UI **22/22**.
+- Total: **118/118 successful test executions, 0 failures**.
+- The three new `SmartSpectraSensingServiceTests` passed on both simulator sizes.
+- Both Xcode test steps, dual-device screenshot export and artifact deployment passed.
+- SwiftPM lock artifact was generated from Xcode and matches the exact 3.5.0 revision above.
+- Bitrise workflow SUCCESS; cost 0 credits.
+- Production truth is unchanged: the SDK is linked/configured, but the app does not call `start(apiKey:)`, does not request camera permission on launch/readiness, embeds no API key, and does not claim live sensing.
+
+The generated `Package.resolved` is now committed so later builds reproduce the same SmartSpectra binary dependency.
+
+## Build #147 — locked ARM64 device IPA + VPS delivery GREEN (2026-12-11)
+
+Exact commit: `3b51778a2de9f5881913d2007940f952d8c8529b`.
+
+This commit changes only the Xcode-generated SwiftPM lockfile and documentation from Build #146's fully tested app/test source.
+
+Verified:
+- committed `LoopLabApp/Package.resolved` resolves SmartSpectra 3.5.0 revision `92f76ecd9e49ade81d09ba8f5d2d2f2564511a1d`;
+- LoopLabCore step passed;
+- generic `iphoneos` build passed;
+- bundle ID `com.looplab.ios`;
+- minimum iOS 17.0;
+- architecture arm64;
+- unsigned IPA and delivery ZIP validation passed;
+- Bitrise Build #147 SUCCESS; 0 credits;
+- IPA SHA-256: `77b9980c61557de5011437cae67a2dcf1ffd816736ff929bf2cf807c098d520d`.
+
+VPS delivery:
+- server path: `/srv/livepersona-downloads/LoopLab-iOS-Build147-unsigned.ipa`;
+- public URL: `https://livepersona.app/downloads/LoopLab-iOS-Build147-unsigned.ipa`;
+- public response HTTP 200;
+- CI, server and public-download SHA-256 are identical.
+
+This is the current M03.1 sideload artifact. It still intentionally contains no API key and does not auto-start camera or SmartSpectra capture.
+
+
+## Build #161 — unsigned package compiled; release metadata audit blocked publication (2026-12-11)
+
+- Exact commit: 2ebe78a42633658d9e133c16d25fb36a783be73f.
+- LoopLabCore, XcodeGen, unsigned ARM64 iphoneos compilation, IPA packaging and archive validation all passed.
+- Bundle ID com.looplab.ios, minimum iOS 17.0, ARM64, intentionally unsigned.
+- Independent inspection of Payload/LoopLab.app/Info.plist found that CFBundleShortVersionString and CFBundleVersion were absent.
+- The artifact was downloaded to a private VPS staging directory for inspection only. It was not published to the public downloads directory and must not be used as the release/sideload handoff.
+- Correction: set marketing version 0.1.0, stamp CURRENT_PROJECT_VERSION from the Bitrise build number, and make the packaging script assert both values and include them in the manifest.
+
+## Build #162 — compact simulator launch instability (2026-12-11)
+
+- Exact app/test commit: 2ebe78a42633658d9e133c16d25fb36a783be73f.
+- Standard iPhone 13: LoopLabCore 14/14, app unit 37/37 and UI 22/22 passed.
+- Compact iPhone 13 mini: app unit 37/37 passed; two early UI tests failed to launch because XCUITest could not obtain a process/background assertion. Remaining UI tests completed.
+- The exported diagnostics contained no Loop Lab crash report; the test-manager/simulator session showed launch/authorization instability.
+- This run was not accepted as a green cross-device gate. No app source was changed in response.
+
+## Build #163 — exact-head cross-device regression GREEN (2026-12-11)
+
+- Exact commit: 2ebe78a42633658d9e133c16d25fb36a783be73f (same app/test source as Build #162).
+- LoopLabCore: 14/14.
+- Standard iPhone 13: app unit 37/37; UI 22/22.
+- Compact iPhone 13 mini: app unit 37/37; UI 22/22.
+- Total: **132/132 test executions, 0 failures**.
+- Both strict accessibility suites passed, including Home, Sound Kit, Readiness and Your Loop in light/dark appearances.
+- Build #163 reproduced none of Build #162's two compact simulator launch failures. No application/test code change was needed to obtain the green result.
+- Bitrise workflow m02_ios_test: SUCCESS, 0 credits.
+- This is simulator regression evidence only. It does not prove camera capture, real SmartSpectra signals, audio playback or physical-iPhone behaviour.
+- Next: rebuild the unsigned ARM64 IPA with the version metadata assertions, then re-sign/sideload and complete the physical-device smoke gate.
+
+
+## Build #173 — build passed but stale Bitrise configuration skipped the new version gate (2026-12-11)
+
+- Build #173 completed the unsigned ARM64 compilation and IPA packaging steps successfully.
+- Independent inspection showed CFBundleShortVersionString=0.1.0 but CFBundleVersion=1, not the Bitrise build number 173.
+- The IPA manifest also lacked the marketing/build version fields and the build log did not show the new version assertions.
+- Root cause: the GitHub repository's bitrise.yml had the new override/assertions, but the Bitrise app was using a separately stored, older YAML configuration. The successful build therefore did not run the new checks.
+- The Build #173 IPA was inspected in private staging only and was not published.
+- Corrective action: validate the repository YAML (no errors or warnings) and synchronize it into the Bitrise app's stored configuration. The stored configuration was re-read and confirmed to contain the build-number override, Info.plist assertions and manifest fields.
+- Build #179 is the first retry against the corrected stored configuration. Its result remains pending; do not publish until CFBundleVersion equals the actual Bitrise build number and the manifest agrees.
+
+
+## Build #179 — version-stamped unsigned ARM64 IPA verified and public (2026-12-11)
+
+- Exact source commit: ba5a07fea6e03225b36e19ac755fc07fe4ba33ef.
+- Bitrise workflow m03_device_bootstrap: SUCCESS.
+- The Bitrise app's separately stored YAML was synchronized with the validated repository bitrise.yml before this run. The build's captured workflow contains the version override, Info.plist assertions and manifest fields.
+- Marketing version: 0.1.0.
+- CFBundleVersion: 179, matching the Bitrise build number.
+- Bundle ID: com.looplab.ios.
+- Minimum iOS: 17.0.
+- Architecture: arm64.
+- Signing: unsigned; no embedded.mobileprovision and no _CodeSignature directory.
+- Independent VPS inspection confirmed the manifest, Info.plist, archive integrity and Mach-O ARM64 executable.
+- IPA SHA-256: 59117e9bbf8332350c0a0e05a774890509575433f8e1c997d1df688f0cb4c832.
+- Public URL: https://livepersona.app/downloads/LoopLab-iOS-Build179-unsigned.ipa.
+- Public response: HTTP 200. Downloaded public file SHA-256 exactly matches CI and VPS.
+- This is an unsigned Debug device-bootstrap build, not a signed production release. It contains the linked SmartSpectra SDK but capture remains dormant and no live-signal proof is claimed.
+- Remaining M03.0 acceptance: re-sign/sideload on a physical iPhone, cold launch, basic navigation, background/resume and crash/no-crash evidence.
+
+
+## Physical-device report — Build #179 opened (2026-12-11)
+
+- The product owner reports that the Build #179 app opened successfully on a physical iPhone.
+- This is user-confirmed app-open evidence; it is not an independently observed device session.
+- This confirms the first real-device bootstrap objective is materially progressed.
+- Still outstanding: basic navigation through available production routes, background/resume, repeated launch stability, device model/iOS version record and all live SmartSpectra signal proof.
+- The M03 production camera/SmartSpectra capture path remains deliberately dormant until the remaining bootstrap and consent/lifecycle gates are satisfied.
+
+
+## Release-build guard — 2026-12-12
+
+- The first M03 device-bootstrap workflow (Build #260) compiled and packaged the current M04.2 source, but its Xcode log explicitly shows Debug-iphoneos and -O0. It is a debug artifact and is not suitable as the release sideload candidate.
+- The m03_device_bootstrap workflow is being corrected to use Xcode Release configuration and Release-iphoneos output. The manifest must record configuration=Release.
+- Do not upload or distribute Build #260 as a release. Only a verified Release build from the corrected workflow can be promoted to the public downloads area.
+
+
+## Build #270 — current Release bootstrap candidate (2026-12-12)
+
+- Source commit: `4d5954501596e6b3e9c0810ad93827d7bfb7315d`, already green in full Build #269 simulator regression.
+- Xcode configuration: **Release**.
+- Bundle: `com.looplab.ios`; minimum iOS 17.0; ARM64; version 0.1.0; build 270.
+- Unsigned by design; Sideloadly or equivalent must re-sign before installation.
+- SHA-256: `91e0356b30fc67236dc86760e006865c3971b9e4bef452cedb88a7cf79ef5ca4`.
+- Public device artifact: https://livepersona.app/downloads/LoopLab-iOS-Build270-unsigned.ipa
+- The device-bootstrap workflow no longer auto-runs on every branch push; invoke it explicitly after a green source regression to avoid duplicate device builds.
+
+
+## Build #288 / #290 — current Release physical candidate (2026-12-12)
+
+- Build #288 compiles the current M04.4 app source in Xcode Release configuration and packages Release-iphoneos/LoopLab.app.
+- Manifest: unsigned-release-device-bootstrap; bundle com.looplab.ios; iOS 17.0 minimum; version 0.1.0; build 288; arm64; signing unsigned-requires-resign-before-install.
+- SHA-256: e0e54a9ce1ac4d3717a5c9242139dff54085834136126879f146c0aabec5c2b0.
+- Public artifact: https://livepersona.app/downloads/LoopLab-iOS-Build288-unsigned.ipa.
+- Server copy and public re-download hashes match the Bitrise manifest exactly.
+- Build #290 passes both standard iPhone 13 and compact iPhone 13 mini full Xcode test steps on branch head 5ba3b2fd. That commit changes only LoopAudioEngineOwnerTests.swift from Build #288's app-source commit, so the Release app binary remains the tested candidate.
+- Build #270 stays public as the previous known-good fallback.
+- Next M03 evidence remains physical: basic route navigation, background/resume, repeated cold launch, then explicit consented SmartSpectra start/stop and real pulse/breathing/expression proof.
