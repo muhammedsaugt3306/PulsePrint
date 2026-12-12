@@ -212,6 +212,9 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         guard state == .paused else {
             throw PlaybackError.playbackNotResumable
         }
+        let audioSession = AVAudioSession.sharedInstance()
+        try audioSession.setCategory(.playback, mode: .default, options: [])
+        try audioSession.setActive(true)
         if !engine.isRunning {
             try engine.start()
         }
@@ -340,7 +343,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     }
 
     private func handleRouteChange(rawReason: UInt?) {
-        guard state == .playing else { return }
+        guard state == .playing || state == .paused else { return }
         guard let rawReason,
               let reason = AVAudioSession.RouteChangeReason(rawValue: rawReason) else {
             return
@@ -350,6 +353,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             playerNodes.values.forEach { $0.pause() }
             previewPlaybackID = UUID()
             previewCompletion = nil
+            pausedTransportPosition = nil
             state = .interrupted
             onPlaybackInterrupted?()
         }

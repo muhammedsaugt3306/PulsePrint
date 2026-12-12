@@ -34,6 +34,26 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
         XCTAssertFalse(owner.hasCreatedEngine)
     }
 
+    func testResumeFailsUnlessPreparedPlaybackIsActuallyPaused() async throws {
+        let owner = LoopAudioEngineOwner()
+        let composition = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 0,
+                bars: 1,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+
+        try await owner.prepare(composition)
+
+        XCTAssertThrowsError(try owner.resume())
+        owner.shutdown()
+    }
+
     func testCoordinatorSharesOneLazyAudioOwnerAcrossPlaybackSurfaces() {
         let coordinator = AppCoordinator()
 
