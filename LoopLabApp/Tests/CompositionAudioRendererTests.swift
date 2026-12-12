@@ -52,8 +52,10 @@ final class CompositionAudioRendererTests: XCTestCase {
     }
 
     func testRendererRejectsUnsupportedSampleRate() {
-        XCTAssertThrowsError(try renderer.render(makeComposition(), sampleRate: 1_000)) { error in
-            XCTAssertEqual(error as? CompositionAudioRenderError, .invalidSampleRate)
+        for unsupportedRate in [1_000.0, 96_000.0] {
+            XCTAssertThrowsError(try renderer.render(makeComposition(), sampleRate: unsupportedRate)) { error in
+                XCTAssertEqual(error as? CompositionAudioRenderError, .invalidSampleRate)
+            }
         }
     }
 
