@@ -289,3 +289,40 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] Same-session Sound Kit continuity remains covered.
 - [ ] Real sensing is M03 and real audio is M04; neither is claimed here.
 - [ ] Manual screenshot, VoiceOver and physical-iPhone review remain open.
+
+
+## M06 truthful instrument-stage implementation — 2026-12-12
+
+Status: **IMPLEMENTED IN SOURCE; full standard + compact regression pending.**
+
+This slice turns the real M04.4 playback state into the richer Live Jam stage requested by the product owner without inventing sensing activity.
+
+### Source of truth
+
+- LoopTransportPosition now exposes a sixteenth-note step index and step progress using the same rendered frame count that already drives bar/beat projection.
+- LiveJamAudioController retains the actual active Composition and exposes only authored MusicalEvent step positions for the current audio-clock bar.
+- LiveJamView renders exactly three lanes: Drums / percussion, Bass, Keys / melody.
+- Each lane is 4 beat groups × 4 steps. Filled cells mean an authored MusicalEvent exists at that step. The outlined current cell is the real sample-time playhead.
+- Paused playback freezes the last projected step. Interrupted/stopped playback has no moving playhead.
+- No pulse, breathing, expression, face-landmark, waveform, meter or fake scan visual is introduced.
+
+### Visual craft
+
+- Reuse the shared blue-and-white LoopLabTheme; no one-off blue values.
+- Keep native title/body roles, shared 24 pt horizontal margins and deliberate 8/16/28 pt grouping.
+- Instrument lanes remain open content groups rather than nested bordered cards.
+- Each lane uses one compact SF Symbol mark and one 16-step strip. The cells are decorative for VoiceOver; the lane is one combined accessible element describing authored-step count, playback state, bar and current step.
+- No explicit playhead animation is applied; the UI only redraws from the coalesced real transport projection.
+
+### References rechecked
+
+- Loop Lab: UI-DESIGN-STANDARD.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md and M06-SCREEN-BY-SCREEN-PLAN.md.
+- Impeccable native references re-read: ios.md, layout.md, typeset.md, audit.native.md and polish.md. Applied: native hierarchy, Dynamic Type, 44 pt controls, consistent SF Symbols, deliberate spacing rhythm, semantic tokens and functional truth before decoration.
+- The current connector could not reopen the private TWXstars raw source paths; retained Loop Lab reference records from prior direct inspection remain the source for resource ownership, stale-request guards, navigation continuity and accessibility lessons. No Flutter implementation or styling is copied.
+
+### Automated acceptance additions
+
+- LoopTransportTests now cover exact sixteenth-note boundaries.
+- LiveJamAudioControllerTests prove lane steps come from the same Composition prepared for playback and follow the current audio-clock bar.
+- Touch-only UI coverage requires all three accessible instrument lanes plus real bar/step position before Pause/Resume.
+- Existing strict fresh-launch AX3 Apple audits remain enabled on both simulator sizes and appearances.

@@ -188,6 +188,8 @@ No permanent social feed, profile, follower, messaging, notification or social t
 
 **Current M04.4 base state:** Live Jam can run in touch-only mode before SmartSpectra is ready. The real eight-bar groove and audio-clock bar position may be shown; the camera must explicitly read Off — touch only. The sensing-gated route stays separate.
 
+**Current M06 stage slice:** The three instrument lanes are backed by the actual active Composition. Each shows the authored 16-step pattern for the current bar and the current sixteenth-note step from the AVAudioPlayerNode sample-time transport. This is the game-like visual activity for the audio-only state; it is not sensor telemetry and must not animate from a SwiftUI/wall-clock timer.
+
 **Feedback contract:** A status message appears only after the signal interpreter accepts a fresh event and the composition/audio engine actually applies or schedules the audible change. Raw SDK callbacks, stale samples and rejected commands do not create user-facing success messages.
 
 **No telemetry dashboard:** No raw pulse/breathing chart, medical interpretation, percentage gauges or scrolling event log in the normal Jam screen.

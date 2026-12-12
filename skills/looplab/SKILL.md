@@ -266,3 +266,13 @@ A UI Paused state is valid only while the native engine is actually resumable. I
 - Build #290 passes the same app source plus a test-only Swift 6 race-harness correction on both standard iPhone 13 and compact iPhone 13 mini.
 - M04.4 automated gate is green. Do not mark M04 complete until M04-PHYSICAL-LISTENING-CHECKLIST.md is executed on a physical iPhone.
 - Next M06 Live Jam visual work must derive its three instrument lanes and playhead from the real Composition and LoopTransport sample-time projection. Never animate a fake step, waveform or sensor state.
+
+
+## M06 Live Jam stage rule — 2026-12-12
+
+- The first rich Live Jam stage uses only real authored Composition events and the M04 sample-time transport.
+- Three lanes are fixed for current V1: percussion, bass, keys/melody.
+- Pattern cells represent actual MusicalEvent step positions in the current bar. The playhead represents the transport step index derived from AVAudioPlayerNode sample time.
+- Never drive the playhead from a SwiftUI/wall-clock timer, random animation or sensing callback.
+- Sensor feedback remains absent until M03/M05 proves and applies real accepted signals.
+- Keep lanes visually open and calm: spacing before borders/cards; shared blue-white tokens; native type; SF Symbols; accessible combined lane summaries.

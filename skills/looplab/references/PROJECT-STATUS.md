@@ -809,3 +809,13 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Final source commit for the next gate: `ae16341a8794a579993d944390e9380a15c02d33`.
 - Additional hardening: shared-owner retention after child shutdown, background preparation invalidation, paused/interrupted reconciliation, truthful non-resumable errors, audio-session reactivation on Resume, and output-route removal while paused.
 - Build #280 is the current full standard + compact regression.
+
+
+## M06 Live Jam real-stage slice — 2026-12-12
+
+- Started immediately after Build #290 closed the M04.4 automated gate and Build #288 was published.
+- Adds sixteenth-note projection to LoopTransport using rendered frame boundaries.
+- LiveJamAudioController retains the real prepared Composition and exposes current-bar authored steps per track.
+- LiveJamView renders Drums / percussion, Bass and Keys / melody as three clean 16-step lanes; event cells come from MusicalEvent data and the playhead comes from AVAudioPlayerNode sample time.
+- No fake sensor state, waveform, random animation, decorative face scan or invented musical activity is permitted.
+- Unit and UI coverage are added; full standard + compact regression is the acceptance gate for this slice.
