@@ -5,9 +5,9 @@
 This presentation pass supersedes the exact M02 shell wording below while preserving its truth boundary and state ownership.
 
 - Native navigation title is shortened to **Camera Setup**.
-- The page heading is **Set up camera sensing** with a concise explanation that nothing starts automatically.
+- The page heading is **Set up camera sensing** with the concise explanation **Position your phone before sensing. Nothing starts automatically.**
 - Camera purpose is kept in plain language, followed by the explicit real state **Camera is off** and **Permission hasn’t been requested.**
-- Positioning guidance keeps the same three instructions but uses familiar SF Symbols and spacing instead of separator lines.
+- Positioning guidance keeps three concise icon-led instructions — face/upper chest in frame, keep the phone steady, use even light — without secondary explanatory lines or separator rules. The detailed teaching belongs in Control Guide, not the setup gate.
 - Camera and sensing status remain separate and truthful. Production remains **Not started / Not connected**; the sensing Continue action remains disabled until genuine readiness exists.
 - The fixed footer no longer uses a decorative top divider. The primary Continue treatment is a restrained 14-pt rounded rectangle; **Play without camera** remains the clear secondary path.
 - No callback, route, JamSession identity, ReadinessStore rule, camera lifecycle or SmartSpectra behavior changes in this pass.

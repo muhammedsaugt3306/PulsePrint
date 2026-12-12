@@ -620,7 +620,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(introductionExplanation.waitForExistence(timeout: 5))
         XCTAssertEqual(
             introductionExplanation.label,
-            "Review the camera use and position your phone. Nothing starts automatically."
+            "Position your phone before sensing. Nothing starts automatically."
         )
 
         let continueButton = app.buttons["readiness.continue"]
@@ -716,7 +716,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(introductionExplanation.waitForExistence(timeout: 5))
         XCTAssertEqual(
             introductionExplanation.label,
-            "Review the camera use and position your phone. Nothing starts automatically."
+            "Position your phone before sensing. Nothing starts automatically."
         )
 
         let continueButton = app.buttons["readiness.continue"]

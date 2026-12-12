@@ -4,6 +4,8 @@
 
 - The Live Jam stage keeps the existing open, non-card layout and all real M04.4–M04.6 audio behavior.
 - The percussion lane now uses the stable **music.note** SF Symbol so the icon does not disappear on the supported iOS baseline.
+- The stage label is shortened to **Drums** so all three lane identities remain one-line at normal text sizes; the Sound Kit keeps the fuller **Drums / percussion** teaching label.
+- The playback footer uses spacing/background separation rather than a decorative divider line.
 - The real 16-step pattern remains authored from Composition; the current sample-time playhead is made more legible with a 14-pt step height, brand tint on an empty current step, and solid action blue only when the current step is also a real audible event.
 - This does **not** create a decorative timer, fake event, fake meter or synthetic animation. The playhead still comes only from the audio-clock transport.
 - Mute/Solo semantics, 44-pt controls, session ownership, interruption behavior and background behavior are unchanged.

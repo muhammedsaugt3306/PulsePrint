@@ -156,7 +156,7 @@ struct LiveJamView: View {
 
                 LiveJamTrackLane(
                     track: .percussion,
-                    title: "Drums / percussion",
+                    title: "Drums",
                     systemImage: "music.note",
                     activeSteps: audioController.patternSteps(for: .percussion),
                     currentStep: audioController.transportPosition?.stepIndex,
@@ -284,8 +284,6 @@ struct LiveJamView: View {
     @ViewBuilder
     private var playbackControls: some View {
         VStack(spacing: 0) {
-            Divider()
-
             switch audioController.state {
             case .playing:
                 transportButton(

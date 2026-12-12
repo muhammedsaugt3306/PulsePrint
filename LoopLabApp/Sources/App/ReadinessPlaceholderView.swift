@@ -32,7 +32,7 @@ struct ReadinessView: View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 20) {
                         introduction
                             .id("readiness.introduction")
                         selectedKitSection(selectedKit)
@@ -42,7 +42,7 @@ struct ReadinessView: View {
                     }
                     .frame(maxWidth: 560, alignment: .leading)
                     .padding(.horizontal, 24)
-                    .padding(.top, 20)
+                    .padding(.top, 16)
                     .padding(.bottom, 24)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                     .background(AccessibleSemanticColors.background(for: colorScheme))
@@ -74,7 +74,7 @@ struct ReadinessView: View {
                 .accessibilityIdentifier("readiness.introductionHeading")
                 .accessibilityAddTraits(.isHeader)
 
-            Text("Review the camera use and position your phone. Nothing starts automatically.")
+            Text("Position your phone before sensing. Nothing starts automatically.")
                 .font(.body)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
@@ -97,7 +97,7 @@ struct ReadinessView: View {
         VStack(alignment: .leading, spacing: 12) {
             sectionLabel("CAMERA USE")
 
-            Text("During a jam, Loop Lab can use the front camera to sense movement that shapes the music.")
+            Text("The front camera can sense movement that shapes the music.")
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -128,18 +128,15 @@ struct ReadinessView: View {
 
             guidanceRow(
                 systemImage: "person.crop.rectangle",
-                title: "Face and upper chest in frame",
-                detail: "Leave enough space for natural movement."
+                title: "Face and upper chest in frame"
             )
             guidanceRow(
                 systemImage: "iphone",
-                title: "Keep the phone steady",
-                detail: "Use a stable surface or a secure grip."
+                title: "Keep the phone steady"
             )
             guidanceRow(
                 systemImage: "sun.max",
-                title: "Use even light when possible",
-                detail: "Avoid strong backlight or a very dark room."
+                title: "Use even light"
             )
         }
     }
@@ -181,26 +178,18 @@ struct ReadinessView: View {
 
     private func guidanceRow(
         systemImage: String,
-        title: String,
-        detail: String
+        title: String
     ) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
             Image(systemName: systemImage)
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(LoopLabTheme.interactiveBlue)
                 .frame(width: 28, height: 28)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.headline)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(title)
+                .font(.headline)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
