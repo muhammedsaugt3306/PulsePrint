@@ -29,6 +29,8 @@ This is the next bounded slice after the M07.0 transient result gate is accepted
 
 Detailed contract: LOCAL-PERSISTENCE-V1.md.
 
+Current candidate commit: **810b9e0c6ca003e713b85baf5a285fd7f998d7a8**. Portable Swift 6.2.4 harness validation passed 10/10 persistence tests and a second warnings-as-errors run. Bitrise still rejects new iOS builds because the workspace has reached its plan resource limit, so this is not yet an accepted iOS milestone.
+
 ## Result experience
 - Present the finished loop with a useful track/kit identity.
 - Create a designed cover card from original local visual elements; do not rely on a network image or claim that decorative artwork is the music itself.

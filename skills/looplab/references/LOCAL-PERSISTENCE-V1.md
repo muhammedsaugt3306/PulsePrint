@@ -1,6 +1,17 @@
 # Loop Lab — Local persistence V1
 
-Status: **M07.1 non-UI infrastructure candidate prepared on top of M07.0 exact head a5162cae2b93db925fcb8c1b5ad596ad19449314.** Branch integration is allowed for continued engineering, but acceptance remains blocked until macOS CI capacity returns. No Save UI or production repository switch is included.
+Status: **M07.1 non-UI infrastructure candidate integrated as commit 810b9e0c6ca003e713b85baf5a285fd7f998d7a8 on top of M07.0 exact head a5162cae2b93db925fcb8c1b5ad596ad19449314.** Portable Swift validation is green; iOS/macOS app acceptance remains blocked until Bitrise capacity returns. No Save UI or production repository switch is included.
+
+## Portable Swift 6 validation — GREEN, not iOS acceptance
+
+Because Bitrise rejected new builds with the workspace plan resource-limit message, the persistence-only source was copied into an isolated Swift package harness on the project VPS and compiled with the official Swift 6.2 Docker image.
+
+Evidence:
+- Swift 6.2.4, x86_64 Linux.
+- The harness compiles the real LoopLabCore sources plus the real SavedLoopRecord, LoopLibraryRepository, LocalLoopLibraryRepository, LoopSummary and JamSession source files.
+- All **10/10 LocalLoopLibraryRepositoryTests passed**.
+- A second run with `-Xswiftc -warnings-as-errors` also compiled and passed **10/10**.
+- This evidence is valuable for Swift 6 syntax/concurrency and persistence semantics, but it does **not** replace the required iOS simulator regression, XCUITest or Apple accessibility gates.
 Date: 2026-12-12.
 
 ## Objective
