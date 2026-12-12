@@ -394,6 +394,18 @@ final class HomeNavigationUITests: XCTestCase {
         )
         XCTAssertEqual(app.staticTexts["liveJam.cameraStatus"].label, "Off — touch only")
         XCTAssertTrue(app.staticTexts["liveJam.barPosition"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["liveJam.stepPosition"].waitForExistence(timeout: 5))
+
+        for identifier in [
+            "liveJam.track.percussion",
+            "liveJam.track.bass",
+            "liveJam.track.keys"
+        ] {
+            XCTAssertTrue(
+                app.otherElements[identifier].waitForExistence(timeout: 5),
+                "Live Jam must expose the real authored instrument lane: \(identifier)"
+            )
+        }
 
         let pauseButton = app.buttons["liveJam.pause"]
         XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
@@ -493,7 +505,7 @@ final class HomeNavigationUITests: XCTestCase {
 
         try assertAccessibilityAudit(app)
         let connectionHeading = app.staticTexts["liveJam.connectionHeading"]
-        for _ in 0..<4 where !connectionHeading.isHittable {
+        for _ in 0..<8 where !connectionHeading.isHittable {
             scrollView.swipeUp()
         }
         XCTAssertTrue(connectionHeading.isHittable, "Connection heading must remain reachable at AX3. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)")
@@ -538,7 +550,7 @@ final class HomeNavigationUITests: XCTestCase {
 
         try assertAccessibilityAudit(app)
         let connectionHeading = app.staticTexts["liveJam.connectionHeading"]
-        for _ in 0..<4 where !connectionHeading.isHittable {
+        for _ in 0..<8 where !connectionHeading.isHittable {
             scrollView.swipeUp()
         }
         XCTAssertTrue(connectionHeading.isHittable, "Connection heading must remain reachable at AX3. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)")
