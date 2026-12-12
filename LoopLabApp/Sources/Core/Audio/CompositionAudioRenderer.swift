@@ -78,14 +78,11 @@ struct CompositionAudioRenderer: Sendable {
                 continue
             }
 
-            let durationSeconds = event.track == .percussion
+            let requestedDuration = event.track == .percussion
                 ? percussionDuration(for: event.midiNote)
                 : max(secondsPerStep * Double(max(event.durationSteps, 1)), 0.04)
-            let availableFrames = frameCount - startFrame
-            let eventFrames = min(
-                availableFrames,
-                max(1, Int((durationSeconds * sampleRate).rounded(.up)))
-            )
+            let durationSeconds = min(requestedDuration, secondsPerBar * 4)
+            let eventFrames = max(1, Int((durationSeconds * sampleRate).rounded(.up)))
             let seed = composition.seed &+ UInt64(eventIndex + 1) &* 0x9E3779B97F4A7C15
 
             switch event.track {
@@ -147,7 +144,8 @@ struct CompositionAudioRenderer: Sendable {
                 seed: seed,
                 sampleIndex: offset
             )
-            destination[startFrame + offset] += Float(value * velocity)
+            let destinationFrame = (startFrame + offset) % destination.count
+            destination[destinationFrame] += Float(value * velocity)
         }
     }
 
