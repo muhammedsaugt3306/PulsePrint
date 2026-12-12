@@ -52,6 +52,10 @@ final class LoopAudioEngineOwner: LoopAudioPlayback, LoopFullAudioPlayback {
         engine?.currentTransportPosition()
     }
 
+    func setTrackGain(_ gain: Float, for track: InstrumentTrack) {
+        engine?.setTrackGain(gain, for: track)
+    }
+
     func shutdown() {
         engine?.shutdown()
         engine = nil
