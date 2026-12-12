@@ -120,10 +120,10 @@ final class AppCoordinator {
             finishedAt: Date()
         )
 
+        liveJamAudioController.stop()
         guard sessionStore.finishSession(id: sessionID) != nil else {
             return false
         }
-        liveJamAudioController.stop()
         jamResultStore.store(snapshot)
 
         path = [.jamResult(resultID: snapshot.id)]

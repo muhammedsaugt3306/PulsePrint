@@ -1,4 +1,3 @@
-import LoopLabCore
 import XCTest
 import LoopLabCore
 @testable import LoopLab

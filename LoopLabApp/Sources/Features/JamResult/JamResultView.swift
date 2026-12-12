@@ -42,7 +42,7 @@ struct JamResultView: View {
     private func resultContent(_ result: FinishedJamSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 26) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Your loop is ready to review")
+                Text("Here’s your loop")
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -59,7 +59,7 @@ struct JamResultView: View {
                     .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .accessibilityIdentifier("jamResult.saveStatus")
 
-                Text("This result is temporary until saving is connected.")
+                Text("This loop isn’t saved to your library yet.")
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -88,7 +88,7 @@ struct JamResultView: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 sectionLabel("OPENING BAR", identifier: "jamResult.arrangementHeading")
-                Text("The first bar of the composition you just finished.")
+                Text("The opening pattern from the loop you just made.")
                     .font(.subheadline)
                     .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
