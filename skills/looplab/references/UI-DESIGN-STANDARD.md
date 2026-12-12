@@ -1,7 +1,7 @@
 # Loop Lab — UI/UX craft standard
 
-Status: Design constraints approved; visual system and screen layouts are not yet final.  
-Last reviewed: 2026-12-10.
+Status: Design constraints approved; Facebook-inspired blue-and-white working direction is documented; final approval follows the Home prototype.  
+Last reviewed: 2026-12-11.
 
 ## 1. The non-negotiable
 
@@ -9,7 +9,7 @@ Last reviewed: 2026-12-10.
 
 SwiftUI is the implementation framework, not a substitute for design. Good UI requires product judgment, references, hierarchy, interaction design, typography, spacing, real-device review and repeated refinement.
 
-No external “UI skill” or plugin is required. This file is Loop Lab's own durable design skill and acceptance standard.
+Impeccable is adopted as an additional design-quality reference, adapted for native SwiftUI in [IMPECCABLE-NATIVE-IOS-REFERENCE.md](IMPECCABLE-NATIVE-IOS-REFERENCE.md). It is not a runtime dependency, component library or replacement for Apple's HIG and Loop Lab's product rules. This file remains Loop Lab's durable design skill and acceptance standard.
 
 ## 2. Product references
 
@@ -38,7 +38,7 @@ The app should feel like a small, well-made musical instrument:
 - calm enough to focus on listening;
 - recognisably iOS.
 
-Use a restrained palette and typography system. Do not lock colours until the first grayscale wireframes and real musical controls have been reviewed.
+Use the working blue-and-white tokens in [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). The M02 grayscale shell is historical scaffolding, not the intended final identity. Follow [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md) for screen-by-screen layout, state and review gates.
 
 ## 4. Avoid these AI-template patterns
 
@@ -75,7 +75,7 @@ Every visible component must have a reason to exist.
 ## 6. Design workflow
 
 1. Write the user task and screen purpose before drawing.
-2. Produce low-fidelity grayscale wireframes.
+2. Produce low-fidelity structural wireframes using the approved working visual direction.
 3. Review hierarchy, reachability and control grouping.
 4. Implement a single representative screen in SwiftUI.
 5. Run it on an actual iPhone and capture screenshots.
@@ -136,10 +136,38 @@ Before every screen, form, sheet, component, navigation or interaction change, f
 
 The user explicitly wants Loop Lab to avoid the recognisable look of generic AI-generated interfaces. The goal is a carefully art-directed musical instrument, not a dashboard assembled from fashionable UI effects.
 
-- SwiftUI is approved as the native implementation framework. No external UI skill, plugin or component library is required.
+- SwiftUI is approved as the native implementation framework. No external component library is required; Impeccable is adopted as a design-quality reference and is documented in [IMPECCABLE-NATIVE-IOS-REFERENCE.md](IMPECCABLE-NATIVE-IOS-REFERENCE.md).
 - This document and skills/looplab/SKILL.md are the durable project-specific design skill. Apple HIG remains the platform authority.
 - Avoid template-like gradients, gratuitous glassmorphism, floating dashboard cards, oversized decorative pills, meaningless charts, fake waveforms, particle effects and status badges without a real function.
 - Do not add a visible element merely to make a screen look busy. Every element must support listening, composing, understanding a real state or taking an action.
-- Prefer native system typography, controls and accessibility behaviour while the interface remains grayscale.
-- The user may provide an admired app reference; inspect it and confirm the transferable qualities before choosing the final visual system. Its absence does not block functional grayscale implementation.
+- Prefer native system typography, controls and accessibility behaviour. Apply the approved blue-and-white theme through central dynamic tokens.
+- The user has supplied a Facebook-inspired blue-and-white working direction. Inspect any additional screenshots if provided, but use FACEBOOK-INSPIRED-VISUAL-DIRECTION.md and M06-SCREEN-BY-SCREEN-PLAN.md as the current source of truth. Do not treat the M02 grayscale shell as the final visual identity.
 - Review actual SwiftUI screenshots and interactions on an iPhone. Generated mockups alone are never acceptance evidence.
+
+
+## 11. Impeccable native iOS quality standard — 2026-12-11
+
+The user has adopted [Impeccable](https://github.com/pbakaus/impeccable) as an additional design-quality reference. Apply its native iOS guidance and structured critique/audit/polish methods through [IMPECCABLE-NATIVE-IOS-REFERENCE.md](IMPECCABLE-NATIVE-IOS-REFERENCE.md).
+
+The user's explicit visual constraints are now part of this standard:
+- reduce unnecessary hairline borders and decorative dividers;
+- use restrained typography rather than oversized headings on every screen;
+- keep buttons and controls appropriately proportioned;
+- align button labels, icons, text baselines and content edges deliberately;
+- preserve familiar native iOS behaviour and a hand-designed feel.
+
+Compact visual controls must still retain at least 44 × 44 pt hit targets. Use native Dynamic Type styles, preserve readable body text, and do not shrink labels to force a layout. Prefer spacing and grouping over a border around every component. A full border or separator remains appropriate when it communicates a real state or boundary.
+
+These constraints do not choose Loop Lab's final palette, typeface, material or illustration style. The user-led visual-reference protocol remains mandatory, and M06 remains the final visual-design milestone.
+
+
+## 12. Facebook-inspired blue-and-white working direction — 2026-12-11
+
+The user rejected the grayscale M02 appearance after opening the physical-device build and requested a Facebook-inspired theme. This is a blue-and-white visual reference only; it does not introduce social-network functionality or authorize copying Facebook's logo, assets, exact layouts or trade dress.
+
+- Read [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md) for tokens, dark appearance, typography, layout, controls and motion.
+- Read [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md) before screen work.
+- First prototype: Home / My Loops. Preserve current routes, callbacks, local-library state, loading/error/retry behaviour and accessibility identifiers.
+- Use the blue accent for the primary action and selected/interactive states, not every heading, icon or background.
+- No permanent social tab bar, social feed, profiles, reactions, comments, notifications or follower features.
+- The first real Home build must be reviewed by the user before the theme is propagated to Sound Kit and Readiness.

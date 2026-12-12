@@ -1,6 +1,6 @@
 # Milestone 06 — Product UI/UX design and native SwiftUI screens
 
-Status: **Planned and explicitly deferred until M03–M05 functional proof. The current grayscale M02 shell is structural/test scaffolding, not an approved product design.**
+Status: **Home prototype implemented. Build #221 passed the standard iPhone 13 suite and the compact iPhone 13 mini Home/Sound Kit/Readiness/Live Jam/Your Loop accessibility checks; the compact workflow ended on a testmanagerd SIGTERM_TIMEOUT while testLibraryFailureShowsRetryAndRecovers was starting. Exact-head retry Build #222 was aborted after its Xcode test worker produced no log output for over an hour; it yielded no test result. Build #254 is the selected full regression for the M04.1 changes, but Bitrise has placed it on hold before a worker starts; no compile/test result exists yet. Physical-device screenshot approval and actual VoiceOver review remain open. Full screen rollout stays staged behind M03–M07 functional owners.**
 
 ## Objective
 Deliver a distinctive, carefully crafted native iOS experience that feels like a real musical instrument, not a generic AI-generated interface.
@@ -10,11 +10,14 @@ Read:
 1. Repository AGENTS.md.
 2. skills/looplab/SKILL.md.
 3. references/UI-DESIGN-STANDARD.md.
-4. references/SCREEN-ARCHITECTURE.md.
-5. references/TWXSTARS-ENGINEERING-REFERENCE.md.
-6. references/TWXSTARS-UIUX-RULES.md.
-7. The current screen's spec, implementation and relevant TWXstars source/tests.
-8. Apple's Human Interface Guidelines relevant to the screen.
+4. references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md and references/M06-SCREEN-BY-SCREEN-PLAN.md.
+5. references/LIVE-JAM-EXPERIENCE.md for the Live Jam screen and any shared signal-feedback components.
+6. references/IMPECCABLE-NATIVE-IOS-REFERENCE.md and the relevant Impeccable native playbooks.
+7. references/SCREEN-ARCHITECTURE.md.
+8. references/TWXSTARS-ENGINEERING-REFERENCE.md.
+9. references/TWXSTARS-UIUX-RULES.md.
+10. The current screen's spec, implementation and relevant TWXstars source/tests.
+11. Apple's Human Interface Guidelines relevant to the screen.
 
 Do not begin screen code until this review is done. Record the applicable TWXstars lessons and any behaviour that must be preserved in the screen's implementation/review notes.
 
@@ -31,8 +34,11 @@ Do not begin screen code until this review is done. Record the applicable TWXsta
 - Permission, error, interruption, empty, loading and recovery states.
 
 ## Design process
-- Start with grayscale wireframes and user tasks, not colour effects.
-- Use a restrained visual identity; decide typography, spacing, colour and motion only after hierarchy and control grouping are sound.
+- Start with the user task, screen hierarchy and low-fidelity wireframe. Apply the working blue-and-white tokens from the visual-direction document; do not return to the rejected grayscale identity.
+- Apply the user's approved compactness and alignment constraints: fewer decorative hairlines, restrained type scale, proportionate controls and deliberate button-label placement.
+- Use native semantic text styles and Dynamic Type; do not shrink body copy or hit areas to make a screenshot look compact.
+- Prefer grouping, spacing and clear hierarchy over repeated outlined cards or divider-heavy layouts.
+- Use the central blue-and-white visual system with restrained typography, spacing and motion after hierarchy and control grouping are sound.
 - Use native SwiftUI conventions for navigation, sheets, buttons, safe areas and accessibility unless a custom control has a clear musical purpose.
 - Use MPC as a musical interaction reference only, not a visual or asset template.
 - Review real screenshots and actual interaction on a physical iPhone.
@@ -46,6 +52,8 @@ No gratuitous neon gradients, repeated glass cards, floating orbs/particles, fak
 - [ ] Every planned screen has a written goal, wireframe, states, navigation and acceptance test.
 - [ ] TWXstars preflight is completed for every screen implementation.
 - [ ] All controls have real actions and accessible labels/values/hints.
+- [ ] Typography, button-label alignment, control proportions and separator/border use pass the Impeccable native review.
+- [ ] All tappable targets remain at least 44 × 44 pt while visual styling stays restrained.
 - [ ] Dynamic Type, VoiceOver, Reduce Motion, contrast and safe areas are checked.
 - [ ] Loading, empty, offline, permission-denied, SDK-error and interruption states are designed.
 - [ ] No high-frequency SDK update causes broad SwiftUI redraws.
@@ -55,6 +63,35 @@ No gratuitous neon gradients, repeated glass cards, floating orbs/particles, fak
 
 ## Sequencing decision — 2026-12-11
 
-The product owner explicitly deferred visual approval until the app can be sideloaded/booted and the real functional stack is proven.
+The product owner has now opened the device build, rejected the grayscale appearance and requested a Facebook-inspired blue-and-white direction. M06 design planning begins now. The Home screen is the first bounded visual prototype because its core navigation/library actions already have automated coverage. The full Live Jam visual rollout remains tied to M03–M05 functional proof so we do not style fake audio or sensing states.
 
-M06 therefore owns final screen-by-screen visual design, product-owner screenshot approval, production hierarchy/spacing/typography/colour/motion, final VoiceOver focus/order review for real controls, and multi-device visual QA. Earlier milestones still keep truthful states, safe areas, Dynamic Type and non-broken accessibility/navigation.
+M06 owns screen-by-screen visual design, product-owner screenshot approval, production hierarchy/spacing/typography/colour/motion, final VoiceOver focus/order review for real controls and multi-device visual QA. Earlier milestones still keep truthful states, safe areas, Dynamic Type and non-broken accessibility/navigation.
+
+
+## Current visual direction — 2026-12-11
+
+- User feedback: the grayscale app is visually unacceptable.
+- Working reference: Facebook-inspired blue and white, interpreted as clean light surfaces, clear blue action emphasis, familiar iOS controls and strong hierarchy.
+- The user did not request a social feed or Facebook feature set. No social features, logos, assets or copied trade dress are allowed.
+- See [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md) for central tokens and [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md) for every screen.
+- First implementation slice: Home only. Preserve HomeViewModel, AppCoordinator, JamSessionStore, LoopLibraryRepository, routes and all current accessibility identifiers.
+- Review the actual native Home build before propagating the theme to other screens.
+
+
+## Home prototype implementation update — 2026-12-11
+
+The first blue-and-white Home prototype has been implemented:
+- Shared dynamic brand tokens in LoopLabApp/Sources/Shared/LoopLabTheme.swift.
+- Updated Home presentation in LoopLabApp/Sources/Features/Home/HomeView.swift.
+- Existing navigation, local-library state ownership, session creation and saved-loop routing remain unchanged by design.
+- Bitrise Build #201 is currently the first verification run for this source. Do not mark the Home visual gate complete until the test workflow, screenshot inspection and physical-device review pass.
+
+
+### First Home accessibility result — Build #201
+
+Build #201 found a real contrast defect in the Home supporting sentence. Six audit assertions failed across light/dark empty/populated Home states; the remaining UI tests passed. The body copy now uses the primary semantic label colour, and the compact blue brand mark is in place. All accessibility checks remain enabled. Rerun standard and compact iPhone suites before visual acceptance.
+
+
+### Build #216 — Home contrast follow-up
+
+The first correction removed the supporting-sentence audit finding. Build #216 then identified the empty-library sentence and populated-loop kit/duration metadata as remaining low-contrast nodes in light and dark appearances. All Home secondary-label uses have now been switched to the primary semantic text token while preserving native text styles, spacing, controls and state ownership. No accessibility test was relaxed. Full standard and compact rerun is required.

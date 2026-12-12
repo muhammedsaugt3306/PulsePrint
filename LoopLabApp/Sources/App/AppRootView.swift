@@ -17,6 +17,7 @@ struct AppRootView: View {
                 case .soundKit(let sessionID):
                     SoundKitView(
                         sessionStore: coordinator.sessionStore,
+                        previewController: coordinator.soundKitPreviewController,
                         sessionID: sessionID,
                         onContinue: {
                             _ = coordinator.continueToReadiness(sessionID: sessionID)
@@ -29,12 +30,17 @@ struct AppRootView: View {
                         sessionID: sessionID,
                         onContinue: {
                             _ = coordinator.continueToLiveJam(sessionID: sessionID)
+                        },
+                        onContinueWithoutSensing: {
+                            _ = coordinator.continueToTouchOnlyLiveJam(sessionID: sessionID)
                         }
                     )
-                case .liveJam(let sessionID):
+                case .liveJam(let sessionID, let mode):
                     LiveJamView(
                         sessionStore: coordinator.sessionStore,
-                        sessionID: sessionID
+                        audioController: coordinator.liveJamAudioController,
+                        sessionID: sessionID,
+                        mode: mode
                     )
                 case .savedLoop(let loopID):
                     SavedLoopDestinationView(

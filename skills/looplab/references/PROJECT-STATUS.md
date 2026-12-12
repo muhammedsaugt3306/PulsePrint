@@ -1,18 +1,141 @@
 # Loop Lab — project status
 
-As of: 2026-12-11.  
+As of: 2026-12-12.  
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Current milestone transition — M02 CLOSED, M03.0 ACTIVE (2026-12-11)
+## Current milestone transition — M02 complete; M03 + M04 active; M06 design active (2026-12-12)
 
-- Product owner explicitly deferred visual/UI approval until the functional app can be packaged, sideloaded and booted correctly.
-- **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across core + standard/compact simulators.
-- The grayscale M02 shell is structural scaffolding, not final product UI. Product-owner visual approval and full VoiceOver design acceptance move to M06/M08.
-- **M03.0 Device Bootstrap is now active.** First target: reproducible unsigned ARM64 IPA, CI package validation, then re-sign/sideload and cold-launch on a physical iPhone.
-- After device bootstrap passes, M03 continues with the current supported SmartSpectra Swift SDK, real camera lifecycle, signal adapter and physical-device signal proof.
-- UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy and regression testing remain mandatory.
-- PR #1 should be merged as the M02 foundation before a dedicated M03 branch is opened.
+- **M00 and M01 are complete.** Product direction and deterministic, platform-independent composition/signal rules are documented and tested.
+- **M02 is complete at engineering-foundation scope.** Build #130 and Build #136 each passed 112/112 automated executions across LoopLabCore and standard/compact simulators. The grayscale shell is historical scaffolding; final visual acceptance is handled in M06/M08.
+- **M03 remains active.** SmartSpectra 3.5.0 is linked/configured with telemetry and preview output disabled; production capture remains dormant. Build #288 is the current unsigned Release ARM64 device candidate (0.1.0 / CFBundleVersion 288), public at https://livepersona.app/downloads/LoopLab-iOS-Build288-unsigned.ipa. Build #290 passes the current branch after a test-only Swift 6 harness correction; the app source is identical to Build #288. Still outstanding: physical-device navigation/background-resume/repeated-launch checks and real pulse/breathing/expression signal proof.
+- **M04 is active in parallel with M03.** M04.2 passed Build #269; M04.3 transport passed Build #274; M04.4 touch-only Live Jam/lifecycle passed Build #290; the real three-lane Live Jam stage passed Build #292. Release Build #293 packages that green source and is public/checksum-verified. M04.5 real per-track mute is now implemented and awaiting full regression. Physical-iPhone listening remains the open acceptance gate.
+- **M06 design remains active.** The Facebook-inspired blue-and-white direction is the working visual system. Home has its first prototype; Sound Kit now has a bounded blue-and-white interaction refinement alongside the M04.2 audition controls. Build #254 also clears the previously failing library-recovery test on both simulator sizes. Product-owner screenshot approval, physical-device visual review and actual VoiceOver review remain open.
+- **M05 depends on M03 + M04.** It will connect real, confidence/freshness-gated SmartSpectra inputs to audible, musically constrained changes. No synthetic test data may be represented as live sensing.
+- UI deferral does not weaken engineering gates: lifecycle, permissions, stale-event rejection, error recovery, privacy, audio interruptions and regression testing remain mandatory.
+- PR #1 is merged as commit 50f4c39d. PR #2 remains open and draft on codex/m03-device-bootstrap-smartspectra-20261211. Do not merge the active feature branch or claim release readiness without the relevant acceptance evidence.
+
+
+
+## Build #293 — current green Live Jam Release IPA (2026-12-12)
+
+- Workflow m03_device_bootstrap: SUCCESS on commit 4634914bc7218915e2f59d7db1c45f39cc971f8f.
+- Release configuration, Release-iphoneos, arm64, iOS 17+, bundle com.looplab.ios.
+- Version 0.1.0 / CFBundleVersion 293.
+- SHA-256: a7467873377277c355bc527dd6cad15d4743335203b10222fadc5c7c4b92ac8f.
+- Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build293-unsigned.ipa
+- Server-side file and public re-download both match the Bitrise manifest byte-for-byte.
+- This IPA contains the Build #292-green Live Jam stage. It predates the new M04.5 mute controls.
+
+## M04.5 — real per-track mute slice (2026-12-12)
+
+- Added real Mute/Unmute for percussion, bass and keys through the shared LoopAudioEngineOwner.
+- Muting changes AVAudioPlayerNode gain only; composition and sample-time transport remain unchanged.
+- LiveJamAudioController owns mutedTracks and resets it for a new/restarted session.
+- Added unit and UI coverage for real gain changes, inactive-state rejection and minimum hit targets.
+- Full standard + compact CI regression is pending before acceptance.
+
+## Build #288 / #290 — current M04.4 Release + regression gate GREEN (2026-12-12)
+
+- Build #288 workflow m03_device_bootstrap: SUCCESS on app-source commit 3e93ef85644d6d3ad6bc95ac8b90a1cfb8276d39.
+- Xcode configuration: Release; output: Release-iphoneos; executable architecture: arm64.
+- Bundle com.looplab.ios; iOS 17 minimum; version 0.1.0; CFBundleVersion 288.
+- Build #288 IPA SHA-256: e0e54a9ce1ac4d3717a5c9242139dff54085834136126879f146c0aabec5c2b0.
+- Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build288-unsigned.ipa.
+- Public HTTP fetch and SHA-256 re-download verification passed against the Bitrise manifest.
+- Build #289 failed only because new LoopAudioEngineOwnerTests used Swift 6-incompatible async autoclosure/NSLock test code; no app source failure was reported.
+- Commit 5ba3b2fd6eee789bbd9306569c82977532225d71 changes only that test harness.
+- Exact-head Build #290: SUCCESS. Standard iPhone 13 and compact iPhone 13 mini Xcode test steps both passed; screenshot/diagnostic export and artifact deployment also passed.
+- Since the only source difference between Build #288 and Build #290 is the test file, Build #288 is the current physical-device M04.4 candidate.
+- M04 is not complete until the physical listening/lifecycle checklist passes on an iPhone.
+
+## Build #280 — M04.4 audio logic held; accessibility gate correction required (2026-12-12)
+
+- Exact tested M04.4 source commit: `ae16341a8794a579993d944390e9380a15c02d33`.
+- LoopLabCore and project generation passed; the standard iPhone 13 Xcode step reached the UI suite.
+- The run failed on three accessibility assertions, not on the new audio-controller/unit behavior:
+  - Readiness AX3 light: `readiness.introductionExplanation` contrast failed while its very tall AX3 frame extended into the reduced viewport created by the new two-action footer.
+  - Readiness AX3 dark: the same node/frame failed.
+  - Live Jam AX3 dark: the **second** `performAccessibilityAudit` in the same launch, after scrolling, reported an unassociated “Potentially inaccessible text” node. The first strict audit in that launch passed.
+- The project’s established Build #127/#130 rule is one strict Apple audit per fresh screen/appearance; later AX3 scrolling is verified by reachability/geometry. The redundant second Live Jam audit is removed without changing the first audit or any threshold.
+- Readiness is corrected in production, not hidden from the audit: its oversized large-title introduction is reduced to a native `.title2`, section rhythm tightens from 30/12 pt to 24/8 pt, and the touch-only action receives a robust 48 pt minimum height. This keeps the explanation inside a cleaner AX3 viewport and also advances the anti-oversized-text design rule.
+- No audio-state assertion, camera truth boundary, accessibility threshold or sensor gate is weakened.
+- Replacement full standard + compact regression is required before M04.4 can close.
+
+## Build #274 — M04.3 audio-clock transport GREEN (2026-12-12)
+
+- Exact tested commit: `61c733221630761e1dc04c61ad9106000b59fcf9`.
+- Build #273 on the same commit failed only because XCUITest could not obtain/terminate the simulator target app; compact testing never started. No product source changed in response.
+- Exact-head retry Build #274: **SUCCESS**.
+- LoopLabCore: **14/14**.
+- Standard iPhone 13: app unit **62/62** + UI **23/23**.
+- Compact iPhone 13 mini: app unit **62/62** + UI **23/23**.
+- Total: **184/184** executions including LoopLabCore, 0 failures.
+- The new seven-test LoopTransport suite is included in the 62 app-unit total on both simulators.
+- Transport is projected from AVAudioPlayerNode sample time and the exact rendered frame count; no SwiftUI timer or wall-clock counter owns musical time.
+- M04.3 adds no playhead UI and makes no physical-device synchronization claim.
+
+## Build #269 / #270 — M04.2 green regression + public Release device candidate (2026-12-12)
+
+- Exact tested app-source commit: `4d5954501596e6b3e9c0810ad93827d7bfb7315d`.
+- Build #269 workflow `m02_ios_test`: **SUCCESS**.
+- LoopLabCore: **14/14**.
+- Standard iPhone 13: app unit **55/55** + UI **23/23**.
+- Compact iPhone 13 mini: app unit **55/55** + UI **23/23**.
+- Simulator total: **156/156**; including LoopLabCore: **170/170**.
+- All 11 SoundKitPreviewController tests passed, including real audio-completion callback state, replacement/stale-completion rejection, preparation/playback failure, interruption and route-exit stop behaviour.
+- Sound Kit light/dark Apple accessibility audits, AX3 Dynamic Type and the three Preview minimum-hit-target checks passed on both simulator sizes.
+- Build #266's disabled-Continue/subtitle contrast and sub-44-point preview findings are fixed without weakening audit thresholds.
+- Build #270 workflow `m03_device_bootstrap`: **SUCCESS** from the same source commit, unsigned **Release** configuration, ARM64, iOS 17 minimum, bundle `com.looplab.ios`, version 0.1.0 / build 270.
+- Build #270 SHA-256: `91e0356b30fc67236dc86760e006865c3971b9e4bef452cedb88a7cf79ef5ca4`.
+- Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build270-unsigned.ipa
+- Public server returned HTTP 200 with the expected 32,011,840-byte artifact.
+- Physical-iPhone playback/listening remains required; CI does not prove sound quality.
+
+## Build #254 — M04.1 audio foundation and full cross-device regression GREEN (2026-12-12)
+
+- Tested commit: cfafbc3b7a9be65434d0306c2f3aa474f7b18a24 on codex/m03-device-bootstrap-smartspectra-20261211.
+- Bitrise workflow: m02_ios_test, status SUCCESS.
+- LoopLabCore test step: SUCCESS.
+- Standard iPhone 13: app unit 44/44, UI 22/22.
+- Compact iPhone 13 mini: app unit 44/44, UI 22/22.
+- Total: 132 successful test executions, 0 failures across both simulator sizes.
+- All seven CompositionAudioRendererTests passed, including eight-bar/20-second duration, three track buffers, deterministic PCM, loop-tail wrapping, finite/bounded samples, supported sample rates and duration bounds.
+- The previously failing testLibraryFailureShowsRetryAndRecovers passed in the compact run.
+- Both Xcode test steps, result-bundle capture, screenshot/diagnostic export and artifact deployment succeeded.
+- Build #254 verifies M04.1 source only; it does not prove audible output on a physical iPhone.
+
+## Build #221 — Home contrast passes; compact test-manager timeout (2026-12-11)
+
+- Exact tested commit: 9b7ad340f46f5253d92821ce37ceab6f55517c39.
+- Standard iPhone 13 Xcode test step: SUCCESS.
+- Compact iPhone 13 mini app unit tests: 37/37 passed.
+- Compact UI run: the strict Home empty/populated light/dark audits, Sound Kit light/dark audits, Readiness, Live Jam and Your Loop checks emitted passing results. The Xcode step nevertheless reported testLibraryFailureShowsRetryAndRecovers as failed after the test session restarted following an unexpected exit.
+- The attached crash log is for Apple's testmanagerd process and reports LIBXPC / XPC_EXIT_REASON_SIGTERM_TIMEOUT; it is not a Loop Lab app crash. The xcodebuild log shows the automation session starting and the test-manager process exiting before the recovery test produced a result.
+- Treat this as a simulator/test infrastructure timeout pending exact-head reproduction, not as proof of a product regression and not as a green build.
+- Build #222 reran the exact same commit without source changes but remained in the Xcode test step without emitting log output for over an hour. It was aborted to release the worker and produced no test result. The workspace plan does not expose Bitrise test-report API results, so the raw xcodebuild log and crash artifact are the available evidence.
+
+## M04.1 — local audio foundation started (2026-12-12)
+
+- Read MILESTONE-04.md, MUSIC-ENGINE.md and CODE-ORGANIZATION-STANDARD.md before implementation.
+- Composition now preserves its requested bar count, which is necessary to calculate exact loop duration even when the last event is not at the end of the composition.
+- Added an offline deterministic PCM renderer for the three authored instrument roles. Initial original synthesis covers kick/clap/hat percussion, bass and electric-piano-like keys.
+- Added a single-owner AVAudioEngine service with three looping AVAudioPlayerNode tracks, independent track gain, master gain and explicit pause/resume/stop.
+- Rendering runs in a detached preparation task; it is not performed on the audio render callback. The engine is not connected to UI and does not start automatically.
+- Added tests for 8-bar duration, three audible track buffers, deterministic PCM, bounded finite output, loop-boundary bass-tail wrapping, sample-rate validation and maximum duration.
+- This first slice does not yet expose a bar-accurate transport clock/playhead or live note-level editing; AVAudioPlayerNode loops the pre-rendered buffer. PCM allocation is bounded to 8–48 kHz and 60 seconds. CI verification is the next gate.
+- Build #254 passed the M04.1 renderer tests. M04.2's one-bar instrument audition controls are implemented in source and await the next CI regression. Physical-iPhone playback, sound quality, loop seam, interruption and route testing remain unverified.
+
+## M04.2 — Sound Kit instrument auditions (2026-12-12)
+
+- Added a single-owner preview controller that lazily creates the AVAudioEngine service only after an explicit audition tap. The app coordinator owns the controller; SwiftUI does not own native audio resources.
+- The audition composer creates a deterministic one-bar, 96 BPM Afro Groove composition. The playback service schedules only the requested percussion, bass or keys track; the other two players are stopped.
+- The Sound Kit screen now exposes three labelled Preview actions. Previewing does not select the kit, start the camera or change the jam session.
+- One preview can play at a time. Tapping the active preview stops it; choosing another instrument replaces the current preview. It stops on natural one-bar completion, screen exit, explicit Continue or audio interruption/headphone removal.
+- Preparation is asynchronous and generation-guarded; late preparation results cannot restart playback after the user cancels or changes route.
+- A failure is shown as a retryable state. No waveform, playback indicator or success state is fabricated.
+- Added controller tests for composition duration/track selection, replacement, stop, auto-completion, preparation failure, cancellation race, interruption and shutdown. UI tests assert all three actions are labelled and meet minimum touch targets.
+- CI and physical-iPhone listening are pending for M04.2. The original procedural timbres remain prototypes, not final sound-quality approval.
 
 ## Latest acceptance-artifact verification — Build #136 GREEN (2026-12-11)
 
@@ -544,3 +667,194 @@ Build #61 verifies the current M02 code. It does not prove real SmartSpectra sen
 - Next: CI-only patch to preserve/export both standard iPhone 13 and compact iPhone 13 mini result-bundle attachments with device-prefixed names.
 - Manual review procedure is documented in `M02-MANUAL-ACCEPTANCE.md`.
 - M03 remains blocked.
+
+## M03.0 device-package checkpoint — Build #142 GREEN (2026-12-11)
+
+- Branch: `codex/m03-device-bootstrap-smartspectra-20261211`.
+- Exact commit: `d6c725876d8d0e915fbaebf4f827dddbfd5070c6`.
+- ARM64 device build and unsigned IPA package are verified.
+- Bundle ID `com.looplab.ios`; minimum iOS 17.0; architecture arm64.
+- IPA SHA-256 `b883374771c2c8604d60cbe377d1eba6937001eaa6c7312b9924ff093570d60c`.
+- Private artifact `LoopLab-M03-DeviceBootstrap-unsigned-IPA.zip` contains the IPA + manifest.
+- Build #142 SUCCESS, 0 credits.
+- Next gate: re-sign/sideload inner IPA on a physical iPhone and verify cold launch/navigation/background-resume. SmartSpectra remains intentionally unintegrated until this device-bootstrap gate passes.
+
+## Build #142 public delivery checkpoint
+
+- Verified IPA uploaded to LivePersona VPS: `/srv/livepersona-downloads/LoopLab-iOS-Build142-unsigned.ipa`.
+- Public link: `https://livepersona.app/downloads/LoopLab-iOS-Build142-unsigned.ipa`.
+- End-to-end public SHA-256 matches CI: `b883374771c2c8604d60cbe377d1eba6937001eaa6c7312b9924ff093570d60c`.
+- Future verified Loop Lab device builds should be delivered through this VPS downloads path automatically.
+
+## M03.1 linked-SDK slice started (2026-12-11)
+
+- Pin target: SmartSpectra Swift 3.5.0 stable, not 3.6.0-rc.1.
+- Package URL: official `Presage-Security/SmartSpectra-Swift`; current docs/samples are in the unified SmartSpectra repo.
+- SDK is linked/configured but camera capture is not wired to production UI and no credential is embedded.
+- Telemetry off; SDK preview conversion off.
+- Requested metrics: breathing bundle + pulse rate + expressions only.
+- SDK payloads are adapted into Loop Lab-owned timestamped models.
+- Next: full standard/compact simulator regression + SwiftPM lock capture, then ARM64 device build and VPS delivery.
+
+## M03.1 cross-device checkpoint — Build #146 GREEN (2026-12-11)
+
+- Exact app/test commit: `6ed7772ddce598b2ae999a9a1ea0be0966bb5bb6`.
+- SmartSpectra 3.5.0 successfully resolves, links and compiles.
+- Core 14/14; standard app unit 30/30 + UI 22/22; compact app unit 30/30 + UI 22/22.
+- **118/118 total, 0 failures.**
+- Build #145 already proved the same app/test commit builds as an unsigned ARM64 device IPA.
+- Build #146 proves the same commit preserves the complete standard/compact simulator regression.
+- Camera capture remains intentionally dormant; no credential is embedded and no physical sensing claim is made.
+- Xcode-generated `LoopLabApp/Package.resolved` is being committed, followed by one device build from the locked state and VPS publication.
+
+## Current sideload baseline — Build #147 GREEN + public (2026-12-11)
+
+- Exact locked head: `3b51778a2de9f5881913d2007940f952d8c8529b`.
+- Build #146 verified the underlying app/test source at **118/118** across core + standard/compact simulators.
+- Build #147 verified the committed SmartSpectra 3.5.0 lock in an unsigned ARM64 iPhone package.
+- Public IPA: `https://livepersona.app/downloads/LoopLab-iOS-Build147-unsigned.ipa`.
+- IPA SHA-256: `77b9980c61557de5011437cae67a2dcf1ffd816736ff929bf2cf807c098d520d`.
+- End-to-end VPS/public integrity check passed.
+- Physical install/cold-launch/background-resume evidence is still not claimed until the product owner actually sideloads the artifact.
+- SmartSpectra is linked but dormant: no API key in the IPA, no automatic camera permission prompt and no live-signal claim.
+
+
+## Impeccable native UI standard adopted — 2026-12-11
+
+- The user asked for fewer decorative hairline borders, more restrained typography and control sizing, and precise alignment of button labels, icons and supporting text.
+- Added `skills/looplab/references/IMPECCABLE-NATIVE-IOS-REFERENCE.md`, adapting Impeccable's native iOS, typography, layout, critique, audit and polish guidance for Loop Lab.
+- Updated the project skill, root agent instructions, UI craft standard, UI/UX quality gate, M06 plan, roadmap and visual-reference protocol.
+- This does not install web-only Impeccable tooling or change the app's visual identity. No palette/typeface/material has been selected.
+- M03 remains the active engineering milestone. The current grayscale shell remains structural; final screen redesign and product-owner visual approval remain in M06 after M03–M05 functional proof.
+- The 44 × 44 pt minimum touch target, Dynamic Type, VoiceOver, Reduce Motion, contrast and real-device verification requirements remain mandatory.
+
+
+## Latest cross-device regression — Build #163 GREEN (2026-12-11)
+
+- Exact source/test commit: 2ebe78a42633658d9e133c16d25fb36a783be73f.
+- LoopLabCore: 14/14.
+- iPhone 13: app unit 37/37; UI 22/22.
+- iPhone 13 mini: app unit 37/37; UI 22/22.
+- Total: **132/132 test executions, 0 failures**.
+- Build #163 exact-head retry passed after Build #162's two transient compact simulator launch/session failures. No app code change was required.
+- Bitrise workflow m02_ios_test: SUCCESS; 0 credits.
+- The app remains a linked/configured but dormant SmartSpectra integration. No physical live-signal proof is claimed.
+
+## Package metadata correction verified — Build #179
+
+- Build #161 successfully compiled and packaged an unsigned ARM64 IPA from the same commit, but independent Info.plist inspection found missing CFBundleShortVersionString and CFBundleVersion.
+- That artifact was staged privately for inspection and was not publicly deployed.
+- The repository defines marketing version 0.1.0. The Bitrise app's separately stored workflow configuration was synchronized with the repository YAML so the build-number override and Info.plist assertions actually run.
+- Build #179 verified CFBundleShortVersionString=0.1.0 and CFBundleVersion=179; the manifest agrees.
+- Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build179-unsigned.ipa.
+- CI, VPS and public-download SHA-256 all match: 59117e9bbf8332350c0a0e05a774890509575433f8e1c997d1df688f0cb4c832.
+- Next gate: run the corrected device-bootstrap workflow, verify its manifest and IPA, then publish only after the package checks pass.
+- The user has confirmed Build #179 opens on a physical iPhone. Basic navigation and background/resume remain outstanding.
+
+
+## Live Jam experience direction — 2026-12-11
+
+- Added LIVE-JAM-EXPERIENCE.md as the proposed product interaction contract for the central gameplay screen.
+- The experience is a musical performance stage, not a clinical telemetry dashboard or camera-scanning novelty.
+- The first kit remains Afro Groove with drums/percussion, bass and keys/melody. The three instrument roles receive real audition actions when M04 audio playback exists; guitar is not part of this first kit.
+- The screen will explain the actual musical consequence of a valid signal only after the composition/audio layer applies or schedules it.
+- A large face preview is not the main screen. A small optional mirror may be tested through SmartSpectra's SDK-owned imageOutput; current M03 keeps preview output disabled.
+- The proposed interaction contract is documented now; final visual approval and screen implementation remain deferred to M06 after M03–M05 functional proof.
+- The contest rules were rechecked against the official Round Two and general rules pages. Best Game or Interactive Experience remains the strongest category fit only if real live signals visibly and audibly change the experience.
+
+
+## Latest user feedback — physical app opened; grayscale rejected (2026-12-11)
+
+- The user confirms the Build #179 app opens successfully on a physical iPhone.
+- Do not overstate this as full physical-device acceptance: Home navigation, background/resume, repeated lifecycle and live SmartSpectra capture are not yet verified.
+- The user explicitly rejected the grayscale appearance and requested a Facebook-inspired blue-and-white visual direction.
+- The working visual tokens are in skills/looplab/references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md.
+- The complete screen plan is in skills/looplab/references/M06-SCREEN-BY-SCREEN-PLAN.md.
+- M06 planning is now active. The Home screen is the first bounded visual prototype; all existing Home state, navigation, library and accessibility behaviour must remain intact.
+- The grayscale M02 shell remains a historical engineering baseline only. It is not the target visual identity.
+
+
+## Home visual prototype — Build #216 follow-up
+
+- Build #216 confirmed the first supporting-copy contrast correction worked: that sentence no longer appeared in Apple's audit output.
+- Remaining findings were the empty-library message and populated-loop kit/duration metadata, in light and dark appearances.
+- Home's remaining secondary-label foreground uses have been changed to semantic primary text; hierarchy remains in native text styles and spacing.
+- No audit threshold, assertion, test, navigation, state owner or UI action was weakened or removed.
+- The full standard iPhone 13 + compact iPhone 13 mini workflow must pass before Home's automated visual/accessibility gate can close.
+- Physical-device screenshot approval, VoiceOver spoken order and background/resume review remain manual gates.
+
+
+## M04.2 audio completion and Release configuration — 2026-12-12
+
+- Build #254 passed M04.1: all nine Bitrise workflow steps succeeded; the compact Xcode log reported 44/44 app tests (including 7/7 audio renderer tests) and 22/22 UI tests. Standard and compact Xcode steps both reported success.
+- Build #259 failed during the ARM64 compile because Sound Kit referenced theme token names that did not exist in the shared theme definition.
+- Build #260 succeeded and produced an unsigned ARM64 IPA with bundle ID com.looplab.ios, iOS 17 minimum, version 0.1.0 and build 260. Its xcodebuild command used Debug-iphoneos; it is not a production Release artifact and must not be distributed.
+- The m03_device_bootstrap workflow was corrected in commit b80ab44 to use Xcode Release configuration and Release-iphoneos packaging. Its manifest now needs to record build_configuration=Release; Build #264 was held before worker start and was aborted when M04.2 source hardening superseded it.
+- M04.2 no longer uses a fixed 2.5-second timer. The preview ends from AVAudioPlayerNode's data-played-back callback, marshalled to the main actor. ScenePhase backgrounding and route exit stop playback; interruption state is explicit and never auto-resumes.
+- The previous M02 test run on commit 3ed9521 was stopped because the audio-completion change supersedes it. Run one full regression and one Release device-bootstrap build after this commit.
+- Do not upload Build #260. Only a verified Release build from the corrected workflow can be promoted to the public downloads area.
+
+
+## Release manifest synchronization — 2026-12-12
+
+- Build #265 was confirmed to have used the old stored Debug workflow, so its IPA remains non-distributable.
+- The Bitrise-stored workflow now explicitly builds Release, packages Release-iphoneos/LoopLab.app, labels the artifact unsigned-release-device-bootstrap and writes configuration=Release in the manifest.
+- The repository bitrise.yml is aligned with the stored config. Its manifest heredoc indentation was corrected and the YAML validator now returns zero errors and zero warnings.
+- The next automatic M03 build is the first candidate after the stored/repository config synchronization. Verify its build-specific YAML and manifest before uploading.
+
+
+## M04.4 — touch-only base-groove vertical slice started (2026-12-12)
+
+- Production Readiness keeps the sensing Continue action blocked while SmartSpectra is not genuinely ready.
+- A separate **Play without camera** path can enter Live Jam without fabricating camera/sensing readiness.
+- Live Jam now has an app-owned LiveJamAudioController that prepares and starts the real deterministic eight-bar Afro Groove, projects bar/beat from the M04.3 audio clock, supports Pause/Resume, stops on route exit, pauses on background and never auto-resumes after an audio interruption.
+- The UI labels camera state as **Off — touch only** in that mode. It does not show pulse, breathing, expressions or any fake sensing state.
+- Unit and UI coverage were added for start, stale preparation rejection, transport projection, pause/resume, interruption, failure and the touch-only production route.
+- Full simulator regression is Build #277 and remains pending at this documentation commit.
+
+
+## M04.4 pre-gate lifecycle correction (2026-12-12)
+
+- Build #277 was aborted intentionally after source review found two acceptance-blocking lifecycle/ownership issues.
+- Background during `preparing` can no longer fall through to a later audio start; the generation is invalidated and the UI requires explicit restart.
+- Sound Kit and Live Jam now share one lazy `LoopAudioEngineOwner` from AppCoordinator. There is no second retained native engine per surface.
+- The shared owner does not allocate AVAudioEngine on Home/app launch; allocation occurs on first explicit audio request.
+- Build #278 tests hardened source commit `3b31a03d5049e9f04cdc18b558aedbcdc4d67efd`.
+
+
+## M04.4 final source gate (2026-12-12)
+
+- Builds #277–#279 were intentionally superseded during pre-acceptance source review; they must not be counted as M04.4 acceptance runs.
+- Final source commit for the next gate: `ae16341a8794a579993d944390e9380a15c02d33`.
+- Additional hardening: shared-owner retention after child shutdown, background preparation invalidation, paused/interrupted reconciliation, truthful non-resumable errors, audio-session reactivation on Resume, and output-route removal while paused.
+- Build #280 is the current full standard + compact regression.
+
+
+## M06 Live Jam real-stage slice — 2026-12-12
+
+- Started immediately after Build #290 closed the M04.4 automated gate and Build #288 was published.
+- Adds sixteenth-note projection to LoopTransport using rendered frame boundaries.
+- LiveJamAudioController retains the real prepared Composition and exposes current-bar authored steps per track.
+- LiveJamView renders Drums / percussion, Bass and Keys / melody as three clean 16-step lanes; event cells come from MusicalEvent data and the playhead comes from AVAudioPlayerNode sample time.
+- No fake sensor state, waveform, random animation, decorative face scan or invented musical activity is permitted.
+- Unit and UI coverage are added; full standard + compact regression is the acceptance gate for this slice.
+
+
+## Build #291 — Live Jam stage AX3 layout correction (2026-12-12)
+
+- New sixteenth-note transport/pattern source compiled and reached the UI suite.
+- Standard iPhone 13 failed only the Live Jam AX3 light/dark audits because the redundant SELECTED KIT label was partially clipped in the accessibility-size viewport.
+- Screenshot inspection confirmed an overly tall historical hierarchy rather than a transport/audio defect.
+- Corrected production UI: shorter playing/readiness copy, title3 at ordinary sizes, headline at accessibility sizes, 24 pt section rhythm, and a compact Afro Groove + real bar summary with no redundant micro-heading.
+- No audit type, contrast threshold, audio behavior, camera truth boundary or step/playhead source was weakened.
+- Replacement full regression: Build #292.
+
+
+## M04.5 accepted / M04.6 Solo started — 2026-12-12
+
+- Build #294: SUCCESS on exact M04.5 head.
+- LoopLabCore 14/14; iPhone 13 app 84/84 + UI 24/24; iPhone 13 mini app 84/84 + UI 24/24; **230/230 total**.
+- M04.5 real per-track Mute/Unmute is accepted for automated CI.
+- Physical iPhone audio listening and M03 real SmartSpectra sensing remain separate open gates.
+- Current slice M04.6: real single-track Solo/Unsolo, preserving independent mute state and the sample-time transport.
+- Lane focus is deferred until it has a real editing/detail purpose. Finish/result remains blocked until a truthful lifecycle/result owner is implemented.

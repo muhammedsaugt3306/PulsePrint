@@ -1,8 +1,8 @@
 # Screen 01 — Home / My Loops
 
-Status: **Build #130 passes the complete Home regression and accessibility coverage on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full M02 automated pass. Home empty/populated/error/recovery, navigation and accessibility checks are green. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open. Not final visual design.**
+Status: **Home functional/state gate remains green. The blue-and-white prototype is implemented. Build #216 found two remaining Home library-text contrast findings after the introductory-copy fix; the seven Home secondary-label uses have now been changed to semantic primary text. Full standard/compact retest is pending. Physical-device visual review remains open.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
-Design reference: pending user-supplied admired interface.
+Working visual reference: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md).
 
 ## User job
 
@@ -12,7 +12,7 @@ When the app opens, a person should immediately understand two things:
 
 Home is a creative starting point, not a dashboard, health summary or marketing landing page.
 
-## Proposed grayscale layout
+## Historical M02 structural layout (visual styling superseded)
 
 Portrait, one-column, scrollable content. No permanent bottom tab bar.
 
@@ -38,7 +38,7 @@ Portrait, one-column, scrollable content. No permanent bottom tab bar.
     │ Learn the controls             │
     └────────────────────────────────┘
 
-The drawing above describes hierarchy only. It does not specify colours, typefaces, corner radii, icon style, textures, motion or exact spacing. Those decisions wait for the user's admired interface reference.
+The drawing above is a historical structural wireframe. Current colour, typography, spacing, surfaces, button and motion rules are defined in FACEBOOK-INSPIRED-VISUAL-DIRECTION.md.
 
 ## Content rules
 
@@ -170,10 +170,11 @@ TWXstars was used for engineering lessons about navigation ownership, state cont
 
 ### Design constraints applied
 
-- Grayscale structure only; no final palette, custom typeface, texture or motion has been selected.
-- Native system typography, SF Symbols, system button behaviour and a 44-point settings hit area.
+- The M02 grayscale presentation is historical scaffolding; it is no longer the visual target.
+- The current working visual direction is the Facebook-inspired blue-and-white system in FACEBOOK-INSPIRED-VISUAL-DIRECTION.md.
+- Use native system typography, SF Symbols, semantic surfaces, and at least 44 × 44 pt hit targets.
 - No fake saved loops, fabricated artwork, decorative waveforms, signal charts, gradients or floating dashboard cards.
-- The user's admired visual reference remains pending and must be approved before final visual design.
+- Final screen approval follows review of the real native prototype; the direction is not considered fully approved until the user reviews the build.
 
 ### Current gate
 
@@ -228,7 +229,7 @@ Automated acceptance is green. Screen 01 remains open for visual screenshot insp
 - Apple HIG review: Layout guidance calls for adaptation to display size, safe areas and text-size changes; Typography uses system text styles and supports larger accessibility categories; Accessibility guidance recommends support for at least 200% text enlargement; Buttons guidance sets a minimum 44 × 44 pt hit region and recommends one or two prominent actions per view.
 - The Home implementation uses system text styles, system colours, a single prominent New Jam action, a 44 × 44 pt Settings control, and scrollable one-column content. The UI tests now add explicit hit-target and AX3 checks.
 - TWXstars engineering review confirmed the transferable pattern: preserve the same presentation model across navigation and avoid reloading when returning Home. Loop Lab's coordinator owns one HomeViewModel; loadIfNeeded is one-shot, and request-generation tests protect against stale results. No TWXstars visual styling was copied.
-- No user-approved visual reference has been supplied, so the screen remains grayscale and no final palette/texture/motion work is started.
+- The user has selected a Facebook-inspired blue-and-white working direction. The Home implementation is the first bounded visual prototype; the remaining screen-level approval gate is the user's review of the real build.
 
 ### Build #27 accessibility checks
 
@@ -302,7 +303,7 @@ All links require membership in the Bitrise project. The assistant cannot retrie
 2. Verify compact-width layout on a small iPhone Simulator.
 3. Verify actual VoiceOver focus and spoken order on iPhone.
 4. Complete physical-iPhone review and record observations.
-5. Only then close Home and begin Sound Kit. Do not add final colours, typefaces or decorative styling before the user's visual reference is approved.
+5. Review the blue-and-white Home prototype on a physical iPhone. Only then close Home and begin Sound Kit.
 
 
 ## Compact-width simulator verification — queued
@@ -318,7 +319,7 @@ The next CI workflow now runs the same 31-test Home suite twice: first on the st
 - The populated-row and retry assertions previously interpolated app.debugDescription eagerly. That can trigger a full accessibility-tree dump even on a passing assertion. The diagnostic dump has been removed from all three Home UI test failure messages to avoid unnecessary hierarchy inspection.
 - Build #37 later reran the complete five-test compact suite without filtering and passed all five UI tests. The populated saved-loop test passed in 31.6 seconds; Settings/Control Guide navigation passed in 16.7 seconds. Build #35 was an early abort, not evidence of a product defect.
 
-The compact-width gate remains open. No Sound Kit implementation or final visual styling starts until Home review is complete.
+The compact-width gate was closed by Build #37. The current M06 visual gate is separate: review the blue-and-white Home prototype on a physical iPhone before starting the Sound Kit visual slice.
 
 
 ## Build #37 — full standard and compact Home verification (2026-12-10)
@@ -350,7 +351,7 @@ All links are private and require Bitrise project-team access. The standard iPho
 1. User reviews the five compact screenshots and the standard-simulator attachments in the Build #37 test report.
 2. Verify actual VoiceOver focus and spoken order on an iPhone; XCTest label and navigation assertions are not a substitute.
 3. Complete physical-iPhone review and record observations.
-4. Only then close Home and begin Sound Kit. Keep final colours, typefaces, textures and motion deferred until the admired interface reference is supplied and approved.
+4. Review the current blue-and-white Home prototype on the physical iPhone and close the M06 Home visual gate before starting Sound Kit.
 
 
 ## Apple XCTest accessibility-audit hardening — queued for Build #39
@@ -442,3 +443,104 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] Full standard and compact workflow green.
 - [x] Home regression/navigation/accessibility coverage included in UI 22/22 on each simulator.
 - [ ] Product-owner screenshot approval, VoiceOver and physical-iPhone review remain open.
+
+
+## M06 visual prototype direction — 2026-12-11
+
+The user has requested a Facebook-inspired blue-and-white visual direction after rejecting the grayscale appearance on the physical iPhone.
+
+For the first Home prototype:
+- use the central LoopLabTheme tokens defined by the visual-direction plan;
+- present the Loop Lab identity in restrained title styling;
+- use a filled blue New Jam action with a centred label and aligned plus symbol;
+- group real saved-loop metadata into clean rows with no decorative outline around every item;
+- use only a small blue music glyph where an actual saved cover is not yet available;
+- retain the truthful empty/loading/error/retry states;
+- preserve all existing Home accessibility identifiers and callbacks.
+
+Do not add fake cover artwork, demo loops, social feed content, reactions, profiles, notifications or remote refresh.
+
+### Preflight inspected for this prototype
+
+- Loop Lab: AGENTS.md, CONTRIBUTING.md, SKILL.md, MILESTONES.md, PROJECT-STATUS.md, M02-UI-SHELL-PLAN.md, SCREEN-ARCHITECTURE.md, this Home spec, UI-DESIGN-STANDARD.md, UI-UX-QUALITY-GATE.md, VISUAL-REFERENCE-PROTOCOL.md and MILESTONE-06.md.
+- Impeccable: native iOS, typeset, layout, critique rubric, native audit and polish references.
+- TWXstars: Home/navigation shell, For You continuity/cache, Search stale-request invalidation, media resource cache, UI phases 1–3, functional UX phase 4 and cache/performance notes. Transfer only continuity, state, accessibility, resource ownership and test discipline; no Flutter styling is copied.
+- Apple HIG: Color, Materials and general native iOS guidance.
+- Loop Lab implementation: HomeView.swift, HomeViewModel.swift, LoopSummary.swift, LoopLibraryRepository.swift, AppCoordinator.swift, AppRootView.swift, HomeNavigationUITests.swift, HomeViewModelTests.swift and AppCoordinatorTests.swift.
+
+### Behaviour to preserve
+
+- New Jam creates exactly one JamSession and opens Sound Kit.
+- Saved-loop rows navigate by LoopID and never start the camera.
+- Settings and Control Guide routes remain unchanged.
+- HomeViewModel owns local loading/error/list state and preserves the last successful snapshot on refresh failure.
+- Empty, populated, loading and retry states remain honest.
+- Keep identifiers: home.settings, home.newJam, home.loop.<LoopID>, home.retryLibrary and home.controlGuide.
+- Keep all existing VoiceOver labels/hints and 44 × 44 pt minimum hit targets.
+
+### Review record
+
+- Design implementation: pending.
+- Focused tests after visual change: pending.
+- Light/dark screenshots on standard and compact iPhones: pending.
+- AX3 audits and Dynamic Type: pending.
+- Physical-device review and user approval: pending.
+
+
+## M06 blue-and-white Home prototype implementation — 2026-12-11
+
+The first native SwiftUI prototype is now implemented on the active M03 branch.
+
+### Source changes
+
+- Added LoopLabApp/Sources/Shared/LoopLabTheme.swift as the single source for the working brand blue, pressed blue, dynamic interactive blue, dynamic selected tint and semantic iOS surfaces/text.
+- Reworked LoopLabApp/Sources/Features/Home/HomeView.swift with:
+  - compact branded header and Settings & Privacy action;
+  - balanced Home title and concise supporting copy;
+  - full-width, blue New Jam primary action;
+  - clean Your loops section with real loading, empty, populated and error states;
+  - quiet Control Guide link;
+  - open saved-loop rows with restrained blue music marks instead of fabricated artwork;
+  - shared spacing, native text styles, semantic backgrounds and hidden decorative symbols.
+- No HomeViewModel, AppCoordinator, JamSessionStore, LoopLibraryRepository, route, camera or audio behaviour was intentionally changed.
+- No fake library content, waveform, sensor metrics, social/feed features or decorative nested cards were added.
+
+### CI verification
+
+- Bitrise Build #201 was triggered on codex/m03-device-bootstrap-smartspectra-20261211 for commit da59aafd8a685875235d02c5473f822b585f2b1b.
+- At the latest check, repository checkout, LoopLabCore test/install step and XcodeGen project generation had succeeded; the Xcode test step was still running.
+- This is not yet a passing UI or accessibility gate. Await the completed workflow, inspect test failures and screenshots, and rerun after any correction.
+
+### Still required
+
+- Standard and compact simulator test suites pass on the new source.
+- Apple accessibility audit passes in light and dark appearances.
+- AX3 text-size and 44 × 44 pt hit-target checks pass.
+- Inspect exported Home screenshots; do not infer visual quality from a green test alone.
+- User reviews the new appearance on the physical iPhone.
+- Actual VoiceOver focus/spoken order and background/resume remain separate manual checks.
+
+
+### Build #201 — first blue-and-white Home verification
+
+- Repository checkout, LoopLabCore test/install and XcodeGen generation succeeded.
+- Standard iPhone 13 Xcode test step compiled and executed 22 UI tests.
+- Navigation, saved-loop, Sound Kit, Readiness and Your Loop checks passed.
+- Six contrast assertions failed across the empty/populated Home accessibility audits in light and dark appearance. All findings pointed to the supporting sentence “Start with a sound kit, then shape the groove as it plays.” using the system secondary-label colour.
+- The standard test step therefore failed and the compact iPhone 13 mini suite was correctly skipped.
+- Corrective source change: supporting body copy now uses the semantic primary label colour. The Home header also gained a restrained blue music mark; no extra card, border or decorative illustration was introduced.
+- Retry wording is now consistently “Try again”.
+- Accessibility tests were not weakened, skipped or removed.
+- Workspace plan does not expose Bitrise test-report API data; the Xcode step log is the source of the failure diagnosis.
+- Next: rerun the complete standard and compact workflow on the corrected source. The Home visual gate remains open until that run passes and the physical-device appearance is reviewed.
+
+
+### Build #216 — Home library text contrast
+
+- Build #216 reran the standard iPhone 13 suite after the introductory supporting sentence was changed to primary semantic text.
+- The introductory sentence no longer appeared in the audit findings.
+- The audit then exposed two remaining low-contrast Home nodes in light and dark appearance: the empty-library message ("Your first loop will live here.") and populated-loop metadata ("Afro Groove · 0:20").
+- The standard test step failed and the compact iPhone 13 mini suite was skipped. Other emitted UI tests passed.
+- Corrective source change: all Home uses of the secondary-label token were replaced with the semantic primary text token. Hierarchy remains expressed through native text roles, weight and spacing; text was not enlarged and no card/border was added.
+- Apple HIG semantic colour guidance, Impeccable native iOS/typeset/layout/audit/polish references, and the documented TWXstars continuity/accessibility principles were reviewed. The private TWXstars source repository could not be reopened through the current GitHub connection; the existing project reference records the prior source/test inspection.
+- The audit remains strict. Rerun standard and compact simulators in light/dark appearance before acceptance.

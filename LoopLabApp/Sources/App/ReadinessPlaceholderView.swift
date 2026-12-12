@@ -7,6 +7,7 @@ struct ReadinessView: View {
 
     let sessionID: UUID
     let onContinue: () -> Void
+    let onContinueWithoutSensing: () -> Void
 
     private var activeSession: JamSession? {
         guard let session = sessionStore.currentSession, session.id == sessionID else {
@@ -31,7 +32,7 @@ struct ReadinessView: View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 30) {
+                    VStack(alignment: .leading, spacing: 24) {
                         introduction
                             .id("readiness.introduction")
                         selectedKitSection(selectedKit)
@@ -64,10 +65,9 @@ struct ReadinessView: View {
     }
 
     private var introduction: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("Before camera sensing starts")
-                .font(.largeTitle.weight(.semibold))
-                .tracking(-0.5)
+                .font(.title2.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .background(AccessibleSemanticColors.background(for: colorScheme))
@@ -105,7 +105,7 @@ struct ReadinessView: View {
                 .font(.body.weight(.medium))
                 .accessibilityIdentifier("readiness.cameraNotStarted")
 
-            Text("This M02 build does not request iOS camera permission and does not start a camera session.")
+            Text("Camera permission has not been requested and no camera session is running.")
                 .font(.body)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
@@ -161,7 +161,7 @@ struct ReadinessView: View {
                     .padding(.top, 16)
                     .accessibilityIdentifier("readiness.fixtureNotice")
             } else {
-                Text("Camera sensing is not connected in this build. Continue stays unavailable until real permission and SmartSpectra readiness are implemented.")
+                Text("SmartSpectra capture is still off. You can continue without the camera and test the groove now.")
                     .font(.footnote)
                     .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -236,7 +236,23 @@ struct ReadinessView: View {
                     : "Camera permission and sensing readiness are not connected in this build."
             )
             .padding(.horizontal, 24)
-            .padding(.vertical, 12)
+            .padding(.top, 12)
+            .frame(maxWidth: 608)
+            .frame(maxWidth: .infinity)
+
+            Button(action: onContinueWithoutSensing) {
+                Text("Play without camera")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 48)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(LoopLabTheme.interactiveBlue)
+            .contentShape(Rectangle())
+            .accessibilityIdentifier("readiness.touchOnly")
+            .accessibilityHint("Starts the real local groove without camera sensing.")
+            .padding(.horizontal, 24)
+            .padding(.bottom, 12)
             .frame(maxWidth: 608)
             .frame(maxWidth: .infinity)
         }

@@ -7,10 +7,13 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 - MILESTONE-01.md through MILESTONE-10.md — milestone scope and acceptance gates.
 - MILESTONE-11-FUTURE.md — explicitly deferred post-V1 ideas.
 - PROJECT-STATUS.md — current verified project state.
-- PRODUCT.md, OUTPUT-DIRECTION.md, LIVE-JAM-INTERACTION.md and MUSIC-ENGINE.md — product and music behaviour.
+- PRODUCT.md, OUTPUT-DIRECTION.md, LIVE-JAM-INTERACTION.md, LIVE-JAM-EXPERIENCE.md and MUSIC-ENGINE.md — product, live interaction, screen feedback and music behaviour.
+- FINISH-RESULT-FLOW.md — truthful Live Jam completion, transient result ownership and the bridge into M07 persistence.
 
 ## Design and UI/UX
-- VISUAL-REFERENCE-PROTOCOL.md — final visual identity must be grounded in the user's actual admired interface and explicit approval.
+- VISUAL-REFERENCE-PROTOCOL.md — user-led reference process and native-prototype approval gate.
+- FACEBOOK-INSPIRED-VISUAL-DIRECTION.md — working blue-and-white visual tokens, interaction styling and no-clone boundaries.
+- M06-SCREEN-BY-SCREEN-PLAN.md — screen hierarchy, states, navigation and page-by-page implementation gates.
 - UI-DESIGN-STANDARD.md — Loop Lab visual and SwiftUI craft constraints.
 - SCREEN-ARCHITECTURE.md — screen and navigation architecture.
 - TWXSTARS-ENGINEERING-REFERENCE.md — lessons audited from the TWXstars project.
@@ -20,6 +23,9 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 ## Engineering and delivery
 - CODE-ORGANIZATION-STANDARD.md — clean code, meaningful folders, modular responsibilities and developer documentation.
 - BITRISE-PIPELINE.md — active Bitrise iOS build/test workflow, macOS/Xcode runner and CI gates.
+- M04-TRANSPORT-CLOCK.md — accepted sample-time transport design and Build #274 verification.
+- M04-LIVE-JAM-BASE-GROOVE.md — M04.4 touch-only real playback slice and its truth/lifecycle gate.
+- M04-PHYSICAL-LISTENING-CHECKLIST.md — physical-iPhone audition, loop-seam and lifecycle acceptance packet for the first full-groove Release IPA.
 - CIRCLECI-PIPELINE.md — retired historical note; do not reactivate without explicit user approval.
 - SMARTSPECTRA-IOS.md — SDK integration notes.
 - CHALLENGE.md — contest compliance and submission requirements.
@@ -33,10 +39,11 @@ This directory is the detailed engineering/product memory. Start with MILESTONES
 6. Bitrise is the current primary provider for iOS builds/tests; CircleCI is retired and retained only as history. iOS requires macOS/Xcode; Linux runners cannot build iOS.
 7. Never claim a test, physical-device run or live SmartSpectra proof that did not happen.
 
-- M02-UI-SHELL-PLAN.md — six-screen grayscale shell, shared state/navigation contract and page-by-page implementation/test gates.
+- M02-UI-SHELL-PLAN.md — historical six-screen grayscale shell and shared state/navigation contract; use M06-SCREEN-BY-SCREEN-PLAN.md for current visual planning.
 
 - SCREEN-01-HOME.md — Home hierarchy, actions, state ownership and acceptance tests.
 - SCREEN-02-SOUND-KIT.md — kit selection, session continuity and accessibility gate.
 - SCREEN-03-CAMERA-READINESS.md — consent, positioning, truthful readiness and camera lifecycle boundary.
 - SCREEN-04-LIVE-JAM.md — truthful Live Jam shell, session continuity and accessibility gate.
+- LIVE-JAM-EXPERIENCE.md — proposed gameplay hierarchy, instrument interactions, camera-preview decision, truthful signal feedback and contest-aligned acceptance criteria.
 - SCREEN-05-YOUR-LOOP.md — saved-loop detail, LoopID ownership, truthful unavailable states and accessibility gate.

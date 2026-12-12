@@ -1,6 +1,6 @@
 # Loop Lab — music engine specification
 
-Status: Prototype specification; no audio engine implementation claimed yet.  
+Status: Prototype specification; M04.1 offline PCM renderer and AVAudioEngine playback owner are implemented but not yet CI-verified or physically auditioned.  
 Last reviewed: 2026-12-10.
 
 ## 1. Principle: constrained composition, not random generation
@@ -135,3 +135,31 @@ Before calling the engine successful:
 - verify the same saved composition replays identically.
 
 Reject sounds that are harsh, random, repetitive, muddy or obviously unfinished.
+
+
+## 10. M04.1 implementation note — 2026-12-12
+
+- Composition now carries an explicit bar count as well as tempo and meter.
+- The app renderer creates deterministic offline PCM for percussion, bass and keys. It uses original procedural synthesis for the initial proof and emits one mono buffer per track.
+- A single LoopAudioEngine owns AVAudioEngine and three AVAudioPlayerNode instances. The renderer runs before playback, outside the real-time render callback.
+- This is a first playback architecture experiment, not an approved final sound palette. The original timbres must be listened to on a physical iPhone and may be replaced or supplemented with properly licensed samples.
+- The current player loops complete prepared track buffers. Note tails that cross the loop boundary wrap into the next buffer start. A bar-accurate transport clock/playhead and live signal-driven note changes or bar-boundary buffer replacement are not implemented yet; these remain M04/M05 work.
+- The engine is not connected to production UI; no playback is claimed until device verification passes.
+
+
+## 11. M04.2 — one-bar instrument auditions (2026-12-12)
+
+- Sound Kit audition uses the existing authored AfroGrooveComposer, fixed seed 0, one bar, 96 BPM and steady density. It does not generate arbitrary pitches or use live sensor data.
+- The same deterministic one-bar composition is prepared once; LoopAudioEngine plays only the selected percussion, bass or keys AVAudioPlayerNode. The other players are stopped.
+- Audition is a one-shot buffer, not a looping groove. The controller ends it after one bar (2.5 seconds), and the engine also stops on route exit, replacement, explicit cancel, Continue or interruption.
+- SoundKitPreviewController is app-coordinator-owned, lazily creates the engine only on user action, generation-guards asynchronous preparation and exposes idle/preparing/playing/retryable-failure states.
+- This is an instrument audition, not the Live Jam transport or a bar-accurate playhead. Full-loop playback and M05 live signal scheduling remain separate.
+- The first procedural sounds must be auditioned on a physical iPhone speaker and headphones before the sound palette is accepted.
+
+
+## M04.2 completion and lifecycle hardening
+
+- Preview duration is no longer represented by a fixed sleep timer. The audio engine owns the end-of-preview signal through AVAudioPlayerNode's data-played-back callback.
+- Completion is marshalled to the main actor before stopping nodes and deactivating the audio session, avoiding player stop calls from the audio callback.
+- One playback generation prevents late completion from a replaced or interrupted preview from mutating the new preview state.
+- ScenePhase backgrounding and route exit both stop preview; interruptions and output-route removal never auto-resume.

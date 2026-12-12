@@ -1,6 +1,6 @@
 # Loop Lab — complete milestone roadmap
 
-Last updated: 2026-12-11.  
+Last updated: 2026-12-12.  
 Product: **Loop Lab**.  
 Repository currently named: muhammedsaugt3306/PulsePrint (the user plans to rename it manually).
 
@@ -19,10 +19,10 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
 | M02 | Native iOS foundation and app architecture | **Complete** — Build #130/#136: 112/112 automated executions green; architecture/state/accessibility shell verified. Placeholder visual approval deferred to M06 | M01 |
-| M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active** — first gate is unsigned ARM64 IPA + real-iPhone launch, then pinned SmartSpectra integration | M02; physical iPhone |
-| M04 | Local audio engine and first sound kit | Planned | M01; may progress alongside M03 for isolated audio work |
+| M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active** — SmartSpectra 3.5.0 linked/configured; Build #163 regression 132/132 green; Build #179 public and user-confirmed opened on physical iPhone; navigation/background-resume/live-signal proof remain | M02; physical iPhone |
+| M04 | Local audio engine and first sound kit | **Active** — M04.2 passed #269; M04.3 transport passed #274; M04.4 full regression passed #290; Release #288 is public. Physical iPhone listening remains blocking | M01; isolated work may proceed alongside M03 |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
-| M06 | Product UI/UX design and native SwiftUI screens | Planned | M02; final interaction design informed by M03–M05 |
+| M06 | Product UI/UX design and native SwiftUI screens | **Design planning active** — Facebook-inspired blue-and-white direction recorded; Home is first bounded visual prototype; full rollout follows functional owners | M02; interaction contracts informed by M03–M05 |
 | M07 | Finished loop, local library, editing and sharing | Planned | M04 + M05 + M06 |
 | M08 | Reliability, privacy, accessibility and performance hardening | Planned; hardening also happens after every milestone | M02–M07 |
 | M09 | Beta validation, sound quality and release candidate | Planned | M07 + M08 |
@@ -57,17 +57,18 @@ Detailed plan: [MILESTONE-04.md](MILESTONE-04.md).
 ### M05 — Live Jam integration
 Connect real sensor events to audible changes, gate LIFT/SPARK, compare simultaneous versus phased capture, keep the base groove alive and prove understandable cause/effect.
 
-Detailed plan: [MILESTONE-05.md](MILESTONE-05.md).
+Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contract: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M06 — UI/UX and SwiftUI screens
-Design and implement the complete native experience. Before every screen task, the mandatory TWXstars UI/UX preflight must be completed. The UI must be hand-designed, accessible, state-complete and reviewed on a real iPhone.
+Design and implement the complete native experience using the working Facebook-inspired blue-and-white direction. Home is the first bounded prototype; subsequent screens follow the screen-by-screen plan and functional milestone dependencies. Before every screen task, the mandatory TWXstars UI/UX preflight must be completed. The UI must be hand-designed, accessible, state-complete and reviewed on a real iPhone.
 
-Detailed plan: [MILESTONE-06.md](MILESTONE-06.md).
+Detailed plan: [MILESTONE-06.md](MILESTONE-06.md). Screen-by-screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md). Visual tokens: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Live Jam hierarchy and gameplay proposal: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M07 — Result and ownership
 Deliver the finished loop, original cover card, deterministic local library, replay, small editing/remix tools, audio export and native share. Saved loops work offline without camera access.
 
 Detailed plan: [MILESTONE-07.md](MILESTONE-07.md).
+Finish/result bridge: [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md).
 
 ### M08 — Hardening
 Prove camera/audio lifecycle, interruption recovery, stale-event protection, performance, battery/thermal behaviour, privacy, data deletion and accessibility.
@@ -94,6 +95,7 @@ Detailed plan: [MILESTONE-11-FUTURE.md](MILESTONE-11-FUTURE.md).
 Before every screen, component, form, sheet, navigation or interaction change, read:
 - AGENTS.md and skills/looplab/SKILL.md;
 - UI-DESIGN-STANDARD.md and SCREEN-ARCHITECTURE.md;
+- IMPECCABLE-NATIVE-IOS-REFERENCE.md and relevant native playbooks;
 - TWXSTARS-ENGINEERING-REFERENCE.md;
 - TWXSTARS-UIUX-RULES.md and UI-UX-QUALITY-GATE.md;
 - the relevant TWXstars source, phase documents and tests;
@@ -111,7 +113,7 @@ No Loop Lab-owned backend, account system, admin dashboard, cloud sync, public g
 
 ## M02 screen-by-screen delivery
 
-The detailed six-screen grayscale shell and page-by-page acceptance gates are in [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md). Build one page at a time and do not proceed until its actions, navigation/state continuity, focused tests and accessibility/layout checks pass. Final styling remains blocked on the user's admired interface reference and explicit approval.
+The M02 grayscale shell in [M02-UI-SHELL-PLAN.md](M02-UI-SHELL-PLAN.md) remains the historical interaction/state baseline. Current visual work follows [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md) and [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md). Build one page at a time and do not proceed until its actions, navigation/state continuity, focused tests and accessibility/layout checks pass.
 
 
 ### Build #44 — automated Home gate passed (2026-12-10)

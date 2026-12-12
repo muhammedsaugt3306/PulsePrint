@@ -14,7 +14,7 @@ This repository is the durable source of truth for the Loop Lab product and engi
 
 ## Design
 
-The final visual direction is user-led. The user has an interface they genuinely admire and will supply its name/link/screenshots when visual design begins. Do not invent the aesthetic or choose a palette/type/texture system before inspecting the reference and obtaining the user's approval. Until then, keep UI work functional and grayscale.
+The visual direction is user-led. On 2026-12-11 the user rejected the grayscale app and requested a Facebook-inspired blue-and-white direction. Follow skills/looplab/references/FACEBOOK-INSPIRED-VISUAL-DIRECTION.md and M06-SCREEN-BY-SCREEN-PLAN.md. This is a visual-language reference only: do not copy Facebook assets, exact layouts or social features. The Home prototype must be reviewed on a real iPhone before the direction is propagated.
 
 TWXstars is an engineering and UX discipline reference, not a visual template. Translate its continuity, state management, lifecycle, accessibility, performance and testing lessons into native SwiftUI. Do not copy its Flutter code or styling.
 
@@ -39,4 +39,4 @@ Loop Lab is a native iPhone Live Jam music-making experience with authored coher
 
 ## Page-by-page UI delivery
 
-Follow skills/looplab/references/M02-UI-SHELL-PLAN.md. Implement one page or interaction slice at a time. The current page must build, perform its actual in-scope actions, preserve shared state/navigation, pass focused unit/UI tests and accessibility/layout checks, and have evidence recorded before work begins on the next page. Use grayscale wireframes until the user's admired interface reference has been inspected and approved. Never expose test fixtures, fake sensor values, fake playback or fake saved-loop data in production.
+Follow skills/looplab/references/M02-UI-SHELL-PLAN.md. Implement one page or interaction slice at a time. The current page must build, perform its actual in-scope actions, preserve shared state/navigation, pass focused unit/UI tests and accessibility/layout checks, and have evidence recorded before work begins on the next page. Use the current M06 blue-and-white direction and low-fidelity screen plans. The M02 grayscale shell is historical scaffolding, not the final visual target. Never expose test fixtures, fake sensor values, fake playback or fake saved-loop data in production.

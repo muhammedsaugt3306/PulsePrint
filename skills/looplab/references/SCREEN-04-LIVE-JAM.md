@@ -1,8 +1,38 @@
 # Screen 04 — Live Jam
 
+## Current M04.4 truth boundary — 2026-12-12
+
+The M02 shell history below remains useful regression history, but it is no longer the current production-audio contract.
+
+- The sensing-gated route still requires real readiness and must not pretend SmartSpectra is connected.
+- Readiness now also offers **Play without camera**, a separate touch-only route that does not request or claim camera/sensing readiness.
+- Both Live Jam modes may start the **real local base groove** because M04 audio is now implemented. Sensing readiness and local audio readiness are independent.
+- `LiveJamAudioController`, owned by `AppCoordinator`, prepares the deterministic eight-bar Afro Groove and drives the real `LoopAudioEngine`. `LiveJamView` does not own AVAudioEngine.
+- Playback state is truthful: Starting, Playing, Paused, Interrupted/failed. Bar position is shown only from the M04.3 AVAudioPlayerNode sample-time transport.
+- Touch-only mode labels camera sensing **Off — touch only**. Sensing mode still labels it **Not connected** until M03 integration is real.
+- Pause/Resume are legitimate because they call the real audio owner. M04.5 adds separate real Mute/Unmute actions for each instrument lane, backed by AVAudioPlayerNode gain. Back stops playback. Backgrounding pauses; foregrounding never silently resumes. Audio interruptions stop and require explicit restart.
+- No Finish action is exposed yet because the real result/save flow is M07.
+- No pulse, breathing, LIFT, SPARK, telemetry, waveform or track-activity success state is shown until the respective real owners accept/apply it.
+- Build #277 is the first full M04.4 simulator gate; this document does not mark it green before that result.
+
+### M04.4 UI acceptance additions
+
+- Production integration-pending Readiness keeps the sensing Continue control disabled.
+- Play without camera is enabled, labelled and at least 44 × 44 pt.
+- Touch-only Live Jam reaches real **Playing** audio state and exposes a real bar position.
+- Pause changes the actual playback owner to paused; Resume restarts the same prepared loop.
+- Camera status remains Off — touch only.
+- AX3 light/dark accessibility audits remain mandatory after the real playback UI appears.
+- Route exit and lifecycle changes never leave an orphaned playback owner.
+
+
 Status: **Build #130 passes Live Jam M02 shell coverage and accessibility on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full automated pass. The screen remains a truthful shell: audio engine Not connected, camera sensing Not connected, no invented live values or playback controls. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.
 Milestone: M02 — Native iOS foundation.
+
+## Forward product direction — not part of the M02 shell
+
+The proposed real Live Jam interaction is documented in [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md). It defines the instrument-stage hierarchy, signal-to-music feedback, optional self-view decision and contest-aligned acceptance criteria for M04–M06. It does not authorise changing this M02 truth boundary: until audio and live sensing are genuinely connected, this screen must continue to show the disconnected state and must not expose simulated controls or values.
 
 ## User goal
 
@@ -259,3 +289,83 @@ Build report: [Bitrise Build #61](https://app.bitrise.io/app/55ba1759-64aa-49b2-
 - [x] Same-session Sound Kit continuity remains covered.
 - [ ] Real sensing is M03 and real audio is M04; neither is claimed here.
 - [ ] Manual screenshot, VoiceOver and physical-iPhone review remain open.
+
+
+## M06 truthful instrument-stage implementation — 2026-12-12
+
+Status: **IMPLEMENTED IN SOURCE; full standard + compact regression pending.**
+
+This slice turns the real M04.4 playback state into the richer Live Jam stage requested by the product owner without inventing sensing activity.
+
+### Source of truth
+
+- LoopTransportPosition now exposes a sixteenth-note step index and step progress using the same rendered frame count that already drives bar/beat projection.
+- LiveJamAudioController retains the actual active Composition and exposes only authored MusicalEvent step positions for the current audio-clock bar.
+- LiveJamView renders exactly three lanes: Drums / percussion, Bass, Keys / melody.
+- Each lane is 4 beat groups × 4 steps. Filled cells mean an authored MusicalEvent exists at that step. The outlined current cell is the real sample-time playhead.
+- Paused playback freezes the last projected step. Interrupted/stopped playback has no moving playhead.
+- No pulse, breathing, expression, face-landmark, waveform, meter or fake scan visual is introduced.
+
+### Visual craft
+
+- Reuse the shared blue-and-white LoopLabTheme; no one-off blue values.
+- Keep native title/body roles, shared 24 pt horizontal margins and deliberate 8/16/28 pt grouping.
+- Instrument lanes remain open content groups rather than nested bordered cards.
+- Each lane uses one compact SF Symbol mark and one 16-step strip. The cells are decorative for VoiceOver; the lane is one combined accessible element describing authored-step count, playback state, bar and current step.
+- No explicit playhead animation is applied; the UI only redraws from the coalesced real transport projection.
+
+### References rechecked
+
+- Loop Lab: UI-DESIGN-STANDARD.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md and M06-SCREEN-BY-SCREEN-PLAN.md.
+- Impeccable native references re-read: ios.md, layout.md, typeset.md, audit.native.md and polish.md. Applied: native hierarchy, Dynamic Type, 44 pt controls, consistent SF Symbols, deliberate spacing rhythm, semantic tokens and functional truth before decoration.
+- The current connector could not reopen the private TWXstars raw source paths; retained Loop Lab reference records from prior direct inspection remain the source for resource ownership, stale-request guards, navigation continuity and accessibility lessons. No Flutter implementation or styling is copied.
+
+### Automated acceptance additions
+
+- LoopTransportTests now cover exact sixteenth-note boundaries.
+- LiveJamAudioControllerTests prove lane steps come from the same Composition prepared for playback and follow the current audio-clock bar.
+- Touch-only UI coverage requires all three accessible instrument lanes plus real bar/step position before Pause/Resume.
+- Existing strict fresh-launch AX3 Apple audits remain enabled on both simulator sizes and appearances.
+
+
+### Build #291 — first real-stage accessibility finding
+
+- Source compiled and the standard iPhone 13 suite reached the Live Jam AX3 audits.
+- The only reported failures were light/dark Text clipped findings for the historical SELECTED KIT micro-heading.
+- The real stage, transport projection and audio state machine did not report a failure.
+- The captured AX3 screenshot showed the problem clearly: the prior title/copy hierarchy consumed too much vertical space and the redundant selected-kit label entered the lower viewport partially.
+- Production correction: normal Live Jam title is reduced to title3; accessibility sizes use headline; explanatory copy is shorter; section spacing is tightened; the redundant SELECTED KIT heading is removed; Afro Groove and the real BAR n / 8 value form one compact summary row.
+- The strict fresh-launch Apple audit remains enabled. Build #292 is the required replacement full standard + compact regression.
+
+
+## M04.5 / M06 lane interaction update — 2026-12-12
+
+- Each real instrument lane has one compact Mute/Unmute action.
+- Mute does not change the composition, step pattern or transport. It changes only that track player's real gain.
+- The playhead remains driven by the audio sample clock. There is no decorative meter or fake activity animation.
+- Muted lanes keep their authored pattern visible but subdued; the user can still understand the arrangement.
+- VoiceOver receives explicit Mute/Unmute labels and state; targets remain at least 44 × 44 pt.
+- This slice intentionally does not add Solo, step editing or Finish. Those require their own state/interaction contracts.
+
+
+## M04.5 / M04.6 mixer-control checkpoint — 2026-12-12
+
+- Build #294 closes the automated M04.5 Mute/Unmute gate: 230/230 executions passed across LoopLabCore, standard iPhone 13 and compact iPhone 13 mini.
+- M04.6 adds one real Solo/Unsolo control per lane. Solo is single-selection and changes the same AVAudioPlayerNode gains used by mute; the audio-clock transport continues unchanged.
+- Mute and Solo remain independent. A muted soloed track stays silent; leaving solo restores the previously stored mute mix.
+- Non-solo lanes may be visually subdued while a solo is active, but their authored pattern remains visible.
+- No standalone lane-focus state is added yet because focus has no real editing/detail task in this slice.
+- **Finish remains unavailable.** A Finish control must not appear until AppCoordinator/session state owns an actual stop-and-result transition. Durable save/replay/export still belongs to M07.
+
+### M04.6 UI/UX preflight record
+
+- Loop Lab references inspected: AGENTS.md, SKILL.md, UI-DESIGN-STANDARD.md, FACEBOOK-INSPIRED-VISUAL-DIRECTION.md, M06-SCREEN-BY-SCREEN-PLAN.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md, this screen contract and the current Live Jam controller/view/tests.
+- TWXstars references inspected: custom_bottom_nav_bar.dart, explore_filter_header_test.dart and flutter-functional-ux-phase4.md. Transfer only the interaction discipline: explicit selected semantics, preserved state, comfortable hit regions, narrow-width / enlarged-text checks and no duplicate side effects.
+- Apple references checked: current HIG Buttons, Toggles and Accessibility plus SwiftUI accessibility modifiers. Solo behaves as a toggle button with a visible selected treatment; controls retain at least a 44 × 44 pt hit region and do not rely on color alone. The selected Solo label uses semantic primary text on the brand-tint surface instead of blue-on-blue tint, preserving stronger contrast in light and dark appearances.
+- Existing behavior preserved: one audio owner, sample-time transport, authored patterns, pause/resume/restart, Mute state, scene/interruption handling and truthful sensing status.
+- Accessibility hardening: normal text sizes keep Solo and Mute inline; accessibility Dynamic Type moves the mixer controls below the lane identity rather than shrinking labels or touch targets.
+
+
+## Planned Finish bridge
+
+The future Finish action is governed by [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md). It remains hidden until the coordinator/session/result ownership described there exists and has focused tests.
