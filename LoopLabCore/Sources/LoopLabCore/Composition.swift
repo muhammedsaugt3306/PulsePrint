@@ -63,7 +63,10 @@ public struct CompositionRequest: Equatable, Sendable {
 }
 
 public struct Composition: Equatable, Sendable {
+    public static let stepsPerBar = 16
+
     public let seed: UInt64
+    public let bars: Int
     public let tempoBPM: Double
     public let meterNumerator: Int
     public let meterDenominator: Int
@@ -103,7 +106,7 @@ public struct AfroGrooveComposer: Sendable {
             return $0.step < $1.step
         }
 
-        return Composition(seed: request.seed, tempoBPM: request.tempoBPM,
+        return Composition(seed: request.seed, bars: request.bars, tempoBPM: request.tempoBPM,
                            meterNumerator: 4, meterDenominator: 4,
                            events: events, automation: automation)
     }
