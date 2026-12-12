@@ -6,7 +6,13 @@ import Foundation
 /// LoopAudioEngine and AVAudioPlayerNode ownership stay on the main actor. Only
 /// category/activation work is dispatched here so iOS 17+ does not block UI while
 /// waiting for the shared audio session.
-final class AudioSessionWorker: @unchecked Sendable {
+protocol AudioSessionWorking: Sendable {
+    func activatePlayback() async throws
+    func deactivate() async
+    func scheduleDeactivation()
+}
+
+final class AudioSessionWorker: AudioSessionWorking, @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.looplab.audio-session")
 
     func activatePlayback() async throws {
@@ -38,8 +44,9 @@ final class AudioSessionWorker: @unchecked Sendable {
 
     /// Enqueues deactivation after any activation already in flight.
     ///
-    /// A later activation is enqueued behind this operation on the same serial
-    /// queue, which prevents a stale Stop from deactivating a newer playback.
+    /// The caller that invalidates playback owns this teardown. A stale
+    /// activation completion must never enqueue a second deactivation because
+    /// that second operation could land behind a newer activation.
     func scheduleDeactivation() {
         queue.async {
             try? AVAudioSession.sharedInstance().setActive(

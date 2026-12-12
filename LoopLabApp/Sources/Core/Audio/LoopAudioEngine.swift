@@ -29,14 +29,15 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     private var previewCompletion: (@MainActor () -> Void)?
     private var transportConfiguration: LoopTransportConfiguration?
     private var pausedTransportPosition: LoopTransportPosition?
-    private let audioSessionWorker = AudioSessionWorker()
+    private let audioSessionWorker: any AudioSessionWorking
     private var sessionOperationID = UUID()
 
     private(set) var state: State = .idle
     private(set) var activePreviewTrack: InstrumentTrack?
     var onPlaybackInterrupted: (@MainActor () -> Void)?
 
-    init() {
+    init(audioSessionWorker: any AudioSessionWorking = AudioSessionWorker()) {
+        self.audioSessionWorker = audioSessionWorker
         let format = AVAudioFormat(
             standardFormatWithSampleRate: CompositionAudioRenderer.defaultSampleRate,
             channels: 1
@@ -145,7 +146,8 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
 
         try await audioSessionWorker.activatePlayback()
         guard sessionOperationID == currentSessionOperationID else {
-            audioSessionWorker.scheduleDeactivation()
+            // The operation that invalidated this activation owns teardown.
+            // Do not queue a stale deactivation behind newer playback.
             throw CancellationError()
         }
 
@@ -196,7 +198,8 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
 
         try await audioSessionWorker.activatePlayback()
         guard sessionOperationID == currentSessionOperationID else {
-            audioSessionWorker.scheduleDeactivation()
+            // The operation that invalidated this activation owns teardown.
+            // Do not queue a stale deactivation behind newer playback.
             throw CancellationError()
         }
 
@@ -241,7 +244,8 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         sessionOperationID = currentSessionOperationID
         try await audioSessionWorker.activatePlayback()
         guard sessionOperationID == currentSessionOperationID, state == .paused else {
-            audioSessionWorker.scheduleDeactivation()
+            // The operation that invalidated this activation owns teardown.
+            // Do not queue a stale deactivation behind newer playback.
             throw CancellationError()
         }
 
