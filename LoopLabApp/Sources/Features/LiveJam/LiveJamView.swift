@@ -162,7 +162,9 @@ struct LiveJamView: View {
                     currentStep: audioController.transportPosition?.stepIndex,
                     barNumber: audioController.barNumber,
                     totalBars: audioController.totalBars,
-                    state: audioController.state
+                    state: audioController.state,
+                    isMuted: audioController.isTrackMuted(.percussion),
+                    onToggleMute: { audioController.toggleMute(.percussion) }
                 )
 
                 LiveJamTrackLane(
@@ -173,7 +175,9 @@ struct LiveJamView: View {
                     currentStep: audioController.transportPosition?.stepIndex,
                     barNumber: audioController.barNumber,
                     totalBars: audioController.totalBars,
-                    state: audioController.state
+                    state: audioController.state,
+                    isMuted: audioController.isTrackMuted(.bass),
+                    onToggleMute: { audioController.toggleMute(.bass) }
                 )
 
                 LiveJamTrackLane(
@@ -184,7 +188,9 @@ struct LiveJamView: View {
                     currentStep: audioController.transportPosition?.stepIndex,
                     barNumber: audioController.barNumber,
                     totalBars: audioController.totalBars,
-                    state: audioController.state
+                    state: audioController.state,
+                    isMuted: audioController.isTrackMuted(.keys),
+                    onToggleMute: { audioController.toggleMute(.keys) }
                 )
             }
         }
@@ -361,6 +367,8 @@ private struct LiveJamTrackLane: View {
     let barNumber: Int?
     let totalBars: Int
     let state: LiveJamAudioController.State
+    let isMuted: Bool
+    let onToggleMute: () -> Void
 
     private var activeStepSet: Set<Int> {
         Set(activeSteps)
@@ -380,7 +388,7 @@ private struct LiveJamTrackLane: View {
     private var laneAccessibilityValue: String {
         var parts: [String] = [
             "\(activeSteps.count) active steps in this bar",
-            stateDescription
+            isMuted ? "Muted" : stateDescription
         ]
         if let barNumber {
             parts.append("Bar \(barNumber) of \(totalBars)")
@@ -406,10 +414,22 @@ private struct LiveJamTrackLane: View {
 
                 Text(title)
                     .font(.headline)
-                    .foregroundStyle(LoopLabTheme.primaryText)
+                    .foregroundStyle(isMuted ? LoopLabTheme.secondaryText : LoopLabTheme.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Spacer(minLength: 8)
+
+                Button(action: onToggleMute) {
+                    Text(isMuted ? "Unmute" : "Mute")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(LoopLabTheme.interactiveBlue)
+                        .frame(minWidth: 64, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isMuted ? "Unmute \(title)" : "Mute \(title)")
+                .accessibilityValue(isMuted ? "Muted" : "Playing")
+                .accessibilityIdentifier("liveJam.mute.\(track.rawValue)")
             }
 
             HStack(spacing: 7) {
@@ -422,7 +442,7 @@ private struct LiveJamTrackLane: View {
 
                             RoundedRectangle(cornerRadius: 3, style: .continuous)
                                 .fill(
-                                    isEvent
+                                    isEvent && !isMuted
                                         ? LoopLabTheme.interactiveBlue.opacity(0.58)
                                         : LoopLabTheme.secondarySurface
                                 )
@@ -441,13 +461,12 @@ private struct LiveJamTrackLane: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(title) pattern")
+            .accessibilityValue(laneAccessibilityValue)
+            .accessibilityIdentifier("liveJam.track.\(track.rawValue)")
         }
         .padding(.vertical, 2)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue(laneAccessibilityValue)
-        .accessibilityIdentifier("liveJam.track.\(track.rawValue)")
     }
 }
 
