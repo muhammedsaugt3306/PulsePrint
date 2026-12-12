@@ -317,3 +317,11 @@ For each screen:
 - Apple HIG Color: https://developer.apple.com/design/human-interface-guidelines/color
 - Apple HIG Materials: https://developer.apple.com/design/human-interface-guidelines/materials
 - Impeccable native iOS: https://github.com/pbakaus/impeccable/blob/main/skill/reference/ios.md
+
+
+### Live Jam interaction checkpoint — M04.5
+
+- The three real lanes may now expose compact Mute/Unmute controls because the underlying audio owner supports real per-track gain.
+- Keep mute separate from lane selection/focus. Do not make tapping a lane unexpectedly silence it.
+- Muted patterns remain visible but subdued; transport/playhead remains sample-time driven.
+- Do not add Solo, step editing, Finish or sensor effect labels until their real owners and state transitions are implemented.
