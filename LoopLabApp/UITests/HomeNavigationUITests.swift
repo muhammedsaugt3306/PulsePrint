@@ -620,7 +620,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(introductionExplanation.waitForExistence(timeout: 5))
         XCTAssertEqual(
             introductionExplanation.label,
-            "Understand what the camera is for, then position yourself for a stable jam."
+            "Review the camera use and position your phone. Nothing starts automatically."
         )
 
         let continueButton = app.buttons["readiness.continue"]
@@ -632,7 +632,7 @@ final class HomeNavigationUITests: XCTestCase {
             "The Readiness scroll viewport must end above the fixed Continue footer at AX3."
         )
 
-        let cameraHeading = app.staticTexts["WHY THE CAMERA"]
+        let cameraHeading = app.staticTexts["CAMERA USE"]
         let positioningHeading = app.staticTexts["Keep the phone steady"]
         let currentStatus = app.staticTexts["CURRENT STATUS"]
         captureScreenshot(of: app, named: "Readiness-accessibility-xxxl")
@@ -661,7 +661,7 @@ final class HomeNavigationUITests: XCTestCase {
                 above: continueButton,
                 attempts: 8
             ),
-            "The WHY THE CAMERA heading must be fully visible above the footer at AX3."
+            "The CAMERA USE heading must be fully visible above the footer at AX3."
         )
         print("READINESS_A11Y_VISIBLE|appearance=light|section=camera|frame=\(cameraHeading.frame)")
 
@@ -716,7 +716,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(introductionExplanation.waitForExistence(timeout: 5))
         XCTAssertEqual(
             introductionExplanation.label,
-            "Understand what the camera is for, then position yourself for a stable jam."
+            "Review the camera use and position your phone. Nothing starts automatically."
         )
 
         let continueButton = app.buttons["readiness.continue"]
@@ -728,7 +728,7 @@ final class HomeNavigationUITests: XCTestCase {
             "The Readiness scroll viewport must end above the fixed Continue footer at AX3."
         )
 
-        let cameraHeading = app.staticTexts["WHY THE CAMERA"]
+        let cameraHeading = app.staticTexts["CAMERA USE"]
         let positioningHeading = app.staticTexts["Keep the phone steady"]
         let currentStatus = app.staticTexts["CURRENT STATUS"]
         captureScreenshot(of: app, named: "Readiness-accessibility-xxxl-dark")
@@ -757,7 +757,7 @@ final class HomeNavigationUITests: XCTestCase {
                 above: continueButton,
                 attempts: 8
             ),
-            "The WHY THE CAMERA heading must be fully visible above the footer at AX3."
+            "The CAMERA USE heading must be fully visible above the footer at AX3."
         )
         print("READINESS_A11Y_VISIBLE|appearance=dark|section=camera|frame=\(cameraHeading.frame)")
 
