@@ -46,6 +46,7 @@ Facial expression classes are not proof of a person's actual emotion, personalit
 - The first prototype uses a constrained 4/4 arrangement, a small set of authored patterns, scale-safe notes and changes quantized to musical boundaries.
 - A first test loop can be 8 bars at a provisional 96 BPM (about 20 seconds). This is a prototype setting, not a final musical identity.
 - Music generation is local. Use AVAudioEngine/AVAudioUnitSampler and original or properly licensed sound assets.
+- The first M04.1 playback experiment uses offline-rendered PCM buffers with one AVAudioPlayerNode per instrument track; AVAudioUnitSampler remains an option only if listening, latency and licence evidence justify it.
 - No external AI music-generation API is needed or planned for V1.
 - No Loop Lab-owned backend is needed for local creation, saved loops and native sharing.
 - The user can learn optional expression commands: LIFT and SPARK, subject to physical-device reliability testing.
@@ -198,3 +199,12 @@ After a device IPA is built and verified:
 7. give the product owner the direct `https://livepersona.app/downloads/<filename>` URL.
 
 The VPS nginx download rules include the generic Loop Lab unsigned-IPA pattern. Do not expose a build publicly until its CI/package verification passes.
+
+
+## Current engineering checkpoint — 2026-12-12
+
+- M02 is complete at engineering-foundation scope; its grayscale UI is not the final product identity.
+- M03 remains active: SmartSpectra 3.5.0 is linked/configured but capture is dormant. Physical navigation, background/resume and real live-signal proof remain outstanding.
+- M04 is active only for isolated local-audio work alongside M03. The first offline PCM renderer and AVAudioEngine owner exist, but CI and physical listening have not yet verified playback.
+- M06 Home uses the Facebook-inspired blue-and-white direction. Build #221 passed standard iPhone 13 and all reported Home/Sound Kit accessibility checks on compact iPhone 13 mini; the compact test workflow hit a testmanagerd SIGTERM_TIMEOUT during the library-recovery test. Exact-head retry Build #222 is running.
+- Do not connect the engine to production UI or display fabricated playback state before M04 playback evidence exists.
