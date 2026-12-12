@@ -1,5 +1,19 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
+## Current M04.4 route addition — 2026-12-12
+
+The M02 history below remains the camera/sensing truth baseline, but Readiness now has one additional **audio-only** path.
+
+- Production camera access remains **Not started** and sensing remains **Not connected**.
+- The existing sensing Continue action remains disabled until M03 supplies genuine readiness.
+- A separate **Play without camera** action is allowed because M04 local audio is real. It enters `LiveJamMode.touchOnly` without requesting camera permission or starting SmartSpectra.
+- The touch-only action does not mutate `ReadinessStore`; it cannot turn integration-pending into ready.
+- Touch-only Live Jam must label camera sensing **Off — touch only**.
+- The real base groove can play independently of camera readiness. This is not a workaround that weakens M03; it is a separate product mode and physical-audio test path.
+- Both bottom actions remain native Buttons with at least 44 pt accessible hit regions. Large Dynamic Type must leave the scroll content reachable above the combined footer.
+- Build #279 is the current hardened M04.4 regression gate.
+
+
 Status: **Build #130 passes Readiness on standard iPhone 13 and compact iPhone 13 mini under the durable one-audit-per-screen contract. The full workflow is 112/112 green. Production remains truthful: camera access Not started, sensing Not connected, Continue disabled outside the DEBUG navigation fixture. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-11.  
 Milestone: M02 — Native iOS foundation.
