@@ -174,7 +174,7 @@ private final class FakeLoopAudioPlayback: LoopAudioPlayback {
     func playPreview(
         _ track: InstrumentTrack,
         onCompletion: (@MainActor () -> Void)?
-    ) throws {
+    ) async throws {
         if shouldFailPlayback { throw Failure.playback }
         playedTracks.append(track)
         if let onCompletion {

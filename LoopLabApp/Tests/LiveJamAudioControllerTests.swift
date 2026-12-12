@@ -36,7 +36,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.barNumber, 4)
         XCTAssertEqual(playback.pauseCount, 1)
 
-        controller.resume()
+        await controller.resume()
 
         XCTAssertEqual(controller.state, .playing)
         XCTAssertEqual(controller.activeSessionID, sessionID)
@@ -131,7 +131,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         controller.pause()
         playback.shouldFailResume = true
 
-        controller.resume()
+        await controller.resume()
 
         XCTAssertEqual(controller.state, .failed)
         XCTAssertEqual(playback.resumeCount, 0)
@@ -229,7 +229,7 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
         }
     }
 
-    func play() throws {
+    func play() async throws {
         if shouldFailPlay {
             throw Failure.play
         }
@@ -240,7 +240,7 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
         pauseCount += 1
     }
 
-    func resume() throws {
+    func resume() async throws {
         if shouldFailResume {
             throw Failure.resume
         }

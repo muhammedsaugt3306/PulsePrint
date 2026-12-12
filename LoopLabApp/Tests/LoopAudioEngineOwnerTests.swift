@@ -50,7 +50,12 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
 
         try await owner.prepare(composition)
 
-        XCTAssertThrowsError(try owner.resume())
+        do {
+            try await owner.resume()
+            XCTFail("Resume should fail unless prepared playback is actually paused.")
+        } catch {
+            // Expected: preparation alone is not a resumable playback state.
+        }
         owner.shutdown()
     }
 
