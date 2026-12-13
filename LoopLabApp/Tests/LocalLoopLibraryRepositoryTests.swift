@@ -96,10 +96,8 @@ final class LocalLoopLibraryRepositoryTests: XCTestCase {
         try await repository.save(record)
         try await repository.deleteLoop(id: UUID())
 
-        XCTAssertEqual(
-            try await repository.loadRecentLoops(),
-            [record.summary]
-        )
+        let loops = try await repository.loadRecentLoops()
+        XCTAssertEqual(loops, [record.summary])
     }
 
     func testDeleteAllRemovesEveryRecordAcrossRepositoryInstances() async throws {
