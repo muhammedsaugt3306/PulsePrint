@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: **M07.0, M07.1 and M07.2 are GREEN in automated CI.** M07.2 exact head a7640569f1f8d85bc859ff4086ae4c10941385ad passed CircleCI at **292/292, 0 failures** across Core + exact iPhone 13 + iPhone 13 mini. Full M07 remains active; deterministic replay is the next bounded slice.
+Status: **M07.0, M07.1, M07.2 and M07.3 are GREEN in automated CI.** M07.3 exact head 71e1323513e4c8827a76e0f748a7a3ebdf446374 passed CircleCI at **304/304, 0 failures** across Core + exact iPhone 13 + iPhone 13 mini. Full M07 remains active; local delete/ownership controls are the next bounded slice.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
@@ -46,6 +46,21 @@ Active bounded slice. Detailed contract: [M07-2-SAVE-LIBRARY.md](M07-2-SAVE-LIBR
 - Replay, edit, remix, share, export, waveform and generated cover art remain unavailable.
 
 Accepted: exact head **a7640569f1f8d85bc859ff4086ae4c10941385ad** passed Core 14/14 + iPhone 13 111 app/28 UI + iPhone 13 mini 111 app/28 UI = **292/292, 0 failures**. Both xcresult bundles uploaded. Normal-size unsaved/saved/error screenshots were visually reviewed on both device classes and accepted. Physical-device persistence/relaunch inspection remains open.
+
+## M07.3 — deterministic saved-loop replay
+
+Active bounded slice. Detailed contract: [M07-3-DETERMINISTIC-REPLAY.md](M07-3-DETERMINISTIC-REPLAY.md).
+
+- SavedLoopViewModel resolves the full SavedLoopRecord rather than summary-only metadata.
+- SavedLoopReplayController prepares record.composition unchanged through the shared lazy audio owner.
+- Opening the route remains audio-dormant; Play loop is the first operation allowed to create/start the engine.
+- Playback states are Ready, Preparing, Playing, Paused, Interrupted and Failed with one truthful Play/Pause/Resume/Retry action.
+- Back stops saved replay; background pauses active replay; audio interruption exposes a recoverable stopped state.
+- Saved replay creates no JamSession and starts no camera/SmartSpectra work.
+- The saved screen now shows real Duration, Created, Bars, Tempo and Meter; it no longer claims arrangement/playback are unavailable.
+- Editing, remix, sharing, export and waveform remain unavailable.
+
+Accepted: exact head **71e1323513e4c8827a76e0f748a7a3ebdf446374** passed Core 14/14 + iPhone 13 117 app/28 UI + iPhone 13 mini 117 app/28 UI = **304/304, 0 failures**. Both xcresult bundles uploaded. Play -> Pause -> Resume -> Back -> reopen passed on both devices; Your Loop AX3 light/dark passed on both; normal-size Ready/Playing screenshots were visually reviewed and accepted. Physical-device listening remains open.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.
