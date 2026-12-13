@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: **M07.0, M07.1, M07.2, M07.3 and M07.4 are GREEN in automated CI. M07.5 deterministic groove remix is the active candidate.** M07.4 exact head fa6b8ebbea16422c91947797707056ec51f51900 passed CircleCI at **330/330, 0 failures**. M07.5 must pass its own exact-head standard + compact gate before Remix is accepted.
+Status: **M07.0 through M07.5 are GREEN in automated CI.** M07.5 exact head ba9653b9413cfdb71fbd3d2352e9d58f83b8680f passed CircleCI at **369/369, 0 failures** across Core + exact iPhone 13 + iPhone 13 mini. M07.6 local WAV export and native sharing is the next bounded slice.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
@@ -92,7 +92,21 @@ Active bounded slice. Detailed contract: [M07-5-DETERMINISTIC-REMIX.md](M07-5-DE
 - Camera, SmartSpectra and JamSession remain dormant throughout Remix.
 - Arbitrary step/note editing, sound swaps, export, waveform and share remain unavailable.
 
-Acceptance is pending focused Core/app/UI tests plus the complete standard iPhone 13 and compact iPhone 13 mini CircleCI gate and normal-size Fuller ready/preview/save-error screenshot review.
+Accepted: exact head **ba9653b9413cfdb71fbd3d2352e9d58f83b8680f** passed Core 19/19 + iPhone 13 140 app/35 UI + iPhone 13 mini 140 app/35 UI = **369/369, 0 failures**. CircleCI run 86c675b1-c5cf-4ee8-b423-bd489e73c86b uploaded both xcresult bundles. Deterministic transforms, source preservation, preview Pause/Resume, Save Remix, failure retry, route continuity and AX3 light/dark passed. Normal-size Fuller, preview and save-error screenshots were visually accepted on both device classes. Physical-device remix listening remains open.
+
+## M07.6 — local WAV export and native sharing
+
+Active bounded slice. Detailed contract: [M07-6-AUDIO-EXPORT-SHARE.md](M07-6-AUDIO-EXPORT-SHARE.md).
+
+- Export only from the full SavedLoopRecord and its exact saved Composition.
+- Reuse CompositionAudioRenderer, mix its three mono tracks to stereo and write 44.1 kHz / 16-bit PCM WAV through AVAudioFile in bounded chunks.
+- Perform rendering/file I/O off the main actor; use a cancellable generation so stale output cannot be shared.
+- Keep the WAV in an app-owned temporary export directory, not the durable library or cloud.
+- Present the native iOS share sheet; clean the temporary file after completion or cancellation.
+- Your Loop adds one plain-blue secondary Export audio action, concise preparing/error/retry states, and no decorative waveform or extra primary CTA.
+- Export does not start AVAudioEngine, camera, SmartSpectra or JamSession.
+
+Acceptance requires audio-file metadata/content tests, export-model cancellation/retry/cleanup tests, the full standard + compact CircleCI gate, Your Loop AX3 light/dark and normal-size screenshot review. Physical iPhone playback and destination-app compatibility remain separate checks.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.

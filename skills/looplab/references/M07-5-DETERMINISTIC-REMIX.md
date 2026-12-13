@@ -1,6 +1,6 @@
 # Loop Lab — M07.5 deterministic groove remix
 
-Status: **Implementation candidate — automated iOS acceptance pending.**
+Status: **GREEN in automated iOS CI + normal-size screenshot review.** Exact accepted head: **ba9653b9413cfdb71fbd3d2352e9d58f83b8680f**. CircleCI run: **86c675b1-c5cf-4ee8-b423-bd489e73c86b**.
 Date: 2026-12-13.
 
 ## Objective
@@ -264,3 +264,16 @@ Production acceptance:
 - exact-head CircleCI passes LoopLabCore and complete standard/compact app/UI suites;
 - both xcresult bundles upload;
 - physical-device remix listening remains a separate audio-quality gate and is not inferred from simulator CI.
+
+## Acceptance evidence
+
+- LoopLabCore: **19/19**.
+- iPhone 13: **140/140 app unit + 35/35 UI**.
+- iPhone 13 mini: **140/140 app unit + 35/35 UI**.
+- Total: **369/369, 0 failures**.
+- Exact head: **ba9653b9413cfdb71fbd3d2352e9d58f83b8680f**.
+- CircleCI run: **86c675b1-c5cf-4ee8-b423-bd489e73c86b**; both standard and compact xcresult bundles uploaded.
+- Original-preserving deterministic remix, Fuller preview, Pause/Resume, save failure/retry, new record identity, Home refresh and source-route continuity passed.
+- Remix AX3 light/dark passed on both iPhone 13 and iPhone 13 mini.
+- Normal-size Fuller selection, active preview and save-error screenshots were visually reviewed on both devices. The selected row, plain secondary preview, single filled Save Remix action, spacing and typography passed the Loop Lab/Impeccable/TWXstars gate.
+- Physical-device remix listening remains open.
