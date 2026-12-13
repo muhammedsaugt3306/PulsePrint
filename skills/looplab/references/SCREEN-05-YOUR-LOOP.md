@@ -1,5 +1,5 @@
 # Screen 05 — Your Loop
-## M07.2 Save + persistent library surface — active candidate
+## M07.2 Save + persistent library surface — accepted automated gate
 
 The existing M02 saved-loop detail shell remains a separate route and is not being repurposed.
 
@@ -15,7 +15,7 @@ M07.2 extends the accepted jamResult(resultID:) route with a real local Save mut
 
 Save success is shown only after the repository write succeeds. The result UUID becomes the saved loop UUID so retry/upsert cannot create duplicates. Success refreshes the existing HomeViewModel from the same repository; Done then returns Home to the real saved row. Failed Save keeps the transient result intact. Leaving is blocked while Saving.
 
-Detailed contract: [M07-2-SAVE-LIBRARY.md](M07-2-SAVE-LIBRARY.md).
+Detailed contract: [M07-2-SAVE-LIBRARY.md](M07-2-SAVE-LIBRARY.md). Exact accepted head a7640569f1f8d85bc859ff4086ae4c10941385ad passed 292/292 across Core + standard/compact iOS suites; normal-size unsaved/saved/error screenshots were visually accepted on both device classes.
 
 ### M07.0 preflight
 

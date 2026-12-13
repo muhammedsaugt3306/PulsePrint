@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: **M07.0 transient Finish/result and M07.1 versioned local-storage infrastructure are GREEN in automated CI. M07.2 real Save + production local-library wiring is the active candidate.** Exact M07.0/M07.1 acceptance head 45ad6fc93fe86cb24aada208435a202f008e1e3a passed CircleCI at **278/278, 0 failures**. M07.2 must pass its own exact-head standard + compact gate before Save is accepted.
+Status: **M07.0, M07.1 and M07.2 are GREEN in automated CI.** M07.2 exact head a7640569f1f8d85bc859ff4086ae4c10941385ad passed CircleCI at **292/292, 0 failures** across Core + exact iPhone 13 + iPhone 13 mini. Full M07 remains active; deterministic replay is the next bounded slice.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
@@ -45,7 +45,7 @@ Active bounded slice. Detailed contract: [M07-2-SAVE-LIBRARY.md](M07-2-SAVE-LIBR
 - Done/discard is blocked while Saving.
 - Replay, edit, remix, share, export, waveform and generated cover art remain unavailable.
 
-Acceptance is pending focused unit/UI tests plus the complete standard iPhone 13 and compact iPhone 13 mini CircleCI gate.
+Accepted: exact head **a7640569f1f8d85bc859ff4086ae4c10941385ad** passed Core 14/14 + iPhone 13 111 app/28 UI + iPhone 13 mini 111 app/28 UI = **292/292, 0 failures**. Both xcresult bundles uploaded. Normal-size unsaved/saved/error screenshots were visually reviewed on both device classes and accepted. Physical-device persistence/relaunch inspection remains open.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.

@@ -1,6 +1,6 @@
 # Loop Lab — M07.2 Save and persistent library flow
 
-Status: **Implementation candidate — automated iOS acceptance pending.**
+Status: **GREEN in automated iOS CI + normal-size screenshot review.** Exact accepted head: **a7640569f1f8d85bc859ff4086ae4c10941385ad**. CircleCI run: **0b39357e-e934-4143-91fc-1ceb96e9c041**.
 Date: 2026-12-12.
 
 ## Objective
@@ -172,3 +172,17 @@ Production acceptance:
 - CircleCI exact-head run passes LoopLabCore plus complete iPhone 13 and iPhone 13 mini suites;
 - both xcresult bundles upload;
 - physical-device persistence/relaunch inspection remains a later manual gate and is not inferred from simulator CI.
+
+## Acceptance evidence
+
+- LoopLabCore: **14/14**.
+- iPhone 13: **111/111 app unit + 28/28 UI**.
+- iPhone 13 mini: **111/111 app unit + 28/28 UI**.
+- Total: **292/292, 0 failures**.
+- Save success -> persistent Home row passed on both devices.
+- Save failure -> retry -> success passed on both devices.
+- Your Loop AX3 light/dark audits passed on both devices.
+- Both xcresult bundles uploaded successfully.
+- Normal-size screenshots for Not saved, Saved and Failed were inspected on both standard and compact devices; spacing, iconography, button hierarchy and visual restraint passed the Impeccable/TWXstars review.
+- No save-completion sound or haptic was added; that remains intentionally deferred to physical-device quality review.
+- Physical-device persistence across app relaunch remains a separate manual gate.

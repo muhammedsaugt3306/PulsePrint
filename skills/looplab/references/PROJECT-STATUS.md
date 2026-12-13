@@ -1,10 +1,10 @@
 # Loop Lab — project status
 
-As of: 2026-12-12.  
+As of: 2026-12-13.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Canonical current state — M03 + M04 active; M06 + M07.0 + M07.1 automated gates green (2026-12-12)
+## Canonical current state — M03 + M04 active; M06 + M07.0 + M07.1 + M07.2 automated gates green (2026-12-12)
 
 **This section is the authoritative resume point. All dated build sections below it are historical evidence snapshots and must not be interpreted as the current milestone.**
 
@@ -15,11 +15,28 @@ Product name: **Loop Lab**.
 - **M06 main-flow convergence accepted in automated CI.** Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed Build #302: Core 14/14, standard 89 app unit + 24 UI, compact 89 app unit + 24 UI = **240/240, 0 failures**. Builds #300/#301 were CI-infrastructure supersessions only. Physical-device visual review and actual VoiceOver remain open.
 - **M07.0 transient Finish → Your Loop is accepted in automated CI.** Product implementation commit a5162cae2b93db925fcb8c1b5ad596ad19449314 is contained unchanged in tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a. Finish is the in-content 44 pt action; toolbar variants from Builds #305–#308 remain rejected. CircleCI passed the exact iPhone 13 + iPhone 13 mini Apple-audit path, including Finish/result UI and AX3 light/dark checks.
 - **M07.1 versioned local persistence infrastructure is accepted in automated CI.** Storage commit 810b9e0c6ca003e713b85baf5a285fd7f998d7a8 is contained unchanged in tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a. Its 10 LocalLoopLibraryRepository tests are part of the 105/105 app-unit suite on both simulators. The earlier Swift 6.2.4 Linux 10/10 + warnings-as-errors evidence remains supplemental.
-- **M07.2 Save + production local-library wiring is the active unverified candidate.** It switches normal Debug/Release launches to LocalLoopLibraryRepository, keeps XCUITest fixtures explicit, adds Not saved/Saving/Saved/Failed+Retry result states, preserves the exact Composition under the result UUID, refreshes Home after successful persistence, and still exposes no replay/edit/remix/share/export. Contract: M07-2-SAVE-LIBRARY.md. Do not call M07.2 accepted before the full standard + compact CircleCI gate.
-- **CircleCI fallback is GREEN.** Exact tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a passed run 18f89676-bf00-4d34-a67d-b1a79fb5a5ba: LoopLabCore 14/14; iPhone 13 105/105 app + 27/27 UI; iPhone 13 mini 105/105 app + 27/27 UI = **278/278, 0 failures**. Both exact simulators were created on the Xcode 27.1 runner against iOS 27.0 and both xcresult bundles uploaded. A duplicate CircleCI project also watches the repo; the redundant queued copy was cancelled to avoid wasting macOS capacity.
+- **M07.2 Save + production local-library wiring is accepted in automated CI.** Exact head a7640569f1f8d85bc859ff4086ae4c10941385ad passed CircleCI run 0b39357e-e934-4143-91fc-1ceb96e9c041: Core 14/14; iPhone 13 111/111 app + 28/28 UI; iPhone 13 mini 111/111 app + 28/28 UI = **292/292, 0 failures**. Both xcresult bundles uploaded. Save success/failure/retry, exact Composition persistence, explicit XCUITest repository isolation, Home refresh and Your Loop AX3 light/dark all passed. Normal-size unsaved/saved/error screenshots on both device classes were visually reviewed against the Loop Lab Impeccable/TWXstars gate and accepted. Replay/edit/remix/share/export remain unavailable.
+- **CircleCI fallback is GREEN.** Latest accepted product run is M07.2 head a7640569f1f8d85bc859ff4086ae4c10941385ad / run 0b39357e-e934-4143-91fc-1ceb96e9c041 at **292/292, 0 failures**. Both exact simulators were created on the Xcode 27.1 runner against iOS 27.0 and both xcresult bundles uploaded. A duplicate CircleCI project still watches the repo; redundant copies should be cancelled to avoid wasting macOS capacity.
 - **M05 remains dependent on genuine M03 signal proof plus accepted M04 audio behavior.**
 - Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
 - Main-memory synchronization rule: after each accepted milestone or material gate change, refresh README + PROJECT-STATUS + MILESTONES (and relevant milestone references) on main even when production code remains on a feature branch.
+
+## CircleCI M07.2 Save + persistent Home library — GREEN (2026-12-12)
+
+- Exact tested head: **a7640569f1f8d85bc859ff4086ae4c10941385ad**.
+- CircleCI run: **0b39357e-e934-4143-91fc-1ceb96e9c041**.
+- LoopLabCore: **14/14**.
+- iPhone 13: **111/111 app unit + 28/28 UI**.
+- iPhone 13 mini: **111/111 app unit + 28/28 UI**.
+- Total: **292/292 automated executions, 0 failures**.
+- Both xcodebuild runs ended TEST SUCCEEDED; standard and compact exit codes were 0.
+- Artifact upload succeeded for both xcresult bundles.
+- Focused paths green on both devices: Save success -> Home row, failed Save -> Retry -> success, Your Loop AX3 light, Your Loop AX3 dark.
+- Production app entry now uses LocalLoopLibraryRepository.applicationSupport(); deterministic test repositories require an explicit XCUITest fixture signal.
+- Save persists the exact finished Composition under the result UUID and refreshes the existing HomeViewModel from the same repository.
+- Normal-size unsaved, saved and error screenshots on both device classes passed the Loop Lab Impeccable/TWXstars visual review: one restrained blue primary action, native SF Symbols, open spacing and no decorative card/gradient/glow treatment.
+- Physical-device persistence/relaunch inspection remains a separate manual gate.
+- Next bounded M07 slice: deterministic replay from SavedLoopRecord without camera/SmartSpectra startup.
 
 ## CircleCI M07.0 + M07.1 acceptance — GREEN (2026-12-12)
 
