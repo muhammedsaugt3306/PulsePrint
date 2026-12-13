@@ -1660,6 +1660,15 @@ final class HomeNavigationUITests: XCTestCase {
             )
         }
 
+        // The section-heading checks leave the scroll view near the bottom.
+        // Return to the top once, then walk the choices in document order.
+        // At AX3 each row may fill most of the viewport, so later choices
+        // must advance downward with swipeUp rather than repeatedly moving
+        // back toward the top.
+        for _ in 0..<8 {
+            scroll.swipeDown()
+        }
+
         for identifier in [
             "remix.feel.lighter",
             "remix.feel.original",
@@ -1667,10 +1676,13 @@ final class HomeNavigationUITests: XCTestCase {
         ] {
             let choice = app.buttons[identifier]
             XCTAssertTrue(choice.waitForExistence(timeout: 5))
-            for _ in 0..<7 where !choice.isHittable {
-                scroll.swipeDown()
+            for _ in 0..<8 where !choice.isHittable {
+                scroll.swipeUp()
             }
-            XCTAssertTrue(choice.isHittable)
+            XCTAssertTrue(
+                choice.isHittable,
+                "\(identifier) must remain reachable at AX3."
+            )
             assertMinimumHitTarget(choice)
         }
     }
