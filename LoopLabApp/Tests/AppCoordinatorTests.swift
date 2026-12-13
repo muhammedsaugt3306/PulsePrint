@@ -364,6 +364,62 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertEqual(coordinator.homeViewModel.loops.map(\.id), [resultID])
     }
 
+    func testDeleteSavedLoopRemovesExactRecordRefreshesHomeAndReturnsHome() async throws {
+        let repository = CoordinatorLoopLibraryRepository()
+        let record = makeCoordinatorSavedRecord(title: "Keep me until confirmed")
+        try await repository.save(record)
+        let coordinator = AppCoordinator(repository: repository)
+        await coordinator.homeViewModel.loadIfNeeded()
+        coordinator.openSavedLoop(id: record.id)
+
+        let deleted = await coordinator.deleteSavedLoop(loopID: record.id)
+
+        XCTAssertTrue(deleted)
+        XCTAssertTrue(coordinator.path.isEmpty)
+        XCTAssertTrue(repository.savedRecords.isEmpty)
+        XCTAssertEqual(repository.deleteCount, 1)
+        XCTAssertTrue(coordinator.homeViewModel.loops.isEmpty)
+    }
+
+    func testDeleteSavedLoopFailureKeepsRouteAndRecord() async throws {
+        let repository = CoordinatorLoopLibraryRepository(failFirstDelete: true)
+        let record = makeCoordinatorSavedRecord(title: "Still here")
+        try await repository.save(record)
+        let coordinator = AppCoordinator(repository: repository)
+        await coordinator.homeViewModel.loadIfNeeded()
+        coordinator.openSavedLoop(id: record.id)
+
+        let deleted = await coordinator.deleteSavedLoop(loopID: record.id)
+
+        XCTAssertFalse(deleted)
+        XCTAssertEqual(coordinator.path, [.savedLoop(loopID: record.id)])
+        XCTAssertEqual(repository.savedRecords, [record])
+        XCTAssertEqual(coordinator.homeViewModel.loops, [record.summary])
+    }
+
+    func testDeleteAllSavedLoopsWorksOnlyFromHomeAndRefreshesLibrary() async throws {
+        let repository = CoordinatorLoopLibraryRepository()
+        let first = makeCoordinatorSavedRecord(title: "First")
+        let second = makeCoordinatorSavedRecord(title: "Second")
+        try await repository.save(first)
+        try await repository.save(second)
+        let coordinator = AppCoordinator(repository: repository)
+        await coordinator.homeViewModel.loadIfNeeded()
+
+        coordinator.openSavedLoop(id: first.id)
+        let rejectedOffHome = await coordinator.deleteAllSavedLoops()
+        XCTAssertFalse(rejectedOffHome)
+        XCTAssertEqual(repository.savedRecords.count, 2)
+
+        coordinator.path.removeAll()
+        let deleted = await coordinator.deleteAllSavedLoops()
+
+        XCTAssertTrue(deleted)
+        XCTAssertEqual(repository.deleteAllCount, 1)
+        XCTAssertTrue(repository.savedRecords.isEmpty)
+        XCTAssertTrue(coordinator.homeViewModel.loops.isEmpty)
+    }
+
     func testSaveCannotRunTwiceAfterSuccessAndDoneIsBlockedWhileSaving() async throws {
         let repository = CoordinatorLoopLibraryRepository()
         let (coordinator, _, sessionID) = await makeActiveTouchOnlyCoordinator(
@@ -387,6 +443,32 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertFalse(duplicateSaveSucceeded)
         XCTAssertEqual(repository.saveCount, 1)
         XCTAssertEqual(repository.savedRecords.count, 1)
+    }
+
+    private func makeCoordinatorSavedRecord(
+        title: String
+    ) -> SavedLoopRecord {
+        let composition = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 42,
+                bars: 8,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+        let createdAt = Date(timeIntervalSince1970: 1_796_000_000)
+
+        return SavedLoopRecord(
+            id: UUID(),
+            title: title,
+            selectedKit: .afroGroove,
+            composition: composition,
+            createdAt: createdAt,
+            savedAt: createdAt.addingTimeInterval(2)
+        )
     }
 
     private func makeActiveTouchOnlyCoordinator(
@@ -429,16 +511,23 @@ final class AppCoordinatorTests: XCTestCase {
 
 @MainActor
 private final class CoordinatorLoopLibraryRepository: LoopLibraryRepository {
-    enum SaveError: Error {
+    enum MutationError: Error {
         case failed
     }
 
     private(set) var savedRecords: [SavedLoopRecord] = []
     private(set) var saveCount = 0
+    private(set) var deleteCount = 0
+    private(set) var deleteAllCount = 0
     private var shouldFailNextSave: Bool
+    private var shouldFailNextDelete: Bool
 
-    init(failFirstSave: Bool = false) {
+    init(
+        failFirstSave: Bool = false,
+        failFirstDelete: Bool = false
+    ) {
         shouldFailNextSave = failFirstSave
+        shouldFailNextDelete = failFirstDelete
     }
 
     func loadRecentLoops() async throws -> [LoopSummary] {
@@ -460,7 +549,7 @@ private final class CoordinatorLoopLibraryRepository: LoopLibraryRepository {
         saveCount += 1
         if shouldFailNextSave {
             shouldFailNextSave = false
-            throw SaveError.failed
+            throw MutationError.failed
         }
 
         if let index = savedRecords.firstIndex(where: { $0.id == loop.id }) {
@@ -468,6 +557,24 @@ private final class CoordinatorLoopLibraryRepository: LoopLibraryRepository {
         } else {
             savedRecords.append(loop)
         }
+    }
+
+    func deleteLoop(id: UUID) async throws {
+        deleteCount += 1
+        if shouldFailNextDelete {
+            shouldFailNextDelete = false
+            throw MutationError.failed
+        }
+        savedRecords.removeAll { $0.id == id }
+    }
+
+    func deleteAllLoops() async throws {
+        deleteAllCount += 1
+        if shouldFailNextDelete {
+            shouldFailNextDelete = false
+            throw MutationError.failed
+        }
+        savedRecords.removeAll()
     }
 }
 

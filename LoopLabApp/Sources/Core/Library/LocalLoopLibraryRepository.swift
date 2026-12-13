@@ -41,6 +41,14 @@ final class LocalLoopLibraryRepository: LoopLibraryRepository {
     func save(_ loop: SavedLoopRecord) async throws {
         try await store.save(loop)
     }
+
+    func deleteLoop(id: UUID) async throws {
+        try await store.deleteLoop(id: id)
+    }
+
+    func deleteAllLoops() async throws {
+        try await store.deleteAllLoops()
+    }
 }
 
 private actor LoopLibraryDiskStore {
@@ -78,6 +86,20 @@ private actor LoopLibraryDiskStore {
         }
 
         envelope.loops.sort { $0.createdAt > $1.createdAt }
+        try writeEnvelope(envelope)
+    }
+
+    func deleteLoop(id: UUID) throws {
+        var envelope = try readEnvelope()
+        envelope.loops.removeAll { $0.id == id }
+        try writeEnvelope(envelope)
+    }
+
+    func deleteAllLoops() throws {
+        let envelope = PersistedLoopLibraryEnvelope(
+            schemaVersion: Self.schemaVersion,
+            loops: []
+        )
         try writeEnvelope(envelope)
     }
 

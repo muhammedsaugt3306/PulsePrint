@@ -109,6 +109,122 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testHomeClearLibraryRequiresConfirmationAndRemovesSavedLoops() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "populated")
+
+        let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
+        XCTAssertTrue(loopRow.waitForExistence(timeout: 10))
+
+        let options = app.buttons["home.libraryOptions"]
+        XCTAssertTrue(options.waitForExistence(timeout: 5))
+        XCTAssertEqual(options.label, "Library options")
+        assertMinimumHitTarget(options)
+
+        options.tap()
+        let destructive = app.buttons["Delete all loops"]
+        XCTAssertTrue(destructive.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Cancel"].exists)
+        captureScreenshot(of: app, named: "Home-clear-library-confirmation")
+
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(loopRow.waitForExistence(timeout: 5))
+
+        options.tap()
+        XCTAssertTrue(destructive.waitForExistence(timeout: 5))
+        destructive.tap()
+
+        XCTAssertTrue(
+            app.staticTexts["Your first loop will live here."]
+                .waitForExistence(timeout: 8)
+        )
+        XCTAssertFalse(app.buttons["home.loop.\(fixtureLoopID)"].exists)
+        XCTAssertFalse(app.buttons["home.libraryOptions"].exists)
+        captureScreenshot(of: app, named: "Home-library-cleared")
+    }
+
+    @MainActor
+    func testDeleteSavedLoopWhilePlayingRequiresConfirmationAndReturnsHomeEmpty() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "populated")
+
+        app.buttons["home.loop.\(fixtureLoopID)"].tap()
+        XCTAssertTrue(app.buttons["yourLoop.play"].waitForExistence(timeout: 5))
+        app.buttons["yourLoop.play"].tap()
+        XCTAssertTrue(app.buttons["yourLoop.pause"].waitForExistence(timeout: 8))
+
+        let scroll = app.scrollViews["yourLoop.scroll"]
+        let delete = app.buttons["yourLoop.delete"]
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        for _ in 0..<6 where !delete.isHittable {
+            scroll.swipeUp()
+        }
+        XCTAssertTrue(delete.isHittable)
+        assertMinimumHitTarget(delete)
+        delete.tap()
+
+        let destructive = app.buttons["Delete this loop"]
+        XCTAssertTrue(destructive.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Cancel"].exists)
+        captureScreenshot(of: app, named: "YourLoop-delete-confirmation")
+        destructive.tap()
+
+        XCTAssertTrue(
+            app.staticTexts["Your first loop will live here."]
+                .waitForExistence(timeout: 8)
+        )
+        XCTAssertFalse(app.navigationBars["Your Loop"].exists)
+        XCTAssertFalse(app.buttons["home.loop.\(fixtureLoopID)"].exists)
+        XCTAssertFalse(app.buttons["yourLoop.pause"].exists)
+    }
+
+    @MainActor
+    func testDeleteSavedLoopFailureStaysVisibleAndRetrySucceeds() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "delete-fail-once")
+
+        app.buttons["home.loop.\(fixtureLoopID)"].tap()
+        XCTAssertTrue(
+            app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
+                .waitForExistence(timeout: 5)
+        )
+
+        let scroll = app.scrollViews["yourLoop.scroll"]
+        let delete = app.buttons["yourLoop.delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        for _ in 0..<6 where !delete.isHittable {
+            scroll.swipeUp()
+        }
+        delete.tap()
+        XCTAssertTrue(app.buttons["Delete this loop"].waitForExistence(timeout: 5))
+        app.buttons["Delete this loop"].tap()
+
+        let error = app.staticTexts["yourLoop.deleteError"]
+        XCTAssertTrue(error.waitForExistence(timeout: 8))
+        XCTAssertEqual(error.label, "This loop couldn’t be deleted. Try again.")
+        XCTAssertTrue(
+            app.staticTexts["yourLoop.title.\(fixtureLoopID)"].exists
+        )
+        captureScreenshot(of: app, named: "YourLoop-delete-error")
+
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !delete.isHittable {
+            scroll.swipeUp()
+        }
+        XCTAssertTrue(delete.isHittable)
+        delete.tap()
+        XCTAssertTrue(app.buttons["Delete this loop"].waitForExistence(timeout: 5))
+        app.buttons["Delete this loop"].tap()
+
+        XCTAssertTrue(
+            app.staticTexts["Your first loop will live here."]
+                .waitForExistence(timeout: 8)
+        )
+        XCTAssertFalse(app.navigationBars["Your Loop"].exists)
+    }
+
+    @MainActor
     func testSavedLoopDetailFailureCanRetryWithoutLosingTheSelectedLoop() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "saved-loop-retry")

@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: **M07.0, M07.1, M07.2 and M07.3 are GREEN in automated CI.** M07.3 exact head 71e1323513e4c8827a76e0f748a7a3ebdf446374 passed CircleCI at **304/304, 0 failures** across Core + exact iPhone 13 + iPhone 13 mini. Full M07 remains active; local delete/ownership controls are the next bounded slice.
+Status: **M07.0, M07.1, M07.2 and M07.3 are GREEN in automated CI. M07.4 local delete/ownership controls are the active candidate.** M07.3 exact head 71e1323513e4c8827a76e0f748a7a3ebdf446374 passed CircleCI at **304/304, 0 failures**. M07.4 must pass its own exact-head standard + compact gate before destructive ownership controls are accepted.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
@@ -61,6 +61,22 @@ Active bounded slice. Detailed contract: [M07-3-DETERMINISTIC-REPLAY.md](M07-3-D
 - Editing, remix, sharing, export and waveform remain unavailable.
 
 Accepted: exact head **71e1323513e4c8827a76e0f748a7a3ebdf446374** passed Core 14/14 + iPhone 13 117 app/28 UI + iPhone 13 mini 117 app/28 UI = **304/304, 0 failures**. Both xcresult bundles uploaded. Play -> Pause -> Resume -> Back -> reopen passed on both devices; Your Loop AX3 light/dark passed on both; normal-size Ready/Playing screenshots were visually reviewed and accepted. Physical-device listening remains open.
+
+## M07.4 — local delete and ownership controls
+
+Active bounded slice. Detailed contract: [M07-4-DELETE-OWNERSHIP.md](M07-4-DELETE-OWNERSHIP.md).
+
+- LoopLibraryRepository owns delete-one/delete-all mutations; read-only repositories reject both.
+- LocalLoopLibraryRepository removes records through the isolated disk store and atomically rewrites the V1 envelope.
+- Saved-loop delete is valid only for the current saved-loop route and stops active replay before durable mutation.
+- Successful delete-one refreshes Home then returns Home; failure preserves the exact route and record.
+- Delete-all is valid only from Home and refreshes the same HomeViewModel after durable success.
+- Home exposes one 44 pt Library options control only while loops exist; saved detail exposes one plain destructive Delete Loop action after informational content.
+- Native confirmationDialog + destructive ButtonRole are used for irreversible confirmation/cancel; there is no custom warning modal or oversized red primary button.
+- Failed delete keeps data visible and exposes retryable copy.
+- Editing, remix, export and sharing remain unavailable.
+
+Acceptance is pending focused repository/coordinator/UI tests plus the complete standard iPhone 13 and compact iPhone 13 mini CircleCI gate and normal-size confirmation/destructive-action screenshot review.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.

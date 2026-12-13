@@ -9,6 +9,9 @@ struct AppRootView: View {
                 viewModel: coordinator.homeViewModel,
                 onNewJam: coordinator.beginNewJam,
                 onOpenLoop: coordinator.openSavedLoop,
+                onDeleteAllLoops: {
+                    await coordinator.deleteAllSavedLoops()
+                },
                 onOpenSettings: coordinator.openSettings,
                 onOpenControlGuide: coordinator.openControlGuide
             )
@@ -65,7 +68,10 @@ struct AppRootView: View {
                     SavedLoopDestinationView(
                         loopID: loopID,
                         repository: coordinator.libraryRepository,
-                        replayController: coordinator.savedLoopReplayController
+                        replayController: coordinator.savedLoopReplayController,
+                        onDelete: {
+                            await coordinator.deleteSavedLoop(loopID: loopID)
+                        }
                     )
                 case .controlGuide:
                     PlaceholderDestinationView(

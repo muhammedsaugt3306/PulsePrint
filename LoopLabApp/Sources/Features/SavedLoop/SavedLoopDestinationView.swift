@@ -5,17 +5,23 @@ struct SavedLoopDestinationView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var viewModel: SavedLoopViewModel
+    @State private var isShowingDeleteConfirmation = false
+    @State private var isDeleting = false
+    @State private var deleteError: String?
     @Bindable var replayController: SavedLoopReplayController
 
     private let loopID: UUID
+    private let onDelete: () async -> Bool
 
     init(
         loopID: UUID,
         repository: any LoopLibraryRepository,
-        replayController: SavedLoopReplayController
+        replayController: SavedLoopReplayController,
+        onDelete: @escaping () async -> Bool
     ) {
         self.loopID = loopID
         self.replayController = replayController
+        self.onDelete = onDelete
         _viewModel = State(
             initialValue: SavedLoopViewModel(
                 loopID: loopID,
@@ -55,6 +61,27 @@ struct SavedLoopDestinationView: View {
             if phase != .active {
                 replayController.suspendForBackground()
             }
+        }
+        .confirmationDialog(
+            "Delete this loop?",
+            isPresented: $isShowingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete this loop", role: .destructive) {
+                Task {
+                    guard !isDeleting else { return }
+                    isDeleting = true
+                    deleteError = nil
+                    let deleted = await onDelete()
+                    if !deleted {
+                        deleteError = "This loop couldn’t be deleted. Try again."
+                        isDeleting = false
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This removes the saved loop from this device. This can’t be undone.")
         }
     }
 
@@ -189,6 +216,33 @@ struct SavedLoopDestinationView: View {
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("yourLoop.cameraStatus")
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                if let deleteError {
+                    Text(deleteError)
+                        .font(.footnote)
+                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("yourLoop.deleteError")
+                }
+
+                Button(role: .destructive) {
+                    deleteError = nil
+                    isShowingDeleteConfirmation = true
+                } label: {
+                    Label(
+                        isDeleting ? "Deleting…" : "Delete Loop",
+                        systemImage: "trash"
+                    )
+                    .font(.body.weight(.medium))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(isDeleting)
+                .accessibilityIdentifier("yourLoop.delete")
+                .accessibilityHint("Deletes this saved loop from this device.")
             }
         }
     }

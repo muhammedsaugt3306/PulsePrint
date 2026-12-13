@@ -138,6 +138,57 @@ final class UITestDependenciesTests: XCTestCase {
         XCTAssertEqual(savedLoops.map(\.id), [record.id])
     }
 
+    func testPopulatedFixtureDeleteOneRemovesTheRecord() async throws {
+        let repository = UITestDependencies.makeLoopLibraryRepository(
+            arguments: [],
+            environment: ["LOOPLAB_UI_TEST_MODE": "populated"]
+        )
+
+        try await repository.deleteLoop(id: UITestDependencies.populatedLoopID)
+
+        let loops = try await repository.loadRecentLoops()
+        let record = try await repository.loadSavedLoop(
+            id: UITestDependencies.populatedLoopID
+        )
+        XCTAssertTrue(loops.isEmpty)
+        XCTAssertNil(record)
+    }
+
+    func testDeleteFailOnceFixturePreservesRecordThenAllowsRetry() async throws {
+        let repository = UITestDependencies.makeLoopLibraryRepository(
+            arguments: [],
+            environment: ["LOOPLAB_UI_TEST_MODE": "delete-fail-once"]
+        )
+
+        do {
+            try await repository.deleteLoop(id: UITestDependencies.populatedLoopID)
+            XCTFail("The first delete should fail.")
+        } catch {
+            // Expected: destructive UI must remain on the saved-loop route.
+        }
+
+        let preservedRecord = try await repository.loadSavedLoop(
+            id: UITestDependencies.populatedLoopID
+        )
+        XCTAssertNotNil(preservedRecord)
+
+        try await repository.deleteLoop(id: UITestDependencies.populatedLoopID)
+        let loopsAfterRetry = try await repository.loadRecentLoops()
+        XCTAssertTrue(loopsAfterRetry.isEmpty)
+    }
+
+    func testPopulatedFixtureDeleteAllClearsTheLibrary() async throws {
+        let repository = UITestDependencies.makeLoopLibraryRepository(
+            arguments: [],
+            environment: ["LOOPLAB_UI_TEST_MODE": "populated"]
+        )
+
+        try await repository.deleteAllLoops()
+
+        let loops = try await repository.loadRecentLoops()
+        XCTAssertTrue(loops.isEmpty)
+    }
+
     func testReadinessReadyModeInjectsOnlyTheExplicitReadyFixture() {
         let state = UITestDependencies.makeReadinessState(
             arguments: [],

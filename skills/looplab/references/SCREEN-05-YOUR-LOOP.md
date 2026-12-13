@@ -1,4 +1,10 @@
 # Screen 05 — Your Loop
+## M07.4 local delete ownership — active candidate
+
+Saved Your Loop now adds one plain destructive **Delete Loop** action after the informational sections. It uses the native trash SF Symbol and destructive ButtonRole, then a native confirmation dialog with **Delete this loop** and Cancel. Active replay is stopped before the durable mutation. Failure preserves the record/screen and shows retryable copy; success refreshes Home and returns Home only after repository success. The blue Play/Pause/Resume control remains the only filled primary action.
+
+Detailed ownership contract: [M07-4-DELETE-OWNERSHIP.md](M07-4-DELETE-OWNERSHIP.md).
+
 ## M07.3 deterministic saved-loop replay — accepted automated gate
 
 M07.3 upgrades the persisted saved-loop route from metadata-only detail to real deterministic replay. The screen loads the full SavedLoopRecord, presents exact composition facts, and replays record.composition through a dedicated shared-audio controller only after explicit Play. Opening the screen remains camera/audio dormant. Play/Pause/Resume/Retry are real states; edit/remix/share/export remain absent.

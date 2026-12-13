@@ -190,6 +190,46 @@ final class AppCoordinator {
         path.append(.savedLoop(loopID: id))
     }
 
+    @discardableResult
+    func deleteSavedLoop(loopID: UUID) async -> Bool {
+        guard path.last == .savedLoop(loopID: loopID) else {
+            return false
+        }
+
+        if savedLoopReplayController.activeLoopID == loopID {
+            savedLoopReplayController.stop()
+        }
+
+        do {
+            try await libraryRepository.deleteLoop(id: loopID)
+        } catch {
+            return false
+        }
+
+        await homeViewModel.refresh()
+
+        if path.last == .savedLoop(loopID: loopID) {
+            path.removeLast()
+        }
+        return true
+    }
+
+    @discardableResult
+    func deleteAllSavedLoops() async -> Bool {
+        guard path.isEmpty else {
+            return false
+        }
+
+        do {
+            try await libraryRepository.deleteAllLoops()
+        } catch {
+            return false
+        }
+
+        await homeViewModel.refresh()
+        return true
+    }
+
     func openControlGuide() {
         path.append(.controlGuide)
     }

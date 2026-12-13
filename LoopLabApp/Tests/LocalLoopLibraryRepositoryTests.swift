@@ -63,6 +63,64 @@ final class LocalLoopLibraryRepositoryTests: XCTestCase {
         XCTAssertEqual(saved, replacement)
     }
 
+    func testDeleteOneRemovesOnlyRequestedRecordAcrossRepositoryInstances() async throws {
+        let directoryURL = makeTemporaryDirectoryURL()
+        defer { try? FileManager.default.removeItem(at: directoryURL) }
+        let first = makeRecord(title: "First")
+        let second = makeRecord(
+            title: "Second",
+            createdAt: first.createdAt.addingTimeInterval(10)
+        )
+        let repository = makeRepository(directoryURL: directoryURL)
+
+        try await repository.save(first)
+        try await repository.save(second)
+        try await repository.deleteLoop(id: first.id)
+
+        let reopened = makeRepository(directoryURL: directoryURL)
+        let loops = try await reopened.loadRecentLoops()
+
+        XCTAssertEqual(loops, [second.summary])
+        let deletedRecord = try await reopened.loadSavedLoop(id: first.id)
+        let remainingRecord = try await reopened.loadSavedLoop(id: second.id)
+        XCTAssertNil(deletedRecord)
+        XCTAssertEqual(remainingRecord, second)
+    }
+
+    func testDeleteUnknownIDIsIdempotentAndPreservesLibrary() async throws {
+        let directoryURL = makeTemporaryDirectoryURL()
+        defer { try? FileManager.default.removeItem(at: directoryURL) }
+        let record = makeRecord()
+        let repository = makeRepository(directoryURL: directoryURL)
+
+        try await repository.save(record)
+        try await repository.deleteLoop(id: UUID())
+
+        XCTAssertEqual(
+            try await repository.loadRecentLoops(),
+            [record.summary]
+        )
+    }
+
+    func testDeleteAllRemovesEveryRecordAcrossRepositoryInstances() async throws {
+        let directoryURL = makeTemporaryDirectoryURL()
+        defer { try? FileManager.default.removeItem(at: directoryURL) }
+        let repository = makeRepository(directoryURL: directoryURL)
+
+        try await repository.save(makeRecord(title: "First"))
+        try await repository.save(
+            makeRecord(
+                title: "Second",
+                createdAt: Date(timeIntervalSince1970: 1_796_000_100)
+            )
+        )
+        try await repository.deleteAllLoops()
+
+        let reopened = makeRepository(directoryURL: directoryURL)
+        let loops = try await reopened.loadRecentLoops()
+        XCTAssertTrue(loops.isEmpty)
+    }
+
     func testRecentLoopsSortNewestFirstFromPersistedCreatedAt() async throws {
         let directoryURL = makeTemporaryDirectoryURL()
         defer { try? FileManager.default.removeItem(at: directoryURL) }
@@ -139,6 +197,28 @@ final class LocalLoopLibraryRepositoryTests: XCTestCase {
             XCTFail("Read-only repositories must not claim a successful save.")
         } catch let error as LoopLibraryRepositoryError {
             XCTAssertEqual(error, .readOnly)
+        }
+    }
+
+    func testReadOnlyRepositoryRejectsDeleteMutations() async {
+        let repository = EmptyLoopLibraryRepository()
+
+        do {
+            try await repository.deleteLoop(id: UUID())
+            XCTFail("Read-only repositories must not claim a successful delete.")
+        } catch let error as LoopLibraryRepositoryError {
+            XCTAssertEqual(error, .readOnly)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+
+        do {
+            try await repository.deleteAllLoops()
+            XCTFail("Read-only repositories must not claim a successful clear.")
+        } catch let error as LoopLibraryRepositoryError {
+            XCTAssertEqual(error, .readOnly)
+        } catch {
+            XCTFail("Unexpected error: \(error)")
         }
     }
 

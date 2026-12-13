@@ -85,6 +85,9 @@ enum UITestDependencies {
         case "save-fail-once":
             print("[LoopLab UI Test] Save fixture mode: fail once")
             return UITestLoopLibraryRepository(mode: .saveFailOnce)
+        case "delete-fail-once":
+            print("[LoopLab UI Test] Delete fixture mode: fail once")
+            return UITestLoopLibraryRepository(mode: .deleteFailOnce)
         default:
             print("[LoopLab UI Test] Library fixture mode: empty")
             return EmptyLoopLibraryRepository()
@@ -100,6 +103,7 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
         case savedLoopFailOnce
         case saveSuccess
         case saveFailOnce
+        case deleteFailOnce
     }
 
     private enum FixtureError: Error {
@@ -109,6 +113,8 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
     private let mode: Mode
     private var hasFailed = false
     private var hasSaveFailed = false
+    private var hasDeleteFailed = false
+    private var fixtureDeleted = false
     private var savedRecords: [SavedLoopRecord] = []
 
     init(mode: Mode) {
@@ -126,8 +132,8 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
             return savedRecords
                 .map(\.summary)
                 .sorted { $0.createdAt > $1.createdAt }
-        case .populated, .failOnce, .savedLoopFailOnce:
-            return [fixtureSummary]
+        case .populated, .failOnce, .savedLoopFailOnce, .deleteFailOnce:
+            return fixtureDeleted ? [] : [fixtureSummary]
         }
     }
 
@@ -150,7 +156,8 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
         switch mode {
         case .saveSuccess, .saveFailOnce:
             return savedRecords.first { $0.id == id }
-        case .populated, .failOnce, .savedLoopFailOnce:
+        case .populated, .failOnce, .savedLoopFailOnce, .deleteFailOnce:
+            guard !fixtureDeleted else { return nil }
             return id == UITestDependencies.populatedLoopID
                 ? fixtureRecord
                 : nil
@@ -172,6 +179,32 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
         } else {
             savedRecords.append(loop)
         }
+    }
+
+    func deleteLoop(id: UUID) async throws {
+        if mode == .deleteFailOnce && !hasDeleteFailed {
+            hasDeleteFailed = true
+            throw FixtureError.unavailable
+        }
+
+        switch mode {
+        case .saveSuccess, .saveFailOnce:
+            savedRecords.removeAll { $0.id == id }
+        case .populated, .failOnce, .savedLoopFailOnce, .deleteFailOnce:
+            if id == UITestDependencies.populatedLoopID {
+                fixtureDeleted = true
+            }
+        }
+    }
+
+    func deleteAllLoops() async throws {
+        if mode == .deleteFailOnce && !hasDeleteFailed {
+            hasDeleteFailed = true
+            throw FixtureError.unavailable
+        }
+
+        savedRecords.removeAll()
+        fixtureDeleted = true
     }
 
     private var fixtureSummary: LoopSummary {

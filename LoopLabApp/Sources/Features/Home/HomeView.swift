@@ -3,8 +3,13 @@ import SwiftUI
 struct HomeView: View {
     @Bindable var viewModel: HomeViewModel
 
+    @State private var isShowingClearLibraryConfirmation = false
+    @State private var isClearingLibrary = false
+    @State private var clearLibraryError: String?
+
     let onNewJam: () -> Void
     let onOpenLoop: (UUID) -> Void
+    let onDeleteAllLoops: () async -> Bool
     let onOpenSettings: () -> Void
     let onOpenControlGuide: () -> Void
 
@@ -27,6 +32,27 @@ struct HomeView: View {
         .toolbar(.hidden, for: .navigationBar)
         .task {
             await viewModel.loadIfNeeded()
+        }
+        .confirmationDialog(
+            "Delete all loops?",
+            isPresented: $isShowingClearLibraryConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Delete all loops", role: .destructive) {
+                Task {
+                    guard !isClearingLibrary else { return }
+                    isClearingLibrary = true
+                    clearLibraryError = nil
+                    let deleted = await onDeleteAllLoops()
+                    if !deleted {
+                        clearLibraryError = "Your loops couldn’t be deleted. Try again."
+                    }
+                    isClearingLibrary = false
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This removes every saved loop from this device. This can’t be undone.")
         }
     }
 
@@ -103,11 +129,31 @@ struct HomeView: View {
 
                 Spacer()
 
-                if viewModel.isLoading && !viewModel.loops.isEmpty {
+                if isClearingLibrary {
                     ProgressView()
                         .controlSize(.small)
                         .tint(LoopLabTheme.interactiveBlue)
-                        .accessibilityLabel("Refreshing loops")
+                        .accessibilityLabel("Deleting saved loops")
+                } else if !viewModel.loops.isEmpty {
+                    Button {
+                        clearLibraryError = nil
+                        isShowingClearLibraryConfirmation = true
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.system(size: 19, weight: .medium))
+                            .foregroundStyle(LoopLabTheme.interactiveBlue)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Library options")
+                    .accessibilityHint("Shows options for your saved loops.")
+                    .accessibilityIdentifier("home.libraryOptions")
+                } else if viewModel.isLoading {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(LoopLabTheme.interactiveBlue)
+                        .accessibilityLabel("Loading loops")
                 }
             }
 
@@ -169,6 +215,14 @@ struct HomeView: View {
                         Spacer(minLength: 4)
                         retryButton(title: "Try again", controlSize: .small)
                     }
+                }
+
+                if let clearLibraryError {
+                    Text(clearLibraryError)
+                        .font(.footnote)
+                        .foregroundStyle(LoopLabTheme.primaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("home.clearLibraryError")
                 }
             }
         }

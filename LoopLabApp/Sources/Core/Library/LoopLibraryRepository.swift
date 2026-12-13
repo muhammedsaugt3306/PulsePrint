@@ -6,6 +6,8 @@ protocol LoopLibraryRepository {
     func loadLoop(id: UUID) async throws -> LoopSummary?
     func loadSavedLoop(id: UUID) async throws -> SavedLoopRecord?
     func save(_ loop: SavedLoopRecord) async throws
+    func deleteLoop(id: UUID) async throws
+    func deleteAllLoops() async throws
 }
 
 enum LoopLibraryRepositoryError: Error, Equatable {
@@ -25,6 +27,14 @@ extension LoopLibraryRepository {
     }
 
     func save(_ loop: SavedLoopRecord) async throws {
+        throw LoopLibraryRepositoryError.readOnly
+    }
+
+    func deleteLoop(id: UUID) async throws {
+        throw LoopLibraryRepositoryError.readOnly
+    }
+
+    func deleteAllLoops() async throws {
         throw LoopLibraryRepositoryError.readOnly
     }
 }
