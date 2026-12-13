@@ -25,7 +25,7 @@ Jobs:
    - iPhone 13, latest installed iOS runtime;
    - iPhone 13 mini, latest installed iOS runtime.
 
-Both simulator runs are sequential and use separate .xcresult bundles. The job preserves both result bundles as CircleCI artifacts.
+CircleCI's Xcode 27.1 image no longer pre-creates iPhone 13 / iPhone 13 mini, but the image still exposes those CoreSimulator device types. The pipeline creates the exact two acceptance simulators against the installed iOS 27.0 runtime when they are absent, records their UUIDs through BASH_ENV, and runs by UUID. Both simulator runs are sequential and use separate .xcresult bundles. The job preserves both result bundles as CircleCI artifacts.
 
 ## Apple Silicon build correction
 

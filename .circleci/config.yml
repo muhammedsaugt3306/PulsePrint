@@ -20,13 +20,51 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Verify Xcode and required simulators
+          name: Verify Xcode and prepare exact acceptance simulators
           command: |
             set -euo pipefail
             xcodebuild -version
-            xcrun simctl list devices available | tee /tmp/looplab-available-simulators.txt
-            grep -Fq "iPhone 13 (" /tmp/looplab-available-simulators.txt
-            grep -Fq "iPhone 13 mini (" /tmp/looplab-available-simulators.txt
+
+            echo "Available runtimes:"
+            xcrun simctl list runtimes
+            echo "Relevant device types:"
+            xcrun simctl list devicetypes | grep -E 'iPhone 13( mini)? \\('
+
+            runtime_id="com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+            if ! xcrun simctl list runtimes | grep -Fq "$runtime_id"; then
+              echo "Required iOS 27.0 simulator runtime is not installed." >&2
+              exit 1
+            fi
+
+            ensure_simulator() {
+              local name="$1"
+              local device_type="$2"
+              local env_key="$3"
+              local existing_id
+
+              existing_id="$(xcrun simctl list devices available | awk -F '[()]' -v name="$name" '$0 ~ name " \\(" {print $2; exit}')"
+              if [ -z "$existing_id" ]; then
+                existing_id="$(xcrun simctl create "$name" "$device_type" "$runtime_id")"
+              fi
+
+              test -n "$existing_id"
+              xcrun simctl bootstatus "$existing_id" -b || xcrun simctl boot "$existing_id"
+              xcrun simctl shutdown "$existing_id" || true
+              echo "export $env_key=$existing_id" >> "$BASH_ENV"
+              echo "$name simulator: $existing_id"
+            }
+
+            ensure_simulator \
+              "iPhone 13" \
+              "com.apple.CoreSimulator.SimDeviceType.iPhone-13" \
+              "LOOPLAB_STANDARD_SIMULATOR_ID"
+
+            ensure_simulator \
+              "iPhone 13 mini" \
+              "com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini" \
+              "LOOPLAB_COMPACT_SIMULATOR_ID"
+
+            xcrun simctl list devices available
       - run:
           name: Install XcodeGen
           command: |
@@ -65,16 +103,17 @@ jobs:
 
             run_device_tests() {
               device_name="$1"
-              result_name="$2"
+              simulator_id="$2"
+              result_name="$3"
               result_path="artifacts/$result_name.xcresult"
 
               rm -rf "$result_path"
-              echo "Starting full LoopLab test scheme on $device_name"
+              echo "Starting full LoopLab test scheme on $device_name ($simulator_id)"
 
               xcodebuild test \
                 -project LoopLabApp/LoopLab.xcodeproj \
                 -scheme LoopLab \
-                -destination "platform=iOS Simulator,name=$device_name,OS=latest,arch=arm64" \
+                -destination "platform=iOS Simulator,id=$simulator_id,arch=arm64" \
                 -derivedDataPath build/DerivedData \
                 -parallel-testing-enabled NO \
                 -resultBundlePath "$result_path" \
@@ -83,10 +122,16 @@ jobs:
                 CODE_SIGNING_ALLOWED=NO
             }
 
-            run_device_tests "iPhone 13" "LoopLab-standard-iphone13"
+            run_device_tests \
+              "iPhone 13" \
+              "$LOOPLAB_STANDARD_SIMULATOR_ID" \
+              "LoopLab-standard-iphone13"
             standard_status=$?
 
-            run_device_tests "iPhone 13 mini" "LoopLab-compact-iphone13-mini"
+            run_device_tests \
+              "iPhone 13 mini" \
+              "$LOOPLAB_COMPACT_SIMULATOR_ID" \
+              "LoopLab-compact-iphone13-mini"
             compact_status=$?
 
             echo "Standard iPhone 13 exit: $standard_status"
@@ -117,4 +162,3 @@ workflows:
               only:
                 - main
                 - codex/m03-device-bootstrap-smartspectra-20261211
-
