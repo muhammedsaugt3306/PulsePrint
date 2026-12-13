@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: Planned; the transient Finish/result bridge is specified in [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md) and remains blocked on the current M04.6 Solo acceptance gate. Durable persistence still depends on the later M07 implementation.
+Status: **M07.0 transient Finish/result and M07.1 versioned local-storage infrastructure are GREEN in automated CI.** Exact acceptance head 45ad6fc93fe86cb24aada208435a202f008e1e3a passed CircleCI on exact iPhone 13 + iPhone 13 mini: Core 14/14 + (105 app unit + 27 UI) × 2 = **278/278, 0 failures**. Full M07 remains active: Save/replay/edit/export/share are not yet implemented.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
@@ -15,6 +15,21 @@ Before durable persistence, Live Jam may gain one narrow completion slice after 
 - The transient model stores no raw camera frames or raw physiological time series.
 
 This bridge is intentionally designed so M07 persistence can later save the exact same composition rather than reconstructing a summary.
+
+## M07.1 — versioned local persistence infrastructure
+
+**Accepted infrastructure gate.** This slice followed the accepted M07.0 transient result bridge.
+
+- Add SavedLoopRecord as the durable app-domain record containing the exact deterministic Composition and minimal metadata.
+- Add a V1 persistence DTO/envelope rather than treating the live audio-domain model as a permanent file schema.
+- Add a local repository backed by Application Support and an isolated disk-store actor.
+- Keep existing UI fixtures/read-only repositories source-compatible through default write/full-record protocol implementations.
+- Prove exact round-trip across repository instances, stable summary derivation, atomic upsert, schema rejection, corrupt-file truthfulness and the raw-camera/raw-physiology privacy boundary.
+- Do not expose Save in UI or switch the normal app repository until this infrastructure gate is green.
+
+Detailed contract: LOCAL-PERSISTENCE-V1.md.
+
+Storage implementation commit: **810b9e0c6ca003e713b85baf5a285fd7f998d7a8**. Portable Swift 6.2.4 harness validation passed 10/10 persistence tests and a second warnings-as-errors run. The same storage code then passed inside the full iOS app suite on tested head **45ad6fc93fe86cb24aada208435a202f008e1e3a**: 105/105 app-unit tests on iPhone 13 and 105/105 on iPhone 13 mini, with the full 27/27 UI suite also green on each device. M07.1 infrastructure is accepted; production Save/repository wiring is the next slice.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.

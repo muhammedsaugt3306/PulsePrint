@@ -23,7 +23,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M04 | Local audio engine and first sound kit | **Active** — real touch-only groove + transport + 3 lanes + Mute + Solo implemented; M04.6 Solo passed #297 at 240/240. Physical iPhone listening/lifecycle quality remains blocking | M01; isolated work may proceed alongside M03 |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
 | M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
-| M07 | Finished loop, local library, editing and sharing | **M07.0 active** — truthful transient Finish → Your Loop implementation is the current slice; durable save/replay/edit/share remain later M07 | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
+| M07 | Finished loop, local library, editing and sharing | **Active — M07.0 + M07.1 GREEN** — transient Finish/Your Loop and versioned storage infrastructure passed 278/278 on CircleCI; production Save/persistent library is next | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | Planned; hardening also happens after every milestone | M02–M07 |
 | M09 | Beta validation, sound quality and release candidate | Planned | M07 + M08 |
 | M10 | Presage challenge submission and public handoff | Planned; only if all gates pass | M09 |
@@ -60,12 +60,12 @@ Connect real sensor events to audible changes, gate LIFT/SPARK, compare simultan
 Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contract: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M06 — UI/UX and SwiftUI screens
-**Active.** The working Facebook-inspired blue-and-white direction is now applied across the implemented main flow. Current screenshot-driven convergence covers Home, Sound Kit, Camera Setup and Live Jam; normal-size plus AX3 evidence is required on standard and compact simulators before the gate closes. Before every screen task, the mandatory TWXstars UI/UX preflight must be completed. The UI must be hand-designed, accessible, state-complete and reviewed on a real iPhone.
+**Main-flow convergence accepted in automated CI.** Exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators. Physical-device visual approval and actual VoiceOver remain open. Before every screen task, the mandatory TWXstars UI/UX preflight remains required.
 
 Detailed plan: [MILESTONE-06.md](MILESTONE-06.md). Screen-by-screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md). Visual tokens: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Live Jam hierarchy and gameplay proposal: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M07 — Result and ownership
-**M07.0 is the current implementation slice after Build #302 closed the automated M06 main-flow gate.** The first slice is a truthful transient Finish → Your Loop bridge that captures the exact active Composition before playback stops and exposes only real facts plus Done. Durable persistence, replay, editing/remix, export and native share follow later in M07.
+**M07.0 and M07.1 are accepted automated slices.** CircleCI head 45ad6fc passed 278/278 across Core + exact iPhone 13 + iPhone 13 mini. Finish → Your Loop captures the exact active Composition and exposes only truthful facts; the versioned local repository preserves that exact Composition with schema/privacy validation. The next slice wires a real Save action and production local library. Replay, editing/remix, export and native share follow later in M07.
 
 Detailed plan: [MILESTONE-07.md](MILESTONE-07.md).
 Finish/result bridge: [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md).

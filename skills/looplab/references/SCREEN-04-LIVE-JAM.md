@@ -4,6 +4,15 @@
 
 Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed the complete standard + compact workflow: Core 14/14, standard 89 unit + 24 UI, compact 89 unit + 24 UI. The normal-size stage screenshot, one-line Drums lane, truthful sample-time playhead, Mute/Solo controls and AX3 light/dark audits are accepted for the automated M06 gate.
 
+### M07.0 Finish handoff
+
+- Live Jam uses a compact **in-content** Finish with an explicit 44 pt minimum target only when the exact current session owns a genuine active Composition and playback is playing or paused. It is intentionally not a navigation-toolbar item after Apple audits exposed toolbar Dynamic Type/contrast failures.
+- Finish is distinct from the bottom transport control; Pause/Resume/Restart remain transport actions.
+- LiveJamView does not construct or persist a result. It calls the coordinator-owned Finish transition.
+- The coordinator captures the Composition before stopping audio, clears the JamSession, and replaces the full New Jam route stack with a lightweight transient result ID.
+- Back must never expose the finished Live Jam. The transient result owns one real Done action.
+- No fake save/replay/share capability is exposed.
+
 ## M06 Impeccable convergence update — 2026-12-12
 
 - The Live Jam stage keeps the existing open, non-card layout and all real M04.4–M04.6 audio behavior.
@@ -397,6 +406,6 @@ This slice turns the real M04.4 playback state into the richer Live Jam stage re
 
 
 
-## Planned Finish bridge
+## Accepted Finish bridge
 
-The future Finish action is governed by [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md). It remains hidden until the coordinator/session/result ownership described there exists and has focused tests.
+The Finish action is governed by [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md). M07.0 now owns the coordinator/session/result transition and passed the exact standard + compact CircleCI gate on tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a. Older no-Finish statements above are historical M02/M04 acceptance records, not the current Live Jam contract.

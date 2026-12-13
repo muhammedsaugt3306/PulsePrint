@@ -4,7 +4,7 @@ As of: 2026-12-12.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Canonical current state — M03 + M04 + M06 active; M07.0 queued (2026-12-12)
+## Canonical current state — M03 + M04 active; M06 + M07.0 + M07.1 automated gates green (2026-12-12)
 
 **This section is the authoritative resume point. All dated build sections below it are historical evidence snapshots and must not be interpreted as the current milestone.**
 
@@ -13,10 +13,28 @@ Product name: **Loop Lab**.
 - **M03 active.** SmartSpectra 3.5.0 is pinned/configured with capture still privacy-first/dormant. Real consented camera lifecycle, navigation/background/repeated-launch device smoke, and genuine pulse/breathing/expression proof remain open.
 - **M04 active.** M04.2 audition #269, M04.3 transport #274, M04.4 real touch-only groove #290, Live Jam stage #292, M04.5 Mute #294 and **M04.6 Solo #297** are accepted automated checkpoints. Build #297 = LoopLabCore 14/14 + standard 89 unit/24 UI + compact 89 unit/24 UI = **240/240, 0 failures**. Physical listening/lifecycle quality is still open.
 - **M06 main-flow convergence accepted in automated CI.** Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed Build #302: Core 14/14, standard 89 app unit + 24 UI, compact 89 app unit + 24 UI = **240/240, 0 failures**. Builds #300/#301 were CI-infrastructure supersessions only. Physical-device visual review and actual VoiceOver remain open.
-- **M07.0 is now the current implementation slice.** Implement Finish → transient Your Loop from the exact active Composition. Finish captures before stop, clears audio/session ownership, replaces the Live Jam stack, and exposes only truthful composition facts plus Done. No fake Save/Replay/Edit/Remix/Share/Export.
+- **M07.0 transient Finish → Your Loop is accepted in automated CI.** Product implementation commit a5162cae2b93db925fcb8c1b5ad596ad19449314 is contained unchanged in tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a. Finish is the in-content 44 pt action; toolbar variants from Builds #305–#308 remain rejected. CircleCI passed the exact iPhone 13 + iPhone 13 mini Apple-audit path, including Finish/result UI and AX3 light/dark checks.
+- **M07.1 versioned local persistence infrastructure is accepted in automated CI.** Storage commit 810b9e0c6ca003e713b85baf5a285fd7f998d7a8 is contained unchanged in tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a. Its 10 LocalLoopLibraryRepository tests are part of the 105/105 app-unit suite on both simulators. The earlier Swift 6.2.4 Linux 10/10 + warnings-as-errors evidence remains supplemental. Save UI and the production repository switch are still not wired; that is the next bounded M07 slice.
+- **CircleCI fallback is GREEN.** Exact tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a passed run 18f89676-bf00-4d34-a67d-b1a79fb5a5ba: LoopLabCore 14/14; iPhone 13 105/105 app + 27/27 UI; iPhone 13 mini 105/105 app + 27/27 UI = **278/278, 0 failures**. Both exact simulators were created on the Xcode 27.1 runner against iOS 27.0 and both xcresult bundles uploaded. A duplicate CircleCI project also watches the repo; the redundant queued copy was cancelled to avoid wasting macOS capacity.
 - **M05 remains dependent on genuine M03 signal proof plus accepted M04 audio behavior.**
 - Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
 - Main-memory synchronization rule: after each accepted milestone or material gate change, refresh README + PROJECT-STATUS + MILESTONES (and relevant milestone references) on main even when production code remains on a feature branch.
+
+## CircleCI M07.0 + M07.1 acceptance — GREEN (2026-12-12)
+
+- Exact tested repository head: **45ad6fc93fe86cb24aada208435a202f008e1e3a**.
+- CircleCI run: **18f89676-bf00-4d34-a67d-b1a79fb5a5ba**; workflow `looplab-ios-validation`.
+- macOS: Xcode 27.1 / Apple silicon `m4pro.medium`.
+- Exact acceptance simulators created by CI: iPhone 13 + iPhone 13 mini on installed iOS 27.0 runtime.
+- LoopLabCore: **14/14**.
+- iPhone 13: **105/105 app unit + 27/27 UI**.
+- iPhone 13 mini: **105/105 app unit + 27/27 UI**.
+- Total: **278/278 automated executions, 0 failures**.
+- Both xcodebuild runs ended `TEST SUCCEEDED`; standard and compact exit codes were 0.
+- Artifact upload succeeded for both xcresult bundles.
+- M07 Finish lifecycle, transient result truthfulness, Your Loop AX3 light/dark audits, and M07.1 persistence tests all passed on both devices.
+- This closes M07.0 and the M07.1 storage-infrastructure gate. It does **not** claim physical-device audio/VoiceOver/SmartSpectra acceptance and does not imply Save/replay/edit/share are implemented.
+- Next bounded slice: wire the accepted local repository into production and add a truthful Save state/action with failure/retry behavior before persistent Home-library behavior.
 
 ## Build #302 — M06 main-flow convergence GREEN (2026-12-12)
 

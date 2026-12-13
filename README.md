@@ -14,7 +14,7 @@ The music is composed locally from authored musical patterns and original/licens
 - **M03 is active:** SmartSpectra 3.5.0 is pinned/configured, but real consented camera lifecycle plus physical pulse/breathing/expression proof remain open.
 - **M04 is active:** real local Afro Groove playback, sample-time transport, three authored Live Jam lanes, per-track Mute and single-track Solo are implemented. **M04.6 Solo passed Build #297 with 240/240 automated executions.** Physical-iPhone speaker/headphone listening, loop-seam, interruption/route and longer stability evidence remain open.
 - **M06 main-flow convergence is accepted in automated CI:** exact commit 3524227099facdf67bfea94b707a6a839d34086c passed Build #302 on standard iPhone 13 and compact iPhone 13 mini. Core 14/14 + (89 app unit + 24 UI) × 2 = **240/240, 0 failures**. Builds #300/#301 were superseded only by CI infrastructure events; no product source changed for them. Physical-device visual review and actual VoiceOver remain open.
-- **M07.0 is the current implementation slice:** a truthful Finish → transient **Your Loop** result that captures the exact active Composition before playback stops. It must not pretend the loop is saved, replayable or shareable until the real M07 owners exist.
+- **M07.0 + M07.1 are green in automated CI:** tested head 45ad6fc passed **278/278** across Core + exact iPhone 13 + iPhone 13 mini. Finish → transient **Your Loop** and the versioned local persistence infrastructure are accepted. **Next:** wire a truthful Save action and production local-library repository; replay/edit/export/share are still not claimed.
 
 Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
 
@@ -76,7 +76,8 @@ The durable skill and references live in skills/looplab/:
 - [TWXstars UI/UX rules](skills/looplab/references/TWXSTARS-UIUX-RULES.md)
 - [UI/UX quality gate](skills/looplab/references/UI-UX-QUALITY-GATE.md)
 - [Project status](skills/looplab/references/PROJECT-STATUS.md)
-- [Bitrise iOS CI pipeline](skills/looplab/references/BITRISE-PIPELINE.md)
+- [CircleCI iOS fallback pipeline](skills/looplab/references/CIRCLECI-PIPELINE.md)
+- [Bitrise iOS pipeline and historical acceptance evidence](skills/looplab/references/BITRISE-PIPELINE.md)
 - [M02 manual acceptance packet](skills/looplab/references/M02-MANUAL-ACCEPTANCE.md)
 
 ## Design and engineering rules
@@ -95,4 +96,4 @@ The original six-screen grayscale shell and its M02 acceptance history remain in
 
 The first M02 app-shell implementation is in [LoopLabApp](LoopLabApp/README.md). It uses a reviewable XcodeGen manifest and imports LoopLabCore as a local package. The generated Xcode project is not committed.
 
-The Bitrise macOS workflow is defined in [bitrise.yml](bitrise.yml) and documented in [BITRISE-PIPELINE.md](skills/looplab/references/BITRISE-PIPELINE.md). The existing Bitrise app is connected and configured for Xcode 27.2. Pushes to the dedicated M02 branch trigger the iOS build and test workflow automatically.
+The Bitrise macOS workflow remains defined in [bitrise.yml](bitrise.yml), but its workspace reached the plan resource limit. The explicitly requested CircleCI fallback is defined on the active development branch in .circleci/config.yml and documented in [CIRCLECI-PIPELINE.md](skills/looplab/references/CIRCLECI-PIPELINE.md). CircleCI now has a green exact-device acceptance run: head 45ad6fc passed Core 14/14 + iPhone 13 105 app/27 UI + iPhone 13 mini 105 app/27 UI = 278/278, with both result bundles uploaded.
