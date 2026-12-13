@@ -1,6 +1,6 @@
 # Loop Lab — complete milestone roadmap
 
-Last updated: 2026-12-12.  
+Last updated: 2026-12-13.
 Product: **Loop Lab**.  
 Repository currently named: muhammedsaugt3306/PulsePrint (the user plans to rename it manually).
 
@@ -23,7 +23,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M04 | Local audio engine and first sound kit | **Active** — real touch-only groove + transport + 3 lanes + Mute + Solo implemented; M04.6 Solo passed #297 at 240/240. Physical iPhone listening/lifecycle quality remains blocking | M01; isolated work may proceed alongside M03 |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
 | M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
-| M07 | Finished loop, local library, editing and sharing | **Active — M07.0 + M07.1 + M07.2 + M07.3 + M07.4 GREEN** — local ownership/delete controls accepted at 330/330; deterministic remix/edit ownership is next | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
+| M07 | Finished loop, local library, editing and sharing | **Active — M07.0 through M07.5 GREEN; M07.6 candidate** — local WAV export and native sharing is the next vertical slice | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | Planned; hardening also happens after every milestone | M02–M07 |
 | M09 | Beta validation, sound quality and release candidate | Planned | M07 + M08 |
 | M10 | Presage challenge submission and public handoff | Planned; only if all gates pass | M09 |
@@ -65,7 +65,7 @@ Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contr
 Detailed plan: [MILESTONE-06.md](MILESTONE-06.md). Screen-by-screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md). Visual tokens: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Live Jam hierarchy and gameplay proposal: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M07 — Result and ownership
-**M07.0, M07.1, M07.2, M07.3 and M07.4 are accepted automated slices.** M07.4 head fa6b8eb passed 330/330 across Core + exact iPhone 13 + iPhone 13 mini and its normal-size destructive states passed screenshot review. Saved-loop ownership now includes durable save, exact replay and delete-one/delete-all. The next bounded slice is deterministic remix/edit ownership that preserves the original. Export and native share follow later in M07.
+**M07.0 through M07.5 are accepted automated slices.** M07.5 head ba9653b passed 369/369 across Core + exact iPhone 13 + iPhone 13 mini; normal-size Fuller/preview/save-error states passed screenshot review. The first safe deterministic Lighter / Original / Fuller remix preserves the source loop. M07.6 now adds temporary WAV export and native sharing.
 
 Detailed plan: [MILESTONE-07.md](MILESTONE-07.md).
 Finish/result bridge: [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md).
