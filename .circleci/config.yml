@@ -28,7 +28,7 @@ jobs:
             echo "Available runtimes:"
             xcrun simctl list runtimes
             echo "Relevant device types:"
-            xcrun simctl list devicetypes | grep -E 'iPhone 13( mini)? \\('
+            xcrun simctl list devicetypes | grep -F "iPhone 13"
 
             runtime_id="com.apple.CoreSimulator.SimRuntime.iOS-27-0"
             if ! xcrun simctl list runtimes | grep -Fq "$runtime_id"; then
@@ -36,33 +36,21 @@ jobs:
               exit 1
             fi
 
-            ensure_simulator() {
-              local name="$1"
+            create_acceptance_simulator() {
+              local simulator_name="$1"
               local device_type="$2"
               local env_key="$3"
-              local existing_id
+              local simulator_id
 
-              existing_id="$(xcrun simctl list devices available | awk -F '[()]' -v name="$name" '$0 ~ name " \\(" {print $2; exit}')"
-              if [ -z "$existing_id" ]; then
-                existing_id="$(xcrun simctl create "$name" "$device_type" "$runtime_id")"
-              fi
-
-              test -n "$existing_id"
-              xcrun simctl bootstatus "$existing_id" -b || xcrun simctl boot "$existing_id"
-              xcrun simctl shutdown "$existing_id" || true
-              echo "export $env_key=$existing_id" >> "$BASH_ENV"
-              echo "$name simulator: $existing_id"
+              simulator_id="$(xcrun simctl create "$simulator_name" "$device_type" "$runtime_id")"
+              test -n "$simulator_id"
+              echo "export $env_key=$simulator_id" >> "$BASH_ENV"
+              echo "$simulator_name: $simulator_id"
             }
 
-            ensure_simulator \
-              "iPhone 13" \
-              "com.apple.CoreSimulator.SimDeviceType.iPhone-13" \
-              "LOOPLAB_STANDARD_SIMULATOR_ID"
+            create_acceptance_simulator               "LoopLab iPhone 13"               "com.apple.CoreSimulator.SimDeviceType.iPhone-13"               "LOOPLAB_STANDARD_SIMULATOR_ID"
 
-            ensure_simulator \
-              "iPhone 13 mini" \
-              "com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini" \
-              "LOOPLAB_COMPACT_SIMULATOR_ID"
+            create_acceptance_simulator               "LoopLab iPhone 13 mini"               "com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini"               "LOOPLAB_COMPACT_SIMULATOR_ID"
 
             xcrun simctl list devices available
       - run:
