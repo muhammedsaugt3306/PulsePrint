@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: **M07.0, M07.1, M07.2 and M07.3 are GREEN in automated CI. M07.4 local delete/ownership controls are the active candidate.** M07.3 exact head 71e1323513e4c8827a76e0f748a7a3ebdf446374 passed CircleCI at **304/304, 0 failures**. M07.4 must pass its own exact-head standard + compact gate before destructive ownership controls are accepted.
+Status: **M07.0, M07.1, M07.2, M07.3 and M07.4 are GREEN in automated CI.** M07.4 exact head fa6b8ebbea16422c91947797707056ec51f51900 passed CircleCI at **330/330, 0 failures** across Core + exact iPhone 13 + iPhone 13 mini. Full M07 remains active; deterministic remix/edit ownership is the next bounded slice.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.

@@ -1,5 +1,5 @@
 # Screen 05 — Your Loop
-## M07.4 local delete ownership — active candidate
+## M07.4 local delete ownership — accepted automated gate
 
 Saved Your Loop now adds one plain destructive **Delete Loop** action after the informational sections. It uses the native trash SF Symbol and destructive ButtonRole, then a native confirmation dialog with **Delete this loop** and Cancel. Active replay is stopped before the durable mutation. Failure preserves the record/screen and shows retryable copy; success refreshes Home and returns Home only after repository success. The blue Play/Pause/Resume control remains the only filled primary action.
 

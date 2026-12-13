@@ -1,6 +1,6 @@
 # Loop Lab — M07.4 local delete and library ownership
 
-Status: **Implementation candidate — automated iOS acceptance pending.**
+Status: **GREEN in automated iOS CI + normal-size destructive-state screenshot review.** Exact accepted head: **fa6b8ebbea16422c91947797707056ec51f51900**. CircleCI run: **2c6f52a1-ab2c-4a10-8484-d3643d1dd68d**.
 Date: 2026-12-13.
 
 ## Objective

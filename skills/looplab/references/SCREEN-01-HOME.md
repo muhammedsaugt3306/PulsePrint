@@ -1,6 +1,6 @@
 # Screen 01 — Home / My Loops
 
-## M07.4 local library ownership — active candidate
+## M07.4 local library ownership — accepted automated gate
 
 When saved loops exist, the Your loops heading gains one native 44 pt Library options control using ellipsis.circle. It opens a native destructive confirmation dialog for **Delete all loops**; Cancel preserves the library, durable success refreshes the same HomeViewModel into the honest empty state, and failure keeps rows visible with retryable copy. No trash icon is repeated on each row and no permanent red Clear button competes with New Jam.
 
