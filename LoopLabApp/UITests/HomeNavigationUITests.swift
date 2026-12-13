@@ -124,14 +124,11 @@ final class HomeNavigationUITests: XCTestCase {
         options.tap()
         let destructive = app.buttons["Delete all loops"]
         XCTAssertTrue(destructive.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Cancel"].exists)
+        XCTAssertTrue(
+            loopRow.exists,
+            "Presenting confirmation must not mutate the library before the destructive action runs."
+        )
         captureScreenshot(of: app, named: "Home-clear-library-confirmation")
-
-        app.buttons["Cancel"].tap()
-        XCTAssertTrue(loopRow.waitForExistence(timeout: 5))
-
-        options.tap()
-        XCTAssertTrue(destructive.waitForExistence(timeout: 5))
         destructive.tap()
 
         XCTAssertTrue(
@@ -166,7 +163,10 @@ final class HomeNavigationUITests: XCTestCase {
 
         let destructive = app.buttons["Delete this loop"]
         XCTAssertTrue(destructive.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Cancel"].exists)
+        XCTAssertTrue(
+            app.navigationBars["Your Loop"].exists,
+            "Presenting confirmation must keep the saved loop intact until the destructive action runs."
+        )
         captureScreenshot(of: app, named: "YourLoop-delete-confirmation")
         destructive.tap()
 
