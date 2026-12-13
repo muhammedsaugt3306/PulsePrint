@@ -1,5 +1,11 @@
 # Screen 01 — Home / My Loops
 
+## M07.4 local library ownership — accepted automated gate
+
+When saved loops exist, the Your loops heading gains one native 44 pt Library options control using ellipsis.circle. It opens a native destructive confirmation dialog for **Delete all loops**; Cancel preserves the library, durable success refreshes the same HomeViewModel into the honest empty state, and failure keeps rows visible with retryable copy. No trash icon is repeated on each row and no permanent red Clear button competes with New Jam.
+
+Detailed contract: [M07-4-DELETE-OWNERSHIP.md](M07-4-DELETE-OWNERSHIP.md).
+
 Status: **Home functional/state gate remains green. The blue-and-white prototype is implemented. Build #216 found two remaining Home library-text contrast findings after the introductory-copy fix; the seven Home secondary-label uses have now been changed to semantic primary text. Full standard/compact retest is pending. Physical-device visual review remains open.**
 Depends on: M02 app shell, navigation coordinator and local-library interface.
 Working visual reference: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md).

@@ -10,6 +10,9 @@ This directory is the detailed engineering/product memory. Resume from the **can
 - PRODUCT.md, OUTPUT-DIRECTION.md, LIVE-JAM-INTERACTION.md, LIVE-JAM-EXPERIENCE.md and MUSIC-ENGINE.md — product, live interaction, screen feedback and music behaviour.
 - FINISH-RESULT-FLOW.md — truthful Live Jam completion, transient result ownership and the bridge into M07 persistence.
 - LOCAL-PERSISTENCE-V1.md — versioned M07 local storage schema, privacy boundary, validation and round-trip acceptance.
+- M07-2-SAVE-LIBRARY.md — real Save state machine, production repository wiring, Home refresh contract and M07.2 acceptance.
+- M07-3-DETERMINISTIC-REPLAY.md — full-record loading, exact saved-Composition replay, playback lifecycle and M07.3 acceptance.
+- M07-4-DELETE-OWNERSHIP.md — delete-one/delete-all persistence, confirmation UX, failure truthfulness and M07.4 acceptance.
 
 ## Design and UI/UX
 - VISUAL-REFERENCE-PROTOCOL.md — user-led reference process and native-prototype approval gate.
