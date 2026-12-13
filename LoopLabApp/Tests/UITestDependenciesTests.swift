@@ -1,4 +1,5 @@
 import XCTest
+import LoopLabCore
 @testable import LoopLab
 
 @MainActor
@@ -64,6 +65,66 @@ final class UITestDependenciesTests: XCTestCase {
         XCTAssertEqual(loop?.title, "First Loop")
     }
 
+    func testUITestingRequiresAnExplicitFixtureSignal() {
+        XCTAssertFalse(
+            UITestDependencies.isUITesting(
+                arguments: ["LoopLab"],
+                environment: [:]
+            )
+        )
+        XCTAssertTrue(
+            UITestDependencies.isUITesting(
+                arguments: ["LoopLab", "-LOOPLAB_UI_TEST_MODE", "empty"],
+                environment: [:]
+            )
+        )
+        XCTAssertTrue(
+            UITestDependencies.isUITesting(
+                arguments: ["LoopLab"],
+                environment: ["LOOPLAB_UI_TEST_MODE": "save-success"]
+            )
+        )
+    }
+
+    func testSaveSuccessFixtureStartsEmptyThenReturnsSavedLoop() async throws {
+        let repository = UITestDependencies.makeLoopLibraryRepository(
+            arguments: [],
+            environment: ["LOOPLAB_UI_TEST_MODE": "save-success"]
+        )
+
+        let initialLoops = try await repository.loadRecentLoops()
+        XCTAssertTrue(initialLoops.isEmpty)
+
+        let record = makeSavedLoopRecord()
+        try await repository.save(record)
+
+        let loops = try await repository.loadRecentLoops()
+        XCTAssertEqual(loops.map(\.id), [record.id])
+        let savedRecord = try await repository.loadSavedLoop(id: record.id)
+        XCTAssertEqual(savedRecord, record)
+    }
+
+    func testSaveFailOnceFixtureFailsFirstWriteThenSucceeds() async throws {
+        let repository = UITestDependencies.makeLoopLibraryRepository(
+            arguments: [],
+            environment: ["LOOPLAB_UI_TEST_MODE": "save-fail-once"]
+        )
+        let record = makeSavedLoopRecord()
+
+        do {
+            try await repository.save(record)
+            XCTFail("The first save should fail.")
+        } catch {
+            // Expected: Your Loop must remain available and expose Retry.
+        }
+
+        try await repository.save(record)
+        let savedRecord = try await repository.loadSavedLoop(id: record.id)
+        let savedLoops = try await repository.loadRecentLoops()
+        XCTAssertEqual(savedRecord, record)
+        XCTAssertEqual(savedLoops.map(\.id), [record.id])
+    }
+
     func testReadinessReadyModeInjectsOnlyTheExplicitReadyFixture() {
         let state = UITestDependencies.makeReadinessState(
             arguments: [],
@@ -84,5 +145,29 @@ final class UITestDependenciesTests: XCTestCase {
         XCTAssertEqual(state, .integrationPending)
         XCTAssertFalse(state.canContinue)
         XCTAssertFalse(state.usesUITestFixture)
+    }
+
+    private func makeSavedLoopRecord() -> SavedLoopRecord {
+        let composition = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 42,
+                bars: 8,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+        let createdAt = Date(timeIntervalSince1970: 1_796_000_000)
+
+        return SavedLoopRecord(
+            id: UUID(),
+            title: "Afro Groove Loop",
+            selectedKit: .afroGroove,
+            composition: composition,
+            createdAt: createdAt,
+            savedAt: createdAt.addingTimeInterval(2)
+        )
     }
 }

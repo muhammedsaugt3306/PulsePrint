@@ -52,6 +52,11 @@ struct AppRootView: View {
                     JamResultView(
                         resultStore: coordinator.jamResultStore,
                         resultID: resultID,
+                        onSave: {
+                            _ = await coordinator.saveJamResult(
+                                resultID: resultID
+                            )
+                        },
                         onDone: {
                             coordinator.doneWithJamResult(resultID: resultID)
                         }

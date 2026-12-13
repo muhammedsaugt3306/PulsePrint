@@ -38,20 +38,71 @@ struct FinishedJamSnapshot: Identifiable, Equatable, Sendable {
     }
 }
 
+enum JamResultSaveState: Equatable, Sendable {
+    case notSaved
+    case saving
+    case saved(loopID: UUID)
+    case failed
+}
+
 @MainActor
 @Observable
 final class JamResultStore {
     private var results: [UUID: FinishedJamSnapshot] = [:]
+    private var saveStates: [UUID: JamResultSaveState] = [:]
 
     func store(_ snapshot: FinishedJamSnapshot) {
         results[snapshot.id] = snapshot
+        saveStates[snapshot.id] = .notSaved
     }
 
     func result(id: UUID) -> FinishedJamSnapshot? {
         results[id]
     }
 
+    func saveState(id: UUID) -> JamResultSaveState? {
+        saveStates[id]
+    }
+
+    @discardableResult
+    func beginSaving(id: UUID) -> Bool {
+        guard results[id] != nil else {
+            return false
+        }
+
+        switch saveStates[id] ?? .notSaved {
+        case .notSaved, .failed:
+            saveStates[id] = .saving
+            return true
+        case .saving, .saved:
+            return false
+        }
+    }
+
+    @discardableResult
+    func markSaved(resultID: UUID, loopID: UUID) -> Bool {
+        guard results[resultID] != nil,
+              saveStates[resultID] == .saving else {
+            return false
+        }
+
+        saveStates[resultID] = .saved(loopID: loopID)
+        return true
+    }
+
+    @discardableResult
+    func markSaveFailed(resultID: UUID) -> Bool {
+        guard results[resultID] != nil,
+              saveStates[resultID] == .saving else {
+            return false
+        }
+
+        saveStates[resultID] = .failed
+        return true
+    }
+
     func discard(id: UUID) {
         results[id] = nil
+        saveStates[id] = nil
     }
 }

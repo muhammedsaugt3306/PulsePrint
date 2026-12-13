@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: **M07.0 transient Finish/result and M07.1 versioned local-storage infrastructure are GREEN in automated CI.** Exact acceptance head 45ad6fc93fe86cb24aada208435a202f008e1e3a passed CircleCI on exact iPhone 13 + iPhone 13 mini: Core 14/14 + (105 app unit + 27 UI) × 2 = **278/278, 0 failures**. Full M07 remains active: Save/replay/edit/export/share are not yet implemented.
+Status: **M07.0 transient Finish/result and M07.1 versioned local-storage infrastructure are GREEN in automated CI. M07.2 real Save + production local-library wiring is the active candidate.** Exact M07.0/M07.1 acceptance head 45ad6fc93fe86cb24aada208435a202f008e1e3a passed CircleCI at **278/278, 0 failures**. M07.2 must pass its own exact-head standard + compact gate before Save is accepted.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
@@ -29,7 +29,23 @@ This bridge is intentionally designed so M07 persistence can later save the exac
 
 Detailed contract: LOCAL-PERSISTENCE-V1.md.
 
-Storage implementation commit: **810b9e0c6ca003e713b85baf5a285fd7f998d7a8**. Portable Swift 6.2.4 harness validation passed 10/10 persistence tests and a second warnings-as-errors run. The same storage code then passed inside the full iOS app suite on tested head **45ad6fc93fe86cb24aada208435a202f008e1e3a**: 105/105 app-unit tests on iPhone 13 and 105/105 on iPhone 13 mini, with the full 27/27 UI suite also green on each device. M07.1 infrastructure is accepted; production Save/repository wiring is the next slice.
+Storage implementation commit: **810b9e0c6ca003e713b85baf5a285fd7f998d7a8**. Portable Swift 6.2.4 harness validation passed 10/10 persistence tests and a second warnings-as-errors run. The same storage code then passed inside the full iOS app suite on tested head **45ad6fc93fe86cb24aada208435a202f008e1e3a**: 105/105 app-unit tests on iPhone 13 and 105/105 on iPhone 13 mini, with the full 27/27 UI suite also green on each device. M07.1 infrastructure is accepted.
+
+## M07.2 — real Save + persistent Home library
+
+Active bounded slice. Detailed contract: [M07-2-SAVE-LIBRARY.md](M07-2-SAVE-LIBRARY.md).
+
+- Normal Debug and Release launches use LocalLoopLibraryRepository.applicationSupport(); deterministic repositories remain XCUITest-only and require an explicit fixture launch mode.
+- Your Loop exposes one real Save mutation with Not saved, Saving, Saved and Failed/Retry states.
+- The finished result UUID is reused as the saved loop UUID so retry/upsert cannot duplicate the same result.
+- The saved record preserves the exact finished Composition, selected kit and original jam creation timestamp; the first default title is **Afro Groove Loop**.
+- Save success is shown only after LoopLibraryRepository.save returns successfully.
+- A successful Save refreshes the existing HomeViewModel from the same repository so Done returns to the new real saved row.
+- Failed Save keeps the exact transient result available and exposes Retry.
+- Done/discard is blocked while Saving.
+- Replay, edit, remix, share, export, waveform and generated cover art remain unavailable.
+
+Acceptance is pending focused unit/UI tests plus the complete standard iPhone 13 and compact iPhone 13 mini CircleCI gate.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.

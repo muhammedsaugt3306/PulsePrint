@@ -299,14 +299,106 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertTrue(coordinator.path.isEmpty)
     }
 
-    private func makeActiveTouchOnlyCoordinator() async -> (
+    func testSavingResultPersistsExactCompositionMarksSavedAndRefreshesHome() async throws {
+        let repository = CoordinatorLoopLibraryRepository()
+        let (coordinator, _, sessionID) = await makeActiveTouchOnlyCoordinator(
+            repository: repository
+        )
+        XCTAssertTrue(coordinator.finishLiveJam(sessionID: sessionID, mode: .touchOnly))
+
+        guard case .jamResult(let resultID) = coordinator.path.last else {
+            return XCTFail("Expected result route.")
+        }
+        let snapshot = try XCTUnwrap(coordinator.jamResultStore.result(id: resultID))
+
+        let didSave = await coordinator.saveJamResult(resultID: resultID)
+        XCTAssertTrue(didSave)
+
+        let saved = try XCTUnwrap(repository.savedRecords.first)
+        XCTAssertEqual(repository.saveCount, 1)
+        XCTAssertEqual(saved.id, resultID)
+        XCTAssertEqual(saved.title, "Afro Groove Loop")
+        XCTAssertEqual(saved.selectedKit, snapshot.selectedKit)
+        XCTAssertEqual(saved.composition, snapshot.composition)
+        XCTAssertEqual(saved.createdAt, snapshot.sessionCreatedAt)
+        XCTAssertGreaterThanOrEqual(saved.savedAt, snapshot.finishedAt)
+        XCTAssertEqual(
+            coordinator.jamResultStore.saveState(id: resultID),
+            .saved(loopID: resultID)
+        )
+        XCTAssertEqual(coordinator.homeViewModel.loops.map(\.id), [resultID])
+    }
+
+    func testSaveFailureKeepsResultAndRetryPersistsOnceSuccessfully() async throws {
+        let repository = CoordinatorLoopLibraryRepository(failFirstSave: true)
+        let (coordinator, _, sessionID) = await makeActiveTouchOnlyCoordinator(
+            repository: repository
+        )
+        XCTAssertTrue(coordinator.finishLiveJam(sessionID: sessionID, mode: .touchOnly))
+
+        guard case .jamResult(let resultID) = coordinator.path.last else {
+            return XCTFail("Expected result route.")
+        }
+
+        let firstSaveSucceeded = await coordinator.saveJamResult(resultID: resultID)
+        XCTAssertFalse(firstSaveSucceeded)
+        XCTAssertEqual(
+            coordinator.jamResultStore.saveState(id: resultID),
+            .failed
+        )
+        XCTAssertEqual(coordinator.path, [.jamResult(resultID: resultID)])
+        XCTAssertNotNil(coordinator.jamResultStore.result(id: resultID))
+        XCTAssertTrue(coordinator.homeViewModel.loops.isEmpty)
+
+        let retrySaveSucceeded = await coordinator.saveJamResult(resultID: resultID)
+        XCTAssertTrue(retrySaveSucceeded)
+        XCTAssertEqual(repository.saveCount, 2)
+        XCTAssertEqual(repository.savedRecords.count, 1)
+        XCTAssertEqual(
+            coordinator.jamResultStore.saveState(id: resultID),
+            .saved(loopID: resultID)
+        )
+        XCTAssertEqual(coordinator.homeViewModel.loops.map(\.id), [resultID])
+    }
+
+    func testSaveCannotRunTwiceAfterSuccessAndDoneIsBlockedWhileSaving() async throws {
+        let repository = CoordinatorLoopLibraryRepository()
+        let (coordinator, _, sessionID) = await makeActiveTouchOnlyCoordinator(
+            repository: repository
+        )
+        XCTAssertTrue(coordinator.finishLiveJam(sessionID: sessionID, mode: .touchOnly))
+
+        guard case .jamResult(let resultID) = coordinator.path.last else {
+            return XCTFail("Expected result route.")
+        }
+
+        XCTAssertTrue(coordinator.jamResultStore.beginSaving(id: resultID))
+        coordinator.doneWithJamResult(resultID: resultID)
+        XCTAssertEqual(coordinator.path, [.jamResult(resultID: resultID)])
+        XCTAssertNotNil(coordinator.jamResultStore.result(id: resultID))
+
+        _ = coordinator.jamResultStore.markSaveFailed(resultID: resultID)
+        let saveSucceeded = await coordinator.saveJamResult(resultID: resultID)
+        let duplicateSaveSucceeded = await coordinator.saveJamResult(resultID: resultID)
+        XCTAssertTrue(saveSucceeded)
+        XCTAssertFalse(duplicateSaveSucceeded)
+        XCTAssertEqual(repository.saveCount, 1)
+        XCTAssertEqual(repository.savedRecords.count, 1)
+    }
+
+    private func makeActiveTouchOnlyCoordinator(
+        repository: (any LoopLibraryRepository)? = nil
+    ) async -> (
         coordinator: AppCoordinator,
         playback: CoordinatorFinishPlayback,
         sessionID: UUID
     ) {
         let playback = CoordinatorFinishPlayback()
         let audioController = LiveJamAudioController(playback: playback)
-        let coordinator = AppCoordinator(liveJamAudioController: audioController)
+        let coordinator = AppCoordinator(
+            repository: repository,
+            liveJamAudioController: audioController
+        )
 
         coordinator.beginNewJam()
         let sessionID = coordinator.sessionStore.currentSession!.id
@@ -330,6 +422,50 @@ final class AppCoordinatorTests: XCTestCase {
     }
 
 
+}
+
+@MainActor
+private final class CoordinatorLoopLibraryRepository: LoopLibraryRepository {
+    enum SaveError: Error {
+        case failed
+    }
+
+    private(set) var savedRecords: [SavedLoopRecord] = []
+    private(set) var saveCount = 0
+    private var shouldFailNextSave: Bool
+
+    init(failFirstSave: Bool = false) {
+        shouldFailNextSave = failFirstSave
+    }
+
+    func loadRecentLoops() async throws -> [LoopSummary] {
+        savedRecords
+            .map(\.summary)
+            .sorted { $0.createdAt > $1.createdAt }
+    }
+
+    func loadLoop(id: UUID) async throws -> LoopSummary? {
+        let loops = try await loadRecentLoops()
+        return loops.first { $0.id == id }
+    }
+
+    func loadSavedLoop(id: UUID) async throws -> SavedLoopRecord? {
+        savedRecords.first { $0.id == id }
+    }
+
+    func save(_ loop: SavedLoopRecord) async throws {
+        saveCount += 1
+        if shouldFailNextSave {
+            shouldFailNextSave = false
+            throw SaveError.failed
+        }
+
+        if let index = savedRecords.firstIndex(where: { $0.id == loop.id }) {
+            savedRecords[index] = loop
+        } else {
+            savedRecords.append(loop)
+        }
+    }
 }
 
 @MainActor

@@ -9,18 +9,28 @@ struct LoopLabApp: App {
     init() {
         let repository: any LoopLibraryRepository
         let readinessState: ReadinessPresentationState
+        let arguments = ProcessInfo.processInfo.arguments
+        let environment = ProcessInfo.processInfo.environment
 
         #if DEBUG
-        repository = UITestDependencies.makeLoopLibraryRepository(
-            arguments: ProcessInfo.processInfo.arguments,
-            environment: ProcessInfo.processInfo.environment
-        )
-        readinessState = UITestDependencies.makeReadinessState(
-            arguments: ProcessInfo.processInfo.arguments,
-            environment: ProcessInfo.processInfo.environment
-        )
+        if UITestDependencies.isUITesting(
+            arguments: arguments,
+            environment: environment
+        ) {
+            repository = UITestDependencies.makeLoopLibraryRepository(
+                arguments: arguments,
+                environment: environment
+            )
+            readinessState = UITestDependencies.makeReadinessState(
+                arguments: arguments,
+                environment: environment
+            )
+        } else {
+            repository = LocalLoopLibraryRepository.applicationSupport()
+            readinessState = .integrationPending
+        }
         #else
-        repository = EmptyLoopLibraryRepository()
+        repository = LocalLoopLibraryRepository.applicationSupport()
         readinessState = .integrationPending
         #endif
 

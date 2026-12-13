@@ -16,6 +16,16 @@ enum UITestDependencies {
         )
     }
 
+    static func isUITesting(
+        arguments: [String],
+        environment: [String: String]
+    ) -> Bool {
+        arguments.contains("-LOOPLAB_UI_TEST_MODE")
+            || environment["LOOPLAB_UI_TEST_MODE"] != nil
+            || arguments.contains("-ui-testing-retry")
+            || arguments.contains("-ui-testing-populated")
+    }
+
     static func selectedMode(
         arguments: [String],
         environment: [String: String]
@@ -68,6 +78,12 @@ enum UITestDependencies {
         case "saved-loop-retry":
             print("[LoopLab UI Test] Saved-loop detail fixture mode: fail once")
             return UITestLoopLibraryRepository(mode: .savedLoopFailOnce)
+        case "save-success":
+            print("[LoopLab UI Test] Save fixture mode: success")
+            return UITestLoopLibraryRepository(mode: .saveSuccess)
+        case "save-fail-once":
+            print("[LoopLab UI Test] Save fixture mode: fail once")
+            return UITestLoopLibraryRepository(mode: .saveFailOnce)
         default:
             print("[LoopLab UI Test] Library fixture mode: empty")
             return EmptyLoopLibraryRepository()
@@ -81,6 +97,8 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
         case populated
         case failOnce
         case savedLoopFailOnce
+        case saveSuccess
+        case saveFailOnce
     }
 
     private enum FixtureError: Error {
@@ -89,6 +107,8 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
 
     private let mode: Mode
     private var hasFailed = false
+    private var hasSaveFailed = false
+    private var savedRecords: [SavedLoopRecord] = []
 
     init(mode: Mode) {
         self.mode = mode
@@ -100,15 +120,14 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
             throw FixtureError.unavailable
         }
 
-        return [
-            LoopSummary(
-                id: UITestDependencies.populatedLoopID,
-                title: "First Loop",
-                kitName: "Afro Groove",
-                duration: 20,
-                createdAt: Date(timeIntervalSince1970: 1_796_000_000)
-            )
-        ]
+        switch mode {
+        case .saveSuccess, .saveFailOnce:
+            return savedRecords
+                .map(\.summary)
+                .sorted { $0.createdAt > $1.createdAt }
+        case .populated, .failOnce, .savedLoopFailOnce:
+            return [fixtureSummary]
+        }
     }
 
     func loadLoop(id: UUID) async throws -> LoopSummary? {
@@ -119,6 +138,37 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
 
         let loops = try await loadRecentLoops()
         return loops.first { $0.id == id }
+    }
+
+    func loadSavedLoop(id: UUID) async throws -> SavedLoopRecord? {
+        savedRecords.first { $0.id == id }
+    }
+
+    func save(_ loop: SavedLoopRecord) async throws {
+        guard mode == .saveSuccess || mode == .saveFailOnce else {
+            throw LoopLibraryRepositoryError.readOnly
+        }
+
+        if mode == .saveFailOnce && !hasSaveFailed {
+            hasSaveFailed = true
+            throw FixtureError.unavailable
+        }
+
+        if let index = savedRecords.firstIndex(where: { $0.id == loop.id }) {
+            savedRecords[index] = loop
+        } else {
+            savedRecords.append(loop)
+        }
+    }
+
+    private var fixtureSummary: LoopSummary {
+        LoopSummary(
+            id: UITestDependencies.populatedLoopID,
+            title: "First Loop",
+            kitName: "Afro Groove",
+            duration: 20,
+            createdAt: Date(timeIntervalSince1970: 1_796_000_000)
+        )
     }
 }
 #endif

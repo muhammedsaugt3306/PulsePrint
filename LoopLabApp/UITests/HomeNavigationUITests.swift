@@ -457,13 +457,17 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
-    func testTouchOnlyFinishOpensTruthfulTransientResultAndReturnsHome() {
+    func testTouchOnlyFinishSavesExactLoopAndReturnsHomeWithSavedRow() {
         let app = XCUIApplication()
-        launchFresh(app)
+        launchFresh(app, fixtureMode: "save-success")
         finishTouchOnlyJam(in: app)
 
         XCTAssertEqual(app.staticTexts["jamResult.kit"].label, "Afro Groove")
         XCTAssertEqual(app.staticTexts["jamResult.saveStatus"].label, "Not saved yet")
+        XCTAssertEqual(
+            app.staticTexts["jamResult.saveMessage"].label,
+            "Save this loop to keep it in your library."
+        )
         XCTAssertEqual(app.staticTexts["jamResult.duration"].label, "0:20")
         XCTAssertEqual(app.staticTexts["jamResult.bars"].label, "8")
         XCTAssertEqual(app.staticTexts["jamResult.tempo"].label, "96 BPM")
@@ -476,11 +480,15 @@ final class HomeNavigationUITests: XCTestCase {
         ] {
             XCTAssertTrue(
                 app.otherElements[identifier].waitForExistence(timeout: 5),
-                "The transient result must show the real opening pattern for \(identifier)."
+                "The result must show the real opening pattern for \(identifier)."
             )
         }
 
-        XCTAssertFalse(app.buttons["jamResult.save"].exists)
+        let save = app.buttons["jamResult.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertEqual(save.label, "Save to Library")
+        assertMinimumHitTarget(save)
+        XCTAssertTrue(app.buttons["jamResult.notNow"].exists)
         XCTAssertFalse(app.buttons["jamResult.replay"].exists)
         XCTAssertFalse(app.buttons["jamResult.edit"].exists)
         XCTAssertFalse(app.buttons["jamResult.remix"].exists)
@@ -489,16 +497,74 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertFalse(app.navigationBars["Live Jam"].exists)
         XCTAssertEqual(app.navigationBars["Your Loop"].buttons.count, 0)
 
-        captureScreenshot(of: app, named: "JamResult-transient")
+        captureScreenshot(of: app, named: "JamResult-unsaved")
+        save.tap()
+
+        let savedStatus = app.staticTexts["jamResult.saveStatus"]
+        XCTAssertTrue(
+            waitForLabel("Saved to your library", on: savedStatus, timeout: 8)
+        )
+        XCTAssertEqual(
+            app.staticTexts["jamResult.saveMessage"].label,
+            "You’ll find it on Home."
+        )
+        XCTAssertFalse(app.buttons["jamResult.save"].exists)
 
         let done = app.buttons["jamResult.done"]
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         assertMinimumHitTarget(done)
+        captureScreenshot(of: app, named: "JamResult-saved")
         done.tap()
 
         XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.navigationBars["Your Loop"].exists)
         XCTAssertFalse(app.buttons["liveJam.pause"].exists)
+
+        let savedLoop = app.buttons
+            .matching(
+                NSPredicate(
+                    format: "label BEGINSWITH %@",
+                    "Afro Groove Loop, Afro Groove, 0:20"
+                )
+            )
+            .firstMatch
+        XCTAssertTrue(
+            savedLoop.waitForExistence(timeout: 8),
+            "A successful Save must refresh Home from the same repository."
+        )
+        assertMinimumHitTarget(savedLoop)
+    }
+
+    @MainActor
+    func testJamResultSaveFailureStaysOnResultAndRetrySucceeds() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "save-fail-once")
+        finishTouchOnlyJam(in: app)
+
+        let save = app.buttons["jamResult.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+
+        let status = app.staticTexts["jamResult.saveStatus"]
+        XCTAssertTrue(waitForLabel("Couldn’t save", on: status, timeout: 8))
+        XCTAssertEqual(
+            app.staticTexts["jamResult.saveMessage"].label,
+            "Your loop is still here. Try again."
+        )
+        XCTAssertTrue(app.navigationBars["Your Loop"].exists)
+        XCTAssertFalse(app.buttons["jamResult.done"].exists)
+
+        let retry = app.buttons["jamResult.save"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 5))
+        XCTAssertEqual(retry.label, "Try again")
+        assertMinimumHitTarget(retry)
+        captureScreenshot(of: app, named: "JamResult-save-error")
+        retry.tap()
+
+        XCTAssertTrue(
+            waitForLabel("Saved to your library", on: status, timeout: 8)
+        )
+        XCTAssertTrue(app.buttons["jamResult.done"].waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -1244,14 +1310,12 @@ final class HomeNavigationUITests: XCTestCase {
         }
 
         XCUIDevice.shared.appearance = appearance
-        app.launchArguments = additionalArguments
-        if let fixtureMode {
-            app.launchArguments += [
-                "-LOOPLAB_UI_TEST_MODE",
-                fixtureMode
-            ]
-            app.launchEnvironment["LOOPLAB_UI_TEST_MODE"] = fixtureMode
-        }
+        let selectedFixtureMode = fixtureMode ?? "empty"
+        app.launchArguments = additionalArguments + [
+            "-LOOPLAB_UI_TEST_MODE",
+            selectedFixtureMode
+        ]
+        app.launchEnvironment["LOOPLAB_UI_TEST_MODE"] = selectedFixtureMode
 
         app.launch()
     }

@@ -1,18 +1,21 @@
 # Screen 05 — Your Loop
-## M07.0 transient result surface — current candidate
+## M07.2 Save + persistent library surface — active candidate
 
 The existing M02 saved-loop detail shell remains a separate route and is not being repurposed.
 
-The new jamResult(resultID:) route is the immediate result of a real Live Jam Finish:
+M07.2 extends the accepted jamResult(resultID:) route with a real local Save mutation while preserving its exact finished Composition:
 - navigation title **Your Loop**;
 - no Back button to the ended Live Jam;
-- real kit identity and explicit **Not saved yet** state;
-- composition-derived Duration, Bars, Tempo and Meter;
-- **OPENING BAR** visual summary drawn from the actual first-bar Composition events for Drums, Bass and Keys;
-- one real primary action: **Done**;
-- no Save, Replay, Edit, Remix, Share, Export, fake cover art or fake waveform.
+- real kit identity and composition-derived Duration, Bars, Tempo and Meter;
+- **OPENING BAR** visual summary from the actual first-bar Drums, Bass and Keys events;
+- truthful Save states: **Not saved yet**, **Saving…**, **Saved to your library**, **Couldn’t save**;
+- one filled primary action at a time: **Save to Library**, disabled **Saving…**, **Done**, or **Try again**;
+- a plain **Not now** secondary action only while unsaved/failed;
+- no Replay, Edit, Remix, Share, Export, fake cover art or fake waveform.
 
-The result is memory-only. Done discards it and returns Home. The older SavedLoopDestinationView continues to handle already-saved LoopID metadata independently until M07 persistence connects the two worlds.
+Save success is shown only after the repository write succeeds. The result UUID becomes the saved loop UUID so retry/upsert cannot create duplicates. Success refreshes the existing HomeViewModel from the same repository; Done then returns Home to the real saved row. Failed Save keeps the transient result intact. Leaving is blocked while Saving.
+
+Detailed contract: [M07-2-SAVE-LIBRARY.md](M07-2-SAVE-LIBRARY.md).
 
 ### M07.0 preflight
 

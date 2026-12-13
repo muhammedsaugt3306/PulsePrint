@@ -7,10 +7,15 @@ struct JamResultView: View {
 
     @Bindable var resultStore: JamResultStore
     let resultID: UUID
+    let onSave: () async -> Void
     let onDone: () -> Void
 
     private var result: FinishedJamSnapshot? {
         resultStore.result(id: resultID)
+    }
+
+    private var saveState: JamResultSaveState {
+        resultStore.saveState(id: resultID) ?? .notSaved
     }
 
     var body: some View {
@@ -35,13 +40,13 @@ struct JamResultView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            doneFooter
+            actionFooter
         }
     }
 
     private func resultContent(_ result: FinishedJamSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 26) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 12) {
                 Text("Here’s your loop")
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
@@ -54,19 +59,84 @@ struct JamResultView: View {
                     .foregroundStyle(LoopLabTheme.interactiveBlue)
                     .accessibilityIdentifier("jamResult.kit")
 
-                Text("Not saved yet")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                    .accessibilityIdentifier("jamResult.saveStatus")
-
-                Text("This loop isn’t saved to your library yet.")
-                    .font(.body)
-                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
+                saveStatusView
             }
 
             facts(result)
             openingPattern(result)
+        }
+    }
+
+    @ViewBuilder
+    private var saveStatusView: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Group {
+                switch saveState {
+                case .saving:
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(LoopLabTheme.interactiveBlue)
+                case .saved:
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(LoopLabTheme.interactiveBlue)
+                case .failed:
+                    Image(systemName: "exclamationmark.circle")
+                        .foregroundStyle(LoopLabTheme.primaryText)
+                case .notSaved:
+                    Image(systemName: "bookmark")
+                        .foregroundStyle(LoopLabTheme.interactiveBlue)
+                }
+            }
+            .font(.system(size: 17, weight: .semibold))
+            .frame(width: 34, height: 34)
+            .background(
+                saveState == .notSaved || saveState == .saving
+                    ? LoopLabTheme.brandTint
+                    : LoopLabTheme.secondarySurface,
+                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            )
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(saveStatusTitle)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("jamResult.saveStatus")
+
+                Text(saveStatusMessage)
+                    .font(.body)
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("jamResult.saveMessage")
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var saveStatusTitle: String {
+        switch saveState {
+        case .notSaved:
+            return "Not saved yet"
+        case .saving:
+            return "Saving…"
+        case .saved:
+            return "Saved to your library"
+        case .failed:
+            return "Couldn’t save"
+        }
+    }
+
+    private var saveStatusMessage: String {
+        switch saveState {
+        case .notSaved:
+            return "Save this loop to keep it in your library."
+        case .saving:
+            return "Keeping the exact loop you just made."
+        case .saved:
+            return "You’ll find it on Home."
+        case .failed:
+            return "Your loop is still here. Try again."
         }
     }
 
@@ -167,21 +237,90 @@ struct JamResultView: View {
         .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
     }
 
-    private var doneFooter: some View {
-        Button(action: onDone) {
-            Text("Done")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 50)
+    @ViewBuilder
+    private var actionFooter: some View {
+        VStack(spacing: 8) {
+            if result == nil {
+                doneButton
+            } else {
+                switch saveState {
+                case .notSaved:
+                    saveButton(title: "Save to Library", systemImage: "bookmark")
+                    notNowButton
+                case .saving:
+                    savingButton
+                case .saved:
+                    doneButton
+                case .failed:
+                    saveButton(title: "Try again", systemImage: "arrow.clockwise")
+                    notNowButton
+                }
+            }
         }
-        .buttonStyle(JamResultDoneButtonStyle())
-        .accessibilityIdentifier("jamResult.done")
-        .accessibilityHint("Returns to Home and clears this temporary result.")
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
         .frame(maxWidth: 608)
         .frame(maxWidth: .infinity)
         .background(AccessibleSemanticColors.background(for: colorScheme))
+    }
+
+    private func saveButton(title: String, systemImage: String) -> some View {
+        Button {
+            Task {
+                await onSave()
+            }
+        } label: {
+            Label(title, systemImage: systemImage)
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 50)
+        }
+        .buttonStyle(JamResultPrimaryButtonStyle())
+        .accessibilityIdentifier("jamResult.save")
+        .accessibilityHint("Saves this exact loop to your local library.")
+    }
+
+    private var savingButton: some View {
+        Button(action: {}) {
+            HStack(spacing: 10) {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(.white)
+                    .accessibilityHidden(true)
+                Text("Saving…")
+                    .font(.headline)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: 50)
+        }
+        .buttonStyle(JamResultPrimaryButtonStyle())
+        .disabled(true)
+        .accessibilityIdentifier("jamResult.save")
+        .accessibilityLabel("Saving")
+        .accessibilityHint("Wait while this loop is saved to your local library.")
+    }
+
+    private var doneButton: some View {
+        Button(action: onDone) {
+            Label("Done", systemImage: "checkmark")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 50)
+        }
+        .buttonStyle(JamResultPrimaryButtonStyle())
+        .accessibilityIdentifier("jamResult.done")
+        .accessibilityHint("Returns to Home.")
+    }
+
+    private var notNowButton: some View {
+        Button("Not now", action: onDone)
+            .font(.body.weight(.medium))
+            .foregroundStyle(LoopLabTheme.interactiveBlue)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("jamResult.notNow")
+            .accessibilityHint("Returns Home without saving this loop.")
     }
 }
 
@@ -240,12 +379,16 @@ private struct JamResultTrackLane: View {
     }
 }
 
-private struct JamResultDoneButtonStyle: ButtonStyle {
+private struct JamResultPrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(Color.white)
             .background(
-                configuration.isPressed ? LoopLabTheme.pressedBlue : LoopLabTheme.actionBlue,
+                configuration.isPressed && isEnabled
+                    ? LoopLabTheme.pressedBlue
+                    : LoopLabTheme.actionBlue,
                 in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
     }

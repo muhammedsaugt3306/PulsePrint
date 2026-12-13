@@ -130,8 +130,51 @@ final class AppCoordinator {
         return true
     }
 
+    @discardableResult
+    func saveJamResult(resultID: UUID) async -> Bool {
+        guard path.last == .jamResult(resultID: resultID),
+              let result = jamResultStore.result(id: resultID),
+              jamResultStore.beginSaving(id: resultID) else {
+            return false
+        }
+
+        let record = SavedLoopRecord(
+            id: result.id,
+            title: "\(result.selectedKit.rawValue) Loop",
+            selectedKit: result.selectedKit,
+            composition: result.composition,
+            createdAt: result.sessionCreatedAt,
+            savedAt: Date()
+        )
+
+        do {
+            try await libraryRepository.save(record)
+        } catch {
+            guard path.last == .jamResult(resultID: resultID),
+                  jamResultStore.result(id: resultID) == result else {
+                return false
+            }
+            _ = jamResultStore.markSaveFailed(resultID: resultID)
+            return false
+        }
+
+        guard path.last == .jamResult(resultID: resultID),
+              jamResultStore.result(id: resultID) == result else {
+            await homeViewModel.refresh()
+            return true
+        }
+
+        _ = jamResultStore.markSaved(
+            resultID: resultID,
+            loopID: record.id
+        )
+        await homeViewModel.refresh()
+        return true
+    }
+
     func doneWithJamResult(resultID: UUID) {
-        guard path.last == .jamResult(resultID: resultID) else {
+        guard path.last == .jamResult(resultID: resultID),
+              jamResultStore.saveState(id: resultID) != .saving else {
             return
         }
 
