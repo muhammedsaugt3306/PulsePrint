@@ -4,7 +4,7 @@ As of: 2026-12-12.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Canonical current state — M03 + M04 + M06 + M07 active; CircleCI fallback being reactivated (2026-12-12)
+## Canonical current state — M03 + M04 active; M06 + M07.0 + M07.1 automated gates green (2026-12-12)
 
 **This section is the authoritative resume point. All dated build sections below it are historical evidence snapshots and must not be interpreted as the current milestone.**
 
@@ -13,12 +13,28 @@ Product name: **Loop Lab**.
 - **M03 active.** SmartSpectra 3.5.0 is pinned/configured with capture still privacy-first/dormant. Real consented camera lifecycle, navigation/background/repeated-launch device smoke, and genuine pulse/breathing/expression proof remain open.
 - **M04 active.** M04.2 audition #269, M04.3 transport #274, M04.4 real touch-only groove #290, Live Jam stage #292, M04.5 Mute #294 and **M04.6 Solo #297** are accepted automated checkpoints. Build #297 = LoopLabCore 14/14 + standard 89 unit/24 UI + compact 89 unit/24 UI = **240/240, 0 failures**. Physical listening/lifecycle quality is still open.
 - **M06 main-flow convergence accepted in automated CI.** Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed Build #302: Core 14/14, standard 89 app unit + 24 UI, compact 89 app unit + 24 UI = **240/240, 0 failures**. Builds #300/#301 were CI-infrastructure supersessions only. Physical-device visual review and actual VoiceOver remain open.
-- **M07.0 is implemented but its final accessibility gate is CI-blocked.** The current exact candidate is a5162cae2b93db925fcb8c1b5ad596ad19449314: Finish is now an in-content 44 pt action rather than a navigation-toolbar item, after Builds #305–#308 proved the toolbar accessibility node kept failing Dynamic Type/contrast audits. Bitrise then rejected the exact-head replacement run because the workspace reached its plan resource limit. Do not call M07.0 accepted until standard + compact CI passes this exact candidate.
-- **M07.1 storage infrastructure is integrated as candidate commit 810b9e0c6ca003e713b85baf5a285fd7f998d7a8 while CI is capped.** A Swift 6.2.4 Linux harness compiled the real persistence/domain source and passed 10/10 tests twice, including a warnings-as-errors run. This is portable source evidence only: do not expose Save, switch the production repository, or call M07.1 accepted until the iOS/macOS app gate runs.
-- **CircleCI fallback is active.** Commit 74a1385 triggered the existing GitHub integration twice because two CircleCI project entries (Looop and Loop) watch the repository. LoopLabCore passed in both runs. Both macOS jobs failed before build/test because Xcode 27.1 did not pre-create iPhone 13 / iPhone 13 mini. This is a CI-device-provisioning failure, not an app test failure. The first creation candidate reached the macOS runner and confirmed iOS 27.0 is installed, but a diagnostic grep expression failed before simulator creation. The corrected candidate removes that fragile regex, creates the exact two CoreSimulator device types directly against iOS 27.0, then runs the full scheme by simulator UUID. The VPS CircleCI CLI is now authenticated, so failure reports can be inspected directly. Do not call M07 accepted until that exact two-device macOS run is green.
+- **M07.0 transient Finish → Your Loop is accepted in automated CI.** Product implementation commit a5162cae2b93db925fcb8c1b5ad596ad19449314 is contained unchanged in tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a. Finish is the in-content 44 pt action; toolbar variants from Builds #305–#308 remain rejected. CircleCI passed the exact iPhone 13 + iPhone 13 mini Apple-audit path, including Finish/result UI and AX3 light/dark checks.
+- **M07.1 versioned local persistence infrastructure is accepted in automated CI.** Storage commit 810b9e0c6ca003e713b85baf5a285fd7f998d7a8 is contained unchanged in tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a. Its 10 LocalLoopLibraryRepository tests are part of the 105/105 app-unit suite on both simulators. The earlier Swift 6.2.4 Linux 10/10 + warnings-as-errors evidence remains supplemental. Save UI and the production repository switch are still not wired; that is the next bounded M07 slice.
+- **CircleCI fallback is GREEN.** Exact tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a passed run 18f89676-bf00-4d34-a67d-b1a79fb5a5ba: LoopLabCore 14/14; iPhone 13 105/105 app + 27/27 UI; iPhone 13 mini 105/105 app + 27/27 UI = **278/278, 0 failures**. Both exact simulators were created on the Xcode 27.1 runner against iOS 27.0 and both xcresult bundles uploaded. A duplicate CircleCI project also watches the repo; the redundant queued copy was cancelled to avoid wasting macOS capacity.
 - **M05 remains dependent on genuine M03 signal proof plus accepted M04 audio behavior.**
 - Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
 - Main-memory synchronization rule: after each accepted milestone or material gate change, refresh README + PROJECT-STATUS + MILESTONES (and relevant milestone references) on main even when production code remains on a feature branch.
+
+## CircleCI M07.0 + M07.1 acceptance — GREEN (2026-12-12)
+
+- Exact tested repository head: **45ad6fc93fe86cb24aada208435a202f008e1e3a**.
+- CircleCI run: **18f89676-bf00-4d34-a67d-b1a79fb5a5ba**; workflow `looplab-ios-validation`.
+- macOS: Xcode 27.1 / Apple silicon `m4pro.medium`.
+- Exact acceptance simulators created by CI: iPhone 13 + iPhone 13 mini on installed iOS 27.0 runtime.
+- LoopLabCore: **14/14**.
+- iPhone 13: **105/105 app unit + 27/27 UI**.
+- iPhone 13 mini: **105/105 app unit + 27/27 UI**.
+- Total: **278/278 automated executions, 0 failures**.
+- Both xcodebuild runs ended `TEST SUCCEEDED`; standard and compact exit codes were 0.
+- Artifact upload succeeded for both xcresult bundles.
+- M07 Finish lifecycle, transient result truthfulness, Your Loop AX3 light/dark audits, and M07.1 persistence tests all passed on both devices.
+- This closes M07.0 and the M07.1 storage-infrastructure gate. It does **not** claim physical-device audio/VoiceOver/SmartSpectra acceptance and does not imply Save/replay/edit/share are implemented.
+- Next bounded slice: wire the accepted local repository into production and add a truthful Save state/action with failure/retry behavior before persistent Home-library behavior.
 
 ## Build #302 — M06 main-flow convergence GREEN (2026-12-12)
 

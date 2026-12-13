@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: **M07.0 implemented but final CI acceptance is blocked by the Bitrise workspace resource cap.** Exact current Finish/result candidate: a5162cae2b93db925fcb8c1b5ad596ad19449314. M07.1 versioned storage may proceed only as non-UI infrastructure; Save/replay/edit/export/share remain disabled until their owners pass CI.
+Status: **M07.0 transient Finish/result and M07.1 versioned local-storage infrastructure are GREEN in automated CI.** Exact acceptance head 45ad6fc93fe86cb24aada208435a202f008e1e3a passed CircleCI on exact iPhone 13 + iPhone 13 mini: Core 14/14 + (105 app unit + 27 UI) × 2 = **278/278, 0 failures**. Full M07 remains active: Save/replay/edit/export/share are not yet implemented.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
@@ -18,7 +18,7 @@ This bridge is intentionally designed so M07 persistence can later save the exac
 
 ## M07.1 — versioned local persistence infrastructure
 
-This is the next bounded slice after the M07.0 transient result gate is accepted.
+**Accepted infrastructure gate.** This slice followed the accepted M07.0 transient result bridge.
 
 - Add SavedLoopRecord as the durable app-domain record containing the exact deterministic Composition and minimal metadata.
 - Add a V1 persistence DTO/envelope rather than treating the live audio-domain model as a permanent file schema.
@@ -29,7 +29,7 @@ This is the next bounded slice after the M07.0 transient result gate is accepted
 
 Detailed contract: LOCAL-PERSISTENCE-V1.md.
 
-Current candidate commit: **810b9e0c6ca003e713b85baf5a285fd7f998d7a8**. Portable Swift 6.2.4 harness validation passed 10/10 persistence tests and a second warnings-as-errors run. Bitrise still rejects new iOS builds because the workspace has reached its plan resource limit, so this is not yet an accepted iOS milestone.
+Storage implementation commit: **810b9e0c6ca003e713b85baf5a285fd7f998d7a8**. Portable Swift 6.2.4 harness validation passed 10/10 persistence tests and a second warnings-as-errors run. The same storage code then passed inside the full iOS app suite on tested head **45ad6fc93fe86cb24aada208435a202f008e1e3a**: 105/105 app-unit tests on iPhone 13 and 105/105 on iPhone 13 mini, with the full 27/27 UI suite also green on each device. M07.1 infrastructure is accepted; production Save/repository wiring is the next slice.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.

@@ -1,6 +1,6 @@
 # CircleCI — Loop Lab iOS validation
 
-Status: **Reactivated at the user's explicit request on 2026-12-12.** This is the fallback iOS simulator-validation provider while the Bitrise workspace is at its plan resource limit.
+Status: **ACTIVE + GREEN.** Reactivated at the user's explicit request on 2026-12-12 as the iOS simulator-validation fallback while Bitrise is plan-capped. Exact acceptance head 45ad6fc93fe86cb24aada208435a202f008e1e3a passed the full two-device workflow.
 
 ## Scope
 
@@ -47,13 +47,9 @@ Update the branch filter when the active development branch changes.
 
 ## Authentication and activation
 
-The VPS has CircleCI CLI 1.22.0 installed, but no local CircleCI CLI token configuration and no CIRCLE_TOKEN environment variable were present at setup time. The config is therefore validated locally and pushed to GitHub to test whether the existing CircleCI GitHub push trigger is still connected.
+The VPS CircleCI CLI 1.22.0 is authenticated through the user's local CLI configuration at `~/.config/circleci/config.yml`; the token value is never committed to the repository. Failure reports, job steps and run status can therefore be inspected directly from the VPS.
 
-If no CircleCI pipeline appears after the config commit:
-1. Open the CircleCI web app.
-2. Select the GitHub project muhammedsaugt3306/PulsePrint and enable/setup its pipeline using .circleci/config.yml.
-3. Enable a GitHub push trigger for the current development branch.
-4. Alternatively, provide a CircleCI personal API token through a secure environment/secret channel; never commit it to the repository or place it in source files.
+The GitHub push integration is active. Two CircleCI project entries currently watch the repository; one redundant queued copy was cancelled during the acceptance run to avoid duplicate macOS usage. Keep only one active project integration when operational cleanup is performed.
 
 ## Acceptance
 
@@ -63,3 +59,15 @@ If no CircleCI pipeline appears after the config commit:
 - Both .xcresult artifacts must be present.
 - A Linux-only pass or portable Swift harness pass does not count as iOS simulator acceptance.
 - Only after the exact-head two-device run passes may M07.0/M07.1 be considered through their respective acceptance gates.
+
+## M07 acceptance evidence — GREEN
+
+- Tested head: `45ad6fc93fe86cb24aada208435a202f008e1e3a`.
+- CircleCI run: `18f89676-bf00-4d34-a67d-b1a79fb5a5ba`.
+- `looplab-core`: 14/14, 0 failures.
+- iPhone 13: 105/105 app tests + 27/27 UI tests.
+- iPhone 13 mini: 105/105 app tests + 27/27 UI tests.
+- Total: **278/278**, 0 failures.
+- Both xcodebuild invocations ended `TEST SUCCEEDED`; both exit codes were 0.
+- Simulator preparation, XcodeGen, pinned-package resolution and artifact upload all succeeded.
+- Both xcresult bundles were uploaded.

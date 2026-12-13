@@ -1,6 +1,6 @@
 # Loop Lab — Finish and transient result flow
 
-Status: M04.6 and the M06 Build #302 prerequisite are green. M07.0 is implemented; exact candidate a5162cae2b93db925fcb8c1b5ad596ad19449314 awaits a standard + compact rerun because Bitrise reached the workspace plan resource limit before the final accessibility gate could be executed.
+Status: **M07.0 GREEN in automated CI.** Product implementation a5162cae2b93db925fcb8c1b5ad596ad19449314 is contained unchanged in CircleCI-tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a. Exact iPhone 13 + iPhone 13 mini runs passed the full app/UI suite, including Finish → transient Your Loop and AX3 result audits.
 Date: 2026-12-12.
 
 ## Build #302 prerequisite gate — GREEN
@@ -150,7 +150,7 @@ Prepared production shape:
 - JamSessionStore.endJam(sessionID:) clears only the exact current session.
 - AppCoordinator.finishLiveJam validates the exact session, exact top Live Jam route/mode, matching audio-controller session and non-nil active Composition; it captures before teardown, clears the exact session, stops audio, stores the transient snapshot and replaces the New Jam stack with jamResult(resultID:).
 - AppRoute carries only the lightweight result ID. The Composition is never transported in NavigationStack.
-- Live Jam exposes a compact top-trailing Finish only while a genuine active composition can be ended; Pause/Resume remains the bottom transport action.
+- Live Jam exposes a compact **in-content** Finish only while a genuine active composition can be ended; at accessibility text sizes it flows below the intro and remains trailing-aligned. Pause/Resume remains the bottom transport action. The toolbar location is explicitly rejected because Builds #305–#308 exposed Apple Dynamic Type/contrast failures there.
 - The transient result shows real kit, duration, bars, tempo, meter and the real authored 16-step opening-bar pattern for all three tracks, plus Not saved yet and one real Done action.
 - The transient result hides Back so cleanup remains coordinator-owned. Done clears the result and returns Home.
 - No Save, Replay, Edit, Remix, Share or Export control exists in this slice.
