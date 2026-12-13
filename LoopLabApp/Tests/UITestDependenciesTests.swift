@@ -242,6 +242,39 @@ final class UITestDependenciesTests: XCTestCase {
         XCTAssertTrue(loops.isEmpty)
     }
 
+    func testSavedLoopExportFailureFixtureUsesPopulatedRecordAndRetries() async throws {
+        let arguments: [String] = []
+        let environment = ["LOOPLAB_UI_TEST_MODE": "saved-loop-export-fail-once"]
+        let repository = UITestDependencies.makeLoopLibraryRepository(
+            arguments: arguments,
+            environment: environment
+        )
+        let loops = try await repository.loadRecentLoops()
+        XCTAssertEqual(loops.map(\.id), [UITestDependencies.populatedLoopID])
+
+        let optionalRecord = try await repository.loadSavedLoop(
+            id: UITestDependencies.populatedLoopID
+        )
+        let record = try XCTUnwrap(optionalRecord)
+        let optionalExporter = UITestDependencies.makeSavedLoopAudioExporter(
+            arguments: arguments,
+            environment: environment
+        )
+        let exporter = try XCTUnwrap(optionalExporter)
+
+        do {
+            _ = try await exporter.export(record: record)
+            XCTFail("The first export attempt should fail.")
+        } catch {
+            // Expected: the saved loop remains available and the UI exposes Retry.
+        }
+
+        let url = try await exporter.export(record: record)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+        await exporter.removeExport(at: url)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
     func testReadinessReadyModeInjectsOnlyTheExplicitReadyFixture() {
         let state = UITestDependencies.makeReadinessState(
             arguments: [],

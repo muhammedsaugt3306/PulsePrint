@@ -73,7 +73,7 @@ enum UITestDependencies {
         case "retry":
             print("[LoopLab UI Test] Library fixture mode: retry")
             return UITestLoopLibraryRepository(mode: .failOnce)
-        case "populated":
+        case "populated", "saved-loop-export-fail-once":
             print("[LoopLab UI Test] Library fixture mode: populated")
             return UITestLoopLibraryRepository(mode: .populated)
         case "saved-loop-retry":
@@ -98,6 +98,18 @@ enum UITestDependencies {
             print("[LoopLab UI Test] Library fixture mode: empty")
             return EmptyLoopLibraryRepository()
         }
+    }
+
+    static func makeSavedLoopAudioExporter(
+        arguments: [String],
+        environment: [String: String]
+    ) -> (any SavedLoopAudioExporting)? {
+        guard selectedMode(arguments: arguments, environment: environment)
+                == "saved-loop-export-fail-once" else {
+            return nil
+        }
+        print("[LoopLab UI Test] Audio export fixture mode: fail once")
+        return UITestSavedLoopAudioExporter()
     }
 }
 
@@ -263,5 +275,34 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
             savedAt: createdAt.addingTimeInterval(2)
         )
     }
+}
+
+private struct UITestSavedLoopAudioExporter: SavedLoopAudioExporting {
+    private let failureGate = UITestExportFailureGate()
+
+    func export(record: SavedLoopRecord) async throws -> URL {
+        if await failureGate.shouldFail() {
+            throw UITestAudioExportFixtureError.unavailable
+        }
+        return try await CompositionAudioExportService().export(record: record)
+    }
+
+    func removeExport(at url: URL) async {
+        await CompositionAudioExportService().removeExport(at: url)
+    }
+}
+
+private actor UITestExportFailureGate {
+    private var hasFailed = false
+
+    func shouldFail() -> Bool {
+        guard !hasFailed else { return false }
+        hasFailed = true
+        return true
+    }
+}
+
+private enum UITestAudioExportFixtureError: Error {
+    case unavailable
 }
 #endif

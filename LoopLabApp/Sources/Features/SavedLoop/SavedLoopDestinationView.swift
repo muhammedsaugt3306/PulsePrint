@@ -5,6 +5,7 @@ struct SavedLoopDestinationView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var viewModel: SavedLoopViewModel
+    @State private var exportViewModel: SavedLoopExportViewModel
     @State private var isShowingDeleteConfirmation = false
     @State private var isDeleting = false
     @State private var deleteError: String?
@@ -18,6 +19,7 @@ struct SavedLoopDestinationView: View {
         loopID: UUID,
         repository: any LoopLibraryRepository,
         replayController: SavedLoopReplayController,
+        audioExporter: any SavedLoopAudioExporting,
         onRemix: @escaping () -> Void,
         onDelete: @escaping () async -> Bool
     ) {
@@ -30,6 +32,9 @@ struct SavedLoopDestinationView: View {
                 loopID: loopID,
                 repository: repository
             )
+        )
+        _exportViewModel = State(
+            initialValue: SavedLoopExportViewModel(exporter: audioExporter)
         )
     }
 
@@ -55,15 +60,24 @@ struct SavedLoopDestinationView: View {
         }
         .onDisappear {
             viewModel.cancelPendingLoad()
+            exportViewModel.cancelPendingExport()
             if replayController.activeLoopID == loopID {
                 replayController.stop()
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            guard replayController.activeLoopID == loopID else { return }
             if phase != .active {
-                replayController.suspendForBackground()
+                exportViewModel.cancelPendingExport()
+                if replayController.activeLoopID == loopID {
+                    replayController.suspendForBackground()
+                }
             }
+        }
+        .sheet(item: shareFileBinding, onDismiss: {
+            exportViewModel.finishSharing()
+        }) { file in
+            SavedLoopActivitySheet(fileURL: file.url)
+                .accessibilityIdentifier("yourLoop.shareSheet")
         }
         .confirmationDialog(
             "Delete this loop?",
@@ -211,12 +225,11 @@ struct SavedLoopDestinationView: View {
                 )
             }
 
+            exportSection(record)
+
             VStack(alignment: .leading, spacing: 8) {
-                sectionHeading(
-                    "MORE EDITING & SHARING",
-                    identifier: "yourLoop.capabilitiesHeading"
-                )
-                Text("Step editing, sound swaps and sharing aren’t connected yet.")
+                sectionHeading("EDITING", identifier: "yourLoop.editingHeading")
+                Text("Step editing and sound swaps aren’t connected yet.")
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -257,6 +270,82 @@ struct SavedLoopDestinationView: View {
                 .disabled(isDeleting)
                 .accessibilityIdentifier("yourLoop.delete")
                 .accessibilityHint("Deletes this saved loop from this device.")
+            }
+        }
+    }
+
+    private var shareFileBinding: Binding<SavedLoopExportFile?> {
+        Binding(
+            get: { exportViewModel.shareFile },
+            set: { value in
+                if value == nil {
+                    exportViewModel.finishSharing()
+                }
+            }
+        )
+    }
+
+    @ViewBuilder
+    private func exportSection(_ record: SavedLoopRecord) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionHeading("EXPORT & SHARE", identifier: "yourLoop.exportHeading")
+            Text("Create a WAV copy of this loop and share it from your device.")
+                .font(.body)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("yourLoop.exportDescription")
+
+            switch exportViewModel.state {
+            case .idle:
+                Button {
+                    exportViewModel.export(record: record)
+                } label: {
+                    Label("Export audio", systemImage: "square.and.arrow.up")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(LoopLabTheme.interactiveBlue)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("yourLoop.export")
+                .accessibilityHint("Creates a WAV copy and opens the iOS share sheet.")
+            case .preparing:
+                HStack(spacing: 10) {
+                    ProgressView()
+                        .controlSize(.small)
+                        .accessibilityHidden(true)
+                    Text("Preparing audio…")
+                        .font(.body)
+                        .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                }
+                .frame(minHeight: 44, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("yourLoop.exportPreparing")
+            case .readyToShare:
+                Text("Opening share sheet…")
+                    .font(.body)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .frame(minHeight: 44, alignment: .leading)
+                    .accessibilityIdentifier("yourLoop.exportReady")
+            case .failed:
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(exportViewModel.errorMessage ?? "This loop couldn't be exported. Try again.")
+                        .font(.body)
+                        .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("yourLoop.exportError")
+
+                    Button("Try again") {
+                        exportViewModel.export(record: record)
+                    }
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("yourLoop.exportRetry")
+                    .accessibilityHint("Tries exporting this saved loop again.")
+                }
             }
         }
     }

@@ -26,6 +26,7 @@ final class AppCoordinator {
     let soundKitPreviewController: SoundKitPreviewController
     let liveJamAudioController: LiveJamAudioController
     let savedLoopReplayController: SavedLoopReplayController
+    let savedLoopAudioExporter: any SavedLoopAudioExporting
     let jamResultStore: JamResultStore
 
     init(
@@ -33,7 +34,8 @@ final class AppCoordinator {
         readinessState: ReadinessPresentationState = .integrationPending,
         audioEngineOwner: LoopAudioEngineOwner? = nil,
         previewController: SoundKitPreviewController? = nil,
-        liveJamAudioController: LiveJamAudioController? = nil
+        liveJamAudioController: LiveJamAudioController? = nil,
+        savedLoopAudioExporter: (any SavedLoopAudioExporting)? = nil
     ) {
         let libraryRepository = repository ?? EmptyLoopLibraryRepository()
         self.libraryRepository = libraryRepository
@@ -50,6 +52,8 @@ final class AppCoordinator {
         savedLoopReplayController = SavedLoopReplayController(
             playback: sharedAudioOwner
         )
+        self.savedLoopAudioExporter = savedLoopAudioExporter
+            ?? CompositionAudioExportService()
         jamResultStore = JamResultStore()
     }
 

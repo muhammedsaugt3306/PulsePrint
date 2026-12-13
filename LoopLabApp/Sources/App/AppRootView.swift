@@ -69,6 +69,7 @@ struct AppRootView: View {
                         loopID: loopID,
                         repository: coordinator.libraryRepository,
                         replayController: coordinator.savedLoopReplayController,
+                        audioExporter: coordinator.savedLoopAudioExporter,
                         onRemix: {
                             _ = coordinator.openRemix(sourceLoopID: loopID)
                         },

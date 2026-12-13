@@ -9,6 +9,7 @@ struct LoopLabApp: App {
     init() {
         let repository: any LoopLibraryRepository
         let readinessState: ReadinessPresentationState
+        let savedLoopAudioExporter: (any SavedLoopAudioExporting)?
         let arguments = ProcessInfo.processInfo.arguments
         let environment = ProcessInfo.processInfo.environment
 
@@ -25,19 +26,26 @@ struct LoopLabApp: App {
                 arguments: arguments,
                 environment: environment
             )
+            savedLoopAudioExporter = UITestDependencies.makeSavedLoopAudioExporter(
+                arguments: arguments,
+                environment: environment
+            )
         } else {
             repository = LocalLoopLibraryRepository.applicationSupport()
             readinessState = .integrationPending
+            savedLoopAudioExporter = nil
         }
         #else
         repository = LocalLoopLibraryRepository.applicationSupport()
         readinessState = .integrationPending
+        savedLoopAudioExporter = nil
         #endif
 
         _coordinator = State(
             initialValue: AppCoordinator(
                 repository: repository,
-                readinessState: readinessState
+                readinessState: readinessState,
+                savedLoopAudioExporter: savedLoopAudioExporter
             )
         )
     }

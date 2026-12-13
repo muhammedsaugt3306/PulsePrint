@@ -109,6 +109,102 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testSavedLoopExportsWAVThroughNativeShareSheetAndKeepsPlaybackState() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "populated")
+
+        app.buttons["home.loop.\(fixtureLoopID)"].tap()
+        XCTAssertTrue(app.navigationBars["Your Loop"].waitForExistence(timeout: 5))
+
+        let scroll = app.scrollViews["yourLoop.scroll"]
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        let export = app.buttons["yourLoop.export"]
+        for _ in 0..<6 where !export.isHittable {
+            scroll.swipeUp()
+        }
+
+        XCTAssertTrue(export.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["yourLoop.exportDescription"].exists)
+        assertMinimumHitTarget(export)
+        captureScreenshot(of: app, named: "YourLoop-export-idle")
+        export.tap()
+
+        let shareSheet = app.otherElements["yourLoop.shareSheet"]
+        XCTAssertTrue(
+            shareSheet.waitForExistence(timeout: 30),
+            "Export should present the native iOS share sheet with the generated WAV."
+        )
+        captureScreenshot(of: app, named: "YourLoop-export-share-sheet")
+
+        let close = app.buttons["Close"]
+        if close.waitForExistence(timeout: 5) {
+            close.tap()
+        } else {
+            shareSheet.swipeDown()
+        }
+
+        XCTAssertTrue(app.navigationBars["Your Loop"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["yourLoop.play"].exists)
+        XCTAssertEqual(
+            app.staticTexts["yourLoop.playbackStatus"].label,
+            "Ready to play"
+        )
+        XCTAssertEqual(
+            app.staticTexts["yourLoop.cameraStatus"].label,
+            "Camera sensing stays off while you replay saved loops."
+        )
+        XCTAssertFalse(app.navigationBars["Camera Setup"].exists)
+    }
+
+    @MainActor
+    func testSavedLoopExportFailureKeepsRecordAndRetryOpensShareSheet() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "saved-loop-export-fail-once")
+
+        app.buttons["home.loop.\(fixtureLoopID)"].tap()
+        XCTAssertTrue(app.navigationBars["Your Loop"].waitForExistence(timeout: 5))
+
+        let scroll = app.scrollViews["yourLoop.scroll"]
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        let export = app.buttons["yourLoop.export"]
+        for _ in 0..<6 where !export.isHittable {
+            scroll.swipeUp()
+        }
+        XCTAssertTrue(export.waitForExistence(timeout: 5))
+        export.tap()
+
+        let error = app.staticTexts["yourLoop.exportError"]
+        XCTAssertTrue(error.waitForExistence(timeout: 10))
+        XCTAssertEqual(error.label, "This loop couldn't be exported. Try again.")
+        captureScreenshot(of: app, named: "YourLoop-export-error")
+
+        let retry = app.buttons["yourLoop.exportRetry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(retry)
+        retry.tap()
+
+        let shareSheet = app.otherElements["yourLoop.shareSheet"]
+        XCTAssertTrue(
+            shareSheet.waitForExistence(timeout: 30),
+            "Retry should export the same saved record and present the native share sheet."
+        )
+
+        let close = app.buttons["Close"]
+        if close.waitForExistence(timeout: 5) {
+            close.tap()
+        } else {
+            shareSheet.swipeDown()
+        }
+
+        XCTAssertTrue(app.navigationBars["Your Loop"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["yourLoop.title.\(fixtureLoopID)"].exists)
+        XCTAssertEqual(
+            app.staticTexts["yourLoop.playbackStatus"].label,
+            "Ready to play"
+        )
+    }
+
+    @MainActor
     func testRemixFullerPreviewAndSavePreservesOriginalInLibrary() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "remix-success")

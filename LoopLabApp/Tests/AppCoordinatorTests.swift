@@ -196,6 +196,38 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertFalse(coordinator.audioEngineOwner.hasCreatedEngine)
     }
 
+    func testExportingSavedLoopDoesNotCreateSharedAudioEngineOrJamSession() async throws {
+        let coordinator = AppCoordinator()
+        let composition = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 42,
+                bars: 1,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+        let createdAt = Date(timeIntervalSince1970: 1_796_000_000)
+        let record = SavedLoopRecord(
+            id: UUID(),
+            title: "Export Fixture",
+            selectedKit: .afroGroove,
+            composition: composition,
+            createdAt: createdAt,
+            savedAt: createdAt.addingTimeInterval(2)
+        )
+
+        let url = try await coordinator.savedLoopAudioExporter.export(record: record)
+
+        XCTAssertFalse(coordinator.audioEngineOwner.hasCreatedEngine)
+        XCTAssertNil(coordinator.sessionStore.currentSession)
+        XCTAssertEqual(coordinator.savedLoopReplayController.state, .idle)
+        await coordinator.savedLoopAudioExporter.removeExport(at: url)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
 
     func testFinishCapturesExactCompositionStopsAudioClearsSessionAndReplacesRoute() async throws {
         let (coordinator, playback, sessionID) = await makeActiveTouchOnlyCoordinator()
