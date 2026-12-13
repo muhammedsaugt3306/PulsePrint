@@ -88,6 +88,12 @@ enum UITestDependencies {
         case "delete-fail-once":
             print("[LoopLab UI Test] Delete fixture mode: fail once")
             return UITestLoopLibraryRepository(mode: .deleteFailOnce)
+        case "remix-success":
+            print("[LoopLab UI Test] Remix fixture mode: success")
+            return UITestLoopLibraryRepository(mode: .remixSuccess)
+        case "remix-fail-once":
+            print("[LoopLab UI Test] Remix fixture mode: fail once")
+            return UITestLoopLibraryRepository(mode: .remixFailOnce)
         default:
             print("[LoopLab UI Test] Library fixture mode: empty")
             return EmptyLoopLibraryRepository()
@@ -104,6 +110,8 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
         case saveSuccess
         case saveFailOnce
         case deleteFailOnce
+        case remixSuccess
+        case remixFailOnce
     }
 
     private enum FixtureError: Error {
@@ -132,6 +140,12 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
             return savedRecords
                 .map(\.summary)
                 .sorted { $0.createdAt > $1.createdAt }
+        case .remixSuccess, .remixFailOnce:
+            var loops = savedRecords.map(\.summary)
+            if !fixtureDeleted {
+                loops.append(fixtureSummary)
+            }
+            return loops.sorted { $0.createdAt > $1.createdAt }
         case .populated, .failOnce, .savedLoopFailOnce, .deleteFailOnce:
             return fixtureDeleted ? [] : [fixtureSummary]
         }
@@ -156,6 +170,12 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
         switch mode {
         case .saveSuccess, .saveFailOnce:
             return savedRecords.first { $0.id == id }
+        case .remixSuccess, .remixFailOnce:
+            if !fixtureDeleted,
+               id == UITestDependencies.populatedLoopID {
+                return fixtureRecord
+            }
+            return savedRecords.first { $0.id == id }
         case .populated, .failOnce, .savedLoopFailOnce, .deleteFailOnce:
             guard !fixtureDeleted else { return nil }
             return id == UITestDependencies.populatedLoopID
@@ -165,11 +185,15 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
     }
 
     func save(_ loop: SavedLoopRecord) async throws {
-        guard mode == .saveSuccess || mode == .saveFailOnce else {
+        guard mode == .saveSuccess
+                || mode == .saveFailOnce
+                || mode == .remixSuccess
+                || mode == .remixFailOnce else {
             throw LoopLibraryRepositoryError.readOnly
         }
 
-        if mode == .saveFailOnce && !hasSaveFailed {
+        if (mode == .saveFailOnce || mode == .remixFailOnce)
+            && !hasSaveFailed {
             hasSaveFailed = true
             throw FixtureError.unavailable
         }
@@ -189,6 +213,11 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
 
         switch mode {
         case .saveSuccess, .saveFailOnce:
+            savedRecords.removeAll { $0.id == id }
+        case .remixSuccess, .remixFailOnce:
+            if id == UITestDependencies.populatedLoopID {
+                fixtureDeleted = true
+            }
             savedRecords.removeAll { $0.id == id }
         case .populated, .failOnce, .savedLoopFailOnce, .deleteFailOnce:
             if id == UITestDependencies.populatedLoopID {

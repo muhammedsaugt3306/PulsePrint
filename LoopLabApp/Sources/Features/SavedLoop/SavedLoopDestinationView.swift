@@ -11,16 +11,19 @@ struct SavedLoopDestinationView: View {
     @Bindable var replayController: SavedLoopReplayController
 
     private let loopID: UUID
+    private let onRemix: () -> Void
     private let onDelete: () async -> Bool
 
     init(
         loopID: UUID,
         repository: any LoopLibraryRepository,
         replayController: SavedLoopReplayController,
+        onRemix: @escaping () -> Void,
         onDelete: @escaping () async -> Bool
     ) {
         self.loopID = loopID
         self.replayController = replayController
+        self.onRemix = onRemix
         self.onDelete = onDelete
         _viewModel = State(
             initialValue: SavedLoopViewModel(
@@ -168,6 +171,17 @@ struct SavedLoopDestinationView: View {
 
             playbackSection(record)
 
+            Button(action: onRemix) {
+                Label("Remix loop", systemImage: "slider.horizontal.3")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("yourLoop.remix")
+            .accessibilityHint("Opens safe groove controls and keeps this original loop.")
+
             VStack(alignment: .leading, spacing: 10) {
                 sectionHeading("LOOP DETAILS", identifier: "yourLoop.detailsHeading")
                 factRow(
@@ -199,10 +213,10 @@ struct SavedLoopDestinationView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 sectionHeading(
-                    "EDITING & SHARING",
+                    "MORE EDITING & SHARING",
                     identifier: "yourLoop.capabilitiesHeading"
                 )
-                Text("Editing, remix and sharing aren’t connected yet.")
+                Text("Step editing, sound swaps and sharing aren’t connected yet.")
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)

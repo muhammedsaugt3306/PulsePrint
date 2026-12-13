@@ -69,8 +69,25 @@ struct AppRootView: View {
                         loopID: loopID,
                         repository: coordinator.libraryRepository,
                         replayController: coordinator.savedLoopReplayController,
+                        onRemix: {
+                            _ = coordinator.openRemix(sourceLoopID: loopID)
+                        },
                         onDelete: {
                             await coordinator.deleteSavedLoop(loopID: loopID)
+                        }
+                    )
+                case .remix(let sourceLoopID, let remixID):
+                    RemixView(
+                        sourceLoopID: sourceLoopID,
+                        remixID: remixID,
+                        repository: coordinator.libraryRepository,
+                        replayController: coordinator.savedLoopReplayController,
+                        onSave: { source, feel in
+                            await coordinator.saveRemix(
+                                source: source,
+                                remixID: remixID,
+                                feel: feel
+                            )
                         }
                     )
                 case .controlGuide:

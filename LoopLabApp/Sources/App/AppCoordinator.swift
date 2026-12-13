@@ -1,4 +1,5 @@
 import Foundation
+import LoopLabCore
 import Observation
 
 enum AppRoute: Hashable {
@@ -7,6 +8,7 @@ enum AppRoute: Hashable {
     case liveJam(sessionID: UUID, mode: LiveJamMode)
     case jamResult(resultID: UUID)
     case savedLoop(loopID: UUID)
+    case remix(sourceLoopID: UUID, remixID: UUID)
     case controlGuide
     case settings
 }
@@ -188,6 +190,66 @@ final class AppCoordinator {
 
     func openSavedLoop(id: UUID) {
         path.append(.savedLoop(loopID: id))
+    }
+
+    @discardableResult
+    func openRemix(sourceLoopID: UUID) -> Bool {
+        guard path.last == .savedLoop(loopID: sourceLoopID) else {
+            return false
+        }
+
+        if savedLoopReplayController.activeLoopID == sourceLoopID {
+            savedLoopReplayController.stop()
+        }
+
+        path.append(
+            .remix(
+                sourceLoopID: sourceLoopID,
+                remixID: UUID()
+            )
+        )
+        return true
+    }
+
+    @discardableResult
+    func saveRemix(
+        source: SavedLoopRecord,
+        remixID: UUID,
+        feel: GrooveRemixFeel
+    ) async -> Bool {
+        guard path.last == .remix(
+            sourceLoopID: source.id,
+            remixID: remixID
+        ) else {
+            return false
+        }
+
+        if savedLoopReplayController.activeLoopID == remixID {
+            savedLoopReplayController.stop()
+        }
+
+        let record: SavedLoopRecord
+        do {
+            record = try SavedLoopRemixBuilder().makeRemix(
+                source: source,
+                remixID: remixID,
+                feel: feel,
+                createdAt: Date()
+            )
+            try await libraryRepository.save(record)
+        } catch {
+            return false
+        }
+
+        await homeViewModel.refresh()
+
+        if path.last == .remix(
+            sourceLoopID: source.id,
+            remixID: remixID
+        ) {
+            path[path.count - 1] = .savedLoop(loopID: record.id)
+        }
+        return true
     }
 
     @discardableResult

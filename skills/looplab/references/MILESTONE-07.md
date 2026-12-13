@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: **M07.0, M07.1, M07.2, M07.3 and M07.4 are GREEN in automated CI.** M07.4 exact head fa6b8ebbea16422c91947797707056ec51f51900 passed CircleCI at **330/330, 0 failures** across Core + exact iPhone 13 + iPhone 13 mini. Full M07 remains active; deterministic remix/edit ownership is the next bounded slice.
+Status: **M07.0, M07.1, M07.2, M07.3 and M07.4 are GREEN in automated CI. M07.5 deterministic groove remix is the active candidate.** M07.4 exact head fa6b8ebbea16422c91947797707056ec51f51900 passed CircleCI at **330/330, 0 failures**. M07.5 must pass its own exact-head standard + compact gate before Remix is accepted.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
@@ -76,7 +76,23 @@ Active bounded slice. Detailed contract: [M07-4-DELETE-OWNERSHIP.md](M07-4-DELET
 - Failed delete keeps data visible and exposes retryable copy.
 - Editing, remix, export and sharing remain unavailable.
 
-Acceptance is pending focused repository/coordinator/UI tests plus the complete standard iPhone 13 and compact iPhone 13 mini CircleCI gate and normal-size confirmation/destructive-action screenshot review.
+Accepted: exact head **fa6b8ebbea16422c91947797707056ec51f51900** passed Core 14/14 + iPhone 13 127 app/31 UI + iPhone 13 mini 127 app/31 UI = **330/330, 0 failures**. Both xcresult bundles uploaded. Delete-one/delete-all persistence, route ownership, failure retry and AX3 passed; normal-size confirmation/failure screenshots were visually accepted on both device classes.
+
+## M07.5 — deterministic Groove Feel remix
+
+Active bounded slice. Detailed contract: [M07-5-DETERMINISTIC-REMIX.md](M07-5-DETERMINISTIC-REMIX.md).
+
+- LoopLabCore owns deterministic Lighter / Original / Fuller Groove Feel transforms.
+- Keys/melody, signal automation, tempo and meter are preserved; Fuller adds only authored closed-hat/bass-root support and Lighter removes only supportive density.
+- Original is exact and cannot be saved as a fake no-op remix.
+- Remix uses a new stable UUID and never overwrites the source SavedLoopRecord.
+- Saved Your Loop exposes one secondary Remix loop action; Remix uses three calm feel rows, real shared-audio preview and one filled Save Remix action after a real change.
+- Selecting a new feel stops preview; leaving stops preview; saving stops preview and temporarily locks Back/selection/preview so the visible draft cannot diverge from the record being written.
+- Save failure preserves the exact selected draft and exposes retry; success refreshes Home and replaces the Remix route with the new saved remix while preserving the source below it.
+- Camera, SmartSpectra and JamSession remain dormant throughout Remix.
+- Arbitrary step/note editing, sound swaps, export, waveform and share remain unavailable.
+
+Acceptance is pending focused Core/app/UI tests plus the complete standard iPhone 13 and compact iPhone 13 mini CircleCI gate and normal-size Fuller ready/preview/save-error screenshot review.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.

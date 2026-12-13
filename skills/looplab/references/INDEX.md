@@ -13,6 +13,7 @@ This directory is the detailed engineering/product memory. Resume from the **can
 - M07-2-SAVE-LIBRARY.md — real Save state machine, production repository wiring, Home refresh contract and M07.2 acceptance.
 - M07-3-DETERMINISTIC-REPLAY.md — full-record loading, exact saved-Composition replay, playback lifecycle and M07.3 acceptance.
 - M07-4-DELETE-OWNERSHIP.md — delete-one/delete-all persistence, confirmation UX, failure truthfulness and M07.4 acceptance.
+- M07-5-DETERMINISTIC-REMIX.md — authored Groove Feel remix transform, original-preserving ownership, real preview/save lifecycle and M07.5 acceptance.
 
 ## Design and UI/UX
 - VISUAL-REFERENCE-PROTOCOL.md — user-led reference process and native-prototype approval gate.

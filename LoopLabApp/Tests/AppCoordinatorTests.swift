@@ -420,6 +420,113 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertTrue(coordinator.homeViewModel.loops.isEmpty)
     }
 
+    func testRemixSaveCreatesNewRecordPreservesOriginalAndNavigatesToRemix() async throws {
+        let repository = CoordinatorLoopLibraryRepository()
+        let source = makeCoordinatorSavedRecord(title: "First Loop")
+        try await repository.save(source)
+        let coordinator = AppCoordinator(repository: repository)
+        await coordinator.homeViewModel.loadIfNeeded()
+        coordinator.openSavedLoop(id: source.id)
+
+        XCTAssertTrue(coordinator.openRemix(sourceLoopID: source.id))
+        guard case .remix(let sourceLoopID, let remixID) = coordinator.path.last else {
+            return XCTFail("Expected Remix route.")
+        }
+        XCTAssertEqual(sourceLoopID, source.id)
+        XCTAssertNotEqual(remixID, source.id)
+
+        let saved = await coordinator.saveRemix(
+            source: source,
+            remixID: remixID,
+            feel: .fuller
+        )
+
+        XCTAssertTrue(saved)
+        XCTAssertEqual(repository.savedRecords.count, 2)
+        XCTAssertEqual(
+            repository.savedRecords.first { $0.id == source.id },
+            source
+        )
+
+        let remix = try XCTUnwrap(
+            repository.savedRecords.first { $0.id == remixID }
+        )
+        XCTAssertEqual(remix.title, "First Loop Remix")
+        XCTAssertEqual(remix.selectedKit, source.selectedKit)
+        XCTAssertEqual(
+            remix.composition,
+            CompositionRemixer().remix(source.composition, feel: .fuller)
+        )
+        XCTAssertEqual(
+            coordinator.path,
+            [
+                .savedLoop(loopID: source.id),
+                .savedLoop(loopID: remixID)
+            ]
+        )
+        XCTAssertEqual(
+            Set(coordinator.homeViewModel.loops.map(\.id)),
+            Set([source.id, remixID])
+        )
+    }
+
+    func testRemixSaveFailureKeepsDraftRouteAndOriginalOnly() async throws {
+        let repository = CoordinatorLoopLibraryRepository()
+        let source = makeCoordinatorSavedRecord(title: "First Loop")
+        try await repository.save(source)
+        repository.failNextSave()
+        let coordinator = AppCoordinator(repository: repository)
+        await coordinator.homeViewModel.loadIfNeeded()
+        coordinator.openSavedLoop(id: source.id)
+        XCTAssertTrue(coordinator.openRemix(sourceLoopID: source.id))
+
+        guard case .remix(_, let remixID) = coordinator.path.last else {
+            return XCTFail("Expected Remix route.")
+        }
+
+        let saved = await coordinator.saveRemix(
+            source: source,
+            remixID: remixID,
+            feel: .lighter
+        )
+
+        XCTAssertFalse(saved)
+        XCTAssertEqual(
+            coordinator.path.last,
+            .remix(sourceLoopID: source.id, remixID: remixID)
+        )
+        XCTAssertEqual(repository.savedRecords, [source])
+        XCTAssertEqual(coordinator.homeViewModel.loops, [source.summary])
+    }
+
+    func testRemixRejectsUnchangedOriginalAndWrongRoute() async throws {
+        let repository = CoordinatorLoopLibraryRepository()
+        let source = makeCoordinatorSavedRecord(title: "First Loop")
+        try await repository.save(source)
+        let coordinator = AppCoordinator(repository: repository)
+
+        XCTAssertFalse(coordinator.openRemix(sourceLoopID: source.id))
+        coordinator.openSavedLoop(id: source.id)
+        XCTAssertTrue(coordinator.openRemix(sourceLoopID: source.id))
+
+        guard case .remix(_, let remixID) = coordinator.path.last else {
+            return XCTFail("Expected Remix route.")
+        }
+
+        let saved = await coordinator.saveRemix(
+            source: source,
+            remixID: remixID,
+            feel: .original
+        )
+
+        XCTAssertFalse(saved)
+        XCTAssertEqual(repository.savedRecords, [source])
+        XCTAssertEqual(
+            coordinator.path.last,
+            .remix(sourceLoopID: source.id, remixID: remixID)
+        )
+    }
+
     func testSaveCannotRunTwiceAfterSuccessAndDoneIsBlockedWhileSaving() async throws {
         let repository = CoordinatorLoopLibraryRepository()
         let (coordinator, _, sessionID) = await makeActiveTouchOnlyCoordinator(
@@ -557,6 +664,10 @@ private final class CoordinatorLoopLibraryRepository: LoopLibraryRepository {
         } else {
             savedRecords.append(loop)
         }
+    }
+
+    func failNextSave() {
+        shouldFailNextSave = true
     }
 
     func deleteLoop(id: UUID) async throws {

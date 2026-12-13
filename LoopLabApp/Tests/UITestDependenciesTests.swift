@@ -138,6 +138,59 @@ final class UITestDependenciesTests: XCTestCase {
         XCTAssertEqual(savedLoops.map(\.id), [record.id])
     }
 
+    func testRemixSuccessFixturePreservesSourceAndAddsNewRecord() async throws {
+        let repository = UITestDependencies.makeLoopLibraryRepository(
+            arguments: [],
+            environment: ["LOOPLAB_UI_TEST_MODE": "remix-success"]
+        )
+        let remix = makeSavedLoopRecord()
+
+        let initial = try await repository.loadRecentLoops()
+        XCTAssertEqual(initial.map(\.id), [UITestDependencies.populatedLoopID])
+
+        try await repository.save(remix)
+
+        let loops = try await repository.loadRecentLoops()
+        XCTAssertEqual(
+            Set(loops.map(\.id)),
+            Set([UITestDependencies.populatedLoopID, remix.id])
+        )
+        let sourceRecord = try await repository.loadSavedLoop(
+            id: UITestDependencies.populatedLoopID
+        )
+        let savedRemix = try await repository.loadSavedLoop(id: remix.id)
+        XCTAssertNotNil(sourceRecord)
+        XCTAssertEqual(savedRemix, remix)
+    }
+
+    func testRemixFailOnceFixturePreservesSourceThenAllowsRetry() async throws {
+        let repository = UITestDependencies.makeLoopLibraryRepository(
+            arguments: [],
+            environment: ["LOOPLAB_UI_TEST_MODE": "remix-fail-once"]
+        )
+        let remix = makeSavedLoopRecord()
+
+        do {
+            try await repository.save(remix)
+            XCTFail("The first remix save should fail.")
+        } catch {
+            // Expected: the Remix screen must stay available for retry.
+        }
+
+        let afterFailure = try await repository.loadRecentLoops()
+        XCTAssertEqual(
+            afterFailure.map(\.id),
+            [UITestDependencies.populatedLoopID]
+        )
+
+        try await repository.save(remix)
+        let afterRetry = try await repository.loadRecentLoops()
+        XCTAssertEqual(
+            Set(afterRetry.map(\.id)),
+            Set([UITestDependencies.populatedLoopID, remix.id])
+        )
+    }
+
     func testPopulatedFixtureDeleteOneRemovesTheRecord() async throws {
         let repository = UITestDependencies.makeLoopLibraryRepository(
             arguments: [],

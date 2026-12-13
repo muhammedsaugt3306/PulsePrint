@@ -1,4 +1,10 @@
 # Screen 05 — Your Loop
+## M07.5 deterministic Groove Feel remix — active candidate
+
+Saved Your Loop now exposes one secondary plain-blue **Remix loop** action using the native slider.horizontal.3 symbol. The Remix screen owns Lighter / Original / Fuller Groove Feel selection, real shared-audio preview, and a filled Save Remix action only after a real change. The original saved loop remains intact; successful save creates a new SavedLoopRecord and returns to the new Your Loop while Back still reaches the source. Arbitrary step editing, sound swaps, export and sharing remain absent.
+
+Detailed remix contract: [M07-5-DETERMINISTIC-REMIX.md](M07-5-DETERMINISTIC-REMIX.md).
+
 ## M07.4 local delete ownership — accepted automated gate
 
 Saved Your Loop now adds one plain destructive **Delete Loop** action after the informational sections. It uses the native trash SF Symbol and destructive ButtonRole, then a native confirmation dialog with **Delete this loop** and Cancel. Active replay is stopped before the durable mutation. Failure preserves the record/screen and shows retryable copy; success refreshes Home and returns Home only after repository success. The blue Play/Pause/Resume control remains the only filled primary action.

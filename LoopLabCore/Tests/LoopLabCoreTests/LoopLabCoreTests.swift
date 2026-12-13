@@ -148,4 +148,129 @@ final class LoopLabCoreTests: XCTestCase {
         )
         XCTAssertEqual(sparse.meterNumerator, driving.meterNumerator)
     }
+
+    func testOriginalGrooveRemixReturnsTheExactComposition() {
+        let source = makeRemixSourceComposition()
+        let remix = CompositionRemixer().remix(source, feel: .original)
+
+        XCTAssertEqual(remix, source)
+    }
+
+    func testLighterGrooveRemixPreservesMelodyAutomationAndSignalEvents() {
+        let source = makeRemixSourceComposition()
+        let remix = CompositionRemixer().remix(source, feel: .lighter)
+
+        XCTAssertEqual(remix.seed, source.seed)
+        XCTAssertEqual(remix.bars, source.bars)
+        XCTAssertEqual(remix.tempoBPM, source.tempoBPM)
+        XCTAssertEqual(remix.meterNumerator, source.meterNumerator)
+        XCTAssertEqual(remix.meterDenominator, source.meterDenominator)
+        XCTAssertEqual(
+            remix.events.filter { $0.track == .keys },
+            source.events.filter { $0.track == .keys }
+        )
+        XCTAssertEqual(remix.automation, source.automation)
+        XCTAssertEqual(
+            remix.events.filter { $0.track == .percussion && $0.midiNote == 46 },
+            source.events.filter { $0.track == .percussion && $0.midiNote == 46 }
+        )
+        XCTAssertLessThan(
+            remix.events.filter { $0.track == .percussion }.count,
+            source.events.filter { $0.track == .percussion }.count
+        )
+        XCTAssertLessThan(
+            remix.events.filter { $0.track == .bass }.count,
+            source.events.filter { $0.track == .bass }.count
+        )
+    }
+
+    func testFullerGrooveRemixUsesOnlyAuthoredSupportVocabulary() {
+        let source = makeRemixSourceComposition()
+        let remix = CompositionRemixer().remix(source, feel: .fuller)
+
+        XCTAssertEqual(
+            remix.events.filter { $0.track == .keys },
+            source.events.filter { $0.track == .keys }
+        )
+        XCTAssertEqual(remix.automation, source.automation)
+
+        let added = remix.events.filter { !source.events.contains($0) }
+        XCTAssertFalse(added.isEmpty)
+
+        for event in added {
+            switch event.track {
+            case .percussion:
+                XCTAssertEqual(event.midiNote, 42)
+                XCTAssertTrue([2, 3, 6, 7, 10, 11, 14, 15].contains(event.step))
+            case .bass:
+                XCTAssertTrue([6, 14].contains(event.step))
+                let sourceRoots = source.events
+                    .filter { $0.track == .bass && $0.bar == event.bar }
+                    .map(\.midiNote)
+                XCTAssertTrue(sourceRoots.contains(event.midiNote))
+            case .keys:
+                XCTFail("Fuller remix must not invent melodic events.")
+            }
+        }
+    }
+
+    func testGrooveRemixIsDeterministicAndLeavesSourceUnchanged() {
+        let source = makeRemixSourceComposition()
+        let sourceCopy = source
+        let remixer = CompositionRemixer()
+
+        let first = remixer.remix(source, feel: .fuller)
+        let second = remixer.remix(source, feel: .fuller)
+
+        XCTAssertEqual(first, second)
+        XCTAssertEqual(source, sourceCopy)
+    }
+
+    func testGrooveRemixEventsRemainValidAndDeterministicallySorted() {
+        let source = makeRemixSourceComposition()
+
+        for feel in GrooveRemixFeel.allCases {
+            let remix = CompositionRemixer().remix(source, feel: feel)
+
+            XCTAssertTrue(
+                remix.events.allSatisfy {
+                    $0.bar >= 0
+                        && $0.bar < remix.bars
+                        && $0.step >= 0
+                        && $0.step < Composition.stepsPerBar
+                        && (0...127).contains($0.midiNote)
+                        && (0...127).contains($0.velocity)
+                        && $0.durationSteps > 0
+                }
+            )
+
+            let sorted = remix.events.sorted {
+                if $0.bar != $1.bar { return $0.bar < $1.bar }
+                if $0.step != $1.step { return $0.step < $1.step }
+                if $0.track != $1.track { return $0.track.rawValue < $1.track.rawValue }
+                if $0.midiNote != $1.midiNote { return $0.midiNote < $1.midiNote }
+                if $0.velocity != $1.velocity { return $0.velocity < $1.velocity }
+                return $0.durationSteps < $1.durationSteps
+            }
+            XCTAssertEqual(remix.events, sorted)
+        }
+    }
+
+    private func makeRemixSourceComposition() -> Composition {
+        AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 43,
+                bars: 8,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.72
+                ),
+                commands: [
+                    JamCommandEvent(command: .lift, bar: 2),
+                    JamCommandEvent(command: .spark, bar: 5)
+                ]
+            )
+        )
+    }
 }

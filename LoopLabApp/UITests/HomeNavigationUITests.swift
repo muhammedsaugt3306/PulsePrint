@@ -65,7 +65,7 @@ final class HomeNavigationUITests: XCTestCase {
             "Camera sensing stays off while you replay saved loops."
         )
         XCTAssertFalse(app.buttons["yourLoop.edit"].exists)
-        XCTAssertFalse(app.buttons["yourLoop.remix"].exists)
+        XCTAssertTrue(app.buttons["yourLoop.remix"].exists)
         XCTAssertFalse(app.buttons["yourLoop.share"].exists)
         XCTAssertFalse(app.navigationBars["Camera Setup"].exists)
 
@@ -106,6 +106,171 @@ final class HomeNavigationUITests: XCTestCase {
             app.staticTexts["yourLoop.playbackStatus"].label,
             "Ready to play"
         )
+    }
+
+    @MainActor
+    func testRemixFullerPreviewAndSavePreservesOriginalInLibrary() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "remix-success")
+
+        app.buttons["home.loop.\(fixtureLoopID)"].tap()
+        let remixAction = app.buttons["yourLoop.remix"]
+        XCTAssertTrue(remixAction.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(remixAction)
+        remixAction.tap()
+
+        XCTAssertTrue(app.navigationBars["Remix"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["remix.heading"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["remix.sourceTitle"].label, "First Loop")
+        XCTAssertEqual(app.buttons["remix.feel.original"].value as? String, "Selected")
+        XCTAssertFalse(app.buttons["remix.save"].exists)
+
+        let fuller = app.buttons["remix.feel.fuller"]
+        XCTAssertTrue(fuller.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(fuller)
+        fuller.tap()
+        XCTAssertEqual(fuller.value as? String, "Selected")
+
+        let remixScroll = app.scrollViews["remix.scroll"]
+        XCTAssertTrue(remixScroll.waitForExistence(timeout: 5))
+
+        let save = app.buttons["remix.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        XCTAssertEqual(save.label, "Save Remix")
+        assertMinimumHitTarget(save)
+        captureScreenshot(of: app, named: "Remix-fuller-ready")
+
+        let preview = app.buttons["remix.preview"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !preview.isHittable {
+            remixScroll.swipeUp()
+        }
+        XCTAssertTrue(preview.isHittable)
+        assertMinimumHitTarget(preview)
+        preview.tap()
+
+        let pause = app.buttons["remix.pausePreview"]
+        XCTAssertTrue(pause.waitForExistence(timeout: 8))
+        assertMinimumHitTarget(pause)
+        captureScreenshot(of: app, named: "Remix-fuller-preview")
+        pause.tap()
+        XCTAssertTrue(app.buttons["remix.resumePreview"].waitForExistence(timeout: 5))
+
+        for _ in 0..<5 where !save.isHittable {
+            remixScroll.swipeUp()
+        }
+        XCTAssertTrue(save.isHittable)
+        save.tap()
+
+        XCTAssertTrue(app.navigationBars["Your Loop"].waitForExistence(timeout: 8))
+        let remixTitle = app.staticTexts
+            .matching(NSPredicate(format: "label == %@", "First Loop Remix"))
+            .firstMatch
+        XCTAssertTrue(remixTitle.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["yourLoop.play"].exists)
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(
+            app.staticTexts["yourLoop.title.\(fixtureLoopID)"]
+                .waitForExistence(timeout: 5)
+        )
+        XCTAssertEqual(
+            app.staticTexts["yourLoop.title.\(fixtureLoopID)"].label,
+            "First Loop"
+        )
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["home.loop.\(fixtureLoopID)"].waitForExistence(timeout: 5))
+        let remixRow = app.buttons
+            .matching(
+                NSPredicate(
+                    format: "label BEGINSWITH %@",
+                    "First Loop Remix, Afro Groove"
+                )
+            )
+            .firstMatch
+        XCTAssertTrue(
+            remixRow.waitForExistence(timeout: 8),
+            "Saving a remix must add a new Home row while preserving the original."
+        )
+        XCTAssertTrue(app.buttons["home.loop.\(fixtureLoopID)"].exists)
+    }
+
+    @MainActor
+    func testRemixSaveFailureKeepsDraftAndRetrySucceeds() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "remix-fail-once")
+
+        app.buttons["home.loop.\(fixtureLoopID)"].tap()
+        XCTAssertTrue(app.buttons["yourLoop.remix"].waitForExistence(timeout: 5))
+        app.buttons["yourLoop.remix"].tap()
+        XCTAssertTrue(app.navigationBars["Remix"].waitForExistence(timeout: 5))
+
+        let lighter = app.buttons["remix.feel.lighter"]
+        XCTAssertTrue(lighter.waitForExistence(timeout: 5))
+        lighter.tap()
+
+        let save = app.buttons["remix.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        let remixScroll = app.scrollViews["remix.scroll"]
+        XCTAssertTrue(remixScroll.waitForExistence(timeout: 5))
+        for _ in 0..<5 where !save.isHittable {
+            remixScroll.swipeUp()
+        }
+        XCTAssertTrue(save.isHittable)
+        save.tap()
+
+        let error = app.staticTexts["remix.saveError"]
+        XCTAssertTrue(error.waitForExistence(timeout: 8))
+        XCTAssertEqual(error.label, "This remix couldn't be saved. Try again.")
+        XCTAssertTrue(app.navigationBars["Remix"].exists)
+        XCTAssertEqual(lighter.value as? String, "Selected")
+        XCTAssertEqual(app.buttons["remix.save"].label, "Try saving again")
+        captureScreenshot(of: app, named: "Remix-save-error")
+
+        app.buttons["remix.save"].tap()
+        XCTAssertTrue(app.navigationBars["Your Loop"].waitForExistence(timeout: 8))
+        XCTAssertTrue(
+            app.staticTexts
+                .matching(NSPredicate(format: "label == %@", "First Loop Remix"))
+                .firstMatch
+                .waitForExistence(timeout: 8)
+        )
+    }
+
+    @MainActor
+    func testRemixPassesAccessibilityAuditAtAX3() throws {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            fixtureMode: "remix-success",
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+        openRemixForAccessibility(in: app)
+        captureScreenshot(of: app, named: "Remix-accessibility-xxxl")
+        try assertAccessibilityAudit(app)
+        assertRemixSectionsReachable(in: app)
+    }
+
+    @MainActor
+    func testRemixPassesAccessibilityAuditAtAX3InDarkAppearance() throws {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            appearance: .dark,
+            fixtureMode: "remix-success",
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+        openRemixForAccessibility(in: app)
+        captureScreenshot(of: app, named: "Remix-accessibility-xxxl-dark")
+        try assertAccessibilityAudit(app)
+        assertRemixSectionsReachable(in: app)
     }
 
     @MainActor
@@ -1452,6 +1617,62 @@ final class HomeNavigationUITests: XCTestCase {
             file: file,
             line: line
         )
+    }
+
+    @MainActor
+    private func openRemixForAccessibility(in app: XCUIApplication) {
+        let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
+        XCTAssertTrue(loopRow.waitForExistence(timeout: 10))
+        loopRow.tap()
+
+        let savedScroll = app.scrollViews["yourLoop.scroll"]
+        XCTAssertTrue(savedScroll.waitForExistence(timeout: 5))
+        let remix = app.buttons["yourLoop.remix"]
+        XCTAssertTrue(remix.waitForExistence(timeout: 5))
+        for _ in 0..<6 where !remix.isHittable {
+            savedScroll.swipeUp()
+        }
+        XCTAssertTrue(remix.isHittable)
+        remix.tap()
+
+        XCTAssertTrue(app.navigationBars["Remix"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["remix.heading"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.scrollViews["remix.scroll"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    private func assertRemixSectionsReachable(in app: XCUIApplication) {
+        let scroll = app.scrollViews["remix.scroll"]
+
+        for identifier in [
+            "remix.feelHeading",
+            "remix.previewHeading",
+            "remix.saveHeading"
+        ] {
+            let heading = app.staticTexts[identifier]
+            XCTAssertTrue(heading.waitForExistence(timeout: 5))
+            for _ in 0..<7 where !heading.isHittable {
+                scroll.swipeUp()
+            }
+            XCTAssertTrue(
+                heading.isHittable,
+                "\(identifier) must remain reachable at AX3."
+            )
+        }
+
+        for identifier in [
+            "remix.feel.lighter",
+            "remix.feel.original",
+            "remix.feel.fuller"
+        ] {
+            let choice = app.buttons[identifier]
+            XCTAssertTrue(choice.waitForExistence(timeout: 5))
+            for _ in 0..<7 where !choice.isHittable {
+                scroll.swipeDown()
+            }
+            XCTAssertTrue(choice.isHittable)
+            assertMinimumHitTarget(choice)
+        }
     }
 
     @MainActor
