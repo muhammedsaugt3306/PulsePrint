@@ -23,6 +23,7 @@ final class AppCoordinator {
     let audioEngineOwner: LoopAudioEngineOwner
     let soundKitPreviewController: SoundKitPreviewController
     let liveJamAudioController: LiveJamAudioController
+    let savedLoopReplayController: SavedLoopReplayController
     let jamResultStore: JamResultStore
 
     init(
@@ -44,6 +45,9 @@ final class AppCoordinator {
             ?? SoundKitPreviewController(playback: sharedAudioOwner)
         self.liveJamAudioController = liveJamAudioController
             ?? LiveJamAudioController(playback: sharedAudioOwner)
+        savedLoopReplayController = SavedLoopReplayController(
+            playback: sharedAudioOwner
+        )
         jamResultStore = JamResultStore()
     }
 

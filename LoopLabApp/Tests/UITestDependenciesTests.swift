@@ -15,6 +15,13 @@ final class UITestDependenciesTests: XCTestCase {
         XCTAssertEqual(loops.count, 1)
         XCTAssertEqual(loops.first?.id, UITestDependencies.populatedLoopID)
         XCTAssertEqual(loops.first?.title, "First Loop")
+
+        let record = try await repository.loadSavedLoop(
+            id: UITestDependencies.populatedLoopID
+        )
+        XCTAssertEqual(record?.id, UITestDependencies.populatedLoopID)
+        XCTAssertEqual(record?.composition.bars, 8)
+        XCTAssertEqual(record?.composition.tempoBPM, 96)
     }
 
     func testPopulatedModeReturnsTheStableFixtureLoopFromLaunchArguments() async throws {
@@ -47,22 +54,28 @@ final class UITestDependenciesTests: XCTestCase {
         XCTAssertEqual(loops.first?.id, UITestDependencies.populatedLoopID)
     }
 
-    func testSavedLoopDetailRetryModeFailsOnceThenReturnsTheRequestedLoop() async throws {
+    func testSavedLoopDetailRetryModeFailsOnceThenReturnsTheRequestedRecord() async throws {
         let repository = UITestDependencies.makeLoopLibraryRepository(
             arguments: [],
             environment: ["LOOPLAB_UI_TEST_MODE": "saved-loop-retry"]
         )
 
         do {
-            _ = try await repository.loadLoop(id: UITestDependencies.populatedLoopID)
+            _ = try await repository.loadSavedLoop(
+                id: UITestDependencies.populatedLoopID
+            )
             XCTFail("The first detail lookup should fail.")
         } catch {
             // Expected: Your Loop must expose a retry action for a recoverable read failure.
         }
 
-        let loop = try await repository.loadLoop(id: UITestDependencies.populatedLoopID)
-        XCTAssertEqual(loop?.id, UITestDependencies.populatedLoopID)
-        XCTAssertEqual(loop?.title, "First Loop")
+        let record = try await repository.loadSavedLoop(
+            id: UITestDependencies.populatedLoopID
+        )
+        XCTAssertEqual(record?.id, UITestDependencies.populatedLoopID)
+        XCTAssertEqual(record?.title, "First Loop")
+        XCTAssertEqual(record?.composition.bars, 8)
+        XCTAssertEqual(record?.composition.tempoBPM, 96)
     }
 
     func testUITestingRequiresAnExplicitFixtureSignal() {

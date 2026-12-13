@@ -23,7 +23,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M04 | Local audio engine and first sound kit | **Active** — real touch-only groove + transport + 3 lanes + Mute + Solo implemented; M04.6 Solo passed #297 at 240/240. Physical iPhone listening/lifecycle quality remains blocking | M01; isolated work may proceed alongside M03 |
 | M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
 | M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
-| M07 | Finished loop, local library, editing and sharing | **Active — M07.0 + M07.1 + M07.2 GREEN** — Finish/result, versioned storage and real Save/persistent Home library passed; deterministic replay is next | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
+| M07 | Finished loop, local library, editing and sharing | **Active — M07.0 + M07.1 + M07.2 GREEN; M07.3 candidate** — exact saved-Composition replay with Play/Pause/Resume is under verification | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | Planned; hardening also happens after every milestone | M02–M07 |
 | M09 | Beta validation, sound quality and release candidate | Planned | M07 + M08 |
 | M10 | Presage challenge submission and public handoff | Planned; only if all gates pass | M09 |
@@ -65,7 +65,7 @@ Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contr
 Detailed plan: [MILESTONE-06.md](MILESTONE-06.md). Screen-by-screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md). Visual tokens: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Live Jam hierarchy and gameplay proposal: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M07 — Result and ownership
-**M07.0, M07.1 and M07.2 are accepted automated slices.** M07.2 head a764056 passed 292/292 across Core + exact iPhone 13 + iPhone 13 mini and its normal-size Save states passed screenshot review. Finish → Your Loop captures the exact active Composition; the versioned repository preserves it; real Save now writes locally and refreshes Home truthfully. The next bounded slice is deterministic replay from the saved Composition. Editing/remix, export and native share follow later in M07.
+**M07.0, M07.1 and M07.2 are accepted automated slices. M07.3 is the active candidate.** M07.2 head a764056 passed 292/292 across Core + exact iPhone 13 + iPhone 13 mini and its normal-size Save states passed screenshot review. The M07.3 candidate loads the full SavedLoopRecord and replays its exact Composition through a dedicated shared-audio controller with truthful Play/Pause/Resume lifecycle and no camera startup. Editing/remix, export and native share follow later in M07.
 
 Detailed plan: [MILESTONE-07.md](MILESTONE-07.md).
 Finish/result bridge: [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md).

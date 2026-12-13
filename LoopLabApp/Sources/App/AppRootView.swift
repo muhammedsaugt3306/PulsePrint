@@ -64,7 +64,8 @@ struct AppRootView: View {
                 case .savedLoop(let loopID):
                     SavedLoopDestinationView(
                         loopID: loopID,
-                        repository: coordinator.libraryRepository
+                        repository: coordinator.libraryRepository,
+                        replayController: coordinator.savedLoopReplayController
                     )
                 case .controlGuide:
                     PlaceholderDestinationView(

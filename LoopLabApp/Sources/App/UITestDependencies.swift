@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import LoopLabCore
 
 /// Deterministic local repositories used only by XCUITest launch settings.
 /// This entire file is excluded from Release builds.
@@ -141,7 +142,19 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
     }
 
     func loadSavedLoop(id: UUID) async throws -> SavedLoopRecord? {
-        savedRecords.first { $0.id == id }
+        if mode == .savedLoopFailOnce && !hasFailed {
+            hasFailed = true
+            throw FixtureError.unavailable
+        }
+
+        switch mode {
+        case .saveSuccess, .saveFailOnce:
+            return savedRecords.first { $0.id == id }
+        case .populated, .failOnce, .savedLoopFailOnce:
+            return id == UITestDependencies.populatedLoopID
+                ? fixtureRecord
+                : nil
+        }
     }
 
     func save(_ loop: SavedLoopRecord) async throws {
@@ -162,12 +175,30 @@ private final class UITestLoopLibraryRepository: LoopLibraryRepository {
     }
 
     private var fixtureSummary: LoopSummary {
-        LoopSummary(
+        fixtureRecord.summary
+    }
+
+    private var fixtureRecord: SavedLoopRecord {
+        let composition = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 42,
+                bars: 8,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+        let createdAt = Date(timeIntervalSince1970: 1_796_000_000)
+
+        return SavedLoopRecord(
             id: UITestDependencies.populatedLoopID,
             title: "First Loop",
-            kitName: "Afro Groove",
-            duration: 20,
-            createdAt: Date(timeIntervalSince1970: 1_796_000_000)
+            selectedKit: .afroGroove,
+            composition: composition,
+            createdAt: createdAt,
+            savedAt: createdAt.addingTimeInterval(2)
         )
     }
 }

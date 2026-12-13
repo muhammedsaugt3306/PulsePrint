@@ -183,7 +183,7 @@ final class AppCoordinatorTests: XCTestCase {
         )
     }
 
-    func testOpeningSavedLoopDoesNotCreateAJamSession() {
+    func testOpeningSavedLoopDoesNotCreateJamSessionOrAudioEngine() {
         let coordinator = AppCoordinator()
         let loopID = UUID()
 
@@ -191,6 +191,9 @@ final class AppCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(coordinator.path, [.savedLoop(loopID: loopID)])
         XCTAssertNil(coordinator.sessionStore.currentSession)
+        XCTAssertEqual(coordinator.savedLoopReplayController.state, .idle)
+        XCTAssertNil(coordinator.savedLoopReplayController.activeLoopID)
+        XCTAssertFalse(coordinator.audioEngineOwner.hasCreatedEngine)
     }
 
 

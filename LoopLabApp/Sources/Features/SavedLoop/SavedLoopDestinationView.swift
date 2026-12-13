@@ -1,11 +1,21 @@
 import SwiftUI
-import UIKit
 
 struct SavedLoopDestinationView: View {
     @Environment(\.colorScheme) private var colorScheme
-    @State private var viewModel: SavedLoopViewModel
+    @Environment(\.scenePhase) private var scenePhase
 
-    init(loopID: UUID, repository: any LoopLibraryRepository) {
+    @State private var viewModel: SavedLoopViewModel
+    @Bindable var replayController: SavedLoopReplayController
+
+    private let loopID: UUID
+
+    init(
+        loopID: UUID,
+        repository: any LoopLibraryRepository,
+        replayController: SavedLoopReplayController
+    ) {
+        self.loopID = loopID
+        self.replayController = replayController
         _viewModel = State(
             initialValue: SavedLoopViewModel(
                 loopID: loopID,
@@ -24,7 +34,6 @@ struct SavedLoopDestinationView: View {
             .padding(.top, 20)
             .padding(.bottom, 32)
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .background(AccessibleSemanticColors.background(for: colorScheme))
         }
         .background(AccessibleSemanticColors.background(for: colorScheme))
         .scrollIndicators(.hidden)
@@ -37,6 +46,15 @@ struct SavedLoopDestinationView: View {
         }
         .onDisappear {
             viewModel.cancelPendingLoad()
+            if replayController.activeLoopID == loopID {
+                replayController.stop()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard replayController.activeLoopID == loopID else { return }
+            if phase != .active {
+                replayController.suspendForBackground()
+            }
         }
     }
 
@@ -48,8 +66,8 @@ struct SavedLoopDestinationView: View {
             errorContent
         } else if viewModel.isUnavailable {
             unavailableContent
-        } else if let loop = viewModel.loop {
-            loopContent(loop)
+        } else if let record = viewModel.record {
+            loopContent(record)
         } else {
             unavailableContent
         }
@@ -103,59 +121,70 @@ struct SavedLoopDestinationView: View {
         .frame(maxWidth: .infinity, minHeight: 144, alignment: .topLeading)
     }
 
-    private func loopContent(_ loop: LoopSummary) -> some View {
-        VStack(alignment: .leading, spacing: 26) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(loop.title)
+    private func loopContent(_ record: SavedLoopRecord) -> some View {
+        let summary = record.summary
+
+        return VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(record.title)
                     .font(.largeTitle.weight(.semibold))
                     .tracking(-0.5)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("yourLoop.title.\(loop.id.uuidString)")
+                    .accessibilityIdentifier("yourLoop.title.\(record.id.uuidString)")
 
-                Text(loop.kitName)
+                Text(record.selectedKit.rawValue)
                     .font(.headline)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
                     .accessibilityIdentifier("yourLoop.kit")
             }
 
-            VStack(alignment: .leading, spacing: 12) {
-                metadataRow(label: "DURATION", value: loop.formattedDuration, identifier: "yourLoop.duration")
-                Divider()
-                metadataRow(
-                    label: "CREATED",
-                    value: loop.createdAt.formatted(date: .abbreviated, time: .omitted),
+            playbackSection(record)
+
+            VStack(alignment: .leading, spacing: 10) {
+                sectionHeading("LOOP DETAILS", identifier: "yourLoop.detailsHeading")
+                factRow(
+                    label: "Duration",
+                    value: summary.formattedDuration,
+                    identifier: "yourLoop.duration"
+                )
+                factRow(
+                    label: "Created",
+                    value: record.createdAt.formatted(date: .abbreviated, time: .omitted),
                     identifier: "yourLoop.createdAt"
+                )
+                factRow(
+                    label: "Bars",
+                    value: "\(record.composition.bars)",
+                    identifier: "yourLoop.bars"
+                )
+                factRow(
+                    label: "Tempo",
+                    value: tempoText(record),
+                    identifier: "yourLoop.tempo"
+                )
+                factRow(
+                    label: "Meter",
+                    value: "\(record.composition.meterNumerator)/\(record.composition.meterDenominator)",
+                    identifier: "yourLoop.meter"
                 )
             }
 
-            Divider()
-
-            VStack(alignment: .leading, spacing: 10) {
-                sectionHeading("ARRANGEMENT", identifier: "yourLoop.arrangementHeading")
-                Text("Arrangement details aren't available in this build.")
-                    .font(.body)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("yourLoop.arrangementUnavailable")
-            }
-
-            Divider()
-
-            VStack(alignment: .leading, spacing: 10) {
-                sectionHeading("PLAYBACK & SHARING", identifier: "yourLoop.playbackHeading")
-                Text("Replay, editing, remix and sharing aren't connected in this build.")
+            VStack(alignment: .leading, spacing: 8) {
+                sectionHeading(
+                    "EDITING & SHARING",
+                    identifier: "yourLoop.capabilitiesHeading"
+                )
+                Text("Editing, remix and sharing aren’t connected yet.")
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("yourLoop.capabilitiesUnavailable")
             }
 
-            Divider()
-
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 sectionHeading("CAMERA", identifier: "yourLoop.cameraHeading")
-                Text("Viewing a saved loop does not start camera sensing.")
+                Text("Camera sensing stays off while you replay saved loops.")
                     .font(.body)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
@@ -164,20 +193,210 @@ struct SavedLoopDestinationView: View {
         }
     }
 
-    private func metadataRow(label: String, value: String, identifier: String) -> some View {
+    private func playbackSection(_ record: SavedLoopRecord) -> some View {
+        let state = replayState(for: record)
+
+        return VStack(alignment: .leading, spacing: 14) {
+            sectionHeading("PLAYBACK", identifier: "yourLoop.playbackHeading")
+
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: playbackStatusIcon(for: state))
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    .frame(width: 34, height: 34)
+                    .background(
+                        LoopLabTheme.brandTint,
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(playbackStatusTitle(for: state))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                        .accessibilityIdentifier("yourLoop.playbackStatus")
+
+                    Text(playbackStatusMessage(for: state))
+                        .font(.body)
+                        .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            playbackButton(record, state: state)
+        }
+    }
+
+    @ViewBuilder
+    private func playbackButton(
+        _ record: SavedLoopRecord,
+        state: SavedLoopReplayController.State
+    ) -> some View {
+        switch state {
+        case .idle:
+            playbackAction(
+                title: "Play loop",
+                systemImage: "play.fill",
+                identifier: "yourLoop.play"
+            ) {
+                Task { await replayController.start(record: record) }
+            }
+        case .preparing:
+            Button(action: {}) {
+                HStack(spacing: 10) {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.white)
+                        .accessibilityHidden(true)
+                    Text("Preparing…")
+                        .font(.headline)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 50)
+            }
+            .buttonStyle(SavedLoopPrimaryButtonStyle())
+            .disabled(true)
+            .accessibilityIdentifier("yourLoop.play")
+            .accessibilityLabel("Preparing playback")
+        case .playing:
+            playbackAction(
+                title: "Pause",
+                systemImage: "pause.fill",
+                identifier: "yourLoop.pause"
+            ) {
+                replayController.pause()
+            }
+        case .paused:
+            playbackAction(
+                title: "Resume",
+                systemImage: "play.fill",
+                identifier: "yourLoop.resume"
+            ) {
+                Task { await replayController.resume() }
+            }
+        case .interrupted:
+            playbackAction(
+                title: "Play loop",
+                systemImage: "play.fill",
+                identifier: "yourLoop.play"
+            ) {
+                Task { await replayController.start(record: record) }
+            }
+        case .failed:
+            playbackAction(
+                title: "Try again",
+                systemImage: "arrow.clockwise",
+                identifier: "yourLoop.retryPlayback"
+            ) {
+                Task { await replayController.start(record: record) }
+            }
+        }
+    }
+
+    private func playbackAction(
+        title: String,
+        systemImage: String,
+        identifier: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 50)
+        }
+        .buttonStyle(SavedLoopPrimaryButtonStyle())
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func replayState(
+        for record: SavedLoopRecord
+    ) -> SavedLoopReplayController.State {
+        guard replayController.activeLoopID == nil
+                || replayController.activeLoopID == record.id else {
+            return .idle
+        }
+        return replayController.state
+    }
+
+    private func playbackStatusTitle(
+        for state: SavedLoopReplayController.State
+    ) -> String {
+        switch state {
+        case .idle:
+            return "Ready to play"
+        case .preparing:
+            return "Preparing…"
+        case .playing:
+            return "Playing"
+        case .paused:
+            return "Paused"
+        case .interrupted:
+            return "Playback stopped"
+        case .failed:
+            return "Couldn’t play"
+        }
+    }
+
+    private func playbackStatusMessage(
+        for state: SavedLoopReplayController.State
+    ) -> String {
+        switch state {
+        case .idle:
+            return "Replay the exact loop saved in your library."
+        case .preparing:
+            return "Preparing the saved composition."
+        case .playing:
+            return "The saved loop repeats until you pause or leave this screen."
+        case .paused:
+            return "Resume when you’re ready."
+        case .interrupted, .failed:
+            return replayController.lastFailureMessage
+                ?? "Playback stopped. Try again."
+        }
+    }
+
+    private func playbackStatusIcon(
+        for state: SavedLoopReplayController.State
+    ) -> String {
+        switch state {
+        case .idle, .preparing:
+            return "play.circle"
+        case .playing:
+            return "speaker.wave.2.fill"
+        case .paused:
+            return "pause.circle"
+        case .interrupted, .failed:
+            return "exclamationmark.circle"
+        }
+    }
+
+    private func factRow(
+        label: String,
+        value: String,
+        identifier: String
+    ) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 16) {
             Text(label)
-                .font(.caption.weight(.semibold))
-                .tracking(1.0)
+                .font(.body)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-            Spacer(minLength: 12)
+            Spacer(minLength: 8)
             Text(value)
-                .font(.body.weight(.medium))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(identifier)
         }
-        .frame(minHeight: 32)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    }
+
+    private func tempoText(_ record: SavedLoopRecord) -> String {
+        let tempo = record.composition.tempoBPM
+        if tempo.rounded() == tempo {
+            return "\(Int(tempo)) BPM"
+        }
+        return String(format: "%.1f BPM", tempo)
     }
 
     private func sectionHeading(_ title: String, identifier: String) -> some View {
@@ -185,8 +404,22 @@ struct SavedLoopDestinationView: View {
             .font(.caption.weight(.semibold))
             .tracking(1.1)
             .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-            .background(AccessibleSemanticColors.background(for: colorScheme))
             .accessibilityIdentifier(identifier)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+private struct SavedLoopPrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(Color.white)
+            .background(
+                configuration.isPressed && isEnabled
+                    ? LoopLabTheme.pressedBlue
+                    : LoopLabTheme.actionBlue,
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
     }
 }

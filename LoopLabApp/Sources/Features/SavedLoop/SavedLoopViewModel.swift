@@ -10,10 +10,14 @@ final class SavedLoopViewModel {
     private var hasAttemptedLoad = false
     private var loadGeneration = 0
 
-    private(set) var loop: LoopSummary?
+    private(set) var record: SavedLoopRecord?
     private(set) var isLoading = true
     private(set) var isUnavailable = false
     private(set) var errorMessage: String?
+
+    var loop: LoopSummary? {
+        record?.summary
+    }
 
     init(loopID: UUID, repository: any LoopLibraryRepository) {
         self.loopID = loopID
@@ -43,18 +47,18 @@ final class SavedLoopViewModel {
         isLoading = true
         isUnavailable = false
         errorMessage = nil
-        loop = nil
+        record = nil
 
         do {
-            let loadedLoop = try await repository.loadLoop(id: loopID)
+            let loadedRecord = try await repository.loadSavedLoop(id: loopID)
             guard requestGeneration == loadGeneration else { return }
             guard !Task.isCancelled else {
                 hasAttemptedLoad = false
                 isLoading = false
                 return
             }
-            loop = loadedLoop
-            isUnavailable = loadedLoop == nil
+            record = loadedRecord
+            isUnavailable = loadedRecord == nil
         } catch is CancellationError {
             guard requestGeneration == loadGeneration else { return }
             hasAttemptedLoad = false

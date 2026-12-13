@@ -30,7 +30,7 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
-    func testPopulatedLibraryOpensTheSelectedSavedLoop() {
+    func testPopulatedLibraryOpensAndReplaysTheExactSavedLoopWithoutCamera() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "populated")
 
@@ -52,22 +52,60 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertEqual(loopTitle.label, "First Loop")
         XCTAssertEqual(app.staticTexts["yourLoop.kit"].label, "Afro Groove")
         XCTAssertEqual(app.staticTexts["yourLoop.duration"].label, "0:20")
-        XCTAssertTrue(app.staticTexts["yourLoop.arrangementUnavailable"].exists)
+        XCTAssertEqual(app.staticTexts["yourLoop.bars"].label, "8")
+        XCTAssertEqual(app.staticTexts["yourLoop.tempo"].label, "96 BPM")
+        XCTAssertEqual(app.staticTexts["yourLoop.meter"].label, "4/4")
+        XCTAssertEqual(
+            app.staticTexts["yourLoop.playbackStatus"].label,
+            "Ready to play"
+        )
         XCTAssertTrue(app.staticTexts["yourLoop.capabilitiesUnavailable"].exists)
         XCTAssertEqual(
             app.staticTexts["yourLoop.cameraStatus"].label,
-            "Viewing a saved loop does not start camera sensing."
+            "Camera sensing stays off while you replay saved loops."
         )
-        XCTAssertFalse(app.buttons["yourLoop.replay"].exists)
         XCTAssertFalse(app.buttons["yourLoop.edit"].exists)
         XCTAssertFalse(app.buttons["yourLoop.remix"].exists)
         XCTAssertFalse(app.buttons["yourLoop.share"].exists)
         XCTAssertFalse(app.navigationBars["Camera Setup"].exists)
-        captureScreenshot(of: app, named: "YourLoop-saved-metadata")
+
+        let play = app.buttons["yourLoop.play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 5))
+        XCTAssertEqual(play.label, "Play loop")
+        assertMinimumHitTarget(play)
+        captureScreenshot(of: app, named: "YourLoop-replay-ready")
+        play.tap()
+
+        let pause = app.buttons["yourLoop.pause"]
+        XCTAssertTrue(pause.waitForExistence(timeout: 8))
+        XCTAssertEqual(
+            app.staticTexts["yourLoop.playbackStatus"].label,
+            "Playing"
+        )
+        assertMinimumHitTarget(pause)
+        captureScreenshot(of: app, named: "YourLoop-replay-playing")
+        pause.tap()
+
+        let resume = app.buttons["yourLoop.resume"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 5))
+        XCTAssertEqual(
+            app.staticTexts["yourLoop.playbackStatus"].label,
+            "Paused"
+        )
+        assertMinimumHitTarget(resume)
+        resume.tap()
+        XCTAssertTrue(app.buttons["yourLoop.pause"].waitForExistence(timeout: 8))
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["home.loop.\(fixtureLoopID)"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Make a new loop"].exists)
+
+        app.buttons["home.loop.\(fixtureLoopID)"].tap()
+        XCTAssertTrue(app.buttons["yourLoop.play"].waitForExistence(timeout: 5))
+        XCTAssertEqual(
+            app.staticTexts["yourLoop.playbackStatus"].label,
+            "Ready to play"
+        )
     }
 
     @MainActor
@@ -115,23 +153,25 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(title.isHittable, "Your Loop title must be visible before contrast is audited.")
         let scrollView = app.scrollViews["yourLoop.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
-        let arrangementHeading = app.staticTexts["yourLoop.arrangementHeading"]
-        XCTAssertTrue(arrangementHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must be visible before contrast is audited. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl")
         try assertAccessibilityAudit(app)
 
-        let playbackHeading = app.staticTexts["yourLoop.playbackHeading"]
-        for _ in 0..<5 where !playbackHeading.isHittable {
-            scrollView.swipeUp()
+        for identifier in [
+            "yourLoop.playbackHeading",
+            "yourLoop.detailsHeading",
+            "yourLoop.capabilitiesHeading",
+            "yourLoop.cameraHeading"
+        ] {
+            let heading = app.staticTexts[identifier]
+            XCTAssertTrue(heading.waitForExistence(timeout: 5))
+            for _ in 0..<6 where !heading.isHittable {
+                scrollView.swipeUp()
+            }
+            XCTAssertTrue(
+                heading.isHittable,
+                "\(identifier) must remain reachable at AX3. frame=\(heading.frame) scroll=\(scrollView.frame)"
+            )
         }
-        XCTAssertTrue(playbackHeading.isHittable, "Playback heading must be visible before contrast is audited. frame=\(playbackHeading.frame) scroll=\(scrollView.frame)")
-
-        let cameraHeading = app.staticTexts["yourLoop.cameraHeading"]
-        for _ in 0..<5 where !cameraHeading.isHittable {
-            scrollView.swipeUp()
-        }
-        XCTAssertTrue(cameraHeading.isHittable, "Camera heading must be visible before contrast is audited. frame=\(cameraHeading.frame) scroll=\(scrollView.frame)")
     }
 
     @MainActor
@@ -156,23 +196,25 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(title.isHittable, "Your Loop title must be visible before contrast is audited.")
         let scrollView = app.scrollViews["yourLoop.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
-        let arrangementHeading = app.staticTexts["yourLoop.arrangementHeading"]
-        XCTAssertTrue(arrangementHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(arrangementHeading.isHittable, "Arrangement heading must be visible before contrast is audited. frame=\(arrangementHeading.frame) scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "YourLoop-accessibility-xxxl-dark")
         try assertAccessibilityAudit(app)
 
-        let playbackHeading = app.staticTexts["yourLoop.playbackHeading"]
-        for _ in 0..<5 where !playbackHeading.isHittable {
-            scrollView.swipeUp()
+        for identifier in [
+            "yourLoop.playbackHeading",
+            "yourLoop.detailsHeading",
+            "yourLoop.capabilitiesHeading",
+            "yourLoop.cameraHeading"
+        ] {
+            let heading = app.staticTexts[identifier]
+            XCTAssertTrue(heading.waitForExistence(timeout: 5))
+            for _ in 0..<6 where !heading.isHittable {
+                scrollView.swipeUp()
+            }
+            XCTAssertTrue(
+                heading.isHittable,
+                "\(identifier) must remain reachable at AX3. frame=\(heading.frame) scroll=\(scrollView.frame)"
+            )
         }
-        XCTAssertTrue(playbackHeading.isHittable, "Playback heading must be visible before contrast is audited. frame=\(playbackHeading.frame) scroll=\(scrollView.frame)")
-
-        let cameraHeading = app.staticTexts["yourLoop.cameraHeading"]
-        for _ in 0..<5 where !cameraHeading.isHittable {
-            scrollView.swipeUp()
-        }
-        XCTAssertTrue(cameraHeading.isHittable, "Camera heading must be visible before contrast is audited. frame=\(cameraHeading.frame) scroll=\(scrollView.frame)")
     }
 
     @MainActor

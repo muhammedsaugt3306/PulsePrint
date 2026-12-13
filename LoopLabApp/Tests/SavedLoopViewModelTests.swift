@@ -1,17 +1,19 @@
 import XCTest
+import LoopLabCore
 @testable import LoopLab
 
 @MainActor
 final class SavedLoopViewModelTests: XCTestCase {
-    func testLoadsOnlyTheRequestedLoopID() async {
-        let loop = makeLoop(title: "First Loop")
-        let repository = StubSavedLoopRepository(results: [.success(loop)])
-        let model = SavedLoopViewModel(loopID: loop.id, repository: repository)
+    func testLoadsOnlyTheRequestedSavedRecordID() async {
+        let record = makeRecord(title: "First Loop")
+        let repository = StubSavedLoopRepository(results: [.success(record)])
+        let model = SavedLoopViewModel(loopID: record.id, repository: repository)
 
         await model.loadIfNeeded()
 
-        XCTAssertEqual(repository.requestedIDs, [loop.id])
-        XCTAssertEqual(model.loop, loop)
+        XCTAssertEqual(repository.requestedIDs, [record.id])
+        XCTAssertEqual(model.record, record)
+        XCTAssertEqual(model.loop, record.summary)
         XCTAssertFalse(model.isLoading)
         XCTAssertFalse(model.isUnavailable)
         XCTAssertNil(model.errorMessage)
@@ -24,6 +26,7 @@ final class SavedLoopViewModelTests: XCTestCase {
 
         await model.loadIfNeeded()
 
+        XCTAssertNil(model.record)
         XCTAssertNil(model.loop)
         XCTAssertTrue(model.isUnavailable)
         XCTAssertFalse(model.isLoading)
@@ -31,22 +34,22 @@ final class SavedLoopViewModelTests: XCTestCase {
     }
 
     func testDetailLoadFailureCanBeRetried() async {
-        let loop = makeLoop(title: "Recovered Loop")
+        let record = makeRecord(title: "Recovered Loop")
         let repository = StubSavedLoopRepository(results: [
             .failure(.unavailable),
-            .success(loop)
+            .success(record)
         ])
-        let model = SavedLoopViewModel(loopID: loop.id, repository: repository)
+        let model = SavedLoopViewModel(loopID: record.id, repository: repository)
 
         await model.loadIfNeeded()
 
-        XCTAssertNil(model.loop)
+        XCTAssertNil(model.record)
         XCTAssertFalse(model.isLoading)
         XCTAssertNotNil(model.errorMessage)
 
         await model.retry()
 
-        XCTAssertEqual(model.loop, loop)
+        XCTAssertEqual(model.record, record)
         XCTAssertFalse(model.isLoading)
         XCTAssertNil(model.errorMessage)
     }
@@ -61,15 +64,15 @@ final class SavedLoopViewModelTests: XCTestCase {
         let retry = Task { await model.retry() }
         await repository.waitForPendingCount(2)
 
-        let newerLoop = makeLoop(title: "Newer result", id: loopID)
-        repository.resolve(1, with: .success(newerLoop))
+        let newerRecord = makeRecord(title: "Newer result", id: loopID)
+        repository.resolve(1, with: .success(newerRecord))
         await retry.value
 
-        let olderLoop = makeLoop(title: "Older result", id: loopID)
-        repository.resolve(0, with: .success(olderLoop))
+        let olderRecord = makeRecord(title: "Older result", id: loopID)
+        repository.resolve(0, with: .success(olderRecord))
         await firstLoad.value
 
-        XCTAssertEqual(model.loop, newerLoop)
+        XCTAssertEqual(model.record, newerRecord)
         XCTAssertFalse(model.isLoading)
     }
 
@@ -85,26 +88,43 @@ final class SavedLoopViewModelTests: XCTestCase {
         let retry = Task { await model.loadIfNeeded() }
         await repository.waitForPendingCount(2)
 
-        let currentLoop = makeLoop(title: "Current result", id: loopID)
-        repository.resolve(1, with: .success(currentLoop))
+        let currentRecord = makeRecord(title: "Current result", id: loopID)
+        repository.resolve(1, with: .success(currentRecord))
         await retry.value
 
-        let staleLoop = makeLoop(title: "Stale result", id: loopID)
-        repository.resolve(0, with: .success(staleLoop))
+        let staleRecord = makeRecord(title: "Stale result", id: loopID)
+        repository.resolve(0, with: .success(staleRecord))
         await load.value
 
-        XCTAssertEqual(model.loop, currentLoop)
+        XCTAssertEqual(model.record, currentRecord)
         XCTAssertFalse(model.isLoading)
         XCTAssertNil(model.errorMessage)
     }
 
-    private func makeLoop(title: String, id: UUID = UUID()) -> LoopSummary {
-        LoopSummary(
+    private func makeRecord(
+        title: String,
+        id: UUID = UUID()
+    ) -> SavedLoopRecord {
+        let composition = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 42,
+                bars: 8,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+        let createdAt = Date(timeIntervalSince1970: 1_796_000_000)
+
+        return SavedLoopRecord(
             id: id,
             title: title,
-            kitName: "Afro Groove",
-            duration: 20,
-            createdAt: Date(timeIntervalSince1970: 1_796_000_000)
+            selectedKit: .afroGroove,
+            composition: composition,
+            createdAt: createdAt,
+            savedAt: createdAt.addingTimeInterval(2)
         )
     }
 }
@@ -115,10 +135,10 @@ private final class StubSavedLoopRepository: LoopLibraryRepository {
         case unavailable
     }
 
-    private let results: [Result<LoopSummary?, Failure>]
+    private let results: [Result<SavedLoopRecord?, Failure>]
     private(set) var requestedIDs: [UUID] = []
 
-    init(results: [Result<LoopSummary?, Failure>]) {
+    init(results: [Result<SavedLoopRecord?, Failure>]) {
         precondition(!results.isEmpty)
         self.results = results
     }
@@ -127,7 +147,7 @@ private final class StubSavedLoopRepository: LoopLibraryRepository {
         []
     }
 
-    func loadLoop(id: UUID) async throws -> LoopSummary? {
+    func loadSavedLoop(id: UUID) async throws -> SavedLoopRecord? {
         requestedIDs.append(id)
         let index = min(requestedIDs.count - 1, results.count - 1)
         return try results[index].get()
@@ -136,19 +156,24 @@ private final class StubSavedLoopRepository: LoopLibraryRepository {
 
 @MainActor
 private final class DeferredSavedLoopRepository: LoopLibraryRepository {
-    private var continuations: [CheckedContinuation<LoopSummary?, any Error>] = []
+    private var continuations: [
+        CheckedContinuation<SavedLoopRecord?, any Error>
+    ] = []
 
     func loadRecentLoops() async throws -> [LoopSummary] {
         []
     }
 
-    func loadLoop(id: UUID) async throws -> LoopSummary? {
+    func loadSavedLoop(id: UUID) async throws -> SavedLoopRecord? {
         try await withCheckedThrowingContinuation { continuation in
             continuations.append(continuation)
         }
     }
 
-    func resolve(_ index: Int, with result: Result<LoopSummary?, any Error>) {
+    func resolve(
+        _ index: Int,
+        with result: Result<SavedLoopRecord?, any Error>
+    ) {
         continuations[index].resume(with: result)
     }
 

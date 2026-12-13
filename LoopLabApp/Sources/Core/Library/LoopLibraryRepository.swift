@@ -30,7 +30,7 @@ extension LoopLibraryRepository {
 }
 
 /// Honest empty/read-only repository retained for deterministic fixtures and bounded tests.
-/// Normal app wiring can switch to LocalLoopLibraryRepository only after its M07.1 gate passes.
+/// Normal app wiring uses LocalLoopLibraryRepository after the accepted M07.2 gate.
 @MainActor
 struct EmptyLoopLibraryRepository: LoopLibraryRepository {
     func loadRecentLoops() async throws -> [LoopSummary] {

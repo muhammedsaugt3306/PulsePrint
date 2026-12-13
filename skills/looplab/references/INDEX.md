@@ -11,6 +11,7 @@ This directory is the detailed engineering/product memory. Resume from the **can
 - FINISH-RESULT-FLOW.md — truthful Live Jam completion, transient result ownership and the bridge into M07 persistence.
 - LOCAL-PERSISTENCE-V1.md — versioned M07 local storage schema, privacy boundary, validation and round-trip acceptance.
 - M07-2-SAVE-LIBRARY.md — real Save state machine, production repository wiring, Home refresh contract and M07.2 acceptance.
+- M07-3-DETERMINISTIC-REPLAY.md — full-record loading, exact saved-Composition replay, playback lifecycle and M07.3 acceptance.
 
 ## Design and UI/UX
 - VISUAL-REFERENCE-PROTOCOL.md — user-led reference process and native-prototype approval gate.

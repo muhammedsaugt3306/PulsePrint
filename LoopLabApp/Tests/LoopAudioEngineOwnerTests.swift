@@ -129,6 +129,8 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
         XCTAssertFalse(coordinator.audioEngineOwner.hasCreatedEngine)
         XCTAssertNotNil(coordinator.soundKitPreviewController)
         XCTAssertNotNil(coordinator.liveJamAudioController)
+        XCTAssertNotNil(coordinator.savedLoopReplayController)
+        XCTAssertEqual(coordinator.savedLoopReplayController.state, .idle)
         XCTAssertFalse(coordinator.audioEngineOwner.hasCreatedEngine)
     }
 }
