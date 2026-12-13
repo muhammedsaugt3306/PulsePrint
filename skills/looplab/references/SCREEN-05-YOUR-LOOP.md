@@ -1,4 +1,26 @@
 # Screen 05 — Your Loop
+## M07.2 Save + persistent library surface — accepted automated gate
+
+The existing M02 saved-loop detail shell remains a separate route and is not being repurposed.
+
+M07.2 extends the accepted jamResult(resultID:) route with a real local Save mutation while preserving its exact finished Composition:
+- navigation title **Your Loop**;
+- no Back button to the ended Live Jam;
+- real kit identity and composition-derived Duration, Bars, Tempo and Meter;
+- **OPENING BAR** visual summary from the actual first-bar Drums, Bass and Keys events;
+- truthful Save states: **Not saved yet**, **Saving…**, **Saved to your library**, **Couldn’t save**;
+- one filled primary action at a time: **Save to Library**, disabled **Saving…**, **Done**, or **Try again**;
+- a plain **Not now** secondary action only while unsaved/failed;
+- no Replay, Edit, Remix, Share, Export, fake cover art or fake waveform.
+
+Save success is shown only after the repository write succeeds. The result UUID becomes the saved loop UUID so retry/upsert cannot create duplicates. Success refreshes the existing HomeViewModel from the same repository; Done then returns Home to the real saved row. Failed Save keeps the transient result intact. Leaving is blocked while Saving.
+
+Detailed contract: [M07-2-SAVE-LIBRARY.md](M07-2-SAVE-LIBRARY.md). Exact accepted head a7640569f1f8d85bc859ff4086ae4c10941385ad passed 292/292 across Core + standard/compact iOS suites; normal-size unsaved/saved/error screenshots were visually accepted on both device classes.
+
+### M07.0 preflight
+
+UI-DESIGN-STANDARD, IMPECCABLE-NATIVE-IOS-REFERENCE, M06-SCREEN-BY-SCREEN-PLAN, FINISH-RESULT-FLOW, current Live Jam/result navigation contracts, TWXstars state-continuity/testing references and current Apple navigation/button/accessibility guidance were rechecked before implementation.
+
 
 Status: **Build #130 passes Your Loop light/dark accessibility, saved metadata, load-error/retry and no-camera truthfulness on standard iPhone 13 and compact iPhone 13 mini as part of the 112/112 full M02 automated pass. Production source remains on the proven Build #99 checkpoint. Manual screenshot approval, actual VoiceOver and physical-iPhone review remain open.**
 Date: 2026-12-10.
@@ -7,6 +29,15 @@ Milestone: M02 — Native iOS foundation.
 ## User goal
 
 Open one specific saved loop and understand its identity and current availability without accidentally creating a new jam or starting camera sensing.
+
+## Transient finished-jam result versus saved-loop detail
+
+M07.0 introduces a separate transient result surface that also uses the user-facing navigation title **Your Loop**. The owners remain intentionally distinct:
+
+- jamResult(resultID:) resolves an app-session-only FinishedJamSnapshot containing the exact active Composition captured at Finish time. It is not in the library and states **Not saved yet**.
+- savedLoop(loopID:) remains this screen's persisted-library route and resolves only through LoopLibraryRepository.
+- The transient result must never be passed into SavedLoopDestinationView or converted into LoopSummary merely to reuse the M02 shell.
+- Durable save later promotes the exact Composition into M07 persistence through a real storage write, after which saved-loop routing can use its persisted identity.
 
 ## M02 truth boundary
 
