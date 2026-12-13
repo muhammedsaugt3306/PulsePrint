@@ -1,9 +1,9 @@
 # Screen 05 — Your Loop
-## M07.3 deterministic saved-loop replay — active candidate
+## M07.3 deterministic saved-loop replay — accepted automated gate
 
 M07.3 upgrades the persisted saved-loop route from metadata-only detail to real deterministic replay. The screen loads the full SavedLoopRecord, presents exact composition facts, and replays record.composition through a dedicated shared-audio controller only after explicit Play. Opening the screen remains camera/audio dormant. Play/Pause/Resume/Retry are real states; edit/remix/share/export remain absent.
 
-Detailed replay contract: [M07-3-DETERMINISTIC-REPLAY.md](M07-3-DETERMINISTIC-REPLAY.md).
+Detailed replay contract: [M07-3-DETERMINISTIC-REPLAY.md](M07-3-DETERMINISTIC-REPLAY.md). Exact accepted head 71e1323513e4c8827a76e0f748a7a3ebdf446374 passed 304/304 across Core + standard/compact iOS suites; normal-size Ready/Playing screenshots were visually accepted on both device classes.
 
 ## M07.2 Save + persistent library surface — accepted automated gate
 

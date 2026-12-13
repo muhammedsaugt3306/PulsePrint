@@ -1,6 +1,6 @@
 # Loop Lab — M07.3 deterministic saved-loop replay
 
-Status: **Implementation candidate — automated iOS acceptance pending.**
+Status: **GREEN in automated iOS CI + normal-size screenshot review.** Exact accepted head: **71e1323513e4c8827a76e0f748a7a3ebdf446374**. CircleCI run: **c01b2a08-e353-4fae-98a5-1ce77c5b9296**.
 Date: 2026-12-13.
 
 ## Objective
@@ -217,3 +217,18 @@ Production acceptance:
 - both xcresult bundles upload;
 - normal-size Ready and Playing screenshots are visually reviewed;
 - physical-iPhone speaker/headphone listening remains a separate M04/M09 quality gate and is not inferred from simulator CI.
+
+## Acceptance evidence
+
+- LoopLabCore: **14/14**.
+- iPhone 13: **117/117 app unit + 28/28 UI**.
+- iPhone 13 mini: **117/117 app unit + 28/28 UI**.
+- Total: **304/304, 0 failures**.
+- Exact persisted Composition prepare/play passed.
+- Play -> Pause -> Resume -> Back -> reopen-to-Ready passed on both devices.
+- Opening saved-loop detail created neither JamSession nor AVAudioEngine.
+- Background/interruption recovery tests passed.
+- Your Loop AX3 light/dark audits passed on both devices.
+- Both xcresult bundles uploaded successfully.
+- Normal-size Ready and Playing screenshots were inspected on both standard and compact devices; hierarchy, spacing, native iconography, button alignment and visual restraint passed the Impeccable/TWXstars review.
+- Physical-iPhone speaker/headphone listening remains a separate quality gate.
