@@ -1256,10 +1256,10 @@ final class HomeNavigationUITests: XCTestCase {
 
         try assertAccessibilityAudit(app)
         let connectionHeading = app.staticTexts["liveJam.connectionHeading"]
-        for _ in 0..<8 where !connectionHeading.isHittable {
-            scrollView.swipeUp()
-        }
-        XCTAssertTrue(connectionHeading.isHittable, "Connection heading must remain reachable at AX3. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)")
+        XCTAssertTrue(
+            positionElementFullyVisible(connectionHeading, in: scrollView, attempts: 8),
+            "Connection heading must remain reachable at AX3. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)"
+        )
     }
 
     @MainActor
@@ -1303,10 +1303,10 @@ final class HomeNavigationUITests: XCTestCase {
 
         try assertAccessibilityAudit(app)
         let connectionHeading = app.staticTexts["liveJam.connectionHeading"]
-        for _ in 0..<8 where !connectionHeading.isHittable {
-            scrollView.swipeUp()
-        }
-        XCTAssertTrue(connectionHeading.isHittable, "Connection heading must remain reachable at AX3. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)")
+        XCTAssertTrue(
+            positionElementFullyVisible(connectionHeading, in: scrollView, attempts: 8),
+            "Connection heading must remain reachable at AX3. frame=\(connectionHeading.frame) scroll=\(scrollView.frame)"
+        )
     }
 
     @MainActor
@@ -1602,6 +1602,56 @@ final class HomeNavigationUITests: XCTestCase {
             app.navigationBars["Camera Setup"]
                 .waitForExistence(timeout: 5)
         )
+    }
+
+    @MainActor
+    private func positionElementFullyVisible(
+        _ element: XCUIElement,
+        in scrollView: XCUIElement,
+        attempts: Int
+    ) -> Bool {
+        guard scrollView.exists else { return false }
+
+        for _ in 0..<attempts {
+            let elementFrame = element.frame
+            let viewportFrame = scrollView.frame
+            let visibleTop = viewportFrame.minY + 8
+            let visibleBottom = viewportFrame.maxY - 8
+
+            if element.exists,
+               elementFrame.minY >= visibleTop,
+               elementFrame.maxY <= visibleBottom,
+               element.isHittable {
+                return true
+            }
+
+            let startY: CGFloat
+            let endY: CGFloat
+            if elementFrame.maxY < visibleTop {
+                // Element is above the viewport: move content downward.
+                startY = 0.35
+                endY = 0.68
+            } else {
+                // Element is below the viewport (or not yet laid out): move content upward.
+                startY = 0.72
+                endY = 0.42
+            }
+
+            let start = scrollView.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: startY)
+            )
+            let end = scrollView.coordinate(
+                withNormalizedOffset: CGVector(dx: 0.5, dy: endY)
+            )
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+
+        let elementFrame = element.frame
+        let viewportFrame = scrollView.frame
+        return element.exists
+            && elementFrame.minY >= viewportFrame.minY + 8
+            && elementFrame.maxY <= viewportFrame.maxY - 8
+            && element.isHittable
     }
 
     @MainActor
