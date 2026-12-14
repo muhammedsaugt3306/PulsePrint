@@ -346,15 +346,15 @@ struct LiveJamView: View {
 
     private var liveControlStrip: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ViewThatFits(in: .horizontal) {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 6) {
+                    playbackStatusBadge
+                    sensingStatusBadge
+                }
+            } else {
                 HStack(spacing: 12) {
                     playbackStatusBadge
                     Spacer(minLength: 8)
-                    sensingStatusBadge
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    playbackStatusBadge
                     sensingStatusBadge
                 }
             }
@@ -367,8 +367,8 @@ struct LiveJamView: View {
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .accessibilityIdentifier("liveJam.connectionHeading")
 
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(spacing: 8) {
                         signalChip(
                             systemImage: "heart.fill",
                             value: pulseChipValue,
@@ -382,8 +382,8 @@ struct LiveJamView: View {
                             identifier: "liveJam.breathSignal"
                         )
                     }
-
-                    VStack(spacing: 8) {
+                } else {
+                    HStack(spacing: 8) {
                         signalChip(
                             systemImage: "heart.fill",
                             value: pulseChipValue,
@@ -509,16 +509,17 @@ struct LiveJamView: View {
                 Text("Tap to play")
                     .font(.caption)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: 8) {
                     drumPatternButton(.sparse, title: "Light", systemImage: "leaf.fill")
                     drumPatternButton(.steady, title: "Steady", systemImage: "circle.grid.2x2.fill")
                     drumPatternButton(.driving, title: "Full", systemImage: "bolt.fill")
                 }
-
-                VStack(spacing: 8) {
+            } else {
+                HStack(spacing: 8) {
                     drumPatternButton(.sparse, title: "Light", systemImage: "leaf.fill")
                     drumPatternButton(.steady, title: "Steady", systemImage: "circle.grid.2x2.fill")
                     drumPatternButton(.driving, title: "Full", systemImage: "bolt.fill")
@@ -547,6 +548,7 @@ struct LiveJamView: View {
                     .font(.system(size: 16, weight: .semibold))
                 Text(title)
                     .font(.caption.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, minHeight: 54)
             .foregroundStyle(isSelected ? Color.white : LoopLabTheme.interactiveBlue)
@@ -1056,6 +1058,7 @@ private struct LiveJamTrackLane: View {
             Button(action: onToggleSolo) {
                 Text(isSoloed ? "Unsolo" : "Solo")
                     .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(
                         isSoloed ? LoopLabTheme.primaryText : LoopLabTheme.interactiveBlue
                     )
@@ -1076,6 +1079,7 @@ private struct LiveJamTrackLane: View {
             Button(action: onToggleMute) {
                 Text(isMuted ? "Unmute" : "Mute")
                     .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(LoopLabTheme.interactiveBlue)
                     .frame(minWidth: 64, minHeight: 44)
                     .contentShape(Rectangle())
