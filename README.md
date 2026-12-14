@@ -38,6 +38,33 @@ The challenge-defining path is intentionally reviewable from a small set of file
 
 Synthetic fixtures are automated-test inputs only and are not accepted as demo evidence. The final submission must show this same causal path on a physical iPhone with a real consented SmartSpectra session.
 
+### Judge/local iOS setup
+
+Requirements:
+- macOS with a current Xcode capable of iOS 17+;
+- XcodeGen;
+- a valid SmartSpectra SDK credential obtained from Presage.
+
+Generate the reviewable Xcode project:
+
+```sh
+cd LoopLabApp
+xcodegen generate --spec project.yml
+open LoopLab.xcodeproj
+```
+
+`LoopLabApp/Package.resolved` pins the SmartSpectra Swift package used by the project. Do not commit a credential.
+
+For a local Xcode run, add the credential to the Loop Lab scheme as the environment variable:
+
+```text
+LOOPLAB_SMARTSPECTRA_API_KEY=<your Presage credential>
+```
+
+The production resolver also accepts the packaged Info.plist key `LoopLabSmartSpectraAPIKey`, which CI can inject from its secret store for an unsigned device artifact. The repository default is empty.
+
+Without a credential, the app remains reviewable and the touch-only music path works, but it will truthfully report that SmartSpectra sensing is not configured rather than fabricating live data.
+
 ## Product decisions
 
 - Live Jam is the core experience: the music starts immediately and valid signals shape it.

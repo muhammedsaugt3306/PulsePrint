@@ -132,6 +132,8 @@ A judge should not have to search the entire repository to prove SDK usage.
 
 ## Consent and data handling position
 
+Public disclosure: [../../../CONSENT-DATA-HANDLING.md](../../../CONSENT-DATA-HANDLING.md).
+
 Loop Lab's intended shipped policy:
 - camera starts only after explicit user intent/consent for a sensing-mode Jam;
 - camera stops when the sensing session ends and is never silently restarted in saved-loop flows;
