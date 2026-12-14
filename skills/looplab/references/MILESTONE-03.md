@@ -83,7 +83,7 @@ A cross-platform local fallback now exists at `tools/provision_smartspectra_ipa.
 
 Physical-device execution packet: [M03-PHYSICAL-SMARTSPECTRA-PROOF.md](M03-PHYSICAL-SMARTSPECTRA-PROOF.md).
 
-Reliability contract: [SMARTSPECTRA-RELIABILITY-CONTRACT.md](SMARTSPECTRA-RELIABILITY-CONTRACT.md). The active post-physical-feedback candidate adds bounded 3-attempt SmartSpectra startup (7 s per attempt), short backoff, fatal-vs-transient retry classification, bounded teardown, distinct biometric warm-up messaging and cancellation of pending sensing ownership when the app backgrounds. This candidate remains unaccepted until the exact Xcode regression and physical reconnect scenarios pass.
+Reliability contract: [SMARTSPECTRA-RELIABILITY-CONTRACT.md](SMARTSPECTRA-RELIABILITY-CONTRACT.md). The active post-physical-feedback candidate through app-source `b72c8c5` adds bounded 3-attempt SmartSpectra startup (7 s per attempt), 450 ms / 1.2 s backoff, fatal-vs-transient retry classification, ~2 s bounded teardown, distinct biometric warm-up messaging and cancellation of pending sensing ownership when the app backgrounds or leaves the owning route. Touch/audio operation does not block on sensing. Local parser + Core 20/20 are green; repeated standard-iPhone Xcode passes reached 170/170 app-unit and green Live Jam/Readiness AX3 light/dark before presentation-only follow-ups. The final exact standard+compact regression and the physical reconnect/warm-up scenarios remain mandatory; do not mark M03 accepted yet.
 
 ## Required evidence
 - Exact SDK version and Package.resolved.

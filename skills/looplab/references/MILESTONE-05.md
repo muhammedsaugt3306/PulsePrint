@@ -21,6 +21,8 @@ The physical audition rejected gain-only / text-only causality as insufficient. 
 
 SmartSpectra connection behavior is governed separately by [SMARTSPECTRA-RELIABILITY-CONTRACT.md](SMARTSPECTRA-RELIABILITY-CONTRACT.md). Music and touch controls must stay responsive through network/API failure or biometric warm-up. A missing pulse/breath value never pauses the groove and must never be confused with an API connection failure.
 
+Current gameplay/audio candidate through app-source `b72c8c5` has advanced beyond the earlier gain-only proof: Light / Steady / Full are real authored mutually exclusive percussion variants; the selected variation changes the audible percussion node and active Composition rather than merely changing gain; touch can choose the same three states; valid pulse can schedule authored density changes on musical boundaries; Mute/Solo remains authoritative. Live Jam exposes one accessibility layout at large Dynamic Type sizes so the proof UI does not create duplicate/clipped accessibility nodes. This remains an **active candidate**, not accepted M05 physical evidence.
+
 ## M05.1 first end-to-end candidate — 2026-12-14
 
 Local implementation commit: `e15d7a2`; explicit sensing-restart follow-up: `5d16b87`. These are candidate commits, not accepted physical-device evidence.
