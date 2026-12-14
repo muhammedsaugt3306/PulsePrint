@@ -744,7 +744,18 @@ final class HomeNavigationUITests: XCTestCase {
         app.buttons["soundKit.option.afroGroove"].tap()
         try assertAccessibilityAudit(app)
 
-        app.scrollViews.firstMatch.swipeUp()
+        let scrollView = app.scrollViews["soundKit.scroll"]
+        let continueButton = app.buttons["soundKit.continue"]
+        let keysPreview = app.buttons["soundKit.preview.keys"]
+        XCTAssertTrue(keysPreview.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                keysPreview,
+                in: scrollView,
+                above: continueButton,
+                attempts: 8
+            )
+        )
         XCTAssertTrue(app.staticTexts["Drums"].exists)
         XCTAssertTrue(app.staticTexts["Bass"].exists)
         XCTAssertTrue(app.staticTexts["Keys"].exists)
@@ -763,7 +774,18 @@ final class HomeNavigationUITests: XCTestCase {
         app.buttons["soundKit.option.afroGroove"].tap()
         try assertAccessibilityAudit(app)
 
-        app.scrollViews.firstMatch.swipeUp()
+        let scrollView = app.scrollViews["soundKit.scroll"]
+        let continueButton = app.buttons["soundKit.continue"]
+        let keysPreview = app.buttons["soundKit.preview.keys"]
+        XCTAssertTrue(keysPreview.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                keysPreview,
+                in: scrollView,
+                above: continueButton,
+                attempts: 8
+            )
+        )
         XCTAssertTrue(app.staticTexts["Drums"].exists)
         XCTAssertTrue(app.staticTexts["Bass"].exists)
         XCTAssertTrue(app.staticTexts["Keys"].exists)
