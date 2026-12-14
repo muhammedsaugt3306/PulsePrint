@@ -109,6 +109,7 @@ struct LiveJamView: View {
                     liveControlStrip
                     instrumentStage(profile: profile)
                     drumPatternControls
+                    keysArrangementControls
                     latestMove
                     compactRecovery
                 }
@@ -562,6 +563,64 @@ struct LiveJamView: View {
         .accessibilityLabel("\(title) drum pattern")
         .accessibilityValue(isSelected ? "Selected" : "Not selected")
         .accessibilityIdentifier("liveJam.pattern.\(identifierSuffix)")
+    }
+
+    private var keysArrangementControls: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label("Keys phrase", systemImage: "pianokeys")
+                    .font(.subheadline.weight(.semibold))
+                Spacer(minLength: 8)
+                Text("Tap to play")
+                    .font(.caption)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: 8) {
+                    keysArrangementButton(.soft, title: "Soft", systemImage: "leaf.fill")
+                    keysArrangementButton(.open, title: "Open", systemImage: "circle.grid.2x2.fill")
+                    keysArrangementButton(.lifted, title: "Lifted", systemImage: "arrow.up.right.circle.fill")
+                }
+            } else {
+                HStack(spacing: 8) {
+                    keysArrangementButton(.soft, title: "Soft", systemImage: "leaf.fill")
+                    keysArrangementButton(.open, title: "Open", systemImage: "circle.grid.2x2.fill")
+                    keysArrangementButton(.lifted, title: "Lifted", systemImage: "arrow.up.right.circle.fill")
+                }
+            }
+        }
+    }
+
+    private func keysArrangementButton(
+        _ arrangement: KeysArrangement,
+        title: String,
+        systemImage: String
+    ) -> some View {
+        let isSelected = audioController.activeKeysArrangement == arrangement
+        return Button {
+            audioController.selectKeysArrangement(arrangement)
+        } label: {
+            VStack(spacing: 5) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 16, weight: .semibold))
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .foregroundStyle(isSelected ? Color.white : LoopLabTheme.interactiveBlue)
+            .background(
+                isSelected ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint,
+                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(audioController.state != .playing && audioController.state != .paused)
+        .accessibilityLabel("\(title) Keys phrase")
+        .accessibilityValue(isSelected ? "Selected" : "Not selected")
+        .accessibilityIdentifier("liveJam.keys.\(arrangement.rawValue)")
     }
 
     @ViewBuilder

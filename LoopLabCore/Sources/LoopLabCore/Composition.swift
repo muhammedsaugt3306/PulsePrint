@@ -109,7 +109,12 @@ public struct AfroGrooveComposer: Sendable {
             let commands = commandsByBar[bar, default: []].map(\.command)
             events += percussionEvents(bar: bar, density: density, spark: commands.contains(.spark), variant: patternVariant)
             events += bassEvents(bar: bar, density: density, variant: patternVariant)
-            events += keysEvents(bar: bar, lift: commands.contains(.lift), variant: patternVariant)
+            events += keysEvents(
+                bar: bar,
+                lift: commands.contains(.lift),
+                variant: patternVariant,
+                breathingExpression: breath
+            )
             automation.append(.init(track: .keys, bar: bar, step: 0,
                                      parameter: .keysFilterOpenness, value: min(max(breath, 0), 1)))
         }
@@ -207,23 +212,75 @@ public struct AfroGrooveComposer: Sendable {
         }
     }
 
-    private func keysEvents(bar: Int, lift: Bool, variant: Int) -> [MusicalEvent] {
-        // Notes are selected from an A-minor pentatonic vocabulary. Alternate
-        // authored phrases stop the eight-bar jam from becoming a one-bar loop.
+    private func keysEvents(
+        bar: Int,
+        lift: Bool,
+        variant: Int,
+        breathingExpression: Double
+    ) -> [MusicalEvent] {
+        // Notes stay inside the authored A-minor pentatonic vocabulary. Breath
+        // selects one of three real arrangements instead of only changing gain:
+        // Soft = fewer, longer notes; Open = the base four-note phrase;
+        // Lifted = a denser six-note phrase with a higher contour.
         let phraseA = variant == 0 ? [69, 74, 72, 76] : [72, 76, 74, 79]
         let phraseB = variant == 0 ? [76, 72, 74, 69] : [79, 74, 76, 72]
         let liftPhrase = [72, 74, 76, 79, 81, 79]
-        let phrase = lift ? liftPhrase : (bar.isMultiple(of: 2) ? phraseA : phraseB)
-        let steps: [Int]
+
         if lift {
-            steps = [0, 3, 6, 8, 11, 14]
-        } else if bar.isMultiple(of: 2) {
-            steps = [0, 4, 8, 12]
-        } else {
-            steps = [2, 6, 10, 14]
+            return zip([0, 3, 6, 8, 11, 14], liftPhrase).map { step, note in
+                .init(
+                    track: .keys,
+                    bar: bar,
+                    step: step,
+                    midiNote: note,
+                    velocity: 82,
+                    durationSteps: 2
+                )
+            }
         }
-        return zip(steps, phrase).map { step, note in
-            .init(track: .keys, bar: bar, step: step, midiNote: note, velocity: 68, durationSteps: 3)
+
+        let normalizedBreath = min(max(breathingExpression, 0), 1)
+        let phrase = bar.isMultiple(of: 2) ? phraseA : phraseB
+        let steps: [Int]
+        let notes: [Int]
+        let velocity: Int
+        let duration: Int
+
+        switch normalizedBreath {
+        case ..<0.34:
+            steps = bar.isMultiple(of: 2) ? [0, 8, 12] : [2, 10, 14]
+            notes = [phrase[0], phrase[2], phrase[3]]
+            velocity = 56
+            duration = 4
+        case ..<0.67:
+            steps = bar.isMultiple(of: 2) ? [0, 4, 8, 12] : [2, 6, 10, 14]
+            notes = phrase
+            velocity = 68
+            duration = 3
+        default:
+            steps = [0, 3, 6, 8, 11, 14]
+            if variant == 0 {
+                notes = bar.isMultiple(of: 2)
+                    ? [69, 72, 74, 76, 79, 81]
+                    : [76, 79, 81, 79, 76, 74]
+            } else {
+                notes = bar.isMultiple(of: 2)
+                    ? [72, 74, 76, 79, 81, 84]
+                    : [79, 81, 84, 81, 79, 76]
+            }
+            velocity = 76
+            duration = 2
+        }
+
+        return zip(steps, notes).map { step, note in
+            .init(
+                track: .keys,
+                bar: bar,
+                step: step,
+                midiNote: note,
+                velocity: velocity,
+                durationSteps: duration
+            )
         }
     }
 }

@@ -27,6 +27,11 @@ final class LiveJamAudioControllerTests: XCTestCase {
             Set(GrooveDensity.allCases)
         )
         XCTAssertEqual(playback.percussionDensityChanges, [.steady])
+        XCTAssertEqual(
+            Set(playback.preparedKeysVariants.keys),
+            Set(KeysArrangement.allCases)
+        )
+        XCTAssertEqual(playback.keysArrangementChanges, [.open])
 
         let expectedPercussionSteps = Array(
             Set(
@@ -90,6 +95,28 @@ final class LiveJamAudioControllerTests: XCTestCase {
             controller.patternSteps(for: .percussion),
             Array(Set(driving.events.filter { $0.track == .percussion && $0.bar == 0 }.map(\.step))).sorted()
         )
+    }
+
+    func testTouchKeysControlSwitchesAudibleAuthoredPhraseImmediately() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.selectKeysArrangement(.lifted)
+
+        XCTAssertEqual(controller.activeKeysArrangement, .lifted)
+        XCTAssertEqual(playback.keysArrangementChanges, [.open, .lifted])
+        XCTAssertEqual(controller.keysEnergyLabel, "Lifted")
+        XCTAssertEqual(controller.lastSignalEffectMessage, "You lifted the Keys phrase.")
+        XCTAssertEqual(controller.signalAffectedTrack, .keys)
+
+        let lifted = try XCTUnwrap(playback.preparedKeysVariants[.lifted])
+        XCTAssertEqual(
+            controller.patternSteps(for: .keys),
+            Array(Set(lifted.events.filter { $0.track == .keys && $0.bar == 0 }.map(\.step))).sorted()
+        )
+        XCTAssertEqual(playback.trackGains[.keys], 1)
     }
 
     func testPatternStepsFollowTheCurrentAudioClockBar() async throws {
@@ -161,10 +188,13 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.signalAffectedTrack, .percussion)
     }
 
-    func testStableFreshBreathingRateChangesKeysEnergyImmediately() async {
+    func testStableFreshBreathingSchedulesAuthoredKeysPhraseAtNextBar() async throws {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 0, beat: 0)
-        let controller = LiveJamAudioController(playback: playback)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
 
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
         controller.applySensingSnapshot(
@@ -179,9 +209,25 @@ final class LiveJamAudioControllerTests: XCTestCase {
             now: 100
         )
 
-        XCTAssertEqual(playback.trackGains[.keys], Float(0.42))
-        XCTAssertEqual(controller.lastSignalEffectMessage, "Breath pulled the Keys back.")
+        XCTAssertEqual(controller.activeKeysArrangement, .open)
+        XCTAssertEqual(playback.keysArrangementChanges, [.open])
+        XCTAssertNil(controller.lastSignalEffectMessage)
+
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.activeKeysArrangement, .soft)
+        XCTAssertEqual(playback.keysArrangementChanges, [.open, .soft])
+        XCTAssertEqual(playback.trackGains[.keys], 1)
+        XCTAssertEqual(controller.keysEnergyLabel, "Soft")
+        XCTAssertEqual(controller.lastSignalEffectMessage, "Breath softened the Keys phrase.")
         XCTAssertEqual(controller.signalAffectedTrack, .keys)
+
+        let soft = try XCTUnwrap(playback.preparedKeysVariants[.soft])
+        XCTAssertEqual(
+            controller.patternSteps(for: .keys),
+            Array(Set(soft.events.filter { $0.track == .keys && $0.bar == 1 }.map(\.step))).sorted()
+        )
     }
 
     func testUnstableOrStaleSignalsNeverChangeTheMix() async {
@@ -212,13 +258,18 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(playback.trackGains[.keys], 1)
         XCTAssertEqual(controller.activePulseDensity, .steady)
         XCTAssertEqual(playback.percussionDensityChanges, [.steady])
+        XCTAssertEqual(controller.activeKeysArrangement, .open)
+        XCTAssertEqual(playback.keysArrangementChanges, [.open])
         XCTAssertNil(controller.lastSignalEffectMessage)
     }
 
-    func testMutedTrackKeepsUserControlWhileBreathInfluenceIsRetained() async {
+    func testMutedTrackKeepsUserControlWhileBreathArrangementIsRetained() async {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 0, beat: 0)
-        let controller = LiveJamAudioController(playback: playback)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
 
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
         controller.toggleMute(.keys)
@@ -234,12 +285,18 @@ final class LiveJamAudioControllerTests: XCTestCase {
             now: 100
         )
 
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.activeKeysArrangement, .soft)
+        XCTAssertEqual(playback.keysArrangementChanges, [.open, .soft])
         XCTAssertEqual(playback.trackGains[.keys], 0)
         XCTAssertNil(controller.lastSignalEffectMessage)
 
         controller.toggleMute(.keys)
 
-        XCTAssertEqual(playback.trackGains[.keys], Float(0.42))
+        XCTAssertEqual(playback.trackGains[.keys], 1)
+        XCTAssertEqual(controller.keysEnergyLabel, "Soft")
     }
 
     func testInvalidCameraValidationNeverChangesTheMix() async {
@@ -269,6 +326,8 @@ final class LiveJamAudioControllerTests: XCTestCase {
 
         XCTAssertEqual(playback.trackGains[.percussion], 1)
         XCTAssertEqual(playback.trackGains[.keys], 1)
+        XCTAssertEqual(controller.activeKeysArrangement, .open)
+        XCTAssertEqual(playback.keysArrangementChanges, [.open])
         XCTAssertNil(controller.lastSignalEffectMessage)
     }
 
@@ -606,7 +665,9 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
     var onPlaybackInterrupted: (@MainActor () -> Void)?
     var preparedCompositions: [Composition] = []
     var preparedPercussionVariants: [GrooveDensity: Composition] = [:]
+    var preparedKeysVariants: [KeysArrangement: Composition] = [:]
     var percussionDensityChanges: [GrooveDensity] = []
+    var keysArrangementChanges: [KeysArrangement] = []
     var position: LoopTransportPosition?
     var prepareDelayNanoseconds: UInt64 = 0
     var shouldFailPrepare = false
@@ -631,9 +692,11 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
 
     func prepareLiveJam(
         _ composition: Composition,
-        percussionVariants: [GrooveDensity: Composition]
+        percussionVariants: [GrooveDensity: Composition],
+        keysVariants: [KeysArrangement: Composition]
     ) async throws {
         preparedPercussionVariants = percussionVariants
+        preparedKeysVariants = keysVariants
         try await prepare(composition)
     }
 
@@ -669,6 +732,10 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
 
     func setPercussionDensity(_ density: GrooveDensity) {
         percussionDensityChanges.append(density)
+    }
+
+    func setKeysArrangement(_ arrangement: KeysArrangement) {
+        keysArrangementChanges.append(arrangement)
     }
 
     func shutdown() {

@@ -21,6 +21,7 @@ final class LiveJamAudioController {
     private(set) var mutedTracks: Set<InstrumentTrack> = []
     private(set) var soloedTrack: InstrumentTrack?
     private(set) var activePulseDensity: GrooveDensity?
+    private(set) var activeKeysArrangement: KeysArrangement?
     private(set) var lastSignalEffectMessage: String?
     private(set) var signalAffectedTrack: InstrumentTrack?
 
@@ -30,9 +31,9 @@ final class LiveJamAudioController {
     @ObservationIgnored private var generation = UUID()
     @ObservationIgnored private var signalTrackGains: [InstrumentTrack: Float] = [:]
     @ObservationIgnored private var pendingPulseDensity: GrooveDensity?
+    @ObservationIgnored private var pendingKeysArrangement: KeysArrangement?
     @ObservationIgnored private var lastPulseTimestamp: TimeInterval = -.infinity
     @ObservationIgnored private var lastBreathTimestamp: TimeInterval = -.infinity
-    @ObservationIgnored private var breathingEnergyBand: Int?
 
     private let projectionInterval: Duration
     private let signalMapper = SignalToMusicMapper(
@@ -125,6 +126,17 @@ final class LiveJamAudioController {
                 )
             }
         )
+        let keysVariants = Dictionary(
+            uniqueKeysWithValues: KeysArrangement.allCases.map { arrangement in
+                (
+                    arrangement,
+                    keysVariantComposition(
+                        from: composition,
+                        arrangement: arrangement
+                    )
+                )
+            }
+        )
         activeComposition = composition
 
         do {
@@ -134,14 +146,17 @@ final class LiveJamAudioController {
             }
             try await audio.prepareLiveJam(
                 composition,
-                percussionVariants: percussionVariants
+                percussionVariants: percussionVariants,
+                keysVariants: keysVariants
             )
             guard generation == requestID else { return }
 
             mutedTracks.removeAll()
             soloedTrack = nil
             activePulseDensity = .steady
+            activeKeysArrangement = .open
             audio.setPercussionDensity(.steady)
+            audio.setKeysArrangement(.open)
             applyTrackGains(using: audio)
 
             try await audio.play()
@@ -224,33 +239,16 @@ final class LiveJamAudioController {
                minimumConfidence: 40
            ) {
             let normalized = min(max((breath.value - 6) / 18, 0), 1)
-            let band: Int
-            let gain: Float
-            let message: String
-
+            let arrangement: KeysArrangement
             switch normalized {
-            case ..<0.34:
-                band = 0
-                gain = 0.42
-                message = "Breath pulled the Keys back."
-            case ..<0.67:
-                band = 1
-                gain = 0.72
-                message = "Breath opened the Keys."
-            default:
-                band = 2
-                gain = 1.0
-                message = "Breath lifted the Keys."
+            case ..<0.34: arrangement = .soft
+            case ..<0.67: arrangement = .open
+            default: arrangement = .lifted
             }
 
-            if breathingEnergyBand != band {
-                breathingEnergyBand = band
-                signalTrackGains[.keys] = gain
-                applyTrackGains()
-                if isTrackAudible(.keys) {
-                    lastSignalEffectMessage = message
-                    signalAffectedTrack = .keys
-                }
+            if arrangement != activeKeysArrangement,
+               arrangement != pendingKeysArrangement {
+                pendingKeysArrangement = arrangement
             }
             lastBreathTimestamp = breath.timestamp
         }
@@ -265,11 +263,36 @@ final class LiveJamAudioController {
     }
 
     var keysEnergyLabel: String {
-        switch breathingEnergyBand {
-        case 0: return "Soft"
-        case 2: return "Lifted"
-        default: return "Open"
+        switch activeKeysArrangement ?? .open {
+        case .soft: return "Soft"
+        case .open: return "Open"
+        case .lifted: return "Lifted"
         }
+    }
+
+    func selectKeysArrangement(_ arrangement: KeysArrangement) {
+        guard state == .playing || state == .paused,
+              arrangement != activeKeysArrangement else { return }
+
+        pendingKeysArrangement = nil
+        activeKeysArrangement = arrangement
+        playback?.setKeysArrangement(arrangement)
+
+        if let composition = activeComposition {
+            activeComposition = keysVariantComposition(
+                from: composition,
+                arrangement: arrangement
+            )
+        }
+
+        let message: String
+        switch arrangement {
+        case .soft: message = "You softened the Keys phrase."
+        case .open: message = "You opened the Keys phrase."
+        case .lifted: message = "You lifted the Keys phrase."
+        }
+        lastSignalEffectMessage = message
+        signalAffectedTrack = .keys
     }
 
     func selectDrumPattern(_ density: GrooveDensity) {
@@ -352,13 +375,14 @@ final class LiveJamAudioController {
         mutedTracks.removeAll()
         soloedTrack = nil
         activePulseDensity = nil
+        activeKeysArrangement = nil
         lastSignalEffectMessage = nil
         signalAffectedTrack = nil
         signalTrackGains.removeAll()
         pendingPulseDensity = nil
+        pendingKeysArrangement = nil
         lastPulseTimestamp = -.infinity
         lastBreathTimestamp = -.infinity
-        breathingEnergyBand = nil
         state = .idle
     }
 
@@ -404,6 +428,7 @@ final class LiveJamAudioController {
 
         if let previousBar, previousBar != position.barIndex {
             applyPendingPulseDensity()
+            applyPendingKeysArrangement()
         }
     }
 
@@ -456,6 +481,79 @@ final class LiveJamAudioController {
             lastSignalEffectMessage = message
             signalAffectedTrack = .percussion
         }
+    }
+
+    private func applyPendingKeysArrangement() {
+        guard let arrangement = pendingKeysArrangement,
+              arrangement != activeKeysArrangement else {
+            pendingKeysArrangement = nil
+            return
+        }
+        pendingKeysArrangement = nil
+        activeKeysArrangement = arrangement
+        playback?.setKeysArrangement(arrangement)
+
+        if let composition = activeComposition {
+            activeComposition = keysVariantComposition(
+                from: composition,
+                arrangement: arrangement
+            )
+        }
+
+        let message: String
+        switch arrangement {
+        case .soft:
+            message = "Breath softened the Keys phrase."
+        case .open:
+            message = "Breath opened the Keys phrase."
+        case .lifted:
+            message = "Breath lifted the Keys phrase."
+        }
+        if isTrackAudible(.keys) {
+            lastSignalEffectMessage = message
+            signalAffectedTrack = .keys
+        }
+    }
+
+    private func keysVariantComposition(
+        from base: Composition,
+        arrangement: KeysArrangement
+    ) -> Composition {
+        let authoredVariant = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: base.seed,
+                bars: base.bars,
+                tempoBPM: base.tempoBPM,
+                influence: MusicalInfluence(
+                    grooveDensity: activePulseDensity ?? .steady,
+                    breathingExpression: arrangement.breathingExpression
+                )
+            )
+        )
+
+        let preservedEvents = base.events.filter { $0.track != .keys }
+        let keysEvents = authoredVariant.events.filter { $0.track == .keys }
+        let events = (preservedEvents + keysEvents).sorted { lhs, rhs in
+            if lhs.bar != rhs.bar { return lhs.bar < rhs.bar }
+            if lhs.step != rhs.step { return lhs.step < rhs.step }
+            return lhs.track.rawValue < rhs.track.rawValue
+        }
+        let preservedAutomation = base.automation.filter { $0.track != .keys }
+        let keysAutomation = authoredVariant.automation.filter { $0.track == .keys }
+        let automation = (preservedAutomation + keysAutomation).sorted { lhs, rhs in
+            if lhs.bar != rhs.bar { return lhs.bar < rhs.bar }
+            return lhs.step < rhs.step
+        }
+
+        return Composition(
+            seed: base.seed,
+            bars: base.bars,
+            tempoBPM: base.tempoBPM,
+            meterNumerator: base.meterNumerator,
+            meterDenominator: base.meterDenominator,
+            events: events,
+            automation: automation
+        )
     }
 
     private func percussionVariantComposition(

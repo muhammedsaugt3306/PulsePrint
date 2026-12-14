@@ -984,6 +984,14 @@ final class HomeNavigationUITests: XCTestCase {
         }
         XCTAssertTrue(signalEffect.waitForExistence(timeout: 5))
 
+        let liftedKeys = app.buttons["liveJam.keys.lifted"]
+        for _ in 0..<5 where !liftedKeys.exists {
+            liveJamScroll.swipeUp()
+        }
+        XCTAssertTrue(liftedKeys.waitForExistence(timeout: 5))
+        liftedKeys.tap()
+        XCTAssertTrue(waitForAccessibilityValue("Selected", on: liftedKeys, timeout: 3))
+
         captureScreenshot(of: app, named: "LiveJam-playing")
 
         let bassSolo = app.buttons["liveJam.solo.bass"]

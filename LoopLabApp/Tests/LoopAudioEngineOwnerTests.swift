@@ -72,18 +72,48 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
             )
         )
 
+        let softKeys = composer.compose(
+            CompositionRequest(
+                seed: 7,
+                bars: 1,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: KeysArrangement.soft.breathingExpression
+                )
+            )
+        )
+        let liftedKeys = composer.compose(
+            CompositionRequest(
+                seed: 7,
+                bars: 1,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: KeysArrangement.lifted.breathingExpression
+                )
+            )
+        )
+
         try await owner.prepareLiveJam(
             base,
             percussionVariants: [
                 .sparse: sparse,
                 .steady: base,
                 .driving: driving,
+            ],
+            keysVariants: [
+                .soft: softKeys,
+                .open: base,
+                .lifted: liftedKeys,
             ]
         )
 
         XCTAssertTrue(owner.hasCreatedEngine)
         owner.setPercussionDensity(.sparse)
         owner.setPercussionDensity(.driving)
+        owner.setKeysArrangement(.soft)
+        owner.setKeysArrangement(.lifted)
         owner.shutdown()
         XCTAssertFalse(owner.hasCreatedEngine)
     }

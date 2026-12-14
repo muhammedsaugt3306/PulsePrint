@@ -163,6 +163,39 @@ final class LoopLabCoreTests: XCTestCase {
         XCTAssertEqual(composer.compose(.init(seed: 2, influence: .init(grooveDensity: .steady, breathingExpression: nil))), first)
     }
 
+    func testBreathingExpressionSelectsDistinctAuthoredKeysArrangements() {
+        let composer = AfroGrooveComposer()
+        let soft = composer.compose(
+            .init(
+                seed: 1,
+                influence: .init(grooveDensity: .steady, breathingExpression: 0.15)
+            )
+        )
+        let open = composer.compose(
+            .init(
+                seed: 1,
+                influence: .init(grooveDensity: .steady, breathingExpression: 0.5)
+            )
+        )
+        let lifted = composer.compose(
+            .init(
+                seed: 1,
+                influence: .init(grooveDensity: .steady, breathingExpression: 0.9)
+            )
+        )
+
+        let softKeys = soft.events.filter { $0.track == .keys }
+        let openKeys = open.events.filter { $0.track == .keys }
+        let liftedKeys = lifted.events.filter { $0.track == .keys }
+
+        XCTAssertNotEqual(softKeys, openKeys)
+        XCTAssertNotEqual(openKeys, liftedKeys)
+        XCTAssertLessThan(softKeys.count, openKeys.count)
+        XCTAssertLessThan(openKeys.count, liftedKeys.count)
+        XCTAssertEqual(soft.events.filter { $0.track != .keys }, open.events.filter { $0.track != .keys })
+        XCTAssertEqual(open.events.filter { $0.track != .keys }, lifted.events.filter { $0.track != .keys })
+    }
+
     func testPulseDensityChangesPercussionButNotMusicalMeter() {
         let composer = AfroGrooveComposer()
         let sparse = composer.compose(.init(seed: 1, influence: .init(grooveDensity: .sparse, breathingExpression: nil)))
