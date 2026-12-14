@@ -37,6 +37,7 @@ This directory is the detailed engineering/product memory. Resume from the **can
 - M04-TRANSPORT-CLOCK.md — accepted sample-time transport design and Build #274 verification.
 - M04-LIVE-JAM-BASE-GROOVE.md — M04.4 touch-only real playback slice and its truth/lifecycle gate.
 - M04-PHYSICAL-LISTENING-CHECKLIST.md — physical-iPhone audition, loop-seam and lifecycle acceptance packet for the first full-groove Release IPA.
+- M05-PHYSICAL-GAMEPLAY-PROOF.md — exact Build 172 touch-only and credentialed physical proof packet for authored Drums/Keys causality, lifecycle and listening quality.
 - SMARTSPECTRA-IOS.md — SDK integration notes.
 - CHALLENGE.md — contest compliance and submission requirements.
 
