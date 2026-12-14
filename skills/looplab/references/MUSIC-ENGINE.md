@@ -1,7 +1,7 @@
 # Loop Lab — music engine specification
 
-Status: Prototype specification; M04.1 offline PCM renderer and AVAudioEngine playback owner are implemented but not yet CI-verified or physically auditioned.  
-Last reviewed: 2026-12-10.
+Status: **M04 offline PCM/AVAudioEngine playback, M04.3 sample-time transport and M05 authored Drums/Keys live arrangements are implemented and cross-device CI-verified. Physical-iPhone sound-quality and genuine SmartSpectra listening remain open.**
+Last reviewed: 2026-12-14.
 
 ## 1. Principle: constrained composition, not random generation
 
@@ -38,7 +38,9 @@ The exact key, progression, voicings, groove and sound assets require listening 
 ### Keys / melody
 - Sustained pad/keys and a small melodic motif.
 - Notes restricted to the selected scale/chord vocabulary.
-- Breathing trace may shape filter/envelope/sustain slowly.
+- Fresh, stable breathing-rate samples select one authored Keys arrangement: Soft / Open / Lifted.
+- Soft is a sparser, longer-note phrase; Open is the normal four-note phrase; Lifted adds a denser, higher contour.
+- Chest/abdominal breathing traces may shape filter/envelope/sustain slowly only after a separate physical-device experiment; they are not a substitute for the authored breathing-rate states.
 - LIFT can introduce an authored melodic variation if expression control is validated.
 
 ## 4. Musical grammar
@@ -70,8 +72,8 @@ Rules:
 Initial hypotheses:
 - Pulse rate: map to a small number of authored groove-density/variation states after confidence and freshness checks. Do not set song BPM equal to heart rate.
 - Arterial-pressure trace: test subtle accent/timbre modulation only if the signal's quality and relationship to the sound are demonstrably useful. The trace is uncalibrated and unitless.
-- Breathing trace: smooth and map to a slow parameter on the sustained layer (e.g. filter openness or envelope/swell). Do not map raw frame samples directly to audio.
-- Breathing rate: optional slow phrase/variation selector.
+- Breathing rate: select one of the authored Soft / Open / Lifted Keys phrases after freshness, stability, confidence and SDK-validation checks. Apply the discrete state on a bar boundary.
+- Chest/abdominal breathing trace: a separate future option for slow filter/envelope modulation after signal-quality and audibility testing. Smooth and normalize it; never map raw frame samples directly to audio.
 - LIFT: pre-authored melody variation.
 - SPARK: pre-authored percussion fill.
 
@@ -143,8 +145,8 @@ Reject sounds that are harsh, random, repetitive, muddy or obviously unfinished.
 - The app renderer creates deterministic offline PCM for percussion, bass and keys. It uses original procedural synthesis for the initial proof and emits one mono buffer per track.
 - A single LoopAudioEngine owns AVAudioEngine and three AVAudioPlayerNode instances. The renderer runs before playback, outside the real-time render callback.
 - This is a first playback architecture experiment, not an approved final sound palette. The original timbres must be listened to on a physical iPhone and may be replaced or supplemented with properly licensed samples.
-- The current player loops complete prepared track buffers. Note tails that cross the loop boundary wrap into the next buffer start. A bar-accurate transport clock/playhead and live signal-driven note changes or bar-boundary buffer replacement are not implemented yet; these remain M04/M05 work.
-- The engine is not connected to production UI; no playback is claimed until device verification passes.
+- At the time of this M04.1 snapshot, the player looped complete prepared track buffers; the bar-accurate transport and live authored pattern changes were not yet implemented. Those gaps were closed by the later M04.3 and M05 slices below.
+- This historical implementation note must not be read as the current playback state. Physical listening remains a separate acceptance gate.
 
 
 ## 11. M04.2 — one-bar instrument auditions (2026-12-12)
@@ -163,3 +165,36 @@ Reject sounds that are harsh, random, repetitive, muddy or obviously unfinished.
 - Completion is marshalled to the main actor before stopping nodes and deactivating the audio session, avoiding player stop calls from the audio callback.
 - One playback generation prevents late completion from a replaced or interrupted preview from mutating the new preview state.
 - ScenePhase backgrounding and route exit both stop preview; interruptions and output-route removal never auto-resume.
+
+
+## 12. M04.3–M04.6 — transport and track controls
+
+- `LoopAudioEngine` owns AVAudioEngine and the AVAudioPlayerNode instances; `LoopAudioEngineOwner` is the shared lazy owner used by Sound Kit and Live Jam.
+- The transport position is projected from the audio player's sample time/frame position, not a wall-clock timer or camera timestamp.
+- Live Jam exposes the real current bar/step and authored per-track event positions.
+- Mute and Solo control actual track audibility while preserving the underlying composition and independent mute/solo state.
+- Pause, Resume, backgrounding, route exit and interruption remain explicit lifecycle states; audio never silently auto-resumes after an interruption.
+
+## 13. M05.1/M05.2 — synchronized authored signal variations (2026-12-14)
+
+Exact cross-device source gate: `eae121da5329063f204aa206737be9661900ea18`; CircleCI run `775af0cc-7599-48e7-9186-91ee5a877b80`; Core 21/21, iPhone 13 171 app unit + 39 UI, iPhone 13 mini 171 app unit + 39 UI, **441/441 with zero failures**.
+
+### Pulse → Drums
+
+- The single Drums lane has authored Light / Steady / Full states. Exactly one is audible at a time.
+- Fresh, stable, validated pulse selects a bounded density. The controller queues the new state and applies it on the next bar.
+- Touch can choose the same state. Mute/Solo remains authoritative.
+
+### Breathing rate → Keys
+
+- `KeysArrangement` has Soft / Open / Lifted states. The composer emits distinct deterministic note events for each: three sparse/long notes, four normal phrase notes, or six notes with a higher contour.
+- All states remain inside the authored scale vocabulary and preserve Drums/Bass events, tempo, meter, seed and harmonic context.
+- The audio engine pre-renders the alternate Keys PCM buffers before playback. All variant player nodes are scheduled from the same transport start; a state switch only selects the prepared player/buffer and does not render on the real-time callback.
+- Fresh breathing changes are queued and switched on the next bar. Deliberate touch selection uses the same authored state vocabulary and applies immediately.
+- The active Composition and visible Keys steps are updated to match the selected phrase so the result/save path does not describe a different arrangement from the one played.
+
+### Quality and physical gate
+
+- Deterministic tests prove that Soft/Open/Lifted produce different Keys events while Drums/Bass remain unchanged. Controller tests cover bar-boundary sensing, immediate touch selection, invalid/stale rejection and Mute authority.
+- AX3 light/dark and full unit/UI suites pass on standard iPhone 13 and compact iPhone 13 mini.
+- This does not prove audible quality. Physical listening must confirm clean transitions, no clicks/gaps/double notes, a stable loop seam, coherent mix, and actual SmartSpectra causality on the device speaker and headphones.

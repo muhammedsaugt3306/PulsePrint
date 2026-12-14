@@ -68,8 +68,8 @@ Read references/LIVE-JAM-INTERACTION.md before changing mappings.
 
 - Pulse rate: bounded influence on groove density/variation, never a direct one-heartbeat-one-beat mapping.
 - Pulse-derived arterial-pressure trace: optional rhythmic texture/accent modulation only if its stability and musical value are proven. It is not blood pressure.
-- Chest breathing trace: slow expression of a sustained keys/pad layer (e.g. filter or envelope), smoothed and confidence-gated.
-- Breathing rate: optional slow phrase/variation selector after valid confidence.
+- Breathing rate: select one authored Keys phrase — Soft / Open / Lifted — after freshness, stability, confidence and SDK-validation gates; sensor changes land on the next bar.
+- Chest/abdominal breathing trace: a separate future option for slow filter/envelope modulation, only after physical-device validation; never map raw frame samples directly to audio.
 - Stable HAPPY expression classification: experimental **LIFT** command, which introduces a pre-authored melodic variation.
 - Stable SURPRISE expression classification: experimental **SPARK** command, which triggers a pre-authored percussion fill.
 - Touch: kit selection, sound preview, add/remove sequencer step, melody pad, pattern selection, mute/solo and transport.
@@ -97,8 +97,9 @@ Read references/MUSIC-ENGINE.md.
 - Use authored grooves, chord progressions, scales, phrase lengths and fills.
 - Keep bass harmonically aligned with the current chord.
 - Keep melody notes inside the selected scale/chord vocabulary.
-- Quantize discrete changes to bar/beat boundaries.
-- Smooth continuous modulation; avoid audible zippering or abrupt jumps.
+- Quantize sensor-driven Drums and Keys arrangement changes to bar/beat boundaries.
+- Touch can deliberately select the same authored states.
+- Smooth any future continuous modulation; avoid audible zippering or abrupt jumps.
 - Seed the composition so a saved session can be replayed exactly.
 - Distinguish variation from randomness: controlled selection among authored alternatives is allowed.
 - The result must sound good even before sensor modulation; live inputs must make meaningful audible differences.
@@ -212,11 +213,14 @@ After a device IPA is built and verified:
 The VPS nginx download rules include the generic Loop Lab unsigned-IPA pattern. Do not expose a build publicly until its CI/package verification passes.
 
 
-## Current engineering checkpoint — 2026-12-12
+## Current engineering checkpoint — 2026-12-14
 
-- M02 is complete at engineering-foundation scope; its grayscale UI is not the final product identity.
-- M03 remains active: SmartSpectra 3.5.0 is linked/configured but capture is dormant. Physical navigation, background/resume and real live-signal proof remain outstanding.
-- M04 is active only for isolated local-audio work alongside M03. The first offline PCM renderer and AVAudioEngine owner exist, but CI and physical listening have not yet verified playback.
+- M00/M01 are complete; M02 is complete at engineering-foundation scope. Its grayscale UI is historical scaffolding, not the final product identity.
+- M03's automated SmartSpectra lifecycle/reliability gate is green; the current public unsigned Release Build 167 has no embedded Presage credential. Physical installation with valid credentials and genuine pulse/breathing/expression/reconnect evidence remain open.
+- M04 local playback, sample-time transport, Live Jam stage, Mute and Solo are automated-CI green. Physical speaker/headphone listening, interruption/route and longer stability checks remain open.
+- M05 authored Drums Light/Steady/Full and Keys Soft/Open/Lifted arrangements are automated-CI green on exact head `eae121da5329063f204aa206737be9661900ea18` / CircleCI run `775af0cc-7599-48e7-9186-91ee5a877b80`: Core 21/21 + standard 171 unit/39 UI + compact 171 unit/39 UI = 441/441. Physical SmartSpectra signal causality and sound-quality proof remain mandatory.
+- M06 main-flow convergence and M07.0–M07.6 result, persistence, replay, delete, remix and export/share slices are automated-CI green; physical visual/VoiceOver/audio review remains open.
+- The Round Two submission deadline is Dec 27, 2026 at 11:59 PM PST. M03/M05 physical proof and the M10 submission package remain the critical path.
 - M06 Home uses the Facebook-inspired blue-and-white direction. Build #221 passed standard iPhone 13 and all reported Home/Sound Kit accessibility checks on compact iPhone 13 mini; the compact test workflow hit a testmanagerd SIGTERM_TIMEOUT during the library-recovery test. Exact-head retry Build #222 was aborted after a silent Xcode worker stall. Build #254 passed M04.1. M04.2 Sound Kit previews now stop on actual audio completion, route exit, backgrounding and interruption. Build #260 was Debug and must not be distributed; the device workflow is corrected to Release.
 - Do not connect the engine to production UI or display fabricated playback state before M04 playback evidence exists.
 

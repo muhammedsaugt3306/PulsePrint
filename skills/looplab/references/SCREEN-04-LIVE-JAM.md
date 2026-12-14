@@ -1,5 +1,22 @@
 # Screen 04 — Live Jam
 
+### M05.2 — authored Keys phrase controls and breathing states (2026-12-14)
+
+- A second instrument-state control row now follows the Drums pattern controls: **Soft / Open / Lifted** for the Keys lane.
+- The buttons are not decorative presets. Each selects a distinct authored Keys arrangement in the same composition vocabulary used by SmartSpectra breathing input.
+- Touch selection changes the actual prepared Keys player and active Composition; sensor-driven selection is queued to the next bar.
+- The selected state is exposed to VoiceOver. At accessibility text sizes the controls stack vertically rather than forcing a compressed horizontal row.
+- Controls use the existing blue interaction tokens, SF Symbols and native Button semantics. The visual control height is 54 pt; the hit target remains above the 44 pt minimum.
+- The row remains in the existing scroll content, while Pause/Resume stays fixed in the safe-area footer. UI automation verifies the Keys action is fully above the footer before tapping so it cannot accidentally pause the groove.
+- No new navigation, sensor owner, audio owner or session state was introduced. `LiveJamAudioController` remains the state/action owner and `LoopAudioEngineOwner` remains the shared lazy audio owner.
+
+### M05.2 automated gate — GREEN
+
+- Exact head `eae121da5329063f204aa206737be9661900ea18`; CircleCI run `775af0cc-7599-48e7-9186-91ee5a877b80`.
+- Core 21/21; iPhone 13 171 app unit + 39 UI; iPhone 13 mini 171 app unit + 39 UI; **441/441, zero failures**.
+- Live Jam AX3 light/dark audits passed on both device sizes. The touch-only test selected Lifted and continued through the real Pause/Resume control path.
+- Physical audio listening, real SmartSpectra pulse/breathing causality, VoiceOver spoken navigation and normal-size screenshot review remain open.
+
 ### Build #302 — M06 stage convergence accepted
 
 Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed the complete standard + compact workflow: Core 14/14, standard 89 unit + 24 UI, compact 89 unit + 24 UI. The normal-size stage screenshot, one-line Drums lane, truthful sample-time playhead, Mute/Solo controls and AX3 light/dark audits are accepted for the automated M06 gate.
@@ -26,7 +43,10 @@ Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed the complete standa
 
 ### Preflight record
 
-- Loop Lab: UI-DESIGN-STANDARD.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, LIVE-JAM-EXPERIENCE.md, M06-SCREEN-BY-SCREEN-PLAN.md, TWXSTARS-UIUX-RULES.md, current source and tests.
+- Loop Lab preflight reviewed for the M05.2 Keys control row: AGENTS.md, skills/looplab/SKILL.md, UI-DESIGN-STANDARD.md, FACEBOOK-INSPIRED-VISUAL-DIRECTION.md, M06-SCREEN-BY-SCREEN-PLAN.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md, LIVE-JAM-EXPERIENCE.md, CORE-MUSICAL-INTERACTION-CONTRACT.md, current LiveJamView/audio controller/owner and focused tests.
+- Impeccable review: native Button semantics, 4-pt spacing rhythm, semantic text styles, restrained blue selected state, no decorative card/border, 54-pt visual control height and accessible selected value. Dynamic Type switches the peer controls to a vertical stack.
+- TWXstars transfer: preserve current state/action ownership, avoid stale asynchronous updates, keep controls responsive, maintain accessible hit areas and test actual selected-state transitions; no Flutter visual styling or component code is copied. The previously audited TWXstars shell/navigation, media-card and viewer interaction sources/tests remain the source references; this change is a native SwiftUI state-control row rather than a navigation/feed port.
+- Apple/SwiftUI: use native SwiftUI Button and SF Symbols; preserve VoiceOver selected value and 44-pt minimum; fixed transport footer remains separate from scroll content. Xcode AX3 light/dark audits passed on standard and compact simulators. Physical VoiceOver and visual screenshot review remain open.
 - TWXstars: current bottom-navigation semantics/state implementation, large-text/narrow-width UI tests and functional-UX preservation notes; no Flutter visual styling is copied.
 - Apple HIG Buttons was rechecked on 2026-12-12. Prominent actions stay singular, hit regions stay at least 44 pt, and button hierarchy is not created by simply enlarging controls.
 

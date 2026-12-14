@@ -1,97 +1,133 @@
 # Milestone 05 — Live Jam signal-to-music integration
 
-Status: **ACTIVE CANDIDATE — post-physical-feedback gameplay/reliability gate GREEN; authored Keys breathing states + genuine physical-iPhone SmartSpectra listening proof remain mandatory before M05 acceptance.** Exact head `f39253d` passed CircleCI run `102ac64a-c817-4e75-a129-ba3d61afc921`: Core 20/20 + iPhone 13 170 unit/39 UI + iPhone 13 mini 170 unit/39 UI = **438/438, 0 failures**.
+Status: **AUTHORED GAMEPLAY/AUDIO AUTOMATED GATE GREEN; PHYSICAL ACCEPTANCE OPEN.** Exact head `eae121da5329063f204aa206737be9661900ea18` passed CircleCI run `775af0cc-7599-48e7-9186-91ee5a877b80`: LoopLabCore **21/21**; iPhone 13 **171 app unit + 39 UI**; iPhone 13 mini **171 app unit + 39 UI** = **441/441, 0 failures**. Both Xcode simulator runs ended `TEST SUCCEEDED`. The breathing-to-Keys path now selects authored Soft/Open/Lifted arrangements; genuine physical-iPhone listening and SmartSpectra signal proof remain mandatory before M05 acceptance.
 
 ## Objective
+
 Make the music respond to actual live SmartSpectra inputs in a way users can hear, understand and intentionally play.
 
-Read [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md) as the user-facing interaction contract. Every accepted signal-to-music change must produce a truthful, concise on-screen explanation tied to the actual musical event; raw SDK callbacks must never be presented as completed effects.
+Read [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md) for the user-facing experience and [CORE-MUSICAL-INTERACTION-CONTRACT.md](CORE-MUSICAL-INTERACTION-CONTRACT.md) for the frozen musical semantics. Every accepted signal-to-music change must produce a truthful, concise on-screen explanation tied to the actual musical event; raw SDK callbacks must never be presented as completed effects.
 
 ## Core Live Jam behaviour
-- User chooses a kit before capture.
-- A complete authored base groove starts immediately; the user does not wait for sensor warm-up in silence.
-- Valid signal data influences a bounded musical parameter or authored variation.
-- Changes are smoothed or quantized to musical boundaries.
-- When signals are invalid or temporarily unavailable, music continues with a coherent neutral pattern.
-- Every meaningful change has a concise explanation, e.g. “Your rhythm added a busier percussion pattern.”
+
+- The user chooses a kit and starting feel before capture.
+- A complete authored Drums + Bass + Keys groove starts immediately; the user does not wait for sensor warm-up in silence.
+- Drums, Bass and Keys share one transport, tempo, meter and harmonic context.
+- Fresh, stable, validated pulse selects one authored Drums arrangement: Light / Steady / Full.
+- Fresh, stable, validated breathing rate selects one authored Keys arrangement: Soft / Open / Lifted.
+- Sensor-driven arrangement changes are applied at a bar boundary. Touch can deliberately choose the same authored states.
+- Invalid, stale, unstable or unavailable signals do not invent a change; the coherent groove continues.
+- Mute/Solo remains user-authoritative. A sensor may choose an arrangement but cannot unmute or unsolo a lane.
+- The UI explains a musical consequence only after the audio/composition owner has accepted and applied or scheduled it.
 
 ## Post-physical-feedback interaction correction — 2026-12-14
 
-The physical audition rejected gain-only / text-only causality as insufficient. The current correction is governed by [CORE-MUSICAL-INTERACTION-CONTRACT.md](CORE-MUSICAL-INTERACTION-CONTRACT.md): Drums/Bass/Keys form one synchronized authored composition; Light/Steady/Full are mutually exclusive authored states of the single Drums lane; pulse changes real percussion patterns; breathing must progress toward authored Soft/Open/Lifted Keys states rather than volume-only proof.
+The physical audition rejected gain-only / text-only causality as insufficient. The governing contract is [CORE-MUSICAL-INTERACTION-CONTRACT.md](CORE-MUSICAL-INTERACTION-CONTRACT.md): Drums/Bass/Keys form one synchronized authored composition; Light/Steady/Full are mutually exclusive states of the single Drums lane; Soft/Open/Lifted are mutually exclusive states of the Keys lane. A small level adjustment may accompany a change, but gain alone is not proof of a musical response.
 
-SmartSpectra connection behavior is governed separately by [SMARTSPECTRA-RELIABILITY-CONTRACT.md](SMARTSPECTRA-RELIABILITY-CONTRACT.md). Music and touch controls must stay responsive through network/API failure or biometric warm-up. A missing pulse/breath value never pauses the groove and must never be confused with an API connection failure.
+SmartSpectra connection behaviour is governed separately by [SMARTSPECTRA-RELIABILITY-CONTRACT.md](SMARTSPECTRA-RELIABILITY-CONTRACT.md). Music and touch controls must stay responsive through network/API failure or biometric warm-up. A missing pulse/breath value never pauses the groove and must never be confused with an API connection failure.
 
-Current gameplay/audio candidate through exact automated head `f39253d` has advanced beyond the earlier gain-only Drums proof: Light / Steady / Full are real authored mutually exclusive percussion variants; the selected variation changes the audible percussion node and active Composition rather than merely changing gain; touch can choose the same three states; valid pulse can schedule authored density changes on musical boundaries; Mute/Solo remains authoritative. Chill/Bounce/Drive provide distinct synchronized starting feels and the eight-bar authored composition develops across phrases instead of repeating one bar unchanged. Live Jam/Readiness/Sound Kit pass the standard + compact AX3 light/dark gates. **Breathing is still gain-based in the current engine and must be upgraded to authored Soft/Open/Lifted Keys states before this milestone is musically complete.** This remains an active candidate, not accepted M05 physical evidence.
+## M05.1 — authored Drums and pulse path
 
-## M05.1 first end-to-end candidate — 2026-12-14
+The Drums path now uses real authored alternatives rather than a gain-only effect:
 
-Local implementation commit: `e15d7a2`; explicit sensing-restart follow-up: `5d16b87`. These are candidate commits, not accepted physical-device evidence.
+- Light / Steady / Full are authored, mutually exclusive percussion patterns for one Drums lane.
+- Pulse is mapped through freshness, stability, confidence and SDK validation gates.
+- A valid pulse change is queued and applied on the next bar boundary.
+- Touch can select the same three patterns.
+- The active Composition and visible pattern steps reflect the selected arrangement.
+- Mute/Solo remains independent and authoritative.
 
-The first slice deliberately chooses a low-risk, judge-verifiable path before a larger live-buffer/pattern refactor:
-- only fresh, stable samples with SDK validation `.ok` and the configured confidence threshold can affect music;
-- pulse uses the existing `SignalToMusicMapper` to select sparse / steady / driving energy and applies the resulting bounded Drums gain only on a bar transition;
-- stable breathing rate selects one of three bounded Keys energy levels;
-- invalid, stale, unstable or poorly validated inputs make no musical claim and do not change the mix;
-- user Mute/Solo remains authoritative over sensing;
-- **LIVE INPUTS** shows fresh real values only; otherwise it says **Finding pulse…** / **Finding breath…**;
-- an applied-effect message and restrained blue lane cue appear only after the audio controller actually changes an audible track;
-- no confidence percentage, diagnosis, emotion claim or fake fixture value appears in the production proof surface.
+## M05.2 — authored Keys breathing states — 2026-12-14
 
-The current M05.1 candidate is an end-to-end causal proof, not the final musical sophistication target. After real-device signal quality is proven, evaluate true authored percussion pattern-density switching and chest-trace Keys modulation on musical boundaries. Do not add that larger synchronization refactor before physical SmartSpectra evidence shows it is worth the complexity.
+Implementation commits: `10a9774` (authored Keys implementation) and `eae121d` (test interaction correction).
 
-Deterministic controller coverage added for:
-- pulse waiting for the next bar before affecting Drums;
-- fresh stable breathing affecting Keys;
-- stale/unstable samples doing nothing;
-- invalid camera validation doing nothing;
-- Mute preserving user control while retaining the bounded sensing value for later unmute.
+Breathing now selects actual authored Keys events, not just a gain/filter level:
 
-## Initial mapping contract
-- Pulse rate → bounded groove-density variation; never set track tempo equal to heart rate or create one beat per heartbeat.
-- Chest breathing trace → slow modulation of the sustained keys layer, after SDK quality checks and normalization.
-- Breathing rate → optional slow phrase selector only if it adds a distinct, testable musical benefit.
-- Arterial-pressure trace → optional later accent/timbre experiment only if it is stable and musically meaningful; never label it blood pressure.
-- Stable HAPPY expression classification → app-defined LIFT command, introducing an authored melodic variation.
-- Stable SURPRISE expression classification → app-defined SPARK command, triggering an authored percussion fill.
-- Touch → deliberate sound preview, step/note edit, pattern selection, mute/solo and transport.
+| Keys state | Authored arrangement |
+|---|---|
+| Soft | Three more-spaced, longer notes per bar; lower velocity |
+| Open | The normal four-note phrase |
+| Lifted | Six-note phrase with a higher melodic contour |
 
-## Expression command safeguards
-- Require SDK stable == true and calibrated confidence threshold.
-- Use a short stability window, timestamp ordering, edge-triggering, duplicate suppression, cooldown and re-arm.
-- A held expression must not repeat-trigger.
-- Only teach LIFT/SPARK if real-device testing confirms reliability.
-- Do not call SDK classifications proof of actual emotion.
-- Provide touch alternatives and an option to disable expression controls.
+All variants remain inside the authored A-minor pentatonic note vocabulary and preserve the same session seed, tempo, meter, harmonic context and non-Keys events. The variants are deterministic; they do not generate arbitrary notes.
 
-## Coexistence experiment
-Test and compare:
-1. pulse + breathing + expressions simultaneously;
-2. body-rhythm capture first, then expression play while music continues;
-3. body-rhythm value held briefly while expression play operates in a second phase.
+Implementation details:
 
-Choose the mode that gives the best signal integrity and experience. If facial movement repeatedly degrades breathing/pulse, use phased control instead of pretending simultaneous capture works.
+- `KeysArrangement` defines Soft / Open / Lifted and the bounded composition input used to author each state.
+- `AfroGrooveComposer` emits different Keys note events for the three breathing bands.
+- `LoopAudioEngine` prepares the alternate Keys PCM buffers before playback and schedules their player nodes from the same transport start as Drums/Bass. Switching does not render audio on the real-time callback.
+- Fresh, accepted breathing changes are queued by `LiveJamAudioController` and applied at the next bar transition. The active Composition and Keys lane projection are updated to the selected authored state.
+- Touch controls expose Soft / Open / Lifted and use the same audio player/state vocabulary; deliberate touch selection takes effect immediately.
+- The Live Jam controls expose selected state through VoiceOver and retain a 44 pt-plus hit region.
+- Mute/Solo still owns audibility; changing a Keys arrangement never overrides a muted or soloed lane.
 
-## Contest-proof UI requirement
-Sensing-mode Live Jam must include a compact, non-medical **Live inputs** proof surface backed only by fresh stable SDK data. The first candidate should show:
-- Pulse value → Drums;
-- Breath value → Keys;
-- optional LIFT/SPARK readiness only when the real expression-command owner is armed.
+## Signal integrity and failure behaviour
 
-When a musical change is actually accepted/scheduled, show one short applied-effect message and restrained emphasis on the affected track. If a signal is not ready, show “Finding pulse” / “Finding breath”; never show zeros, fixtures, confidence percentages or health interpretation. This is both user feedback and judge-verifiable SmartSpectra proof.
+- Only fresh, ordered, stable samples that pass SDK validation and the configured confidence threshold can influence music.
+- Stale, duplicate, future, unstable, invalid-camera or low-confidence samples do not change the active arrangement.
+- Breathing-rate changes are discrete arrangement choices, not a medical interpretation and not a claim that the app is measuring emotional state.
+- Chest/abdominal trace modulation remains a separate future experiment; raw frame samples must never be sent directly to the audio engine.
+- The base groove starts before sensor warm-up completes and remains coherent through signal loss.
+- UI messages are tied to applied/scheduled audio state, not raw callbacks.
+- Signal processing and buffer rendering remain off the audio render callback.
 
-## Acceptance criteria
-- [ ] A real live signal causes a repeatable audible and visible musical change.
-- [ ] A judge can see the real live input and affected musical role without opening a diagnostics screen.
-- [ ] The UI explains the musical consequence only after the composition/audio layer accepts and applies or schedules it.
-- [ ] Base groove starts before signal warm-up completes.
-- [ ] Different valid input patterns create distinguishable but coherent arrangements.
-- [ ] Invalid/stale signals never create fake changes.
-- [ ] LIFT and SPARK work from real SDK data if enabled.
-- [ ] A held expression does not fire multiple commands.
-- [ ] Chosen simultaneous/phased operating mode is supported by physical-device evidence.
-- [ ] Touch controls remain usable and accessible.
-- [ ] Audio continues coherently through brief signal loss.
-- [ ] Signal events never block the audio render thread.
+## Automated verification — GREEN
+
+Exact tested head: `eae121da5329063f204aa206737be9661900ea18`
+CircleCI run: `775af0cc-7599-48e7-9186-91ee5a877b80`
+Workflow: `looplab-ios-validation` — **SUCCEEDED**.
+
+- LoopLabCore: **21/21** passed, including deterministic distinct Soft/Open/Lifted Keys event coverage.
+- iPhone 13: **171/171 app unit + 39/39 UI** passed.
+- iPhone 13 mini: **171/171 app unit + 39/39 UI** passed.
+- Total: **441/441**, zero failures.
+- AX3 accessibility audits passed for Live Jam in light and dark appearance on both device classes.
+- The touch-only Live Jam path verifies the Keys selection control is unobstructed above the fixed transport footer before tapping; selected state and follow-on Pause/Resume controls remain testable.
+- Both Xcode invocations ended `TEST SUCCEEDED`; CircleCI stored the standard and compact `.xcresult` bundles.
+
+## Contest-proof Live Inputs surface
+
+In sensing mode, Live Jam must expose a compact, non-medical proof of the real signal-to-music chain:
+
+- Pulse value → Drums, only while the sample is fresh, stable and accepted.
+- Breathing-rate value → Keys, only while the sample is fresh, stable and accepted.
+- If a value is not ready, show **Finding pulse…** / **Finding breath…** rather than zero, a fixture or a stale number.
+- Show one concise applied-effect message only after the composition/audio owner accepts or schedules the arrangement change.
+- Do not expose confidence percentages, diagnoses, stress/emotion claims or raw physiological traces.
+- LIFT/SPARK readiness or effects stay hidden unless their real expression-command owner is enabled and physical reliability has been proven.
+
+## Physical-iPhone acceptance — OPEN
+
+Simulator/CI evidence does not prove AVAudioEngine sound quality or real SmartSpectra causality. Before accepting M05, install a Release device package from the exact tested source and verify on a physical iPhone:
+
+1. Touch Soft / Open / Lifted while the groove is playing; confirm each state is audibly distinct.
+2. With genuine SmartSpectra data, change breathing rate across the accepted bands; confirm the Keys phrase changes on the next bar, not mid-phrase.
+3. Confirm Drums and Bass remain unchanged by a Keys-only breathing transition.
+4. Confirm pulse selects Light / Steady / Full on a bar boundary.
+5. Confirm no click, silence gap, doubled phrase, timing drift or loop-seam defect occurs at either lane transition.
+6. Confirm Mute/Solo still wins over sensing and touch arrangement changes.
+7. Confirm stale/invalid/lost signals leave a coherent groove playing and never announce a false effect.
+8. Listen on the iPhone speaker and headphones; test route changes, interruption, background/foreground, longer playback, heat and battery.
+9. Verify real signal warm-up, API/network failure and retry remain distinct and the touch-only path remains immediately playable.
+
+Do not claim physical acceptance until the product owner has completed this listening/sensing check and the observations are recorded.
+
+## Remaining acceptance criteria
+
+- [x] Deterministic authored Drums and Keys states exist and are independently testable.
+- [x] Pulse → Drums and breathing → Keys use freshness/stability/validation gates.
+- [x] Sensor-driven changes are applied on musical boundaries.
+- [x] Touch fallback uses the same authored pattern vocabulary.
+- [x] Mute/Solo remains authoritative.
+- [x] Invalid/stale signals never create fake changes.
+- [x] The base groove starts before signal warm-up and continues through signal loss.
+- [x] UI feedback is tied to accepted/applied audio state.
+- [x] Standard + compact unit/UI/AX3 gates pass.
+- [ ] Real physical SmartSpectra pulse/breathing signal causes repeatable audible and visible musical changes.
+- [ ] The selected simultaneous/phased sensing mode is supported by physical-device evidence.
+- [ ] Physical speaker/headphone listening, transitions, loop seams, interruption, thermal and battery checks pass.
+- [ ] LIFT and SPARK are enabled only if real-device tests prove their reliability; otherwise they remain disabled/touch-only.
 
 ## Out of scope
-Unvalidated facial controls, medical/emotional interpretations, arbitrary random music and cloud AI generation.
+
+Unvalidated facial controls, medical/emotional interpretations, arbitrary random music, raw physiological history persistence and cloud AI music generation.
