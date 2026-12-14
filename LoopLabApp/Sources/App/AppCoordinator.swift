@@ -108,6 +108,23 @@ final class AppCoordinator {
             return readinessStore.state.canContinue
         }
 
+        return await startProductionSensing()
+    }
+
+    @discardableResult
+    func restartSensingInLiveJam(sessionID: UUID) async -> Bool {
+        guard let session = sessionStore.currentSession,
+              session.id == sessionID,
+              session.selectedKit != nil,
+              path.last == .liveJam(sessionID: sessionID, mode: .sensing),
+              !readinessStore.state.usesUITestFixture else {
+            return false
+        }
+
+        return await startProductionSensing()
+    }
+
+    private func startProductionSensing() async -> Bool {
         let cameraState = cameraPermissionService.authorizationState()
         let resolvedCameraState: CameraAuthorizationState
         if cameraState == .notDetermined {

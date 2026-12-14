@@ -48,7 +48,13 @@ struct AppRootView: View {
                         sensingService: coordinator.sensingService,
                         sessionID: sessionID,
                         mode: mode,
+                        allowsSensingRestart: !coordinator.readinessStore.state.usesUITestFixture,
                         onSensingStopped: coordinator.markSensingStopped,
+                        onRestartSensing: {
+                            await coordinator.restartSensingInLiveJam(
+                                sessionID: sessionID
+                            )
+                        },
                         onFinish: {
                             _ = coordinator.finishLiveJam(
                                 sessionID: sessionID,

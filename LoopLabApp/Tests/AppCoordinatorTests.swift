@@ -156,6 +156,33 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertFalse(coordinator.continueToLiveJam(sessionID: sessionID))
     }
 
+    func testLiveJamSensingRestartStillRequiresProductionCredential() async {
+        let camera = CoordinatorCameraPermission(state: .authorized)
+        let coordinator = AppCoordinator(
+            cameraPermissionService: camera,
+            sensingCredentialProvider: { nil }
+        )
+        coordinator.beginNewJam()
+        let sessionID = coordinator.sessionStore.currentSession!.id
+        _ = coordinator.sessionStore.selectKit(.afroGroove, for: sessionID)
+        _ = coordinator.continueToReadiness(sessionID: sessionID)
+        coordinator.path.append(
+            .liveJam(sessionID: sessionID, mode: .sensing)
+        )
+
+        let restarted = await coordinator.restartSensingInLiveJam(
+            sessionID: sessionID
+        )
+
+        XCTAssertFalse(restarted)
+        XCTAssertEqual(coordinator.readinessStore.state.cameraAccess, .authorized)
+        XCTAssertEqual(
+            coordinator.readinessStore.state.sensing,
+            .failed(.missingCredential)
+        )
+        XCTAssertFalse(coordinator.sensingService.isCaptureActive)
+    }
+
     func testProductionReadinessCanEnterTouchOnlyLiveJamWithoutPretendingSensingIsReady() {
         let coordinator = AppCoordinator()
         coordinator.beginNewJam()

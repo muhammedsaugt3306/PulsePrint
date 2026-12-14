@@ -13,7 +13,9 @@ struct LiveJamView: View {
 
     let sessionID: UUID
     let mode: LiveJamMode
+    let allowsSensingRestart: Bool
     let onSensingStopped: () -> Void
+    let onRestartSensing: () async -> Bool
     let onFinish: () -> Void
 
     private var activeSession: JamSession? {
@@ -391,6 +393,26 @@ struct LiveJamView: View {
                         .accessibilityIdentifier("liveJam.signalEffect")
                         .accessibilityLabel("Applied music change. \(message)")
                 }
+            }
+
+            if mode == .sensing,
+               allowsSensingRestart,
+               sensingService.phase != .running,
+               sensingService.phase != .starting {
+                Button {
+                    Task {
+                        _ = await onRestartSensing()
+                    }
+                } label: {
+                    Text("Restart camera sensing")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(LoopLabTheme.interactiveBlue)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("liveJam.restartSensing")
+                .accessibilityHint("Restarts camera sensing only after you choose this action.")
             }
         }
     }
