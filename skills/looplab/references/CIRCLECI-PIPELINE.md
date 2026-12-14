@@ -87,3 +87,13 @@ The GitHub push integration is active. Two CircleCI project entries currently wa
 - Total: **441/441, zero failures**.
 - Both Xcode runs ended `TEST SUCCEEDED`; standard and compact `.xcresult` bundles were stored as artifacts.
 - This is automated evidence only. It does not replace physical-iPhone audio listening or genuine SmartSpectra signal verification.
+
+
+## M05 exact-head device package — GREEN (2026-12-14)
+
+- Source head: `eae121da5329063f204aa206737be9661900ea18` (same exact product source as the 441/441 two-device validation run).
+- CircleCI device-package run: `03ff1e9f-c6ef-4117-9617-19cff8a31cae`; job `106590a3-5a6b-4057-9f07-c9a1e9e626bd`.
+- Release ARM64 IPA: `LoopLab-iOS-Build172-unsigned.ipa`; bundle `com.looplab.ios`; iOS minimum 17.0; version 0.1.0 (172); unsigned.
+- Manifest credential state: `not-embedded`. Do not claim live SmartSpectra sensing from this package.
+- SHA-256: `da8c488513d34680e30f5908c4bdec5ed2056356fe816a4857af6eef4f7676d5`.
+- Public URL: [https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa). The public file was downloaded back and matched the CI/VPS SHA-256 byte-for-byte.

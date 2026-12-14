@@ -16,6 +16,7 @@
 - Core 21/21; iPhone 13 171 app unit + 39 UI; iPhone 13 mini 171 app unit + 39 UI; **441/441, zero failures**.
 - Live Jam AX3 light/dark audits passed on both device sizes. The touch-only test selected Lifted and continued through the real Pause/Resume control path.
 - Physical audio listening, real SmartSpectra pulse/breathing causality, VoiceOver spoken navigation and normal-size screenshot review remain open.
+- Unsigned Release ARM64 Build 172 from exact tested source `eae121da5329063f204aa206737be9661900ea18` is available for re-signed touch-only physical audio checks: [https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa); SHA-256 `da8c488513d34680e30f5908c4bdec5ed2056356fe816a4857af6eef4f7676d5`. Its manifest reports `smartspectra_credential=not-embedded`, so live sensing must not be claimed from this IPA.
 
 ### Build #302 — M06 stage convergence accepted
 

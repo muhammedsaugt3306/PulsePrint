@@ -98,7 +98,16 @@ In sensing mode, Live Jam must expose a compact, non-medical proof of the real s
 
 ## Physical-iPhone acceptance — OPEN
 
-Simulator/CI evidence does not prove AVAudioEngine sound quality or real SmartSpectra causality. Before accepting M05, install a Release device package from the exact tested source and verify on a physical iPhone:
+A fresh unsigned Release ARM64 package from the exact tested source is built and publicly verified:
+
+- Build: **172**; bundle `com.looplab.ios`; version `0.1.0`; minimum iOS `17.0`.
+- Source commit: `eae121da5329063f204aa206737be9661900ea18`.
+- CircleCI device-package run: `03ff1e9f-c6ef-4117-9617-19cff8a31cae`; job `106590a3-5a6b-4057-9f07-c9a1e9e626bd`.
+- SHA-256: `da8c488513d34680e30f5908c4bdec5ed2056356fe816a4857af6eef4f7676d5`.
+- Public IPA: [https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa).
+- The manifest says `smartspectra_credential=not-embedded`; this package is suitable for physical touch-only/audio listening after re-signing, but **cannot prove live SmartSpectra capture** until a credential is provisioned and a new package is built.
+
+Simulator/CI evidence does not prove AVAudioEngine sound quality or real SmartSpectra causality. Before accepting M05, re-sign/install this exact package for touch-only audio checks, then build a credential-enabled package for genuine SmartSpectra checks, and verify on a physical iPhone:
 
 1. Touch Soft / Open / Lifted while the groove is playing; confirm each state is audibly distinct.
 2. With genuine SmartSpectra data, change breathing rate across the accepted bands; confirm the Keys phrase changes on the next bar, not mid-phrase.
