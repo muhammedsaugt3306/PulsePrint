@@ -8,19 +8,62 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-**Canonical memory snapshot — 2026-12-13**
+**Canonical memory snapshot — 2026-12-14**
 
+- **Contest priority is now explicit:** Round Two closes **Dec 27, 2026 at 11:59 PM PST**. M07.6 export/share is accepted in automated CI; M03 physical SmartSpectra proof and M05 real signal-to-music integration are now the highest product priority over additional nonessential result features. Primary category: Best Game or Interactive Experience; secondary category: Best Accessibility or Wellbeing Use only without medical framing. See M10-WINNING-SUBMISSION-PLAN.md.
 - **M00, M01 and M02 are complete.** M02 is closed at engineering-foundation scope; the old grayscale shell is historical scaffolding, not the current milestone.
-- **M03 is active:** SmartSpectra 3.5.0 is pinned/configured, but real consented camera lifecycle plus physical pulse/breathing/expression proof remain open.
+- **M03 is active with a local production candidate:** SmartSpectra 3.5.0 is pinned with telemetry/image output disabled; explicit camera consent, secret-safe credential injection, real SDK start/stop/live snapshots and explicit post-background restart are implemented. Full macOS regression plus physical pulse/breathing/expression proof remain open.
 - **M04 is active:** real local Afro Groove playback, sample-time transport, three authored Live Jam lanes, per-track Mute and single-track Solo are implemented. **M04.6 Solo passed Build #297 with 240/240 automated executions.** Physical-iPhone speaker/headphone listening, loop-seam, interruption/route and longer stability evidence remain open.
 - **M06 main-flow convergence is accepted in automated CI:** exact commit 3524227099facdf67bfea94b707a6a839d34086c passed Build #302 on standard iPhone 13 and compact iPhone 13 mini. Core 14/14 + (89 app unit + 24 UI) × 2 = **240/240, 0 failures**. Builds #300/#301 were superseded only by CI infrastructure events; no product source changed for them. Physical-device visual review and actual VoiceOver remain open.
-- **M07.0 through M07.5 are green in automated CI:** M07.5 exact head ba9653b passed **369/369** across Core + exact iPhone 13 + iPhone 13 mini. Lighter / Original / Fuller use an authored deterministic transform; the original stays saved; real preview uses the shared audio owner; Save Remix creates a new record only after a real change. **Next: M07.6 local WAV export and native sharing.** Arbitrary note editing remains intentionally out of scope for this slice.
+- **M07.0 through M07.6 are accepted in automated CI.** Exact M07.6 head `497b118` passed CircleCI run `e3c57c2b-8f4f-4d93-b692-526444595af1`: iPhone 13 **150/150 app unit + 38/38 UI**, iPhone 13 mini **150/150 app unit + 38/38 UI**, all zero failures; LoopLabCore also passed. WAV export renders the exact saved composition to temporary 44.1 kHz stereo PCM16 and opens the native share sheet without starting camera/SmartSpectra/JamSession/network.
+
+- **M05 is now an active local causal candidate:** fresh stable validated pulse changes bounded Drums energy on a bar boundary; fresh stable validated breathing changes bounded Keys energy. The LIVE INPUTS UI shows only fresh real values and only acknowledges an effect after audio changes. Full macOS CI and physical SmartSpectra listening proof remain open.
 
 Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
 
 **Memory rule:** implementation may remain on the active feature branch, but main must carry the latest verified project-memory snapshot after every accepted milestone or material gate change. Historical build notes are evidence only; they must never override this current-status block.
 
 The repository may still be named PulsePrint until the owner renames it. The product name is **Loop Lab**.
+
+## Judge quick verification
+
+The challenge-defining path is intentionally reviewable from a small set of files:
+
+1. **Consent and camera permission:** [CameraPermissionService.swift](LoopLabApp/Sources/Core/Sensing/CameraPermissionService.swift) and [ReadinessPlaceholderView.swift](LoopLabApp/Sources/App/ReadinessPlaceholderView.swift).
+2. **SmartSpectra configuration and SDK-to-domain translation:** [SmartSpectraSensingService.swift](LoopLabApp/Sources/Core/Sensing/SmartSpectraSensingService.swift). This is where telemetry/image output are disabled and pulse/breathing/expression metrics enter the app-owned signal snapshot.
+3. **Production lifecycle and secret boundary:** [AppCoordinator.swift](LoopLabApp/Sources/App/AppCoordinator.swift) and [SmartSpectraRuntimeConfiguration.swift](LoopLabApp/Sources/Core/Sensing/SmartSpectraRuntimeConfiguration.swift).
+4. **Validated signal → audible music:** [LiveJamAudioController.swift](LoopLabApp/Sources/Core/Audio/LiveJamAudioController.swift). Invalid/stale/unstable data makes no musical change; user Mute/Solo remains authoritative.
+5. **Visible proof during the jam:** [LiveJamView.swift](LoopLabApp/Sources/Features/LiveJam/LiveJamView.swift). LIVE INPUTS shows fresh validated values or honest “Finding…” states and only shows an applied-effect message after audio changes.
+6. **Consent, storage, sharing and deletion disclosure:** [CONSENT-DATA-HANDLING.md](CONSENT-DATA-HANDLING.md).
+
+Synthetic fixtures are automated-test inputs only and are not accepted as demo evidence. The final submission must show this same causal path on a physical iPhone with a real consented SmartSpectra session.
+
+### Judge/local iOS setup
+
+Requirements:
+- macOS with a current Xcode capable of iOS 17+;
+- XcodeGen;
+- a valid SmartSpectra SDK credential obtained from Presage.
+
+Generate the reviewable Xcode project:
+
+```sh
+cd LoopLabApp
+xcodegen generate --spec project.yml
+open LoopLab.xcodeproj
+```
+
+`LoopLabApp/Package.resolved` pins the SmartSpectra Swift package used by the project. Do not commit a credential.
+
+For a local Xcode run, add the credential to the Loop Lab scheme as the environment variable:
+
+```text
+LOOPLAB_SMARTSPECTRA_API_KEY=<your Presage credential>
+```
+
+The production resolver also accepts the packaged Info.plist key `LoopLabSmartSpectraAPIKey`, which CI can inject from its secret store for an unsigned device artifact. The repository default is empty.
+
+Without a credential, the app remains reviewable and the touch-only music path works, but it will truthfully report that SmartSpectra sensing is not configured rather than fabricating live data.
 
 ## Product decisions
 
