@@ -230,38 +230,50 @@ struct LiveJamView: View {
         }
     }
 
+    @ViewBuilder
     private func sessionSummary(
         _ selectedKit: SoundKit,
         profile: AfroGrooveProfile
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    selectedKitLabel(selectedKit, profile: profile)
-                    Spacer(minLength: 8)
-                    barPositionLabel
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 7) {
+                selectedKitLabel(selectedKit, profile: profile)
+                barPositionLabel
+                playbackStatusBadge
+                sensingStatusBadge
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        selectedKitLabel(selectedKit, profile: profile)
+                        Spacer(minLength: 8)
+                        barPositionLabel
+                    }
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        selectedKitLabel(selectedKit, profile: profile)
+                        barPositionLabel
+                    }
                 }
 
-                VStack(alignment: .leading, spacing: 6) {
-                    selectedKitLabel(selectedKit, profile: profile)
-                    barPositionLabel
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        playbackStatusBadge
+                        Spacer(minLength: 8)
+                        sensingStatusBadge
+                    }
+
+                    VStack(alignment: .leading, spacing: 5) {
+                        playbackStatusBadge
+                        sensingStatusBadge
+                    }
                 }
             }
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    playbackStatusBadge
-                    Spacer(minLength: 8)
-                    sensingStatusBadge
-                }
-
-                VStack(alignment: .leading, spacing: 5) {
-                    playbackStatusBadge
-                    sensingStatusBadge
-                }
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func selectedKitLabel(
