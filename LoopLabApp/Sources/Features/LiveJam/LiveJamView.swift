@@ -701,26 +701,6 @@ struct LiveJamView: View {
         }
     }
 
-    private var playbackSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            sectionLabel("PLAYBACK", identifier: "liveJam.playbackHeading")
-
-            statusRow(
-                title: "Audio",
-                value: audioStatusText,
-                identifier: "liveJam.audioStatus"
-            )
-
-            if let message = audioController.lastFailureMessage {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("liveJam.audioMessage")
-            }
-        }
-    }
-
     private var audioStatusText: String {
         switch audioController.state {
         case .idle: return "Stopped"
@@ -729,90 +709,6 @@ struct LiveJamView: View {
         case .paused: return "Paused"
         case .interrupted: return "Interrupted"
         case .failed: return "Needs attention"
-        }
-    }
-
-    private var sensingIntroductionText: String {
-        switch sensingService.phase {
-        case .running:
-            return "Sensing is live. Stable signals appear below."
-        case .starting:
-            return "Starting sensing. The groove stays playable."
-        case .retrying:
-            return "Reconnecting sensing. Touch controls stay playable."
-        case .failed:
-            return "Sensing needs attention. Touch controls still work."
-        case .stopping:
-            return "Stopping sensing. The groove stays playable."
-        case .configured:
-            return "Sensing is off. Touch controls still work."
-        }
-    }
-
-    private var connectionStatus: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionLabel(
-                mode == .sensing ? "LIVE INPUTS" : "SENSING",
-                identifier: "liveJam.connectionHeading"
-            )
-                .padding(.bottom, 2)
-
-            statusRow(
-                title: "Camera sensing",
-                value: sensingStatusText,
-                identifier: "liveJam.cameraStatus"
-            )
-
-            if mode == .sensing, sensingService.phase == .running {
-                liveSignalRow(
-                    systemImage: "heart.fill",
-                    title: pulseSignalText,
-                    identifier: "liveJam.pulseSignal"
-                )
-                liveSignalRow(
-                    systemImage: "wind",
-                    title: breathingSignalText,
-                    identifier: "liveJam.breathSignal"
-                )
-
-                if sensingService.signalSnapshot.validation?.code != .ok {
-                    Text(validationGuidanceText)
-                        .font(.footnote)
-                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("liveJam.sensingGuidance")
-                }
-
-                if let message = audioController.lastSignalEffectMessage {
-                    Text(message)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(LoopLabTheme.interactiveBlue)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("liveJam.signalEffect")
-                        .accessibilityLabel("Applied music change. \(message)")
-                }
-            }
-
-            if mode == .sensing,
-               allowsSensingRestart,
-               sensingService.phase != .running,
-               sensingService.phase != .starting,
-               sensingService.phase != .retrying {
-                Button {
-                    Task {
-                        _ = await onRestartSensing()
-                    }
-                } label: {
-                    Text("Restart camera sensing")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(LoopLabTheme.interactiveBlue)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("liveJam.restartSensing")
-                .accessibilityHint("Restarts camera sensing only after you choose this action.")
-            }
         }
     }
 
@@ -829,40 +725,6 @@ struct LiveJamView: View {
         case .failed: return "Needs attention"
         case .configured: return "Not connected"
         }
-    }
-
-    private var pulseSignalText: String {
-        guard sensingService.signalSnapshot.validation?.code == .ok,
-              let sample = sensingService.signalSnapshot.pulseRate,
-              sample.value.isFinite,
-              sample.isUsable(
-                  at: signalNow,
-                  maximumAge: 3,
-                  minimumConfidence: 40
-              ) else {
-            return sensingService.shouldShowSlowSignalNotice(at: signalNow)
-                ? "Pulse is still warming up — touch controls stay active"
-                : "Finding pulse…"
-        }
-
-        return "Pulse \(Int(sample.value.rounded())) BPM → Drums"
-    }
-
-    private var breathingSignalText: String {
-        guard sensingService.signalSnapshot.validation?.code == .ok,
-              let sample = sensingService.signalSnapshot.breathingRate,
-              sample.value.isFinite,
-              sample.isUsable(
-                  at: signalNow,
-                  maximumAge: 3,
-                  minimumConfidence: 40
-              ) else {
-            return sensingService.shouldShowSlowSignalNotice(at: signalNow)
-                ? "Breathing is still warming up — touch controls stay active"
-                : "Finding breath…"
-        }
-
-        return "Breath \(Int(sample.value.rounded()))/min → Keys"
     }
 
     private var validationGuidanceText: String {
@@ -896,46 +758,6 @@ struct LiveJamView: View {
         case .unknown:
             return "Hold still with your face and upper chest in frame while Loop Lab finds stable signals."
         }
-    }
-
-    private func liveSignalRow(
-        systemImage: String,
-        title: String,
-        identifier: String
-    ) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(LoopLabTheme.interactiveBlue)
-                .frame(width: 24)
-                .accessibilityHidden(true)
-
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier(identifier)
-        }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-    }
-
-    private func statusRow(
-        title: String,
-        value: String,
-        identifier: String
-    ) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text(title)
-                .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-            Spacer(minLength: 8)
-            Text(value)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .multilineTextAlignment(.trailing)
-                .accessibilityIdentifier(identifier)
-        }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 
     private func sectionLabel(_ text: String, identifier: String) -> some View {
