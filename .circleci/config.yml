@@ -8,8 +8,8 @@ parameters:
     type: boolean
     default: false
   device_build_number:
-    type: string
-    default: "0"
+    type: integer
+    default: 0
 
 jobs:
   looplab-core:
