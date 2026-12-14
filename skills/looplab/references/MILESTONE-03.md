@@ -83,6 +83,30 @@ A cross-platform local fallback now exists at `tools/provision_smartspectra_ipa.
 
 Physical-device execution packet: [M03-PHYSICAL-SMARTSPECTRA-PROOF.md](M03-PHYSICAL-SMARTSPECTRA-PROOF.md).
 
+Reliability contract: [SMARTSPECTRA-RELIABILITY-CONTRACT.md](SMARTSPECTRA-RELIABILITY-CONTRACT.md). The post-physical-feedback automated reliability implementation is now accepted at exact head `f39253d6d11af8ded574ef77493bf2805e2e7c6a` / CircleCI run `102ac64a-c817-4e75-a129-ba3d61afc921`: Core 20/20 + iPhone 13 170 unit/39 UI + iPhone 13 mini 170 unit/39 UI = **438/438, 0 failures**. This covers bounded 3-attempt SmartSpectra startup (7 s per attempt), 450 ms / 1.2 s backoff, fatal-vs-transient retry classification, ~2 s bounded teardown, distinct biometric warm-up messaging, cancellation of pending sensing ownership on background/route exit, responsive touch/audio fallback, simplified staged camera setup, and AX3 light/dark reachability on both device classes. Physical reconnect/warm-up/signal evidence remains mandatory; M03 itself is not yet accepted.
+
+
+## CircleCI physical package candidate — Build 167 (2026-12-14)
+
+Exact green source: `f39253d6d11af8ded574ef77493bf2805e2e7c6a`.
+
+Manual package run: `25b0244b-1055-4844-a3bf-b9d1581fbabd`; package job `a397b476-7d1e-46c0-8ccb-5b2609fe3da1`.
+
+Independent verification after artifact download:
+- configuration: **Release**;
+- bundle ID: `com.looplab.ios`;
+- minimum iOS: 17.0;
+- marketing version: 0.1.0;
+- build version: **167**;
+- executable: Mach-O 64-bit **arm64**;
+- signing: intentionally unsigned; no `embedded.mobileprovision` and no `_CodeSignature`;
+- IPA archive integrity passed;
+- manifest SHA-256 and downloaded IPA SHA-256 both equal `f434b289b0c108d04fb24affece1cf3a56e6bd7324eb206d5cf995c6ca4bad05`;
+- credential state: **`smartspectra_credential=not-embedded`**;
+- public uncredentialed IPA: `https://livepersona.app/downloads/LoopLab-iOS-Build167-unsigned.ipa`; the public file was downloaded back and matched the same SHA-256 byte-for-byte.
+
+Build 167 supersedes Build 138 for the next physical reliability/gameplay proof. Use `tools/provision_smartspectra_ipa.py` locally to create a private credentialed copy; never upload the credentialed output publicly.
+
 ## Required evidence
 - Exact SDK version and Package.resolved.
 - Physical iPhone model and iOS version.
