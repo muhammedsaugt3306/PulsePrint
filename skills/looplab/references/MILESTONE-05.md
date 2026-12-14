@@ -1,6 +1,6 @@
 # Milestone 05 — Live Jam signal-to-music integration
 
-Status: **ACTIVE CANDIDATE — automated causal slice GREEN; genuine physical-iPhone SmartSpectra listening proof remains mandatory before M05 acceptance.** Exact app-source head `590d50f` passed CircleCI run `b8d96a17-3e29-400e-ab69-2e120fb0d0f1`: Core 19/19 + iPhone 13 160 unit/38 UI + iPhone 13 mini 160 unit/38 UI = **415/415, 0 failures**.
+Status: **ACTIVE CANDIDATE — post-physical-feedback gameplay/reliability gate GREEN; authored Keys breathing states + genuine physical-iPhone SmartSpectra listening proof remain mandatory before M05 acceptance.** Exact head `f39253d` passed CircleCI run `102ac64a-c817-4e75-a129-ba3d61afc921`: Core 20/20 + iPhone 13 170 unit/39 UI + iPhone 13 mini 170 unit/39 UI = **438/438, 0 failures**.
 
 ## Objective
 Make the music respond to actual live SmartSpectra inputs in a way users can hear, understand and intentionally play.
@@ -14,6 +14,14 @@ Read [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md) as the user-facing interac
 - Changes are smoothed or quantized to musical boundaries.
 - When signals are invalid or temporarily unavailable, music continues with a coherent neutral pattern.
 - Every meaningful change has a concise explanation, e.g. “Your rhythm added a busier percussion pattern.”
+
+## Post-physical-feedback interaction correction — 2026-12-14
+
+The physical audition rejected gain-only / text-only causality as insufficient. The current correction is governed by [CORE-MUSICAL-INTERACTION-CONTRACT.md](CORE-MUSICAL-INTERACTION-CONTRACT.md): Drums/Bass/Keys form one synchronized authored composition; Light/Steady/Full are mutually exclusive authored states of the single Drums lane; pulse changes real percussion patterns; breathing must progress toward authored Soft/Open/Lifted Keys states rather than volume-only proof.
+
+SmartSpectra connection behavior is governed separately by [SMARTSPECTRA-RELIABILITY-CONTRACT.md](SMARTSPECTRA-RELIABILITY-CONTRACT.md). Music and touch controls must stay responsive through network/API failure or biometric warm-up. A missing pulse/breath value never pauses the groove and must never be confused with an API connection failure.
+
+Current gameplay/audio candidate through exact automated head `f39253d` has advanced beyond the earlier gain-only Drums proof: Light / Steady / Full are real authored mutually exclusive percussion variants; the selected variation changes the audible percussion node and active Composition rather than merely changing gain; touch can choose the same three states; valid pulse can schedule authored density changes on musical boundaries; Mute/Solo remains authoritative. Chill/Bounce/Drive provide distinct synchronized starting feels and the eight-bar authored composition develops across phrases instead of repeating one bar unchanged. Live Jam/Readiness/Sound Kit pass the standard + compact AX3 light/dark gates. **Breathing is still gain-based in the current engine and must be upgraded to authored Soft/Open/Lifted Keys states before this milestone is musically complete.** This remains an active candidate, not accepted M05 physical evidence.
 
 ## M05.1 first end-to-end candidate — 2026-12-14
 
