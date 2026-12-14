@@ -236,7 +236,7 @@ workflows:
                 derived="$BITRISE_SOURCE_DIR/.derived-device"
                 rm -rf "$derived"
                 cd "$BITRISE_SOURCE_DIR/LoopLabApp"
-                xcodebuild                   -project LoopLab.xcodeproj                   -scheme LoopLab                   -configuration Release                 -sdk iphoneos                   -destination 'generic/platform=iOS'                   -derivedDataPath "$derived"                   MARKETING_VERSION=0.1.0                   CURRENT_PROJECT_VERSION="$BITRISE_BUILD_NUMBER"                   CODE_SIGNING_ALLOWED=NO                   CODE_SIGNING_REQUIRED=NO                   CODE_SIGN_IDENTITY=""                   DEVELOPMENT_TEAM=""                   build
+                xcodebuild                   -project LoopLab.xcodeproj                   -scheme LoopLab                   -configuration Release                 -sdk iphoneos                   -destination 'generic/platform=iOS'                   -derivedDataPath "$derived"                   MARKETING_VERSION=0.1.0                   CURRENT_PROJECT_VERSION="$BITRISE_BUILD_NUMBER"                   CODE_SIGNING_ALLOWED=NO                   CODE_SIGNING_REQUIRED=NO                   CODE_SIGN_IDENTITY=""                   DEVELOPMENT_TEAM=""                   LOOPLAB_SMARTSPECTRA_API_KEY=""                   build
       - script@1.2.1:
           title: Inspect and package unsigned IPA
           inputs:
@@ -257,9 +257,10 @@ workflows:
                 archs="$(lipo -archs "$executable")"
 
                 smart_spectra_credential_state="not-embedded"
-                if [ -n "${SMARTSPECTRA_API_KEY:-}" ]; then
-                  /usr/libexec/PlistBuddy -c "Set :LoopLabSmartSpectraAPIKey $SMARTSPECTRA_API_KEY" "$app_path/Info.plist"
-                  smart_spectra_credential_state="embedded-from-bitrise-secret"
+                packaged_key="$(/usr/libexec/PlistBuddy -c 'Print :LoopLabSmartSpectraAPIKey' "$app_path/Info.plist" 2>/dev/null || true)"
+                if [ -n "$packaged_key" ]; then
+                  echo "Refusing to package a CI artifact containing a reusable SmartSpectra API key." >&2
+                  exit 1
                 fi
 
                 test "$bundle_id" = "com.looplab.ios"

@@ -38,7 +38,7 @@ Implemented:
 - touch-only fallback remains available when permission, credential, network or SDK startup fails;
 - camera sensing stops when Live Jam backgrounds/exits and never auto-restarts;
 - explicit production-only **Restart camera sensing** action reuses the same permission/credential path;
-- Bitrise `m03_device_bootstrap` stored YAML was minimally updated and validated with 0 errors / 0 warnings so a `SMARTSPECTRA_API_KEY` secret, if configured, can be injected into the packaged app without printing its value. The manifest records only embedded/not embedded.
+- Historical packaging note: the original Bitrise M03 bootstrap could inject a `SMARTSPECTRA_API_KEY` secret without printing it. **M08 security hardening supersedes that path:** CI device packaging must now force the packaged key empty and fail if a reusable SmartSpectra API key is present.
 
 Still required before M03 acceptance:
 - build and verify the fresh unsigned Release physical-device package from the green source gate;
@@ -77,7 +77,7 @@ Verified independently after artifact download:
 - manifest SHA-256 and downloaded IPA SHA-256 both equal `73ffcd1e1a99a6aa872d3e37efe57a66aa7736b0ba9c72bfd65742a69e9b5f48`;
 - credential state: **`smartspectra_credential=not-embedded`**.
 
-This closes the fresh packaging mechanics, not the live sensing gate. Do not describe this IPA as SmartSpectra-ready until a valid credential is provisioned through an approved secret path. Bitrise's current stored M03 workflow contains the guarded `SMARTSPECTRA_API_KEY` injection, but a retry on 2026-12-14 was rejected before starting because the workspace plan resource limit is exhausted.
+This closes the historical fresh packaging mechanics, not the live sensing gate. The old Bitrise guarded-key injection path is no longer approved for CI artifacts; M08 hardening now requires both CircleCI and repository Bitrise packaging to reject reusable SmartSpectra keys. Private API-key device testing uses the local provisioner only, while the judge-facing release target is OAuth + App Attest after physical validation.
 
 A cross-platform local fallback now exists at `tools/provision_smartspectra_ipa.py`. It reads the credential from a hidden prompt or local environment, rewrites only the unsigned IPA's app plist while preserving ZIP metadata, and produces a separate private IPA for re-signing. A dummy-key dry run against build 138 passed archive integrity and executable-metadata preservation. The credentialed result must never be uploaded publicly.
 

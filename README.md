@@ -61,7 +61,9 @@ For a local Xcode run, add the credential to the Loop Lab scheme as the environm
 LOOPLAB_SMARTSPECTRA_API_KEY=<your Presage credential>
 ```
 
-The production resolver also accepts the packaged Info.plist key `LoopLabSmartSpectraAPIKey`, which CI can inject from its secret store for an unsigned device artifact. The repository default is empty.
+The runtime resolver can also read the packaged Info.plist key `LoopLabSmartSpectraAPIKey` for controlled local development, but **CI packaging intentionally forces that field empty and refuses to publish an IPA if a reusable SmartSpectra API key is present**. A private unsigned IPA can be provisioned locally for device testing with `tools/provision_smartspectra_ipa.py`; never upload that credentialed derivative.
+
+The judge-facing release target is Presage OAuth + App Attest after the exact Bundle ID/Apple Team ID registration and physical-device authentication gate pass. API-key mode remains a development fallback, not the public release architecture.
 
 Without a credential, the app remains reviewable and the touch-only music path works, but it will truthfully report that SmartSpectra sensing is not configured rather than fabricating live data.
 
