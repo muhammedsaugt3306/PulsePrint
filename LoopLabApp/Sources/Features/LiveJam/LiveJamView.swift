@@ -5,6 +5,7 @@ struct LiveJamView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var signalNow = Date().timeIntervalSince1970
 
     @Bindable var sessionStore: JamSessionStore
     @Bindable var audioController: LiveJamAudioController
@@ -31,6 +32,14 @@ struct LiveJamView: View {
                             sessionID: sessionID,
                             selectedKit: selectedKit
                         )
+                        if mode == .sensing {
+                            let now = Date().timeIntervalSince1970
+                            signalNow = now
+                            audioController.applySensingSnapshot(
+                                sensingService.signalSnapshot,
+                                now: now
+                            )
+                        }
                     }
             } else {
                 unavailableContent
@@ -38,6 +47,28 @@ struct LiveJamView: View {
         }
         .navigationTitle("Live Jam")
         .navigationBarTitleDisplayMode(.inline)
+        .task(id: "signal-freshness-\(sessionID.uuidString)") {
+            guard mode == .sensing else { return }
+            while !Task.isCancelled {
+                let now = Date().timeIntervalSince1970
+                signalNow = now
+                audioController.applySensingSnapshot(
+                    sensingService.signalSnapshot,
+                    now: now
+                )
+                do {
+                    try await Task.sleep(for: .seconds(1))
+                } catch {
+                    return
+                }
+            }
+        }
+        .onChange(of: sensingService.signalSnapshot) { _, snapshot in
+            guard mode == .sensing else { return }
+            let now = Date().timeIntervalSince1970
+            signalNow = now
+            audioController.applySensingSnapshot(snapshot, now: now)
+        }
         .onDisappear {
             if audioController.activeSessionID == sessionID {
                 audioController.stop()
@@ -226,6 +257,8 @@ struct LiveJamView: View {
                     isSoloed: audioController.isTrackSoloed(.percussion),
                     isSilencedBySolo: audioController.soloedTrack != nil
                         && !audioController.isTrackSoloed(.percussion),
+                    isSignalInfluenced: mode == .sensing
+                        && audioController.signalAffectedTrack == .percussion,
                     onToggleSolo: { audioController.toggleSolo(.percussion) },
                     onToggleMute: { audioController.toggleMute(.percussion) }
                 )
@@ -243,6 +276,7 @@ struct LiveJamView: View {
                     isSoloed: audioController.isTrackSoloed(.bass),
                     isSilencedBySolo: audioController.soloedTrack != nil
                         && !audioController.isTrackSoloed(.bass),
+                    isSignalInfluenced: false,
                     onToggleSolo: { audioController.toggleSolo(.bass) },
                     onToggleMute: { audioController.toggleMute(.bass) }
                 )
@@ -260,6 +294,8 @@ struct LiveJamView: View {
                     isSoloed: audioController.isTrackSoloed(.keys),
                     isSilencedBySolo: audioController.soloedTrack != nil
                         && !audioController.isTrackSoloed(.keys),
+                    isSignalInfluenced: mode == .sensing
+                        && audioController.signalAffectedTrack == .keys,
                     onToggleSolo: { audioController.toggleSolo(.keys) },
                     onToggleMute: { audioController.toggleMute(.keys) }
                 )
@@ -315,7 +351,10 @@ struct LiveJamView: View {
 
     private var connectionStatus: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("SENSING", identifier: "liveJam.connectionHeading")
+            sectionLabel(
+                mode == .sensing ? "LIVE INPUTS" : "SENSING",
+                identifier: "liveJam.connectionHeading"
+            )
                 .padding(.bottom, 2)
 
             statusRow(
@@ -343,6 +382,15 @@ struct LiveJamView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("liveJam.sensingGuidance")
                 }
+
+                if let message = audioController.lastSignalEffectMessage {
+                    Text(message)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(LoopLabTheme.interactiveBlue)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("liveJam.signalEffect")
+                        .accessibilityLabel("Applied music change. \(message)")
+                }
             }
         }
     }
@@ -364,7 +412,12 @@ struct LiveJamView: View {
     private var pulseSignalText: String {
         guard sensingService.signalSnapshot.validation?.code == .ok,
               let sample = sensingService.signalSnapshot.pulseRate,
-              sample.stable else {
+              sample.value.isFinite,
+              sample.isUsable(
+                  at: signalNow,
+                  maximumAge: 3,
+                  minimumConfidence: 40
+              ) else {
             return "Finding pulse…"
         }
 
@@ -374,7 +427,12 @@ struct LiveJamView: View {
     private var breathingSignalText: String {
         guard sensingService.signalSnapshot.validation?.code == .ok,
               let sample = sensingService.signalSnapshot.breathingRate,
-              sample.stable else {
+              sample.value.isFinite,
+              sample.isUsable(
+                  at: signalNow,
+                  maximumAge: 3,
+                  minimumConfidence: 40
+              ) else {
             return "Finding breath…"
         }
 
@@ -565,6 +623,7 @@ private struct LiveJamTrackLane: View {
     let isMuted: Bool
     let isSoloed: Bool
     let isSilencedBySolo: Bool
+    let isSignalInfluenced: Bool
     let onToggleSolo: () -> Void
     let onToggleMute: () -> Void
 
@@ -598,6 +657,9 @@ private struct LiveJamTrackLane: View {
         if let currentStep {
             parts.append("Step \(currentStep + 1) of \(Composition.stepsPerBar)")
         }
+        if isSignalInfluenced {
+            parts.append("Live body input changed this track")
+        }
         return parts.joined(separator: ". ")
     }
 
@@ -622,7 +684,11 @@ private struct LiveJamTrackLane: View {
                 .foregroundStyle(
                     isMuted || isSilencedBySolo
                         ? LoopLabTheme.secondaryText
-                        : LoopLabTheme.primaryText
+                        : (
+                            isSignalInfluenced
+                                ? LoopLabTheme.interactiveBlue
+                                : LoopLabTheme.primaryText
+                        )
                 )
                 .fixedSize(horizontal: false, vertical: true)
         }

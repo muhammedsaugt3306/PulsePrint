@@ -55,6 +55,152 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.patternSteps(for: .bass), expectedBassSteps)
     }
 
+    func testStablePulseSchedulesDrumEnergyAndAppliesOnlyAtNextBar() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 55,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                )
+            ),
+            now: 100
+        )
+
+        XCTAssertNil(controller.activePulseDensity)
+        XCTAssertEqual(playback.trackGains[.percussion], 1)
+
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.activePulseDensity, .sparse)
+        XCTAssertEqual(playback.trackGains[.percussion], Float(0.62))
+        XCTAssertEqual(
+            controller.lastSignalEffectMessage,
+            "Pulse shifted Drums to lighter energy."
+        )
+        XCTAssertEqual(controller.signalAffectedTrack, .percussion)
+    }
+
+    func testStableFreshBreathingRateChangesKeysEnergyImmediately() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                breath: TimedSignalSample(
+                    value: 6,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                )
+            ),
+            now: 100
+        )
+
+        XCTAssertEqual(playback.trackGains[.keys], Float(0.62))
+        XCTAssertEqual(controller.lastSignalEffectMessage, "Breath softened Keys.")
+        XCTAssertEqual(controller.signalAffectedTrack, .keys)
+    }
+
+    func testUnstableOrStaleSignalsNeverChangeTheMix() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 118,
+                    timestamp: 100,
+                    confidence: 95,
+                    stable: false
+                ),
+                breath: TimedSignalSample(
+                    value: 22,
+                    timestamp: 90,
+                    confidence: 95,
+                    stable: true
+                )
+            ),
+            now: 100
+        )
+
+        XCTAssertEqual(playback.trackGains[.percussion], 1)
+        XCTAssertEqual(playback.trackGains[.keys], 1)
+        XCTAssertNil(controller.activePulseDensity)
+        XCTAssertNil(controller.lastSignalEffectMessage)
+    }
+
+    func testMutedTrackKeepsUserControlWhileBreathInfluenceIsRetained() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.toggleMute(.keys)
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                breath: TimedSignalSample(
+                    value: 6,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                )
+            ),
+            now: 100
+        )
+
+        XCTAssertEqual(playback.trackGains[.keys], 0)
+        XCTAssertNil(controller.lastSignalEffectMessage)
+
+        controller.toggleMute(.keys)
+
+        XCTAssertEqual(playback.trackGains[.keys], Float(0.62))
+    }
+
+    func testInvalidCameraValidationNeverChangesTheMix() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 55,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                ),
+                breath: TimedSignalSample(
+                    value: 6,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                ),
+                validation: .tooDark
+            ),
+            now: 100
+        )
+
+        XCTAssertEqual(playback.trackGains[.percussion], 1)
+        XCTAssertEqual(playback.trackGains[.keys], 1)
+        XCTAssertNil(controller.lastSignalEffectMessage)
+    }
+
     func testTrackMuteChangesRealPlaybackGainAndCanBeRestored() async {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 0, beat: 0)
@@ -338,6 +484,24 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.barNumber, 7)
         XCTAssertEqual(controller.beatNumber, 1)
         XCTAssertEqual(controller.stepNumber, 2)
+    }
+
+    private func sensingSnapshot(
+        pulse: TimedSignalSample<Double>? = nil,
+        breath: TimedSignalSample<Double>? = nil,
+        validation: SensingValidationCode = .ok
+    ) -> SensingSignalSnapshot {
+        SensingSignalSnapshot(
+            pulseRate: pulse,
+            breathingRate: breath,
+            chestTrace: nil,
+            abdomenTrace: nil,
+            expression: nil,
+            validation: SensingValidationSnapshot(
+                code: validation,
+                hint: ""
+            )
+        )
     }
 
     private func position(

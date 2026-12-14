@@ -20,13 +20,30 @@ final class LiveJamAudioController {
     private(set) var lastFailureMessage: String?
     private(set) var mutedTracks: Set<InstrumentTrack> = []
     private(set) var soloedTrack: InstrumentTrack?
+    private(set) var activePulseDensity: GrooveDensity?
+    private(set) var lastSignalEffectMessage: String?
+    private(set) var signalAffectedTrack: InstrumentTrack?
 
     @ObservationIgnored private var playback: (any LoopFullAudioPlayback)?
     @ObservationIgnored private let ownsPlayback: Bool
     @ObservationIgnored private var projectionTask: Task<Void, Never>?
     @ObservationIgnored private var generation = UUID()
+    @ObservationIgnored private var signalTrackGains: [InstrumentTrack: Float] = [:]
+    @ObservationIgnored private var pendingPulseDensity: GrooveDensity?
+    @ObservationIgnored private var lastPulseTimestamp: TimeInterval = -.infinity
+    @ObservationIgnored private var lastBreathTimestamp: TimeInterval = -.infinity
+    @ObservationIgnored private var breathingEnergyBand: Int?
 
     private let projectionInterval: Duration
+    private let signalMapper = SignalToMusicMapper(
+        configuration: SignalMappingConfiguration(
+            lowerPulseBPM: 55,
+            upperPulseBPM: 120,
+            maximumSampleAge: 3,
+            minimumPulseConfidence: 40,
+            minimumBreathingConfidence: 40
+        )
+    )
     private(set) var activeSessionID: UUID?
     let totalBars = 8
 
@@ -157,6 +174,73 @@ final class LiveJamAudioController {
         }
     }
 
+    func applySensingSnapshot(
+        _ snapshot: SensingSignalSnapshot,
+        now: TimeInterval = Date().timeIntervalSince1970
+    ) {
+        guard state == .playing,
+              snapshot.validation?.code == .ok else {
+            return
+        }
+
+        if let pulse = snapshot.pulseRate,
+           pulse.timestamp > lastPulseTimestamp {
+            let influence = signalMapper.map(
+                LiveSignalFrame(
+                    now: now,
+                    pulseRate: pulse,
+                    breathingExpression: nil
+                )
+            )
+            if let density = influence.grooveDensity,
+               density != activePulseDensity,
+               density != pendingPulseDensity {
+                pendingPulseDensity = density
+            }
+            lastPulseTimestamp = pulse.timestamp
+        }
+
+        if let breath = snapshot.breathingRate,
+           breath.timestamp > lastBreathTimestamp,
+           breath.value.isFinite,
+           breath.isUsable(
+               at: now,
+               maximumAge: 3,
+               minimumConfidence: 40
+           ) {
+            let normalized = min(max((breath.value - 6) / 18, 0), 1)
+            let band: Int
+            let gain: Float
+            let message: String
+
+            switch normalized {
+            case ..<0.34:
+                band = 0
+                gain = 0.62
+                message = "Breath softened Keys."
+            case ..<0.67:
+                band = 1
+                gain = 0.82
+                message = "Breath opened Keys."
+            default:
+                band = 2
+                gain = 1.0
+                message = "Breath lifted Keys."
+            }
+
+            if breathingEnergyBand != band {
+                breathingEnergyBand = band
+                signalTrackGains[.keys] = gain
+                applyTrackGains()
+                if isTrackAudible(.keys) {
+                    lastSignalEffectMessage = message
+                    signalAffectedTrack = .keys
+                }
+            }
+            lastBreathTimestamp = breath.timestamp
+        }
+    }
+
     func isTrackMuted(_ track: InstrumentTrack) -> Bool {
         mutedTracks.contains(track)
     }
@@ -211,6 +295,14 @@ final class LiveJamAudioController {
         lastFailureMessage = nil
         mutedTracks.removeAll()
         soloedTrack = nil
+        activePulseDensity = nil
+        lastSignalEffectMessage = nil
+        signalAffectedTrack = nil
+        signalTrackGains.removeAll()
+        pendingPulseDensity = nil
+        lastPulseTimestamp = -.infinity
+        lastBreathTimestamp = -.infinity
+        breathingEnergyBand = nil
         state = .idle
     }
 
@@ -251,7 +343,12 @@ final class LiveJamAudioController {
 
     private func refreshTransport() {
         guard let position = playback?.currentTransportPosition() else { return }
+        let previousBar = transportPosition?.barIndex
         transportPosition = position
+
+        if let previousBar, previousBar != position.barIndex {
+            applyPendingPulseDensity()
+        }
     }
 
     private func applyTrackGains() {
@@ -261,9 +358,41 @@ final class LiveJamAudioController {
 
     private func applyTrackGains(using playback: any LoopFullAudioPlayback) {
         for track in InstrumentTrack.allCases {
-            let passesSolo = soloedTrack == nil || soloedTrack == track
-            let isAudible = passesSolo && !mutedTracks.contains(track)
-            playback.setTrackGain(isAudible ? 1 : 0, for: track)
+            let isAudible = isTrackAudible(track)
+            let signalGain = signalTrackGains[track] ?? 1
+            playback.setTrackGain(isAudible ? signalGain : 0, for: track)
+        }
+    }
+
+    private func isTrackAudible(_ track: InstrumentTrack) -> Bool {
+        let passesSolo = soloedTrack == nil || soloedTrack == track
+        return passesSolo && !mutedTracks.contains(track)
+    }
+
+    private func applyPendingPulseDensity() {
+        guard let density = pendingPulseDensity else { return }
+        pendingPulseDensity = nil
+        activePulseDensity = density
+
+        let gain: Float
+        let message: String
+        switch density {
+        case .sparse:
+            gain = 0.62
+            message = "Pulse shifted Drums to lighter energy."
+        case .steady:
+            gain = 0.82
+            message = "Pulse shifted Drums to steady energy."
+        case .driving:
+            gain = 1.0
+            message = "Pulse shifted Drums to fuller energy."
+        }
+
+        signalTrackGains[.percussion] = gain
+        applyTrackGains()
+        if isTrackAudible(.percussion) {
+            lastSignalEffectMessage = message
+            signalAffectedTrack = .percussion
         }
     }
 
