@@ -49,6 +49,7 @@ struct SoundKitView: View {
             .padding(.horizontal, 24)
             .padding(.top, 18)
             .padding(.bottom, 24)
+            .background(colorScheme == .dark ? Color.black : Color.white)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .background(AccessibleSemanticColors.background(for: colorScheme))
@@ -70,7 +71,7 @@ struct SoundKitView: View {
                 .accessibilityAddTraits(.isHeader)
 
             Text("Choose a starting feel, then preview each part.")
-                .font(.body)
+                .font(.body.weight(.medium))
                 .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -93,7 +94,7 @@ struct SoundKitView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(SoundKit.afroGroove.rawValue)
                         .font(.headline.weight(.semibold))
-                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                        .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                     Text("Drums · Bass · Keys")
                         .font(.subheadline)
                         .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
@@ -132,6 +133,7 @@ struct SoundKitView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Starting feel")
                 .font(.headline)
+                .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                 .accessibilityAddTraits(.isHeader)
 
             ViewThatFits(in: .horizontal) {
@@ -162,11 +164,7 @@ struct SoundKitView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(profile.title)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(
-                            isSelected
-                                ? LoopLabTheme.pressedBlue
-                                : AccessibleSemanticColors.label(for: colorScheme)
-                        )
+                        .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                     Text(profile.subtitle)
                         .font(.caption)
                         .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
@@ -197,6 +195,7 @@ struct SoundKitView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Hear the parts")
                 .font(.headline)
+                .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                 .accessibilityAddTraits(.isHeader)
 
             instrumentRole(
