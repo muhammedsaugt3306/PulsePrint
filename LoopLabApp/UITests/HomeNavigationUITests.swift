@@ -793,7 +793,7 @@ final class HomeNavigationUITests: XCTestCase {
             positionForUnobstructedTap(
                 kitOption,
                 in: scrollView,
-                above: footerButton,
+                above: continueButton,
                 attempts: 4
             ),
             "Afro Groove must be fully visible above the fixed Continue footer before tapping."
