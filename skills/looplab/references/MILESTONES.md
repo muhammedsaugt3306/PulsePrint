@@ -19,14 +19,14 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
 | M02 | Native iOS foundation and app architecture | **Complete** — Build #130/#136: 112/112 automated executions green; architecture/state/accessibility shell verified. Placeholder visual approval deferred to M06 | M01 |
-| M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active** — SmartSpectra 3.5.0 linked/configured; physical navigation/background/repeated-launch and genuine pulse/breathing/expression proof remain | M02; physical iPhone |
+| M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active candidate** — explicit consent, secret-safe credential injection, real SDK lifecycle/live snapshots and explicit restart are implemented locally; full macOS CI + physical pulse/breathing/expression proof remain | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | **Active** — real touch-only groove + transport + 3 lanes + Mute + Solo implemented; M04.6 Solo passed #297 at 240/240. Physical iPhone listening/lifecycle quality remains blocking | M01; isolated work may proceed alongside M03 |
-| M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
+| M05 | Live Jam signal-to-music integration | **Active candidate** — first validated causal slice maps fresh stable pulse to bar-quantized Drums energy and fresh stable breathing to bounded Keys energy; macOS CI + physical SmartSpectra listening proof remain | M03 + M04 |
 | M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
-| M07 | Finished loop, local library, editing and sharing | **Active — M07.0 through M07.5 GREEN; M07.6 candidate** — local WAV export and native sharing is the next vertical slice | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
+| M07 | Finished loop, local library, editing and sharing | **M07.0 through M07.6 accepted in automated CI** — save, replay, delete, deterministic remix, temporary WAV export and native sharing are green; physical listening/share-destination compatibility remains | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | Planned; hardening also happens after every milestone | M02–M07 |
 | M09 | Beta validation, sound quality and release candidate | Planned | M07 + M08 |
-| M10 | Presage challenge submission and public handoff | Planned; only if all gates pass | M09 |
+| M10 | Presage challenge submission and public handoff | **Contest-readiness planning active** — deadline Dec 27, 2026 11:59 PM PST; real-signal proof, consent/data handling, public repo/demo and category positioning are release blockers | M03 + M05 + contest-path M08/M09 gates |
 | M11 | Post-V1 expansion backlog | Deferred, not approved for V1 | M10 or separate reprioritisation |
 
 ## What each stage delivers
@@ -55,7 +55,7 @@ Render the authored composition through AVAudioEngine, create original/licensed 
 Detailed plan: [MILESTONE-04.md](MILESTONE-04.md).
 
 ### M05 — Live Jam integration
-Connect real sensor events to audible changes, gate LIFT/SPARK, compare simultaneous versus phased capture, keep the base groove alive and prove understandable cause/effect.
+**First causal candidate implemented locally.** Fresh stable validated pulse now feeds the existing musical interpreter and changes Drums energy at a bar boundary; fresh stable breathing changes bounded Keys energy. LIVE INPUTS exposes only fresh validated values and shows a concise applied-effect message only after audio changes. Full macOS CI and real-iPhone SmartSpectra listening remain required before acceptance. Next musical refinement after physical proof is authored pattern-density/chest-trace modulation, not more decorative telemetry.
 
 Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contract: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
@@ -65,7 +65,7 @@ Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contr
 Detailed plan: [MILESTONE-06.md](MILESTONE-06.md). Screen-by-screen plan: [M06-SCREEN-BY-SCREEN-PLAN.md](M06-SCREEN-BY-SCREEN-PLAN.md). Visual tokens: [FACEBOOK-INSPIRED-VISUAL-DIRECTION.md](FACEBOOK-INSPIRED-VISUAL-DIRECTION.md). Live Jam hierarchy and gameplay proposal: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M07 — Result and ownership
-**M07.0 through M07.5 are accepted automated slices.** M07.5 head ba9653b passed 369/369 across Core + exact iPhone 13 + iPhone 13 mini; normal-size Fuller/preview/save-error states passed screenshot review. The first safe deterministic Lighter / Original / Fuller remix preserves the source loop. M07.6 now adds temporary WAV export and native sharing.
+**M07.0 through M07.6 are accepted automated slices.** M07.6 exact head `497b118` passed CircleCI run `e3c57c2b-8f4f-4d93-b692-526444595af1` with iPhone 13 150 app unit + 38 UI and iPhone 13 mini 150 app unit + 38 UI, zero failures; LoopLabCore passed. Temporary 44.1 kHz stereo PCM16 WAV export and native sharing are now green without camera/SmartSpectra/JamSession/network startup. Physical playback/share-destination compatibility remains open.
 
 Detailed plan: [MILESTONE-07.md](MILESTONE-07.md).
 Finish/result bridge: [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md).
@@ -81,9 +81,9 @@ Validate with at least five independent users, review at least ten loops, test t
 Detailed plan: [MILESTONE-09.md](MILESTONE-09.md).
 
 ### M10 — Challenge submission
-Prepare public source/setup, real-signal demo, consent/data disclosure, licences, secret scan and DEV submission. Submission requires user approval and all mandatory gates.
+Contest-readiness planning is active because the Round Two deadline is **Dec 27, 2026 at 11:59 PM PST**. Primary positioning is Best Game or Interactive Experience; the same entry may also enter Best Accessibility or Wellbeing Use without turning the product into a medical app. Public source/setup, a real-signal demo, consent/data disclosure, licences, secret scan and DEV submission are mandatory. Judges must be able to trace camera → SmartSpectra → accepted signal → musical change from the repo and demo.
 
-Detailed plan: [MILESTONE-10.md](MILESTONE-10.md).
+Detailed plan: [MILESTONE-10.md](MILESTONE-10.md). Winning strategy and demo/repo proof plan: [M10-WINNING-SUBMISSION-PLAN.md](M10-WINNING-SUBMISSION-PLAN.md).
 
 ### M11 — Future backlog
 Additional kits, richer instruments, advanced editing, cloud sync, accounts, social features and optional AI are deferred. They are not V1 commitments.
