@@ -1,6 +1,6 @@
 # Milestone 07 — Finished loop, local library, editing and sharing
 
-Status: **M07.0 through M07.5 are GREEN in automated CI.** M07.5 exact head ba9653b9413cfdb71fbd3d2352e9d58f83b8680f passed CircleCI at **369/369, 0 failures** across Core + exact iPhone 13 + iPhone 13 mini. M07.6 local WAV export and native sharing is the next bounded slice.
+Status: **M07.0 through M07.6 are GREEN in automated CI.** M07.6 exact head `497b11855fa5790685a3c3ab20a08398adbd41d5` passed CircleCI run `e3c57c2b-8f4f-4d93-b692-526444595af1`: standard iPhone 13 150 app unit + 38 UI, compact iPhone 13 mini 150 app unit + 38 UI, all zero failures; LoopLabCore passed. Physical-device export playback/destination compatibility and any fresh manual screenshot review remain separate evidence gates.
 
 ## Objective
 Make each Jam produce something the user can keep, replay, refine and share outside Loop Lab.
@@ -33,7 +33,7 @@ Storage implementation commit: **810b9e0c6ca003e713b85baf5a285fd7f998d7a8**. Por
 
 ## M07.2 — real Save + persistent Home library
 
-Active bounded slice. Detailed contract: [M07-2-SAVE-LIBRARY.md](M07-2-SAVE-LIBRARY.md).
+Accepted automated slice. Detailed contract: [M07-2-SAVE-LIBRARY.md](M07-2-SAVE-LIBRARY.md).
 
 - Normal Debug and Release launches use LocalLoopLibraryRepository.applicationSupport(); deterministic repositories remain XCUITest-only and require an explicit fixture launch mode.
 - Your Loop exposes one real Save mutation with Not saved, Saving, Saved and Failed/Retry states.
@@ -49,7 +49,7 @@ Accepted: exact head **a7640569f1f8d85bc859ff4086ae4c10941385ad** passed Core 14
 
 ## M07.3 — deterministic saved-loop replay
 
-Active bounded slice. Detailed contract: [M07-3-DETERMINISTIC-REPLAY.md](M07-3-DETERMINISTIC-REPLAY.md).
+Accepted automated slice. Detailed contract: [M07-3-DETERMINISTIC-REPLAY.md](M07-3-DETERMINISTIC-REPLAY.md).
 
 - SavedLoopViewModel resolves the full SavedLoopRecord rather than summary-only metadata.
 - SavedLoopReplayController prepares record.composition unchanged through the shared lazy audio owner.
@@ -64,7 +64,7 @@ Accepted: exact head **71e1323513e4c8827a76e0f748a7a3ebdf446374** passed Core 14
 
 ## M07.4 — local delete and ownership controls
 
-Active bounded slice. Detailed contract: [M07-4-DELETE-OWNERSHIP.md](M07-4-DELETE-OWNERSHIP.md).
+Accepted automated slice. Detailed contract: [M07-4-DELETE-OWNERSHIP.md](M07-4-DELETE-OWNERSHIP.md).
 
 - LoopLibraryRepository owns delete-one/delete-all mutations; read-only repositories reject both.
 - LocalLoopLibraryRepository removes records through the isolated disk store and atomically rewrites the V1 envelope.
@@ -80,7 +80,7 @@ Accepted: exact head **fa6b8ebbea16422c91947797707056ec51f51900** passed Core 14
 
 ## M07.5 — deterministic Groove Feel remix
 
-Active bounded slice. Detailed contract: [M07-5-DETERMINISTIC-REMIX.md](M07-5-DETERMINISTIC-REMIX.md).
+Accepted automated slice. Detailed contract: [M07-5-DETERMINISTIC-REMIX.md](M07-5-DETERMINISTIC-REMIX.md).
 
 - LoopLabCore owns deterministic Lighter / Original / Fuller Groove Feel transforms.
 - Keys/melody, signal automation, tempo and meter are preserved; Fuller adds only authored closed-hat/bass-root support and Lighter removes only supportive density.
@@ -96,7 +96,7 @@ Accepted: exact head **ba9653b9413cfdb71fbd3d2352e9d58f83b8680f** passed Core 19
 
 ## M07.6 — local WAV export and native sharing
 
-Active bounded slice. Detailed contract: [M07-6-AUDIO-EXPORT-SHARE.md](M07-6-AUDIO-EXPORT-SHARE.md).
+Accepted automated slice. Detailed contract: [M07-6-AUDIO-EXPORT-SHARE.md](M07-6-AUDIO-EXPORT-SHARE.md).
 
 - Export only from the full SavedLoopRecord and its exact saved Composition.
 - Reuse CompositionAudioRenderer, mix its three mono tracks to stereo and write 44.1 kHz / 16-bit PCM WAV through AVAudioFile in bounded chunks.
@@ -106,7 +106,7 @@ Active bounded slice. Detailed contract: [M07-6-AUDIO-EXPORT-SHARE.md](M07-6-AUD
 - Your Loop adds one plain-blue secondary Export audio action, concise preparing/error/retry states, and no decorative waveform or extra primary CTA.
 - Export does not start AVAudioEngine, camera, SmartSpectra or JamSession.
 
-Acceptance requires audio-file metadata/content tests, export-model cancellation/retry/cleanup tests, the full standard + compact CircleCI gate, Your Loop AX3 light/dark and normal-size screenshot review. Physical iPhone playback and destination-app compatibility remain separate checks.
+Automated acceptance passed at exact head `497b118`: audio-file metadata/content tests, export-model cancellation/retry/cleanup tests, full standard + compact CircleCI regression, native share-sheet UI tests, and Your Loop AX3 light/dark all passed. The prior 43.99999999999994 pt export hit-target measurement was corrected to a deliberate 46 pt minimum before the clean rerun. Fresh manual screenshot inspection is not claimed from the embedded xcresult attachments. Physical iPhone playback and destination-app compatibility remain separate checks.
 
 ## Result experience
 - Present the finished loop with a useful track/kit identity.
