@@ -19,9 +19,9 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
 | M01 | Core music grammar and signal interpreter | Complete | M00 |
 | M02 | Native iOS foundation and app architecture | **Complete** — Build #130/#136: 112/112 automated executions green; architecture/state/accessibility shell verified. Placeholder visual approval deferred to M06 | M01 |
-| M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active** — SmartSpectra 3.5.0 linked/configured; physical navigation/background/repeated-launch and genuine pulse/breathing/expression proof remain | M02; physical iPhone |
+| M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Active candidate** — explicit consent, secret-safe credential injection, real SDK lifecycle/live snapshots and explicit restart are implemented locally; full macOS CI + physical pulse/breathing/expression proof remain | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | **Active** — real touch-only groove + transport + 3 lanes + Mute + Solo implemented; M04.6 Solo passed #297 at 240/240. Physical iPhone listening/lifecycle quality remains blocking | M01; isolated work may proceed alongside M03 |
-| M05 | Live Jam signal-to-music integration | Planned | M03 + M04 |
+| M05 | Live Jam signal-to-music integration | **Active candidate** — first validated causal slice maps fresh stable pulse to bar-quantized Drums energy and fresh stable breathing to bounded Keys energy; macOS CI + physical SmartSpectra listening proof remain | M03 + M04 |
 | M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
 | M07 | Finished loop, local library, editing and sharing | **Active — M07.0 through M07.5 GREEN; M07.6 candidate** — local WAV export and native sharing is the next verified vertical slice | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | Planned; hardening also happens after every milestone | M02–M07 |
@@ -55,7 +55,7 @@ Render the authored composition through AVAudioEngine, create original/licensed 
 Detailed plan: [MILESTONE-04.md](MILESTONE-04.md).
 
 ### M05 — Live Jam integration
-Connect real sensor events to audible changes, gate LIFT/SPARK, compare simultaneous versus phased capture, keep the base groove alive and prove understandable cause/effect.
+**First causal candidate implemented locally.** Fresh stable validated pulse now feeds the existing musical interpreter and changes Drums energy at a bar boundary; fresh stable breathing changes bounded Keys energy. LIVE INPUTS exposes only fresh validated values and shows a concise applied-effect message only after audio changes. Full macOS CI and real-iPhone SmartSpectra listening remain required before acceptance. Next musical refinement after physical proof is authored pattern-density/chest-trace modulation, not more decorative telemetry.
 
 Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contract: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 

@@ -1,6 +1,6 @@
 # Milestone 05 — Live Jam signal-to-music integration
 
-Status: Planned; depends on M03 real signal proof and M04 playable audio engine.
+Status: **ACTIVE CANDIDATE — first bounded audible signal-response slice is implemented locally. M04 audio behavior is available; full macOS CI plus genuine physical-iPhone SmartSpectra listening proof remain mandatory before M05 acceptance.**
 
 ## Objective
 Make the music respond to actual live SmartSpectra inputs in a way users can hear, understand and intentionally play.
@@ -14,6 +14,29 @@ Read [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md) as the user-facing interac
 - Changes are smoothed or quantized to musical boundaries.
 - When signals are invalid or temporarily unavailable, music continues with a coherent neutral pattern.
 - Every meaningful change has a concise explanation, e.g. “Your rhythm added a busier percussion pattern.”
+
+## M05.1 first end-to-end candidate — 2026-12-14
+
+Local implementation commit: `e15d7a2`; explicit sensing-restart follow-up: `5d16b87`. These are candidate commits, not accepted physical-device evidence.
+
+The first slice deliberately chooses a low-risk, judge-verifiable path before a larger live-buffer/pattern refactor:
+- only fresh, stable samples with SDK validation `.ok` and the configured confidence threshold can affect music;
+- pulse uses the existing `SignalToMusicMapper` to select sparse / steady / driving energy and applies the resulting bounded Drums gain only on a bar transition;
+- stable breathing rate selects one of three bounded Keys energy levels;
+- invalid, stale, unstable or poorly validated inputs make no musical claim and do not change the mix;
+- user Mute/Solo remains authoritative over sensing;
+- **LIVE INPUTS** shows fresh real values only; otherwise it says **Finding pulse…** / **Finding breath…**;
+- an applied-effect message and restrained blue lane cue appear only after the audio controller actually changes an audible track;
+- no confidence percentage, diagnosis, emotion claim or fake fixture value appears in the production proof surface.
+
+The current M05.1 candidate is an end-to-end causal proof, not the final musical sophistication target. After real-device signal quality is proven, evaluate true authored percussion pattern-density switching and chest-trace Keys modulation on musical boundaries. Do not add that larger synchronization refactor before physical SmartSpectra evidence shows it is worth the complexity.
+
+Deterministic controller coverage added for:
+- pulse waiting for the next bar before affecting Drums;
+- fresh stable breathing affecting Keys;
+- stale/unstable samples doing nothing;
+- invalid camera validation doing nothing;
+- Mute preserving user control while retaining the bounded sensing value for later unmute.
 
 ## Initial mapping contract
 - Pulse rate → bounded groove-density variation; never set track tempo equal to heart rate or create one beat per heartbeat.
