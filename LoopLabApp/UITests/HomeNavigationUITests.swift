@@ -924,6 +924,10 @@ final class HomeNavigationUITests: XCTestCase {
             "Touch-only Live Jam should start the real local groove."
         )
         XCTAssertEqual(app.staticTexts["liveJam.cameraStatus"].label, "Off — touch only")
+        XCTAssertFalse(
+            app.staticTexts["liveJam.connectionHeading"].exists,
+            "Touch-only performance should not retain a sensing/setup section."
+        )
         XCTAssertTrue(app.staticTexts["liveJam.barPosition"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["liveJam.stepPosition"].waitForExistence(timeout: 5))
 
@@ -974,18 +978,42 @@ final class HomeNavigationUITests: XCTestCase {
             ? lightPattern
             : fullPattern
 
+        let liveJamScroll = app.scrollViews["liveJam.scroll"]
+        let pauseButton = app.buttons["liveJam.pause"]
+        XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                patternToChange,
+                in: liveJamScroll,
+                above: pauseButton,
+                attempts: 8
+            ),
+            "Drums pattern controls must remain fully usable above the fixed transport."
+        )
+
+        let drumsLane = app.otherElements["liveJam.track.percussion"]
+        let bassLane = app.otherElements["liveJam.track.bass"]
+        XCTAssertTrue(drumsLane.exists)
+        XCTAssertTrue(bassLane.exists)
+        XCTAssertGreaterThanOrEqual(
+            patternToChange.frame.minY,
+            drumsLane.frame.maxY,
+            "Drums pattern controls must sit directly after the Drums lane."
+        )
+        XCTAssertLessThanOrEqual(
+            patternToChange.frame.maxY,
+            bassLane.frame.minY,
+            "Drums pattern controls must stay attached to Drums instead of drifting below Bass."
+        )
+
         patternToChange.tap()
         XCTAssertTrue(waitForAccessibilityValue("Selected", on: patternToChange, timeout: 3))
 
-        let liveJamScroll = app.scrollViews["liveJam.scroll"]
         let signalEffect = app.descendants(matching: .any)["liveJam.signalEffect"]
         for _ in 0..<5 where !signalEffect.exists {
             liveJamScroll.swipeUp()
         }
         XCTAssertTrue(signalEffect.waitForExistence(timeout: 5))
-
-        let pauseButton = app.buttons["liveJam.pause"]
-        XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
 
         let liftedKeys = app.buttons["liveJam.keys.lifted"]
         XCTAssertTrue(liftedKeys.waitForExistence(timeout: 5))
@@ -998,6 +1026,19 @@ final class HomeNavigationUITests: XCTestCase {
             ),
             "Lifted Keys must be fully above the fixed transport footer before tapping."
         )
+        let keysLane = app.otherElements["liveJam.track.keys"]
+        XCTAssertTrue(keysLane.exists)
+        XCTAssertGreaterThanOrEqual(
+            liftedKeys.frame.minY,
+            keysLane.frame.maxY,
+            "Keys phrase controls must sit directly after the Keys lane."
+        )
+        XCTAssertLessThanOrEqual(
+            liftedKeys.frame.maxY,
+            pauseButton.frame.minY - 8,
+            "Keys phrase controls must not be covered by the fixed transport."
+        )
+
         liftedKeys.tap()
         XCTAssertTrue(waitForAccessibilityValue("Selected", on: liftedKeys, timeout: 3))
 
