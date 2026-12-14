@@ -23,9 +23,9 @@ final class HomeNavigationUITests: XCTestCase {
         assertMinimumHitTarget(newJamButton)
         newJamButton.tap()
 
-        XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Pick your groove"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["soundKit.option.afroGroove"].exists)
-        XCTAssertTrue(app.staticTexts["A rhythm-led palette built around percussion, bass and keys."].exists)
+        XCTAssertTrue(app.staticTexts["Drums · Bass · Keys"].exists)
         XCTAssertFalse(app.buttons["soundKit.continue"].isEnabled)
     }
 
@@ -635,7 +635,7 @@ final class HomeNavigationUITests: XCTestCase {
         launchFresh(app)
 
         app.buttons["home.newJam"].tap()
-        XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Pick your groove"].waitForExistence(timeout: 5))
 
         let kitOption = app.buttons["soundKit.option.afroGroove"]
         XCTAssertTrue(kitOption.waitForExistence(timeout: 5))
@@ -643,7 +643,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
         XCTAssertFalse(continueButton.isEnabled, "Continue must wait for an explicit kit selection.")
         XCTAssertEqual(kitOption.label, "Afro Groove")
-        XCTAssertTrue(app.staticTexts["A rhythm-led palette built around percussion, bass and keys."].exists)
+        XCTAssertTrue(app.staticTexts["Drums · Bass · Keys"].exists)
         assertMinimumHitTarget(kitOption)
 
         kitOption.tap()
@@ -656,9 +656,9 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(
             app.navigationBars["Camera Setup"].waitForExistence(timeout: 5)
         )
-        let selectedKit = app.staticTexts["Afro Groove"]
+        let selectedKit = app.staticTexts["readiness.selectedKit"]
         XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
-        XCTAssertEqual(selectedKit.label, "Afro Groove")
+        XCTAssertEqual(selectedKit.label, "Afro Groove · Bounce")
         XCTAssertTrue(app.staticTexts["readiness.cameraNotStarted"].exists)
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -671,10 +671,46 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testSoundKitOffersDistinctStartingFeelsAndPreservesSelection() {
+        let app = XCUIApplication()
+        launchFresh(app)
+        app.buttons["home.newJam"].tap()
+
+        let kit = app.buttons["soundKit.option.afroGroove"]
+        XCTAssertTrue(kit.waitForExistence(timeout: 5))
+        kit.tap()
+
+        for identifier in [
+            "soundKit.profile.chill",
+            "soundKit.profile.bounce",
+            "soundKit.profile.drive"
+        ] {
+            let button = app.buttons[identifier]
+            XCTAssertTrue(button.waitForExistence(timeout: 5))
+            assertMinimumHitTarget(button)
+        }
+
+        let drive = app.buttons["soundKit.profile.drive"]
+        drive.tap()
+        XCTAssertTrue(waitForAccessibilityValue("Selected", on: drive, timeout: 3))
+
+        app.buttons["soundKit.continue"].tap()
+        let selected = app.staticTexts["readiness.selectedKit"]
+        XCTAssertTrue(selected.waitForExistence(timeout: 5))
+        XCTAssertEqual(selected.label, "Afro Groove · Drive")
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(waitForAccessibilityValue("Selected", on: drive, timeout: 3))
+    }
+
+    @MainActor
     func testSoundKitShowsThreeAccessibleInstrumentPreviewActions() {
         let app = XCUIApplication()
         launchFresh(app)
         app.buttons["home.newJam"].tap()
+        let kit = app.buttons["soundKit.option.afroGroove"]
+        XCTAssertTrue(kit.waitForExistence(timeout: 5))
+        kit.tap()
 
         let scrollView = app.scrollViews["soundKit.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
@@ -702,16 +738,16 @@ final class HomeNavigationUITests: XCTestCase {
         launchFresh(app)
         app.buttons["home.newJam"].tap()
 
-        XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Pick your groove"].waitForExistence(timeout: 5))
         try assertAccessibilityAudit(app)
 
         app.buttons["soundKit.option.afroGroove"].tap()
         try assertAccessibilityAudit(app)
 
         app.scrollViews.firstMatch.swipeUp()
-        XCTAssertTrue(app.staticTexts["Drums / percussion"].exists)
+        XCTAssertTrue(app.staticTexts["Drums"].exists)
         XCTAssertTrue(app.staticTexts["Bass"].exists)
-        XCTAssertTrue(app.staticTexts["Keys / melody"].exists)
+        XCTAssertTrue(app.staticTexts["Keys"].exists)
         try assertAccessibilityAudit(app)
     }
 
@@ -721,16 +757,16 @@ final class HomeNavigationUITests: XCTestCase {
         launchFresh(app, appearance: .dark)
         app.buttons["home.newJam"].tap()
 
-        XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Pick your groove"].waitForExistence(timeout: 5))
         try assertAccessibilityAudit(app)
 
         app.buttons["soundKit.option.afroGroove"].tap()
         try assertAccessibilityAudit(app)
 
         app.scrollViews.firstMatch.swipeUp()
-        XCTAssertTrue(app.staticTexts["Drums / percussion"].exists)
+        XCTAssertTrue(app.staticTexts["Drums"].exists)
         XCTAssertTrue(app.staticTexts["Bass"].exists)
-        XCTAssertTrue(app.staticTexts["Keys / melody"].exists)
+        XCTAssertTrue(app.staticTexts["Keys"].exists)
         try assertAccessibilityAudit(app)
     }
 
@@ -798,7 +834,7 @@ final class HomeNavigationUITests: XCTestCase {
         let scrollView = app.scrollViews["readiness.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            app.staticTexts["Set up camera sensing"].waitForExistence(timeout: 5)
+            app.staticTexts["Play with your rhythm"].waitForExistence(timeout: 5)
         )
         captureScreenshot(of: app, named: "Readiness-integration-pending")
 
@@ -890,6 +926,21 @@ final class HomeNavigationUITests: XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 5))
             assertMinimumHitTarget(button)
         }
+
+        for identifier in [
+            "liveJam.pattern.sparse",
+            "liveJam.pattern.steady",
+            "liveJam.pattern.driving"
+        ] {
+            let patternButton = app.buttons[identifier]
+            XCTAssertTrue(patternButton.waitForExistence(timeout: 5))
+            assertMinimumHitTarget(patternButton)
+        }
+
+        let fullPattern = app.buttons["liveJam.pattern.driving"]
+        fullPattern.tap()
+        XCTAssertTrue(waitForAccessibilityValue("Selected", on: fullPattern, timeout: 3))
+        XCTAssertTrue(app.otherElements["liveJam.signalEffect"].waitForExistence(timeout: 5))
 
         captureScreenshot(of: app, named: "LiveJam-playing")
 
@@ -1094,7 +1145,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Live Jam"].waitForExistence(timeout: 5))
         let selectedKit = app.staticTexts["liveJam.selectedKit"]
         XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
-        XCTAssertEqual(selectedKit.label, "Afro Groove")
+        XCTAssertEqual(selectedKit.label, "Afro Groove · Bounce")
         let audioStatus = app.staticTexts["liveJam.audioStatus"]
         XCTAssertTrue(audioStatus.waitForExistence(timeout: 5))
         XCTAssertTrue(
@@ -1118,9 +1169,9 @@ final class HomeNavigationUITests: XCTestCase {
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(
-            app.staticTexts["Set up camera sensing"].waitForExistence(timeout: 5)
+            app.staticTexts["Camera ready"].waitForExistence(timeout: 5)
         )
-        XCTAssertEqual(app.staticTexts["readiness.selectedKit"].label, "Afro Groove")
+        XCTAssertEqual(app.staticTexts["readiness.selectedKit"].label, "Afro Groove · Bounce")
     }
 
     @MainActor
@@ -1228,87 +1279,7 @@ final class HomeNavigationUITests: XCTestCase {
         )
         openReadiness(in: app)
 
-        let scrollView = app.scrollViews["readiness.scroll"]
-        XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
-        let introductionHeading = app.staticTexts["readiness.introductionHeading"]
-        XCTAssertTrue(introductionHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            waitForElementFullyVisible(introductionHeading, in: scrollView, timeout: 5),
-            "Readiness must open at its introduction, not inherit the previous screen's scroll offset. heading=\(introductionHeading.frame) scroll=\(scrollView.frame)"
-        )
-        let introductionExplanation = app.staticTexts["readiness.introductionExplanation"]
-        XCTAssertTrue(introductionExplanation.waitForExistence(timeout: 5))
-        XCTAssertEqual(
-            introductionExplanation.label,
-            "Position your phone before sensing. Nothing starts automatically."
-        )
-
-        let continueButton = app.buttons["readiness.continue"]
-        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
-        assertMinimumHitTarget(continueButton)
-        XCTAssertLessThanOrEqual(
-            scrollView.frame.maxY,
-            continueButton.frame.minY + 1,
-            "The Readiness scroll viewport must end above the fixed Continue footer at AX3."
-        )
-
-        let cameraHeading = app.staticTexts["CAMERA USE"]
-        let positioningHeading = app.staticTexts["Keep the phone steady"]
-        let currentStatus = app.staticTexts["CURRENT STATUS"]
-        captureScreenshot(of: app, named: "Readiness-accessibility-xxxl")
-        print("READINESS_A11Y_GEOMETRY|appearance=light|scroll=\(scrollView.frame)|footer=\(continueButton.frame)")
-        try assertAccessibilityAudit(app)
-
-        // AX3 can place later content below the initial viewport. The strict
-        // screen audit above runs once per fresh launch; subsequent scrolling
-        // verifies reachability and layout without re-auditing stale nodes.
-        XCTAssertTrue(
-            positionForUnobstructedTap(
-                introductionExplanation,
-                in: scrollView,
-                above: continueButton,
-                attempts: 8
-            ),
-            "The Readiness introduction explanation must be reachable by scrolling at AX3. explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
-        )
-        print("READINESS_A11Y_VISIBLE|appearance=light|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
-
-        XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionForUnobstructedTap(
-                cameraHeading,
-                in: scrollView,
-                above: continueButton,
-                attempts: 8
-            ),
-            "The CAMERA USE heading must be fully visible above the footer at AX3."
-        )
-        print("READINESS_A11Y_VISIBLE|appearance=light|section=camera|frame=\(cameraHeading.frame)")
-
-        XCTAssertTrue(positioningHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionForUnobstructedTap(
-                positioningHeading,
-                in: scrollView,
-                above: continueButton,
-                attempts: 10
-            ),
-            "Positioning guidance must be fully visible above the footer at AX3. frame=\(positioningHeading.frame) scroll=\(scrollView.frame)"
-        )
-        print("READINESS_A11Y_VISIBLE|appearance=light|section=positioning|frame=\(positioningHeading.frame)|intro=\(introductionHeading.frame)|scroll=\(scrollView.frame)")
-        captureScreenshot(of: app, named: "Readiness-positioning-viewport-xxxl")
-
-        XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionForUnobstructedTap(
-                currentStatus,
-                in: scrollView,
-                above: continueButton,
-                attempts: 10
-            ),
-            "CURRENT STATUS must be fully visible above the footer at AX3. frame=\(currentStatus.frame) scroll=\(scrollView.frame)"
-        )
-        print("READINESS_A11Y_VISIBLE|appearance=light|section=status|frame=\(currentStatus.frame)")
+        try assertReadinessSetupAccessibility(in: app, appearance: "light")
     }
 
     @MainActor
@@ -1324,87 +1295,69 @@ final class HomeNavigationUITests: XCTestCase {
         )
         openReadiness(in: app)
 
+        try assertReadinessSetupAccessibility(in: app, appearance: "dark")
+    }
+
+    @MainActor
+    private func assertReadinessSetupAccessibility(
+        in app: XCUIApplication,
+        appearance: String
+    ) throws {
         let scrollView = app.scrollViews["readiness.scroll"]
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
-        let introductionHeading = app.staticTexts["readiness.introductionHeading"]
-        XCTAssertTrue(introductionHeading.waitForExistence(timeout: 5))
+
+        let heading = app.staticTexts["readiness.introductionHeading"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 5))
+        XCTAssertEqual(heading.label, "Play with your rhythm")
         XCTAssertTrue(
-            waitForElementFullyVisible(introductionHeading, in: scrollView, timeout: 5),
-            "Readiness must open at its introduction, not inherit the previous screen's scroll offset. heading=\(introductionHeading.frame) scroll=\(scrollView.frame)"
+            waitForElementFullyVisible(heading, in: scrollView, timeout: 5),
+            "Readiness should open on its concise first step. heading=\(heading.frame) scroll=\(scrollView.frame)"
         )
-        let introductionExplanation = app.staticTexts["readiness.introductionExplanation"]
-        XCTAssertTrue(introductionExplanation.waitForExistence(timeout: 5))
+
+        let explanation = app.staticTexts["readiness.introductionExplanation"]
+        XCTAssertTrue(explanation.waitForExistence(timeout: 5))
         XCTAssertEqual(
-            introductionExplanation.label,
-            "Position your phone before sensing. Nothing starts automatically."
+            explanation.label,
+            "Use live pulse and breathing to change the jam."
         )
 
         let continueButton = app.buttons["readiness.continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        XCTAssertFalse(continueButton.isEnabled)
         assertMinimumHitTarget(continueButton)
         XCTAssertLessThanOrEqual(
             scrollView.frame.maxY,
             continueButton.frame.minY + 1,
-            "The Readiness scroll viewport must end above the fixed Continue footer at AX3."
+            "The Readiness scroll viewport must end above the fixed footer at AX3."
         )
 
-        let cameraHeading = app.staticTexts["CAMERA USE"]
-        let positioningHeading = app.staticTexts["Keep the phone steady"]
-        let currentStatus = app.staticTexts["CURRENT STATUS"]
-        captureScreenshot(of: app, named: "Readiness-accessibility-xxxl-dark")
-        print("READINESS_A11Y_GEOMETRY|appearance=dark|scroll=\(scrollView.frame)|footer=\(continueButton.frame)")
+        let enable = app.buttons["readiness.enableSensing"]
+        XCTAssertTrue(enable.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                enable,
+                in: scrollView,
+                above: continueButton,
+                attempts: 8
+            )
+        )
+        assertMinimumHitTarget(enable)
+
+        let privacy = app.buttons["readiness.privacyDetails"]
+        XCTAssertTrue(privacy.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                privacy,
+                in: scrollView,
+                above: continueButton,
+                attempts: 8
+            )
+        )
+        assertMinimumHitTarget(privacy)
+
+        captureScreenshot(of: app, named: "Readiness-setup-xxxl-\(appearance)")
+        print("READINESS_A11Y_GEOMETRY|appearance=\(appearance)|heading=\(heading.frame)|scroll=\(scrollView.frame)|footer=\(continueButton.frame)")
         try assertAccessibilityAudit(app)
-
-        // AX3 can place later content below the initial viewport. The strict
-        // screen audit above runs once per fresh launch; subsequent scrolling
-        // verifies reachability and layout without re-auditing stale nodes.
-        XCTAssertTrue(
-            positionForUnobstructedTap(
-                introductionExplanation,
-                in: scrollView,
-                above: continueButton,
-                attempts: 8
-            ),
-            "The Readiness introduction explanation must be reachable by scrolling at AX3. explanation=\(introductionExplanation.frame) scroll=\(scrollView.frame)"
-        )
-        print("READINESS_A11Y_VISIBLE|appearance=dark|section=introduction-explanation|frame=\(introductionExplanation.frame)|scroll=\(scrollView.frame)")
-
-        XCTAssertTrue(cameraHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionForUnobstructedTap(
-                cameraHeading,
-                in: scrollView,
-                above: continueButton,
-                attempts: 8
-            ),
-            "The CAMERA USE heading must be fully visible above the footer at AX3."
-        )
-        print("READINESS_A11Y_VISIBLE|appearance=dark|section=camera|frame=\(cameraHeading.frame)")
-
-        XCTAssertTrue(positioningHeading.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionForUnobstructedTap(
-                positioningHeading,
-                in: scrollView,
-                above: continueButton,
-                attempts: 10
-            ),
-            "Positioning guidance must be fully visible above the footer at AX3. frame=\(positioningHeading.frame) scroll=\(scrollView.frame)"
-        )
-        print("READINESS_A11Y_VISIBLE|appearance=dark|section=positioning|frame=\(positioningHeading.frame)|intro=\(introductionHeading.frame)|scroll=\(scrollView.frame)")
-        captureScreenshot(of: app, named: "Readiness-positioning-viewport-xxxl-dark")
-
-        XCTAssertTrue(currentStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            positionForUnobstructedTap(
-                currentStatus,
-                in: scrollView,
-                above: continueButton,
-                attempts: 10
-            ),
-            "CURRENT STATUS must be fully visible above the footer at AX3. frame=\(currentStatus.frame) scroll=\(scrollView.frame)"
-        )
-        print("READINESS_A11Y_VISIBLE|appearance=dark|section=status|frame=\(currentStatus.frame)")
     }
 
     @MainActor
@@ -1569,7 +1522,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(newJamButton.waitForExistence(timeout: 5))
         newJamButton.tap()
 
-        XCTAssertTrue(app.staticTexts["Choose your sound"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Pick your groove"].waitForExistence(timeout: 5))
         let kitOption = app.buttons["soundKit.option.afroGroove"]
         let soundKitScroll = app.scrollViews["soundKit.scroll"]
         let soundKitContinue = app.buttons["soundKit.continue"]

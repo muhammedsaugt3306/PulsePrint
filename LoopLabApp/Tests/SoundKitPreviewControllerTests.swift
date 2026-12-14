@@ -20,6 +20,31 @@ final class SoundKitPreviewControllerTests: XCTestCase {
         XCTAssertTrue(composition.events.contains { $0.track == .keys })
     }
 
+    func testPreviewUsesSelectedAfroGrooveProfile() async throws {
+        let playback = FakeLoopAudioPlayback()
+        let controller = SoundKitPreviewController(playback: playback)
+
+        await controller.togglePreview(.keys, profile: .drive)
+
+        let composition = try XCTUnwrap(playback.preparedCompositions.first)
+        XCTAssertEqual(composition.bars, 1)
+        XCTAssertEqual(composition.tempoBPM, AfroGrooveProfile.drive.tempoBPM)
+
+        let driveFirstKey = try XCTUnwrap(
+            composition.events.first(where: { $0.track == .keys })?.midiNote
+        )
+        let bounce = AfroGrooveProfile.bounce.makeComposition(
+            seed: 0,
+            bars: 1,
+            density: .steady,
+            breathingExpression: 0.5
+        )
+        let bounceFirstKey = try XCTUnwrap(
+            bounce.events.first(where: { $0.track == .keys })?.midiNote
+        )
+        XCTAssertNotEqual(driveFirstKey, bounceFirstKey)
+    }
+
     func testTappingTheActiveInstrumentStopsItsPreview() async {
         let playback = FakeLoopAudioPlayback()
         let controller = SoundKitPreviewController(playback: playback)

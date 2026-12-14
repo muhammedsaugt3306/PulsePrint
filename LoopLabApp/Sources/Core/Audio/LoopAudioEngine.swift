@@ -343,7 +343,11 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         if !engine.isRunning {
             try engine.start()
         }
-        allPlayerNodes.forEach { $0.play() }
+        playerNodes.values.forEach { $0.play() }
+        for (density, player) in percussionVariantPlayers
+            where percussionVariantBuffers[density] != nil {
+            player.play()
+        }
         state = .playing
         pausedTransportPosition = nil
     }

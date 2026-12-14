@@ -33,6 +33,21 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertEqual(coordinator.sessionStore.currentSession?.selectedKit, .afroGroove)
     }
 
+    func testAfroGrooveSelectionDefaultsToBounceAndProfileCanChange() {
+        let coordinator = AppCoordinator()
+        coordinator.beginNewJam()
+        guard let sessionID = coordinator.sessionStore.currentSession?.id else {
+            return XCTFail("New Jam should create a session.")
+        }
+
+        XCTAssertTrue(coordinator.sessionStore.selectKit(.afroGroove, for: sessionID))
+        XCTAssertEqual(coordinator.sessionStore.currentSession?.selectedProfile, .bounce)
+
+        XCTAssertTrue(coordinator.sessionStore.selectProfile(.drive, for: sessionID))
+        XCTAssertEqual(coordinator.sessionStore.currentSession?.selectedProfile, .drive)
+        XCTAssertFalse(coordinator.sessionStore.selectProfile(.drive, for: sessionID))
+    }
+
     func testContinueRequiresASelectedKitAndPreservesTheSameSession() {
         let coordinator = AppCoordinator()
         coordinator.beginNewJam()

@@ -131,14 +131,39 @@ public struct AfroGrooveComposer: Sendable {
 
     private func percussionEvents(bar: Int, density: GrooveDensity, spark: Bool, variant: Int) -> [MusicalEvent] {
         var result: [MusicalEvent] = []
-        let kickSteps = variant == 0 ? [0, 8] : [0, 7, 8]
-        let clapSteps = [4, 12]
+        let phraseBar = bar % 4
+        let kickSteps: [Int]
+        if variant == 0 {
+            switch phraseBar {
+            case 0: kickSteps = [0, 8]
+            case 1: kickSteps = [0, 7, 10]
+            case 2: kickSteps = [0, 8, 11]
+            default: kickSteps = [0, 6, 8, 14]
+            }
+        } else {
+            switch phraseBar {
+            case 0: kickSteps = [0, 7, 8]
+            case 1: kickSteps = [0, 6, 10]
+            case 2: kickSteps = [0, 8, 14]
+            default: kickSteps = [0, 5, 8, 13]
+            }
+        }
+
+        let clapSteps = phraseBar == 3 ? [4, 12, 15] : [4, 12]
         let hatSteps: [Int]
         switch density {
-        case .sparse: hatSteps = [2, 6, 10, 14]
-        case .steady: hatSteps = variant == 0 ? [2, 6, 10, 14, 3, 11] : [2, 6, 10, 14, 7, 15]
-        case .driving: hatSteps = [2, 4, 6, 10, 12, 14, 3, 7, 11, 15]
+        case .sparse:
+            hatSteps = phraseBar.isMultiple(of: 2) ? [2, 6, 10, 14] : [2, 7, 10, 15]
+        case .steady:
+            hatSteps = phraseBar.isMultiple(of: 2)
+                ? [2, 3, 6, 10, 11, 14]
+                : [2, 6, 7, 10, 14, 15]
+        case .driving:
+            hatSteps = phraseBar == 3
+                ? [1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15]
+                : [2, 3, 4, 6, 7, 10, 11, 12, 14, 15]
         }
+
         for step in kickSteps {
             result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 36, velocity: 105))
         }
@@ -160,21 +185,43 @@ public struct AfroGrooveComposer: Sendable {
         // A-minor-centred prototype progression: Am7, Fmaj7, Cmaj7, G6.
         let roots = [45, 41, 48, 43]
         let root = roots[bar % roots.count]
-        var steps = [0, 8]
-        if density == .driving { steps += [6, 14] }
-        if density == .sparse { steps = [0] }
-        if variant == 1 && density != .sparse { steps.append(15) }
-        return steps.map { step in
+        let phraseBar = bar % 4
+        var steps: [Int]
+        switch phraseBar {
+        case 0: steps = [0, 8]
+        case 1: steps = [0, 6, 10]
+        case 2: steps = [0, 8, 14]
+        default: steps = [0, 7, 12]
+        }
+        if density == .driving {
+            steps += [6, 14]
+        }
+        if density == .sparse {
+            steps = phraseBar == 3 ? [0, 12] : [0]
+        }
+        if variant == 1 && density != .sparse {
+            steps.append(15)
+        }
+        return Array(Set(steps)).sorted().map { step in
             .init(track: .bass, bar: bar, step: step, midiNote: root, velocity: 82, durationSteps: 2)
         }
     }
 
     private func keysEvents(bar: Int, lift: Bool, variant: Int) -> [MusicalEvent] {
-        // Notes are selected from an A-minor pentatonic vocabulary.
-        let basePhrase = variant == 0 ? [69, 74, 72, 76] : [72, 76, 74, 79]
+        // Notes are selected from an A-minor pentatonic vocabulary. Alternate
+        // authored phrases stop the eight-bar jam from becoming a one-bar loop.
+        let phraseA = variant == 0 ? [69, 74, 72, 76] : [72, 76, 74, 79]
+        let phraseB = variant == 0 ? [76, 72, 74, 69] : [79, 74, 76, 72]
         let liftPhrase = [72, 74, 76, 79, 81, 79]
-        let phrase = lift ? liftPhrase : basePhrase
-        let steps = lift ? [0, 3, 6, 8, 11, 14] : [0, 4, 8, 12]
+        let phrase = lift ? liftPhrase : (bar.isMultiple(of: 2) ? phraseA : phraseB)
+        let steps: [Int]
+        if lift {
+            steps = [0, 3, 6, 8, 11, 14]
+        } else if bar.isMultiple(of: 2) {
+            steps = [0, 4, 8, 12]
+        } else {
+            steps = [2, 6, 10, 14]
+        }
         return zip(steps, phrase).map { step, note in
             .init(track: .keys, bar: bar, step: step, midiNote: note, velocity: 68, durationSteps: 3)
         }

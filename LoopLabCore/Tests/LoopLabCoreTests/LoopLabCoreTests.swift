@@ -130,6 +130,31 @@ final class LoopLabCoreTests: XCTestCase {
         XCTAssertEqual(first.automation.count, 8)
     }
 
+    func testEightBarGrooveDevelopsAcrossAuthoredPhrase() {
+        let composition = AfroGrooveComposer().compose(
+            .init(
+                seed: 42,
+                bars: 8,
+                influence: .init(grooveDensity: .steady, breathingExpression: 0.5)
+            )
+        )
+
+        func steps(_ track: InstrumentTrack, bar: Int) -> [Int] {
+            Array(
+                Set(
+                    composition.events
+                        .filter { $0.track == track && $0.bar == bar }
+                        .map(\.step)
+                )
+            ).sorted()
+        }
+
+        XCTAssertNotEqual(steps(.percussion, bar: 0), steps(.percussion, bar: 1))
+        XCTAssertNotEqual(steps(.bass, bar: 0), steps(.bass, bar: 1))
+        XCTAssertNotEqual(steps(.keys, bar: 0), steps(.keys, bar: 1))
+        XCTAssertNotEqual(steps(.percussion, bar: 2), steps(.percussion, bar: 3))
+    }
+
     func testSeedSelectsOnlyAuthoredPatternVariations() {
         let composer = AfroGrooveComposer()
         let first = composer.compose(.init(seed: 2, influence: .init(grooveDensity: .steady, breathingExpression: nil)))

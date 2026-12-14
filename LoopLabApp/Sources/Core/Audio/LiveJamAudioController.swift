@@ -85,7 +85,11 @@ final class LiveJamAudioController {
         ).sorted()
     }
 
-    func start(sessionID: UUID, selectedKit: SoundKit) async {
+    func start(
+        sessionID: UUID,
+        selectedKit: SoundKit,
+        profile: AfroGrooveProfile = .bounce
+    ) async {
         if activeSessionID == sessionID, state == .playing || state == .preparing {
             return
         }
@@ -104,16 +108,11 @@ final class LiveJamAudioController {
         state = .preparing
         lastFailureMessage = nil
 
-        let composition = AfroGrooveComposer().compose(
-            CompositionRequest(
-                seed: compositionSeed(for: sessionID),
-                bars: totalBars,
-                tempoBPM: 96,
-                influence: MusicalInfluence(
-                    grooveDensity: .steady,
-                    breathingExpression: 0.5
-                )
-            )
+        let composition = profile.makeComposition(
+            seed: compositionSeed(for: sessionID),
+            bars: totalBars,
+            density: .steady,
+            breathingExpression: 0.5
         )
         let percussionVariants = Dictionary(
             uniqueKeysWithValues: GrooveDensity.allCases.map { density in
@@ -232,16 +231,16 @@ final class LiveJamAudioController {
             switch normalized {
             case ..<0.34:
                 band = 0
-                gain = 0.62
-                message = "Breath softened Keys."
+                gain = 0.42
+                message = "Breath pulled the Keys back."
             case ..<0.67:
                 band = 1
-                gain = 0.82
-                message = "Breath opened Keys."
+                gain = 0.72
+                message = "Breath opened the Keys."
             default:
                 band = 2
                 gain = 1.0
-                message = "Breath lifted Keys."
+                message = "Breath lifted the Keys."
             }
 
             if breathingEnergyBand != band {
@@ -255,6 +254,47 @@ final class LiveJamAudioController {
             }
             lastBreathTimestamp = breath.timestamp
         }
+    }
+
+    var drumPatternLabel: String {
+        switch activePulseDensity ?? .steady {
+        case .sparse: return "Light"
+        case .steady: return "Steady"
+        case .driving: return "Full"
+        }
+    }
+
+    var keysEnergyLabel: String {
+        switch breathingEnergyBand {
+        case 0: return "Soft"
+        case 2: return "Lifted"
+        default: return "Open"
+        }
+    }
+
+    func selectDrumPattern(_ density: GrooveDensity) {
+        guard state == .playing || state == .paused,
+              density != activePulseDensity else { return }
+
+        pendingPulseDensity = nil
+        activePulseDensity = density
+        playback?.setPercussionDensity(density)
+
+        if let composition = activeComposition {
+            activeComposition = percussionVariantComposition(
+                from: composition,
+                density: density
+            )
+        }
+
+        let message: String
+        switch density {
+        case .sparse: message = "You switched Drums to Light."
+        case .steady: message = "You switched Drums to Steady."
+        case .driving: message = "You switched Drums to Full."
+        }
+        lastSignalEffectMessage = message
+        signalAffectedTrack = .percussion
     }
 
     func isTrackMuted(_ track: InstrumentTrack) -> Bool {

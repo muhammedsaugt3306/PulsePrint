@@ -41,6 +41,57 @@ final class LiveJamAudioControllerTests: XCTestCase {
         )
     }
 
+    func testSelectedAfroProfileChangesTempoAndTonalCentreWithoutDesynchronizingTracks() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(
+            sessionID: UUID(),
+            selectedKit: .afroGroove,
+            profile: .drive
+        )
+
+        let composition = try XCTUnwrap(playback.preparedCompositions.first)
+        XCTAssertEqual(composition.tempoBPM, AfroGrooveProfile.drive.tempoBPM)
+        XCTAssertEqual(composition.bars, 8)
+        XCTAssertFalse(composition.events.filter { $0.track == .percussion }.isEmpty)
+        XCTAssertFalse(composition.events.filter { $0.track == .bass }.isEmpty)
+        XCTAssertFalse(composition.events.filter { $0.track == .keys }.isEmpty)
+
+        let expected = AfroGrooveProfile.drive.makeComposition(
+            seed: composition.seed ^ 0xD21FE,
+            bars: 8,
+            density: .steady,
+            breathingExpression: 0.5
+        )
+        XCTAssertEqual(
+            composition.events.filter { $0.track == .bass }.first?.midiNote,
+            expected.events.filter { $0.track == .bass }.first?.midiNote
+        )
+    }
+
+    func testTouchPatternControlSwitchesAudibleAuthoredDrumsImmediately() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.selectDrumPattern(.driving)
+
+        XCTAssertEqual(controller.activePulseDensity, .driving)
+        XCTAssertEqual(playback.percussionDensityChanges, [.steady, .driving])
+        XCTAssertEqual(controller.drumPatternLabel, "Full")
+        XCTAssertEqual(controller.lastSignalEffectMessage, "You switched Drums to Full.")
+        XCTAssertEqual(controller.signalAffectedTrack, .percussion)
+
+        let driving = try XCTUnwrap(playback.preparedPercussionVariants[.driving])
+        XCTAssertEqual(
+            controller.patternSteps(for: .percussion),
+            Array(Set(driving.events.filter { $0.track == .percussion && $0.bar == 0 }.map(\.step))).sorted()
+        )
+    }
+
     func testPatternStepsFollowTheCurrentAudioClockBar() async throws {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 3, beat: 0, step: 0)
@@ -128,8 +179,8 @@ final class LiveJamAudioControllerTests: XCTestCase {
             now: 100
         )
 
-        XCTAssertEqual(playback.trackGains[.keys], Float(0.62))
-        XCTAssertEqual(controller.lastSignalEffectMessage, "Breath softened Keys.")
+        XCTAssertEqual(playback.trackGains[.keys], Float(0.42))
+        XCTAssertEqual(controller.lastSignalEffectMessage, "Breath pulled the Keys back.")
         XCTAssertEqual(controller.signalAffectedTrack, .keys)
     }
 
@@ -188,7 +239,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
 
         controller.toggleMute(.keys)
 
-        XCTAssertEqual(playback.trackGains[.keys], Float(0.62))
+        XCTAssertEqual(playback.trackGains[.keys], Float(0.42))
     }
 
     func testInvalidCameraValidationNeverChangesTheMix() async {

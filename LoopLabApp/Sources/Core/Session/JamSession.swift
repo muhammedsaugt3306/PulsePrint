@@ -9,6 +9,7 @@ struct JamSession: Identifiable, Equatable, Sendable {
     let id: UUID
     let createdAt: Date
     var selectedKit: SoundKit?
+    var selectedProfile: AfroGrooveProfile?
 }
 
 @MainActor
@@ -21,7 +22,8 @@ final class JamSessionStore {
         let session = JamSession(
             id: UUID(),
             createdAt: Date(),
-            selectedKit: nil
+            selectedKit: nil,
+            selectedProfile: nil
         )
         currentSession = session
         return session
@@ -47,6 +49,23 @@ final class JamSessionStore {
         }
 
         session.selectedKit = kit
+        session.selectedProfile = .bounce
+        currentSession = session
+        return true
+    }
+
+    @discardableResult
+    func selectProfile(_ profile: AfroGrooveProfile, for sessionID: UUID) -> Bool {
+        guard var session = currentSession,
+              session.id == sessionID,
+              session.selectedKit == .afroGroove else {
+            return false
+        }
+        guard session.selectedProfile != profile else {
+            return false
+        }
+
+        session.selectedProfile = profile
         currentSession = session
         return true
     }

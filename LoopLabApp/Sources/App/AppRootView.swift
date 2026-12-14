@@ -30,6 +30,7 @@ struct AppRootView: View {
                     ReadinessView(
                         sessionStore: coordinator.sessionStore,
                         readinessStore: coordinator.readinessStore,
+                        sensingService: coordinator.sensingService,
                         sessionID: sessionID,
                         onEnableSensing: {
                             await coordinator.enableSensing(sessionID: sessionID)
@@ -111,10 +112,7 @@ struct AppRootView: View {
                         message: "Learn how pulse, breathing, LIFT, SPARK and touch can shape a loop."
                     )
                 case .settings:
-                    PlaceholderDestinationView(
-                        title: "Settings & Privacy",
-                        message: "Camera consent, privacy information and app preferences will be added in their own implementation slice."
-                    )
+                    SettingsPrivacyView()
                 }
             }
         }

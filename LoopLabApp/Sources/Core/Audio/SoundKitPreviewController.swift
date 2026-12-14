@@ -24,7 +24,10 @@ final class SoundKitPreviewController {
         ownsPlayback = playback == nil
     }
 
-    func togglePreview(_ track: InstrumentTrack) async {
+    func togglePreview(
+        _ track: InstrumentTrack,
+        profile: AfroGrooveProfile = .bounce
+    ) async {
         switch state {
         case .preparing(let activeTrack) where activeTrack == track:
             stop()
@@ -40,7 +43,7 @@ final class SoundKitPreviewController {
         let requestID = UUID()
         generation = requestID
         state = .preparing(track)
-        let composition = makePreviewComposition()
+        let composition = makePreviewComposition(profile: profile)
 
         do {
             let audio = playbackService
@@ -118,17 +121,14 @@ final class SoundKitPreviewController {
         playback?.stop()
     }
 
-    private func makePreviewComposition() -> Composition {
-        AfroGrooveComposer().compose(
-            CompositionRequest(
-                seed: 0,
-                bars: 1,
-                tempoBPM: 96,
-                influence: MusicalInfluence(
-                    grooveDensity: .steady,
-                    breathingExpression: 0.5
-                )
-            )
+    private func makePreviewComposition(
+        profile: AfroGrooveProfile
+    ) -> Composition {
+        profile.makeComposition(
+            seed: 0,
+            bars: 1,
+            density: .steady,
+            breathingExpression: 0.5
         )
     }
 }

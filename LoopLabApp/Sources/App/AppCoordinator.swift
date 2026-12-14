@@ -211,12 +211,15 @@ final class AppCoordinator {
     func continueToLiveJam(sessionID: UUID) -> Bool {
         let hasRealSession =
             sensingService.phase == .running && sensingService.isCaptureActive
+        let hasValidFraming =
+            sensingService.signalSnapshot.validation?.code == .ok
         guard let session = sessionStore.currentSession,
               session.id == sessionID,
               session.selectedKit != nil,
               path.last == .readiness(sessionID: sessionID),
               readinessStore.state.canContinue,
-              readinessStore.state.usesUITestFixture || hasRealSession else {
+              readinessStore.state.usesUITestFixture
+                || (hasRealSession && hasValidFraming) else {
             return false
         }
 
