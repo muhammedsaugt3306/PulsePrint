@@ -1,9 +1,11 @@
 # Milestone 10 — Presage challenge submission and public handoff
 
-Status: Planned; submission only after all mandatory gates pass.
+Status: **Contest-readiness planning active.** Submission only after all mandatory gates pass. Official Round Two deadline: **2026-12-27 11:59 PM PST**. Primary category: **Best Game or Interactive Experience**. Secondary category: **Best Accessibility or Wellbeing Use** only through non-medical mindful/creative play.
+
+Detailed judge-facing plan: [M10-WINNING-SUBMISSION-PLAN.md](M10-WINNING-SUBMISSION-PLAN.md).
 
 ## Objective
-Prepare a credible public entry that proves real SmartSpectra integration and communicates the original Loop Lab experience.
+Prepare a credible public entry that proves real SmartSpectra integration and communicates the original Loop Lab experience. Winning-oriented work must optimize for the published judging criteria: use of underlying technology, usability/UX, and originality/creativity.
 
 ## Required deliverables
 - Functional iOS app integrating the released SmartSpectra Swift SDK.
