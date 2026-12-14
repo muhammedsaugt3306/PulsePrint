@@ -38,7 +38,6 @@ struct SoundKitView: View {
     private func soundKitContent(for session: JamSession) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                introduction
                 kitSelection(selectedKit: session.selectedKit)
                 if session.selectedKit == .afroGroove {
                     profileSelection(selectedProfile: session.selectedProfile ?? .bounce)
@@ -60,24 +59,6 @@ struct SoundKitView: View {
                 isEnabled: session.selectedKit != nil && session.selectedProfile != nil
             )
         }
-    }
-
-    private var introduction: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Pick your groove")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-
-            Text("Choose a starting feel, then preview each part.")
-                .font(.body.weight(.medium))
-                .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        // Give the audit a concrete semantic surface instead of relying on the
-        // transparent stack to inherit the ScrollView background.
-        .background(colorScheme == .dark ? Color.black : Color.white)
     }
 
     private func kitSelection(selectedKit: SoundKit?) -> some View {

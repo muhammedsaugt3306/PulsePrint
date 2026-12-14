@@ -23,7 +23,7 @@ final class HomeNavigationUITests: XCTestCase {
         assertMinimumHitTarget(newJamButton)
         newJamButton.tap()
 
-        XCTAssertTrue(app.staticTexts["Pick your groove"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["soundKit.option.afroGroove"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["soundKit.option.afroGroove"].exists)
         XCTAssertTrue(app.staticTexts["Drums · Bass · Keys"].exists)
         XCTAssertFalse(app.buttons["soundKit.continue"].isEnabled)
@@ -635,7 +635,7 @@ final class HomeNavigationUITests: XCTestCase {
         launchFresh(app)
 
         app.buttons["home.newJam"].tap()
-        XCTAssertTrue(app.staticTexts["Pick your groove"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["soundKit.option.afroGroove"].waitForExistence(timeout: 5))
 
         let kitOption = app.buttons["soundKit.option.afroGroove"]
         XCTAssertTrue(kitOption.waitForExistence(timeout: 5))
@@ -738,7 +738,7 @@ final class HomeNavigationUITests: XCTestCase {
         launchFresh(app)
         app.buttons["home.newJam"].tap()
 
-        XCTAssertTrue(app.staticTexts["Pick your groove"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["soundKit.option.afroGroove"].waitForExistence(timeout: 5))
         try assertAccessibilityAudit(app)
 
         app.buttons["soundKit.option.afroGroove"].tap()
@@ -768,7 +768,7 @@ final class HomeNavigationUITests: XCTestCase {
         launchFresh(app, appearance: .dark)
         app.buttons["home.newJam"].tap()
 
-        XCTAssertTrue(app.staticTexts["Pick your groove"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["soundKit.option.afroGroove"].waitForExistence(timeout: 5))
         try assertAccessibilityAudit(app)
 
         app.buttons["soundKit.option.afroGroove"].tap()
@@ -1570,7 +1570,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(newJamButton.waitForExistence(timeout: 5))
         newJamButton.tap()
 
-        XCTAssertTrue(app.staticTexts["Pick your groove"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["soundKit.option.afroGroove"].waitForExistence(timeout: 5))
         let kitOption = app.buttons["soundKit.option.afroGroove"]
         let soundKitScroll = app.scrollViews["soundKit.scroll"]
         let soundKitContinue = app.buttons["soundKit.continue"]
