@@ -7,6 +7,9 @@ parameters:
   device_package:
     type: boolean
     default: false
+  device_build_number:
+    type: string
+    default: "0"
 
 jobs:
   looplab-core:
@@ -178,6 +181,18 @@ jobs:
             rm -rf "$derived" device-artifacts
             mkdir -p device-artifacts
 
+            build_number="<< pipeline.parameters.device_build_number >>"
+            case "$build_number" in
+              ''|*[!0-9]*)
+                echo "device_build_number must be a positive integer." >&2
+                exit 1
+                ;;
+            esac
+            if [ "$build_number" -le 0 ]; then
+              echo "device_build_number must be greater than zero." >&2
+              exit 1
+            fi
+
             xcodebuild \
               -project LoopLabApp/LoopLab.xcodeproj \
               -scheme LoopLab \
@@ -186,7 +201,7 @@ jobs:
               -destination 'generic/platform=iOS' \
               -derivedDataPath "$derived" \
               MARKETING_VERSION=0.1.0 \
-              CURRENT_PROJECT_VERSION="$CIRCLE_BUILD_NUM" \
+              CURRENT_PROJECT_VERSION="$build_number" \
               CODE_SIGNING_ALLOWED=NO \
               CODE_SIGNING_REQUIRED=NO \
               CODE_SIGN_IDENTITY="" \
@@ -214,7 +229,7 @@ jobs:
 
             test "$bundle_id" = "com.looplab.ios"
             test "$marketing_version" = "0.1.0"
-            test "$build_version" = "$CIRCLE_BUILD_NUM"
+            test "$build_version" = "$build_number"
             echo "$archs" | grep -qw arm64
             if codesign --verify "$app_path" >/dev/null 2>&1; then
               echo "Expected an unsigned device package, but codesign verification succeeded." >&2
@@ -242,6 +257,7 @@ jobs:
               "minimum_os=$minimum_os" \
               "marketing_version=$marketing_version" \
               "build_version=$build_version" \
+              "circleci_run_number=$CIRCLE_BUILD_NUM" \
               "architectures=$archs" \
               "sha256=$sha256" \
               "commit=$CIRCLE_SHA1" \
