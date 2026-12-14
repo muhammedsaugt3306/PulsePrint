@@ -157,6 +157,39 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testSavedLoopExportPreparingStateStaysReadableAndCancelsOnExit() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "saved-loop-export-slow")
+
+        app.buttons["home.loop.\(fixtureLoopID)"].tap()
+        XCTAssertTrue(app.navigationBars["Your Loop"].waitForExistence(timeout: 5))
+
+        let scroll = app.scrollViews["yourLoop.scroll"]
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        let export = app.buttons["yourLoop.export"]
+        for _ in 0..<6 where !export.isHittable {
+            scroll.swipeUp()
+        }
+
+        XCTAssertTrue(export.waitForExistence(timeout: 5))
+        export.tap()
+
+        let preparing = app.descendants(matching: .any)["yourLoop.exportPreparing"]
+        XCTAssertTrue(
+            preparing.waitForExistence(timeout: 5),
+            "Preparing state should stay visible while the export worker owns the request."
+        )
+        XCTAssertTrue(app.staticTexts["yourLoop.exportDescription"].exists)
+        captureScreenshot(of: app, named: "YourLoop-export-preparing")
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(
+            app.buttons["home.loop.\(fixtureLoopID)"].waitForExistence(timeout: 5),
+            "Leaving during preparation should cancel export and preserve the saved loop."
+        )
+    }
+
+    @MainActor
     func testSavedLoopExportFailureKeepsRecordAndRetryOpensShareSheet() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "saved-loop-export-fail-once")

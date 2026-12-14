@@ -73,7 +73,7 @@ enum UITestDependencies {
         case "retry":
             print("[LoopLab UI Test] Library fixture mode: retry")
             return UITestLoopLibraryRepository(mode: .failOnce)
-        case "populated", "saved-loop-export-fail-once":
+        case "populated", "saved-loop-export-fail-once", "saved-loop-export-slow":
             print("[LoopLab UI Test] Library fixture mode: populated")
             return UITestLoopLibraryRepository(mode: .populated)
         case "saved-loop-retry":
@@ -104,12 +104,16 @@ enum UITestDependencies {
         arguments: [String],
         environment: [String: String]
     ) -> (any SavedLoopAudioExporting)? {
-        guard selectedMode(arguments: arguments, environment: environment)
-                == "saved-loop-export-fail-once" else {
+        switch selectedMode(arguments: arguments, environment: environment) {
+        case "saved-loop-export-fail-once":
+            print("[LoopLab UI Test] Audio export fixture mode: fail once")
+            return UITestSavedLoopAudioExporter()
+        case "saved-loop-export-slow":
+            print("[LoopLab UI Test] Audio export fixture mode: slow")
+            return UITestSlowSavedLoopAudioExporter()
+        default:
             return nil
         }
-        print("[LoopLab UI Test] Audio export fixture mode: fail once")
-        return UITestSavedLoopAudioExporter()
     }
 }
 
@@ -284,6 +288,18 @@ private struct UITestSavedLoopAudioExporter: SavedLoopAudioExporting {
         if await failureGate.shouldFail() {
             throw UITestAudioExportFixtureError.unavailable
         }
+        return try await CompositionAudioExportService().export(record: record)
+    }
+
+    func removeExport(at url: URL) async {
+        await CompositionAudioExportService().removeExport(at: url)
+    }
+}
+
+private struct UITestSlowSavedLoopAudioExporter: SavedLoopAudioExporting {
+    func export(record: SavedLoopRecord) async throws -> URL {
+        try await Task.sleep(nanoseconds: 8_000_000_000)
+        try Task.checkCancellation()
         return try await CompositionAudioExportService().export(record: record)
     }
 
