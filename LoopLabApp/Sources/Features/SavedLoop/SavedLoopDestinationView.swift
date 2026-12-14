@@ -303,7 +303,7 @@ struct SavedLoopDestinationView: View {
                     Label("Export audio", systemImage: "square.and.arrow.up")
                         .font(.body.weight(.semibold))
                         .foregroundStyle(LoopLabTheme.interactiveBlue)
-                        .frame(minHeight: 44)
+                        .frame(minHeight: 46)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -340,7 +340,7 @@ struct SavedLoopDestinationView: View {
                     }
                     .font(.body.weight(.semibold))
                     .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    .frame(minHeight: 44, alignment: .leading)
+                    .frame(minHeight: 46, alignment: .leading)
                     .contentShape(Rectangle())
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("yourLoop.exportRetry")
