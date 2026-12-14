@@ -40,6 +40,16 @@ Rules:
 
 The provisioner was dry-run against the verified build-138 IPA with a dummy test value: archive integrity passed and the original executable ZIP metadata was preserved.
 
+## Pre-December-20 owner-device proof route
+
+The public Build 304 remains key/config-free. For the fastest physical sensing proof before the December 20 progress-post target, the owner may create a separate private API-key-provisioned copy using the existing tools/provision_smartspectra_ipa.py flow and re-sign it with the available Personal Team workflow.
+
+This private path is only for the owner's controlled device test. The permanent key is present in that private test app and therefore must be treated as exposed to that device: never share the IPA, never upload it, never commit it, and rotate the key if the artifact is lost or shared. This does not replace the production OAuth/App Attest target and does not qualify as secure broad distribution.
+
+Do not ask end users to enter a key. Do not return the key from a Loop Lab endpoint. Home remains authentication-free; provider authentication begins only when the user explicitly enables camera sensing.
+
+See [SMARTSPECTRA-AUTH-ARCHITECTURE.md](SMARTSPECTRA-AUTH-ARCHITECTURE.md).
+
 ## Before the run
 
 Record:

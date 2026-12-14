@@ -4,6 +4,33 @@ import LoopLabCore
 
 @MainActor
 final class AppCoordinatorTests: XCTestCase {
+    func testHomeAndReadinessDoNotResolvePresageAuthenticationBeforeExplicitSensingIntent() {
+        var authenticationResolutionCount = 0
+        let camera = CoordinatorCameraPermission(state: .authorized)
+        let coordinator = AppCoordinator(
+            cameraPermissionService: camera,
+            sensingAuthenticationProvider: {
+                authenticationResolutionCount += 1
+                return .missingCredential
+            }
+        )
+
+        // Cold launch constructs the coordinator without resolving provider auth.
+        XCTAssertEqual(authenticationResolutionCount, 0)
+        XCTAssertEqual(camera.requestCount, 0)
+
+        coordinator.beginNewJam()
+        let sessionID = coordinator.sessionStore.currentSession!.id
+        XCTAssertTrue(coordinator.sessionStore.selectKit(.afroGroove, for: sessionID))
+        XCTAssertTrue(coordinator.continueToReadiness(sessionID: sessionID))
+
+        // Browsing Home, Sound Kit and Camera Setup does not authenticate or start capture.
+        XCTAssertEqual(authenticationResolutionCount, 0)
+        XCTAssertEqual(camera.requestCount, 0)
+        XCTAssertFalse(coordinator.sensingService.isCaptureActive)
+        XCTAssertEqual(coordinator.readinessStore.state.sensing, .notConnected)
+    }
+
     func testRapidNewJamActivationCreatesOnlyOneSessionAndRoute() {
         let coordinator = AppCoordinator()
 

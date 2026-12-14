@@ -92,8 +92,9 @@ Telemetry is enabled by default in the SDK.
 - `LoopLabApp/LoopLabApp.entitlements` declares `com.apple.developer.devicecheck.appattest-environment` through `APP_ATTEST_ENVIRONMENT`, defaulting to `development` for local/sandbox builds. Use the development Presage sandbox for locally signed device builds; for a production archive explicitly set `APP_ATTEST_ENVIRONMENT=production`. TestFlight/App Store distribution uses Apple's production App Attest environment.
 - CircleCI and Bitrise public device packaging intentionally reject both `LoopLabSmartSpectraAPIKey` and `PresageService-Info.plist`. Therefore Build 304 and other public CI artifacts remain key/config-free. OAuth testing must use a private locally signed build after the app registration/config is ready.
 - App Attest requires a supported physical device and a registered Apple App ID. The simulator cannot create an App Attest identity; verify `DCAppAttestService.shared.isSupported` on the iPhone.
-- No Loop Lab-owned backend is planned for V1. Presage authentication/service traffic remains external.
-- Revisit a custom backend only for a real requirement such as accounts, cloud sync, remote library or secure credential brokering.
+- The product owner now requires a centrally managed Presage service identity with no per-user key entry. Prefer the documented Presage OAuth path; a custom Loop Lab credential broker is blocked pending Presage confirmation of an SDK-supported server-side token exchange. Never return the master key to the app. See [SMARTSPECTRA-AUTH-ARCHITECTURE.md](SMARTSPECTRA-AUTH-ARCHITECTURE.md).
+- No backend is needed for local music creation, saved loops and native sharing. Do not reverse-proxy undocumented SDK endpoints or stream raw camera frames through Loop Lab infrastructure. Presage authentication/service traffic remains external.
+- Revisit a custom backend for accounts, cloud sync, remote library or secure credential brokering only when the scope is approved and the provider documents a supported integration contract.
 
 ## Official references
 - https://presagetech.com/docs/smartspectra-sdk/swift

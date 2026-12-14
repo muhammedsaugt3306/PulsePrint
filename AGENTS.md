@@ -22,7 +22,7 @@ These files are the durable product and engineering memory for Loop Lab.
 - No medical, diagnostic, treatment, psychological or emotion claims.
 - Camera use must be explicit and consensual.
 - Do not commit API keys, OAuth plist, signing credentials or personal data.
-- No Loop Lab-owned backend, external music-generation API, analytics or advertising in V1 unless a concrete requirement is approved.
+- No Loop Lab-owned backend, external music-generation API, analytics or advertising in V1 unless a concrete requirement is approved. A centralized SmartSpectra credential broker is now a requested requirement, but do not build a custom proxy or return the master key to clients unless Presage confirms a supported short-lived token-exchange contract. See skills/looplab/references/SMARTSPECTRA-AUTH-ARCHITECTURE.md.
 - If a product decision changes, update the skill and relevant reference files in the same change.
 
 ## Iteration rule

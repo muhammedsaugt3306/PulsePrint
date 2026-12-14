@@ -57,7 +57,7 @@ Facial expression classes are not proof of a person's actual emotion, personalit
 - Music generation is local. Use AVAudioEngine/AVAudioUnitSampler and original or properly licensed sound assets.
 - M04.1 uses offline-rendered PCM buffers with one AVAudioPlayerNode per instrument track; M04.2 adds deterministic one-bar, single-track auditions in Sound Kit through a coordinator-owned preview controller. AVAudioUnitSampler remains an option only if listening, latency and licence evidence justify it.
 - No external AI music-generation API is needed or planned for V1.
-- No Loop Lab-owned backend is needed for local creation, saved loops and native sharing.
+- No Loop Lab-owned backend is needed for local creation, saved loops and native sharing. The product owner now requires one centrally managed Presage service identity with no per-user API-key entry. Prefer the documented Presage OAuth path. A custom Loop Lab credential broker is blocked until Presage confirms an SDK-supported server-side token exchange; never return the master API key to clients. See references/SMARTSPECTRA-AUTH-ARCHITECTURE.md.
 - The user can learn optional expression commands: LIFT and SPARK, subject to physical-device reliability testing.
 - The final artifact is a playable, replayable loop plus a designed cover; local save, remix and share are core product goals.
 - Finish must be a real lifecycle transition: capture the actual active composition before stopping resources, route to an app-owned transient result, and never imply that result is saved until M07 persistence succeeds. See references/FINISH-RESULT-FLOW.md.
@@ -138,7 +138,9 @@ The UI must look hand-designed and production-ready, not AI-generated.
 
 ## Backend and privacy boundary
 
-No Loop Lab-owned backend is planned for V1. Presage authentication/service traffic remains external and must be disclosed accurately. SDK telemetry is intended to be disabled before readiness/measurement; this does not disable authentication or all network traffic. Do not claim the app is fully offline or that no data leaves the phone without a complete audit.
+The product owner requires one centrally managed Presage service identity and no per-user API-key entry. Use the documented Presage OAuth flow as the preferred production path. Do not expose the permanent API key in the IPA or a backend response. A custom Loop Lab credential broker is not approved for implementation until Presage confirms a supported server-side token-exchange contract accepted by the pinned Swift SDK. Do not reverse-proxy undocumented SDK endpoints or stream raw camera frames through Loop Lab infrastructure as a workaround. See references/SMARTSPECTRA-AUTH-ARCHITECTURE.md.
+
+No backend is needed for local music creation, saved loops and native sharing. A future backend may provide admin configuration, feature flags or entitlement controls without receiving camera frames or persisting biometric histories. Presage authentication/service traffic remains external and must be disclosed accurately. SDK telemetry is intended to be disabled before readiness/measurement; this does not disable authentication or all network traffic. Home cold launch must not perform Presage authentication or start the camera; authentication remains on the explicit sensing-start path. Do not claim the app is fully offline or that no data leaves the phone without a complete audit.
 
 Do not add LLM Insights, external AI music generation, third-party analytics, advertising or cloud storage in V1.
 
@@ -180,6 +182,7 @@ The repository may still be named PulsePrint until the user manually renames it.
 - references/TWXSTARS-UIUX-RULES.md
 - references/UI-UX-QUALITY-GATE.md
 - references/SMARTSPECTRA-IOS.md
+- references/SMARTSPECTRA-AUTH-ARCHITECTURE.md
 - references/CHALLENGE.md
 - references/TWXSTARS-ENGINEERING-REFERENCE.md
 - references/PROJECT-STATUS.md

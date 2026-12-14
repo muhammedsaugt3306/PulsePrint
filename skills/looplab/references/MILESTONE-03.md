@@ -2,6 +2,16 @@
 
 Status: **ACTIVE — automated production-sensing/reliability gate GREEN; physical proof remains mandatory.** Latest exact app-source head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: Core 21/21 + iPhone 13 184 unit/39 UI + iPhone 13 mini 184 unit/39 UI = **467/467, zero failures**. SmartSpectra 3.5.0 remains pinned with telemetry and preview output disabled. Build 304 is the latest public unsigned ARM64 package, deliberately without reusable API key or OAuth plist. Presage OAuth registration, private local configuration, App Attest signing and genuine physical pulse/breathing/expression proof remain outstanding.
 
+## 2026-12-14 — centralized authentication requirement
+
+The product owner requires a single admin-managed Presage service identity for all Loop Lab installs; end users must never supply their own API key. The supported production candidate remains Presage OAuth because the v3.5.0 Swift SDK documents an app-specific OAuth plist and App Attest flow, but no custom token-provider or API-key exchange hook for a Loop Lab-owned endpoint.
+
+A custom backend that returns the permanent API key is explicitly rejected: the key would remain extractable from the client response. Do not build an undocumented SDK reverse proxy or stream raw camera frames through Loop Lab. A custom broker is blocked until Presage confirms a supported short-lived token exchange that the SDK can consume.
+
+For the pre-December-20 physical proof, the existing private API-key IPA provisioner may be used on the owner's device only, with a private key and no public upload. This is development/demo evidence, not production distribution. See [SMARTSPECTRA-AUTH-ARCHITECTURE.md](SMARTSPECTRA-AUTH-ARCHITECTURE.md).
+
+Home must remain free of an authentication spinner or Presage network dependency. The existing explicit-consent sensing-start path owns provider authentication; touch-only music remains immediately usable.
+
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
 
