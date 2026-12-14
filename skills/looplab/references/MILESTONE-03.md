@@ -1,6 +1,6 @@
 # Milestone 03 — SmartSpectra live integration and signal proof
 
-Status: **ACTIVE. M02 foundation is closed. SmartSpectra 3.5.0 is linked/configured with capture deliberately dormant. Build #288 is the current unsigned Release ARM64 IPA, public and integrity-verified; Build #290 passes the same app source plus a test-only Swift 6 harness correction. Physical navigation/background-resume/repeated-launch and real SmartSpectra signal proof remain outstanding.**
+Status: **ACTIVE — production consent/lifecycle candidate implemented locally. SmartSpectra 3.5.0 remains pinned with telemetry and preview output disabled. The current candidate adds explicit camera permission, secret-safe credential injection, real SDK start/stop ownership, honest failure/fallback states, live app-owned signal snapshots and explicit in-jam restart after background/failure. Full macOS regression and physical-iPhone pulse/breathing/expression proof remain outstanding, so M03 is not accepted yet.**
 
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
@@ -23,7 +23,29 @@ M03.0 acceptance:
 - [ ] Basic Home navigation and available screen transitions work without a crash.
 - [ ] Background/resume smoke passes.
 
-Only then enable the camera/SmartSpectra path.
+The earlier device-bootstrap gate is now complete enough to permit the consented SmartSpectra production path. Physical signal proof remains mandatory before M03 acceptance.
+
+## Current production-wiring candidate — 2026-12-14
+
+Local candidate commit stack begins at `4219007` and is intentionally not yet described as accepted CI evidence.
+
+Implemented:
+- explicit iOS camera authorization service; no camera prompt or sensing starts automatically;
+- production Readiness action that starts SmartSpectra only after user intent and authorized camera access;
+- secret-safe credential resolution from `LOOPLAB_SMARTSPECTRA_API_KEY` or the packaged `LoopLabSmartSpectraAPIKey` value, with no credential committed to Git;
+- app-owned observable signal snapshot sourced from the real SDK metrics/validation state;
+- telemetry remains disabled and image output remains disabled before every session start;
+- touch-only fallback remains available when permission, credential, network or SDK startup fails;
+- camera sensing stops when Live Jam backgrounds/exits and never auto-restarts;
+- explicit production-only **Restart camera sensing** action reuses the same permission/credential path;
+- Bitrise `m03_device_bootstrap` stored YAML was minimally updated and validated with 0 errors / 0 warnings so a `SMARTSPECTRA_API_KEY` secret, if configured, can be injected into the packaged app without printing its value. The manifest records only embedded/not embedded.
+
+Still required before M03 acceptance:
+- full standard + compact macOS regression on the exact candidate;
+- confirm the device artifact reports the SmartSpectra credential as embedded without exposing it;
+- real iPhone camera consent, clean start/stop, background/explicit-restart and repeated-session proof;
+- genuine pulse, breathing and expression samples with stable/freshness/validation evidence;
+- sanitized physical-device logs and demo footage.
 
 ## Scope
 - Pin a released SmartSpectra Swift package version and commit Package.resolved.
