@@ -452,9 +452,11 @@ struct LiveJamView: View {
                 Text(value)
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("→ \(target)")
                     .font(.caption)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)

@@ -210,6 +210,8 @@ struct ReadinessView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(LoopLabTheme.interactiveBlue)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
             .accessibilityIdentifier("readiness.privacyDetails")
 
             HStack(spacing: 8) {
