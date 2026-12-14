@@ -2,6 +2,8 @@
 
 Status: **Active.** Hardening is repeated after every earlier milestone and is now also being used to close production-feel, security/privacy and physical-device gates before the contest release candidate.
 
+Production interaction contract: [M08-PRODUCTION-FEEL-CONTROL-MAP.md](M08-PRODUCTION-FEEL-CONTROL-MAP.md).
+
 ## Objective
 Make the product reliable under realistic iPhone conditions and ensure the privacy and accessibility promises match the shipped code.
 
