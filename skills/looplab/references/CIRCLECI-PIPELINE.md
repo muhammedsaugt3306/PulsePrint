@@ -99,3 +99,24 @@ The GitHub push integration is active. Two CircleCI project entries currently wa
 - Manifest credential state: `not-embedded`. Do not claim live SmartSpectra sensing from this package.
 - SHA-256: `da8c488513d34680e30f5908c4bdec5ed2056356fe816a4857af6eef4f7676d5`.
 - Public URL: [https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa). The public file was downloaded back and matched the CI/VPS SHA-256 byte-for-byte.
+
+## M08.1 latest exact-head validation — GREEN (2026-12-14)
+
+- App-source head: `dc1bd4a10358dc9651b3fe1b416eefc1add7af6c`.
+- CircleCI run: `d66a7e4e-e89b-4386-8a8f-200249d77e80`; workflow `c105b172-02e0-41b6-8532-c6ed46784177`.
+- LoopLabCore: **21/21**.
+- iPhone 13: **171 app unit + 39 UI**.
+- iPhone 13 mini: **171 app unit + 39 UI**.
+- Total: **441/441, zero failures**; both simulator exit codes were 0; both Xcode runs ended `TEST SUCCEEDED`.
+- The corrected accessibility-size Live Jam header passes AX3 light/dark audits. Drums/Keys lane ownership, fixed-footer reachability and touch-only setup-copy removal are covered by the UI suite.
+
+## Build 303 — exact-source public Release device package (2026-12-14)
+
+- App-source validation head: `dc1bd4a10358dc9651b3fe1b416eefc1add7af6c`.
+- Package pipeline commit: `0a6d0f9e1bda2f1be5fc8128ad1a9a9a54d84990` (CircleCI build-number parameter/docs only; app source unchanged).
+- CircleCI device-package run: `97f4959b-f5d8-4c5b-8786-6f71b68b357c`; job `9564cb8a-dc88-46c1-bc17-2a3b8c706b58`.
+- Release ARM64 IPA: `LoopLab-iOS-Build303-unsigned.ipa`; bundle `com.looplab.ios`; minimum iOS 17.0; version 0.1.0 (303); unsigned.
+- SmartSpectra framework is present; reusable API key and provisioning profile are absent. Manifest says `smartspectra_credential=not-embedded`.
+- SHA-256: `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`.
+- Public URL: [https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa). HTTP 200; public re-download matched the CI artifact byte-for-byte.
+- This key-free IPA is for re-signed touch-only/audio physical review. It cannot be used as evidence of live SmartSpectra sensing until private credential provisioning or OAuth/App Attest is physically validated.

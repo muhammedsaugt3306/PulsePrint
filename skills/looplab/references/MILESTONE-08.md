@@ -4,6 +4,22 @@ Status: **Active.** Hardening is repeated after every earlier milestone and is n
 
 Production interaction contract: [M08-PRODUCTION-FEEL-CONTROL-MAP.md](M08-PRODUCTION-FEEL-CONTROL-MAP.md).
 
+## M08.1 — tactile controls and Live Jam performance surface — automated gate GREEN (2026-12-14)
+
+- Exact app-source head: `dc1bd4a10358dc9651b3fe1b416eefc1add7af6c`.
+- CircleCI validation run: `d66a7e4e-e89b-4386-8a8f-200249d77e80`; workflow `c105b172-02e0-41b6-8532-c6ed46784177`.
+- LoopLabCore: **21/21**.
+- iPhone 13: **171 app unit + 39 UI**.
+- iPhone 13 mini: **171 app unit + 39 UI**.
+- Total: **441/441, zero failures**; both simulator exits were 0 and both Xcode runs ended `TEST SUCCEEDED`.
+- Tactile Drums/Keys state changes, Mute/Solo, transport and Finish use restrained native press/haptic feedback with one haptic owner and a Settings & Privacy preference.
+- Live Jam is consolidated into one performance surface: compact kit/bar/Audio/Camera header; sensing proof stays secondary; Drums and Keys selectors are attached to their lanes; touch-only tutorial copy is removed after performance begins; fixed transport stays outside the scroll area.
+- Regression tests explicitly enforce lane ownership, selector reachability above the fixed transport and touch-only removal of the sensing/setup heading.
+- First exact-head run exposed AX3 clipping in the compact header. The correction uses an explicit vertical layout for accessibility Dynamic Type sizes; the light/dark audits remain intact and pass on both device classes.
+- Production authentication hardening also makes CircleCI and Bitrise CI packaging force the reusable SmartSpectra API key empty and reject any credentialed CI IPA. Production target remains Presage OAuth + App Attest; this slice does not claim physical OAuth proof.
+- Public unsigned Release ARM64 Build 303 is available for physical touch-only/audio checks: [LoopLab-iOS-Build303-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa), SHA-256 `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`. The package is key-free and cannot prove live SmartSpectra sensing.
+- **Still open:** physical iPhone visual/product-owner approval, actual VoiceOver speech, haptic feel, audio route/interruption matrix, long-session thermal/battery profiling, SmartSpectra OAuth/App Attest physical authentication, privacy/network audit and verified deletion.
+
 ## Objective
 Make the product reliable under realistic iPhone conditions and ensure the privacy and accessibility promises match the shipped code.
 
