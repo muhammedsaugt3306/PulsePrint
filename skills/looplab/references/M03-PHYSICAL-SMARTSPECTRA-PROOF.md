@@ -2,6 +2,21 @@
 
 Status: **Required before M03 acceptance.** This packet is for the real-device proof run only. Simulator fixtures, prerecorded traces and synthetic values are not acceptable evidence.
 
+## 2026-12-14 physical Build 304 findings and correction
+
+Owner-device testing found three concrete issues in the first private API-key run:
+- the installed app had no branded application icon;
+- after camera startup the fixed footer still showed Play without camera while Start Live Jam remained hidden until SDK validation became exactly .ok, making a genuinely connected session look disconnected;
+- the user did not reach the core Live Jam experience during the first test and saw at least one startup error, so no physical SmartSpectra causality is accepted yet.
+
+Correction on branch codex/m03-central-auth-20261214:
+- add a real Loop Lab AppIcon asset catalog and configure the target to compile it;
+- allow a genuinely running/active capture session to enter Live Jam while framing and pulse/breath signals continue warming up;
+- keep validation/freshness gates inside Live Jam so invalid or unstable SDK data still cannot change the music;
+- keep Play without camera as a fallback, not as evidence that a connected camera session failed.
+
+A new device package must be built, privately provisioned with the owner's Presage API key, re-signed, installed and physically re-tested before this correction is accepted.
+
 ## Goal
 
 Prove on a physical iPhone that Loop Lab starts SmartSpectra only after explicit user intent, receives genuine live signals, handles loss/backgrounding honestly, and stops/restarts camera sensing without duplicate sessions.

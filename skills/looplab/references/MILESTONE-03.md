@@ -12,6 +12,12 @@ For the pre-December-20 physical proof, the existing private API-key IPA provisi
 
 Home must remain free of an authentication spinner or Presage network dependency. The existing explicit-consent sensing-start path owns provider authentication; touch-only music remains immediately usable.
 
+## 2026-12-14 — first private physical run found an entry-gate defect
+
+The owner installed a privately API-key-provisioned Build 304. The run exposed a missing app icon and a Camera Setup UX/route defect: the SmartSpectra session could report connected while the primary Live Jam action stayed hidden until SDK validation was exactly .ok, leaving Play without camera as the visible footer action and preventing the owner from reliably reaching the core sensing experience. At least one startup error was also observed. No physical sensing acceptance is claimed from this run.
+
+The correction makes active/running camera capture sufficient to enter Live Jam; signal validation remains mandatory before any signal can affect music. Live Jam already owns truthful warm-up/validation guidance and rejects invalid/stale data. A branded AppIcon catalog is also added. Rebuild and physical retest are required.
+
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
 

@@ -63,13 +63,11 @@ struct ReadinessView: View {
     }
 
     private var canEnterSensingJam: Bool {
-        if readinessStore.state.usesUITestFixture {
-            return readinessStore.state.canContinue
-        }
-
-        return readinessStore.state.canContinue
-            && sensingService.phase == .running
-            && sensingService.signalSnapshot.validation?.code == .ok
+        ReadinessEntryPolicy.canEnterSensingJam(
+            state: readinessStore.state,
+            sensingPhase: sensingService.phase,
+            isCaptureActive: sensingService.isCaptureActive
+        )
     }
 
     var body: some View {
@@ -292,11 +290,17 @@ struct ReadinessView: View {
                 .accessibilityIdentifier("readiness.validationGuidance")
             }
 
-            Text("Camera connected")
+            Label("Camera connected", systemImage: "checkmark.circle.fill")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("readiness.sensingReady")
+
+            Text("You can enter Live Jam now. Unstable signals stay ignored until framing is valid.")
+                .font(.footnote)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.signalWarmupNotice")
         }
     }
 
@@ -495,7 +499,7 @@ struct ReadinessView: View {
                 ? "The service failed temporarily, so Loop Lab is retrying automatically."
                 : "Loop Lab will stop waiting if the service cannot connect."
         case .position:
-            return "Good framing makes the live controls more reliable."
+            return "Camera connected. Position yourself while live signals warm up."
         case .ready:
             return "Everything is set for live play."
         case .recovery:

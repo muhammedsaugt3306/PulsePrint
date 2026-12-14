@@ -31,6 +31,35 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertEqual(coordinator.readinessStore.state.sensing, .notConnected)
     }
 
+    func testReadinessEntryPolicyAllowsLiveJamOnceCaptureIsRunning() {
+        let ready = ReadinessPresentationState(
+            cameraAccess: .authorized,
+            sensing: .ready
+        )
+
+        XCTAssertTrue(
+            ReadinessEntryPolicy.canEnterSensingJam(
+                state: ready,
+                sensingPhase: .running,
+                isCaptureActive: true
+            )
+        )
+        XCTAssertFalse(
+            ReadinessEntryPolicy.canEnterSensingJam(
+                state: ready,
+                sensingPhase: .starting,
+                isCaptureActive: true
+            )
+        )
+        XCTAssertFalse(
+            ReadinessEntryPolicy.canEnterSensingJam(
+                state: ready,
+                sensingPhase: .running,
+                isCaptureActive: false
+            )
+        )
+    }
+
     func testRapidNewJamActivationCreatesOnlyOneSessionAndRoute() {
         let coordinator = AppCoordinator()
 

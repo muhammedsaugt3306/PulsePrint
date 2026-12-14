@@ -16,6 +16,7 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+      - path: Resources
     dependencies:
       - package: LoopLabCore
       - package: SmartSpectra
@@ -30,6 +31,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "Loop Lab"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_NSCameraUsageDescription: "Loop Lab uses the front camera during a jam to estimate pulse, breathing, and expression signals that can shape the music. Loop Lab does not record raw camera video."
         LOOPLAB_SMARTSPECTRA_API_KEY: ""
         INFOPLIST_KEY_LoopLabSmartSpectraAPIKey: "$(LOOPLAB_SMARTSPECTRA_API_KEY)"

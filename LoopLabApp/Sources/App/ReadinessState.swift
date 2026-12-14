@@ -51,6 +51,23 @@ struct ReadinessPresentationState: Equatable {
     }
 }
 
+
+enum ReadinessEntryPolicy {
+    static func canEnterSensingJam(
+        state: ReadinessPresentationState,
+        sensingPhase: SensingServicePhase,
+        isCaptureActive: Bool
+    ) -> Bool {
+        if state.usesUITestFixture {
+            return state.canContinue
+        }
+
+        return state.canContinue
+            && sensingPhase == .running
+            && isCaptureActive
+    }
+}
+
 @MainActor
 @Observable
 final class ReadinessStore {
