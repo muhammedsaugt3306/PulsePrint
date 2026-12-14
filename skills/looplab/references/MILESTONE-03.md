@@ -1,6 +1,6 @@
 # Milestone 03 — SmartSpectra live integration and signal proof
 
-Status: **ACTIVE — automated production-sensing gate GREEN; physical proof remains mandatory.** SmartSpectra 3.5.0 remains pinned with telemetry and preview output disabled. Exact app-source head `590d50f` passed CircleCI run `b8d96a17-3e29-400e-ab69-2e120fb0d0f1`: LoopLabCore 19/19, iPhone 13 160 app unit + 38 UI, iPhone 13 mini 160 app unit + 38 UI = **415/415, 0 failures**. Explicit camera permission, real SDK lifecycle/live snapshots, honest fallback and manual post-background restart are now regression-verified. Fresh Release device packaging plus genuine physical-iPhone pulse/breathing/expression proof remain outstanding, so M03 is not accepted yet.**
+Status: **ACTIVE — automated production-sensing gate GREEN; physical proof remains mandatory.** SmartSpectra 3.5.0 remains pinned with telemetry and preview output disabled. Exact app-source head `590d50f` passed CircleCI run `b8d96a17-3e29-400e-ab69-2e120fb0d0f1`: LoopLabCore 19/19, iPhone 13 160 app unit + 38 UI, iPhone 13 mini 160 app unit + 38 UI = **415/415, 0 failures**. Explicit camera permission, real SDK lifecycle/live snapshots, honest fallback and manual post-background restart are now regression-verified. CircleCI has now produced and independently verified a fresh unsigned Release ARM64 package, but its manifest reports `smartspectra_credential=not-embedded`. Credential provisioning plus genuine physical-iPhone pulse/breathing/expression proof remain outstanding, so M03 is not accepted yet.**
 
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
@@ -60,6 +60,24 @@ Still required before M03 acceptance:
 - Test camera denial, no face, multiple faces, poor light, framing, network/authentication errors and SDK startup failure.
 - Keep telemetry disabled before readiness/measurement if that remains the approved privacy decision; accurately disclose Presage authentication/service traffic that still occurs.
 - Do not record or persist raw camera frames.
+
+## CircleCI physical package candidate — build 138 (2026-12-14)
+
+Manual device-package run: `5d2441c0-66c9-4071-9f42-29f709789bd2`; package job `8ce275c5-d299-4f82-bd89-92576e08f7e0`.
+
+Verified independently after artifact download:
+- configuration: **Release**;
+- bundle ID: `com.looplab.ios`;
+- minimum iOS: 17.0;
+- marketing version: 0.1.0;
+- build version: 138;
+- executable: Mach-O 64-bit **arm64**;
+- signing: intentionally unsigned; no `embedded.mobileprovision` and no `_CodeSignature`;
+- IPA archive integrity passed;
+- manifest SHA-256 and downloaded IPA SHA-256 both equal `73ffcd1e1a99a6aa872d3e37efe57a66aa7736b0ba9c72bfd65742a69e9b5f48`;
+- credential state: **`smartspectra_credential=not-embedded`**.
+
+This closes the fresh packaging mechanics, not the live sensing gate. Do not describe this IPA as SmartSpectra-ready until a valid credential is provisioned through an approved secret path. Bitrise's current stored M03 workflow contains the guarded `SMARTSPECTRA_API_KEY` injection, but a retry on 2026-12-14 was rejected before starting because the workspace plan resource limit is exhausted.
 
 Physical-device execution packet: [M03-PHYSICAL-SMARTSPECTRA-PROOF.md](M03-PHYSICAL-SMARTSPECTRA-PROOF.md).
 
