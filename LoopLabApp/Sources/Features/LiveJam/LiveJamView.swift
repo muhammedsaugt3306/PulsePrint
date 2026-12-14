@@ -5,7 +5,12 @@ struct LiveJamView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage(LoopLabInteractionPreferences.hapticsEnabledKey)
+    private var hapticsEnabled = true
     @State private var signalNow = Date().timeIntervalSince1970
+    @State private var selectionFeedbackToken = 0
+    @State private var lightImpactFeedbackToken = 0
+    @State private var mediumImpactFeedbackToken = 0
 
     @Bindable var sessionStore: JamSessionStore
     @Bindable var audioController: LiveJamAudioController
@@ -51,6 +56,15 @@ struct LiveJamView: View {
         }
         .navigationTitle("Live Jam")
         .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(trigger: selectionFeedbackToken) {
+            hapticsEnabled ? .selection : nil
+        }
+        .sensoryFeedback(trigger: lightImpactFeedbackToken) {
+            hapticsEnabled ? .impact(weight: .light) : nil
+        }
+        .sensoryFeedback(trigger: mediumImpactFeedbackToken) {
+            hapticsEnabled ? .impact(weight: .medium) : nil
+        }
         .task(id: "signal-freshness-\(sessionID.uuidString)") {
             guard mode == .sensing else { return }
             while !Task.isCancelled {
@@ -171,7 +185,10 @@ struct LiveJamView: View {
     }
 
     private var finishAction: some View {
-        Button(action: onFinish) {
+        Button {
+            mediumImpactFeedbackToken += 1
+            onFinish()
+        } label: {
             Text("Finish")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Color.white)
@@ -182,7 +199,7 @@ struct LiveJamView: View {
                     in: RoundedRectangle(cornerRadius: 10, style: .continuous)
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LoopLabPressButtonStyle())
         .contentShape(Rectangle())
         .accessibilityIdentifier("liveJam.finish")
         .accessibilityHint("Ends this jam and opens its temporary result.")
@@ -299,8 +316,14 @@ struct LiveJamView: View {
                         && !audioController.isTrackSoloed(.percussion),
                     isSignalInfluenced: mode == .sensing
                         && audioController.signalAffectedTrack == .percussion,
-                    onToggleSolo: { audioController.toggleSolo(.percussion) },
-                    onToggleMute: { audioController.toggleMute(.percussion) }
+                    onToggleSolo: {
+                        selectionFeedbackToken += 1
+                        audioController.toggleSolo(.percussion)
+                    },
+                    onToggleMute: {
+                        selectionFeedbackToken += 1
+                        audioController.toggleMute(.percussion)
+                    }
                 )
 
                 LiveJamTrackLane(
@@ -318,8 +341,14 @@ struct LiveJamView: View {
                     isSilencedBySolo: audioController.soloedTrack != nil
                         && !audioController.isTrackSoloed(.bass),
                     isSignalInfluenced: false,
-                    onToggleSolo: { audioController.toggleSolo(.bass) },
-                    onToggleMute: { audioController.toggleMute(.bass) }
+                    onToggleSolo: {
+                        selectionFeedbackToken += 1
+                        audioController.toggleSolo(.bass)
+                    },
+                    onToggleMute: {
+                        selectionFeedbackToken += 1
+                        audioController.toggleMute(.bass)
+                    }
                 )
 
                 LiveJamTrackLane(
@@ -338,8 +367,14 @@ struct LiveJamView: View {
                         && !audioController.isTrackSoloed(.keys),
                     isSignalInfluenced: mode == .sensing
                         && audioController.signalAffectedTrack == .keys,
-                    onToggleSolo: { audioController.toggleSolo(.keys) },
-                    onToggleMute: { audioController.toggleMute(.keys) }
+                    onToggleSolo: {
+                        selectionFeedbackToken += 1
+                        audioController.toggleSolo(.keys)
+                    },
+                    onToggleMute: {
+                        selectionFeedbackToken += 1
+                        audioController.toggleMute(.keys)
+                    }
                 )
             }
         }
@@ -542,6 +577,8 @@ struct LiveJamView: View {
         case .driving: identifierSuffix = "driving"
         }
         return Button {
+            guard !isSelected else { return }
+            selectionFeedbackToken += 1
             audioController.selectDrumPattern(density)
         } label: {
             VStack(spacing: 5) {
@@ -558,7 +595,7 @@ struct LiveJamView: View {
                 in: RoundedRectangle(cornerRadius: 12, style: .continuous)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LoopLabPressButtonStyle())
         .disabled(audioController.state != .playing && audioController.state != .paused)
         .accessibilityLabel("\(title) drum pattern")
         .accessibilityValue(isSelected ? "Selected" : "Not selected")
@@ -600,6 +637,8 @@ struct LiveJamView: View {
     ) -> some View {
         let isSelected = audioController.activeKeysArrangement == arrangement
         return Button {
+            guard !isSelected else { return }
+            selectionFeedbackToken += 1
             audioController.selectKeysArrangement(arrangement)
         } label: {
             VStack(spacing: 5) {
@@ -616,7 +655,7 @@ struct LiveJamView: View {
                 in: RoundedRectangle(cornerRadius: 12, style: .continuous)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LoopLabPressButtonStyle())
         .disabled(audioController.state != .playing && audioController.state != .paused)
         .accessibilityLabel("\(title) Keys phrase")
         .accessibilityValue(isSelected ? "Selected" : "Not selected")
@@ -668,6 +707,7 @@ struct LiveJamView: View {
            sensingService.phase != .starting,
            sensingService.phase != .retrying {
             Button {
+                lightImpactFeedbackToken += 1
                 Task { _ = await onRestartSensing() }
             } label: {
                 Label("Restart sensing", systemImage: "camera.rotate.fill")
@@ -981,7 +1021,10 @@ struct LiveJamView: View {
         identifier: String,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
+        Button {
+            lightImpactFeedbackToken += 1
+            action()
+        } label: {
             Text(title)
                 .font(.headline)
                 .frame(maxWidth: .infinity)
@@ -1114,7 +1157,9 @@ private struct LiveJamTrackLane: View {
 
     private var trackControls: some View {
         HStack(spacing: 2) {
-            Button(action: onToggleSolo) {
+            Button {
+                onToggleSolo()
+            } label: {
                 Text(isSoloed ? "Unsolo" : "Solo")
                     .font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1128,14 +1173,16 @@ private struct LiveJamTrackLane: View {
                     )
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.96))
             .disabled(!mixingControlsEnabled)
             .accessibilityLabel(isSoloed ? "Unsolo \(title)" : "Solo \(title)")
             .accessibilityValue(isSoloed ? "Soloed" : "Not soloed")
             .accessibilityAddTraits(isSoloed ? .isSelected : [])
             .accessibilityIdentifier("liveJam.solo.\(track.rawValue)")
 
-            Button(action: onToggleMute) {
+            Button {
+                onToggleMute()
+            } label: {
                 Text(isMuted ? "Unmute" : "Mute")
                     .font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1143,7 +1190,7 @@ private struct LiveJamTrackLane: View {
                     .frame(minWidth: 64, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.96))
             .disabled(!mixingControlsEnabled)
             .accessibilityLabel(isMuted ? "Unmute \(title)" : "Mute \(title)")
             .accessibilityValue(isMuted ? "Muted" : "Not muted")
@@ -1214,12 +1261,23 @@ private struct LiveJamTrackLane: View {
 }
 
 private struct LiveJamTransportButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(Color.white)
             .background(
                 configuration.isPressed ? LoopLabTheme.pressedBlue : LoopLabTheme.actionBlue,
                 in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            .scaleEffect(
+                configuration.isPressed && !reduceMotion
+                    ? 0.98
+                    : 1
+            )
+            .animation(
+                reduceMotion ? nil : .easeOut(duration: 0.08),
+                value: configuration.isPressed
             )
     }
 }

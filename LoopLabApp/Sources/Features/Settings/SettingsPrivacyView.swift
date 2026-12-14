@@ -3,6 +3,8 @@ import SwiftUI
 struct SettingsPrivacyView: View {
     @AppStorage(AppAppearance.storageKey)
     private var appearanceRawValue = AppAppearance.light.rawValue
+    @AppStorage(LoopLabInteractionPreferences.hapticsEnabledKey)
+    private var hapticsEnabled = true
 
     private var appearanceBinding: Binding<AppAppearance> {
         Binding(
@@ -21,6 +23,11 @@ struct SettingsPrivacyView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("settings.appearance")
+            }
+
+            Section("Interaction") {
+                Toggle("Haptic feedback", isOn: $hapticsEnabled)
+                    .accessibilityIdentifier("settings.haptics")
             }
 
             Section("Camera & privacy") {

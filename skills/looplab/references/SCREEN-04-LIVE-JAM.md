@@ -1,5 +1,21 @@
 # Screen 04 — Live Jam
 
+### M08 production-feel slice — tactile Live Jam controls (2026-12-14)
+
+Status: **Implementation active; automated and physical acceptance pending.**
+
+- Live Jam must feel like a native musical instrument, not a webview or form stack. Every visible control must have an intentional hierarchy, full hit region, immediate pressed state and a meaningful state transition.
+- The current slice transfers the useful TWXstars interaction pattern rather than its Flutter styling: press feedback is separate from action ownership, haptics are owned once, large-text semantics remain intact, and existing audio/sensing lifecycle owners are unchanged.
+- Drums Light/Steady/Full and Keys Soft/Open/Lifted use a short native press-scale/fade and one selection haptic only when the authored state actually changes.
+- Mute/Solo use the same compact tactile treatment and one selection haptic; transport and sensing restart use a light impact; Finish uses a medium impact because it is a major lifecycle transition but **not** a Save confirmation.
+- Haptics use SwiftUI `sensoryFeedback`, remain enabled by default, and can be disabled from the native Settings & Privacy screen. The system remains responsible for whether supported hardware actually plays feedback.
+- Reduce Motion removes the scale animation while retaining a visible pressed-state fade.
+- Signal-driven haptics are intentionally deferred until physical-device tuning. Pulse/breathing changes must never create continuous vibration or duplicate touch haptics.
+- This slice does not add fake animation, change the audio clock, change signal thresholds, change route ownership or alter the bar-quantized musical mapping.
+- Physical-device acceptance must verify that the controls feel responsive, haptics are distinct but restrained, no action double-fires, and no control becomes obstructed by the fixed transport footer.
+
+Preflight inspected for this slice: AGENTS.md, skills/looplab/SKILL.md, UI-DESIGN-STANDARD.md, FACEBOOK-INSPIRED-VISUAL-DIRECTION.md, M06-SCREEN-BY-SCREEN-PLAN.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md, current Live Jam source/tests, and TWXstars haptic_engine.dart, custom_bottom_nav_bar.dart, discovery_widgets_test.dart, and flutter-ui-phase1.md.
+
 ### M05.2 — authored Keys phrase controls and breathing states (2026-12-14)
 
 - A second instrument-state control row now follows the Drums pattern controls: **Soft / Open / Lifted** for the Keys lane.

@@ -1496,6 +1496,10 @@ final class HomeNavigationUITests: XCTestCase {
         settingsButton.tap()
         XCTAssertTrue(app.navigationBars["Settings & Privacy"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.segmentedControls["settings.appearance"].waitForExistence(timeout: 5))
+        let haptics = app.switches["settings.haptics"]
+        XCTAssertTrue(haptics.waitForExistence(timeout: 5))
+        XCTAssertTrue(haptics.isHittable)
+        assertMinimumHitTarget(haptics)
         XCTAssertTrue(app.staticTexts["Camera runs only during a sensing jam"].exists)
         XCTAssertTrue(app.staticTexts["Raw camera video is not saved"].exists)
 

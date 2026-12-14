@@ -1,6 +1,6 @@
 # Milestone 08 — Reliability, privacy, accessibility and performance hardening
 
-Status: Planned; hardening is repeated after every earlier milestone and consolidated here before beta.
+Status: **Active.** Hardening is repeated after every earlier milestone and is now also being used to close production-feel, security/privacy and physical-device gates before the contest release candidate.
 
 ## Objective
 Make the product reliable under realistic iPhone conditions and ensure the privacy and accessibility promises match the shipped code.
@@ -34,6 +34,16 @@ Make the product reliable under realistic iPhone conditions and ensure the priva
 - Verify local delete actions actually delete all relevant user data.
 - No medical, diagnosis, treatment, psychological or actual-emotion claims.
 
+## Interaction feel and haptics
+- Treat perceived responsiveness as a production requirement: taps must visibly react immediately even when the musical effect lands on the next quantized boundary.
+- Use one deliberate haptic owner per action so gesture wrappers and parent callbacks cannot double-fire feedback.
+- Use restrained selection feedback for authored pattern/phrase and Mute/Solo changes; stronger impacts are reserved for major lifecycle transitions.
+- Never vibrate for every SmartSpectra sample. Any signal-driven haptic must correspond to a real accepted/applied musical state change and must be tuned on a physical iPhone.
+- Haptics must be optional. The native Settings & Privacy screen owns the user preference; turning them off must not change musical behavior or accessibility semantics.
+- Respect Reduce Motion; pressed states must remain visible without requiring scale animation.
+- Verify full touch regions, narrow-device layout, large Dynamic Type, accidental-scroll rejection and fixed-footer obstruction.
+- Preserve audio/sensing ownership and stale-session protection while adding presentation feedback.
+
 ## Accessibility
 - VoiceOver labels, values and hints for pads, tracks, transport, commands and custom controls.
 - Dynamic Type and large text without clipped controls.
@@ -52,7 +62,7 @@ Make the product reliable under realistic iPhone conditions and ensure the priva
 - [ ] Camera lifecycle and audio lifecycle pass the interruption matrix.
 - [ ] No stale event can affect a later session.
 - [ ] Long-session CPU/memory/battery/thermal evidence is recorded.
-- [ ] No critical VoiceOver, Dynamic Type, contrast or navigation defects remain.
+- [ ] No critical VoiceOver, Dynamic Type, contrast, touch-target, pressed-state, haptic or navigation defects remain.
 - [ ] Privacy disclosure matches implementation and network audit.
 - [ ] Data deletion is verified.
 - [ ] No secrets or raw personal/sensor data leak into logs or Git.

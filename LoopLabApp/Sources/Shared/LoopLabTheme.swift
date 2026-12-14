@@ -70,3 +70,32 @@ enum LoopLabTheme {
     static let primaryText = Color(uiColor: .label)
     static let secondaryText = Color(uiColor: .secondaryLabel)
 }
+
+/// Shared native press feedback for compact game controls.
+///
+/// Keep the visual response immediate without inventing motion. Reduce Motion
+/// removes the scale animation while retaining a visible pressed-state fade.
+struct LoopLabPressButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var pressedScale: CGFloat = 0.97
+    var pressedOpacity: Double = 0.88
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(
+                configuration.isPressed && !reduceMotion
+                    ? pressedScale
+                    : 1
+            )
+            .opacity(configuration.isPressed ? pressedOpacity : 1)
+            .animation(
+                reduceMotion ? nil : .easeOut(duration: 0.08),
+                value: configuration.isPressed
+            )
+    }
+}
+
+enum LoopLabInteractionPreferences {
+    static let hapticsEnabledKey = "looplab.interaction.hapticsEnabled"
+}

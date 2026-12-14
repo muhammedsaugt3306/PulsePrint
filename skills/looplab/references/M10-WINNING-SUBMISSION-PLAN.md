@@ -14,6 +14,12 @@ The user's live pulse, breathing and optional stable expression commands must ma
 
 The SmartSpectra signal is not decoration. If the camera/signal were removed, the sensing-mode experience would be meaningfully different.
 
+The complete judge-facing causal chain is:
+
+**camera → genuine SmartSpectra signal → validated fresh pulse/breath → musical decision → visible lane reaction → audible authored arrangement change → finished loop → replay/remix/share.**
+
+Every step must be production-worthy, not merely demonstrable: native SwiftUI interaction, immediate pressed states, restrained haptics, audio-clock-driven motion, strong button placement, clear lifecycle recovery and no webview/form-stack feel.
+
 ## Official judging fit
 
 ### Use of underlying technology
