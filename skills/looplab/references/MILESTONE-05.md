@@ -1,6 +1,6 @@
 # Milestone 05 — Live Jam signal-to-music integration
 
-Status: **ACTIVE CANDIDATE — first bounded audible signal-response slice is implemented locally. M04 audio behavior is available; full macOS CI plus genuine physical-iPhone SmartSpectra listening proof remain mandatory before M05 acceptance.**
+Status: **ACTIVE CANDIDATE — automated causal slice GREEN; genuine physical-iPhone SmartSpectra listening proof remains mandatory before M05 acceptance.** Exact app-source head `590d50f` passed CircleCI run `b8d96a17-3e29-400e-ab69-2e120fb0d0f1`: Core 19/19 + iPhone 13 160 unit/38 UI + iPhone 13 mini 160 unit/38 UI = **415/415, 0 failures**.
 
 ## Objective
 Make the music respond to actual live SmartSpectra inputs in a way users can hear, understand and intentionally play.

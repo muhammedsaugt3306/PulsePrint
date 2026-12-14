@@ -1,6 +1,6 @@
 # Milestone 03 — SmartSpectra live integration and signal proof
 
-Status: **ACTIVE — production consent/lifecycle candidate implemented locally. SmartSpectra 3.5.0 remains pinned with telemetry and preview output disabled. The current candidate adds explicit camera permission, secret-safe credential injection, real SDK start/stop ownership, honest failure/fallback states, live app-owned signal snapshots and explicit in-jam restart after background/failure. Full macOS regression and physical-iPhone pulse/breathing/expression proof remain outstanding, so M03 is not accepted yet.**
+Status: **ACTIVE — automated production-sensing gate GREEN; physical proof remains mandatory.** SmartSpectra 3.5.0 remains pinned with telemetry and preview output disabled. Exact app-source head `590d50f` passed CircleCI run `b8d96a17-3e29-400e-ab69-2e120fb0d0f1`: LoopLabCore 19/19, iPhone 13 160 app unit + 38 UI, iPhone 13 mini 160 app unit + 38 UI = **415/415, 0 failures**. Explicit camera permission, real SDK lifecycle/live snapshots, honest fallback and manual post-background restart are now regression-verified. Fresh Release device packaging plus genuine physical-iPhone pulse/breathing/expression proof remain outstanding, so M03 is not accepted yet.**
 
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
@@ -41,8 +41,8 @@ Implemented:
 - Bitrise `m03_device_bootstrap` stored YAML was minimally updated and validated with 0 errors / 0 warnings so a `SMARTSPECTRA_API_KEY` secret, if configured, can be injected into the packaged app without printing its value. The manifest records only embedded/not embedded.
 
 Still required before M03 acceptance:
-- full standard + compact macOS regression on the exact candidate;
-- confirm the device artifact reports the SmartSpectra credential as embedded without exposing it;
+- build and verify the fresh unsigned Release physical-device package from the green source gate;
+- record the package SmartSpectra credential state without exposing any credential value;
 - real iPhone camera consent, clean start/stop, background/explicit-restart and repeated-session proof;
 - genuine pulse, breathing and expression samples with stable/freshness/validation evidence;
 - sanitized physical-device logs and demo footage.
@@ -60,6 +60,8 @@ Still required before M03 acceptance:
 - Test camera denial, no face, multiple faces, poor light, framing, network/authentication errors and SDK startup failure.
 - Keep telemetry disabled before readiness/measurement if that remains the approved privacy decision; accurately disclose Presage authentication/service traffic that still occurs.
 - Do not record or persist raw camera frames.
+
+Physical-device execution packet: [M03-PHYSICAL-SMARTSPECTRA-PROOF.md](M03-PHYSICAL-SMARTSPECTRA-PROOF.md).
 
 ## Required evidence
 - Exact SDK version and Package.resolved.
