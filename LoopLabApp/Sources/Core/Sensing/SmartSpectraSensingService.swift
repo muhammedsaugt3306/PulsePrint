@@ -5,8 +5,9 @@ import SmartSpectra
 
 /// The single Loop Lab owner for SmartSpectra lifecycle and SDK-to-domain translation.
 ///
-/// M03.1 links and configures the SDK but does not wire `start(apiKey:)` to production UI.
-/// Camera capture remains physically gated until the device-bootstrap smoke is confirmed.
+/// Production UI may start this service only after explicit camera consent. Raw camera
+/// frames are never persisted by Loop Lab, preview output is disabled, and SDK telemetry
+/// remains disabled before every session start.
 @MainActor
 @Observable
 final class SmartSpectraSensingService {
@@ -16,6 +17,14 @@ final class SmartSpectraSensingService {
 
     private(set) var phase: SensingServicePhase = .configured
     private(set) var lastFailure: SensingFailure?
+    private(set) var signalSnapshot = SensingSignalSnapshot(
+        pulseRate: nil,
+        breathingRate: nil,
+        chestTrace: nil,
+        abdomenTrace: nil,
+        expression: nil,
+        validation: nil
+    )
 
     let configurationSummary = SensingConfigurationSummary(
         telemetryEnabled: false,
@@ -49,7 +58,7 @@ final class SmartSpectraSensingService {
         }
     }
 
-    /// Development-proof entry point only. No production view calls this in M03.1.
+    /// Starts one explicit, consented front-camera sensing session.
     @discardableResult
     func start(apiKey: String) async -> Bool {
         let trimmedKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -78,6 +87,8 @@ final class SmartSpectraSensingService {
         let sessionID = UUID()
         activeCaptureSessionID = sessionID
         snapshotAccumulator.beginSession(sessionID)
+        signalSnapshot = snapshotAccumulator.snapshot(validation: nil)
+        lastFailure = nil
 
         applyPrivacyFirstConfiguration()
         sdk.config.apiKey = trimmedKey
@@ -182,13 +193,22 @@ final class SmartSpectraSensingService {
         @unknown default:
             phase = .failed
         }
+
+        if activeCaptureSessionID != nil {
+            signalSnapshot = snapshotAccumulator.snapshot(
+                validation: validationSnapshot()
+            )
+        }
     }
 
     func latestSnapshot() -> SensingSignalSnapshot {
         if let sessionID = activeCaptureSessionID {
             consumeCurrentMetrics(for: sessionID)
         }
-        return snapshotAccumulator.snapshot(validation: validationSnapshot())
+        signalSnapshot = snapshotAccumulator.snapshot(
+            validation: validationSnapshot()
+        )
+        return signalSnapshot
     }
 
     private func observeSDKState(for sessionID: UUID) {
@@ -247,12 +267,17 @@ final class SmartSpectraSensingService {
                 expression: mapExpression(sample)
             )
         }
+
+        signalSnapshot = snapshotAccumulator.snapshot(
+            validation: validationSnapshot()
+        )
     }
 
     private func endCaptureSession(_ sessionID: UUID) {
         guard activeCaptureSessionID == sessionID else { return }
         snapshotAccumulator.endSession(sessionID)
         activeCaptureSessionID = nil
+        signalSnapshot = snapshotAccumulator.snapshot(validation: nil)
     }
 
     private func applyPrivacyFirstConfiguration() {

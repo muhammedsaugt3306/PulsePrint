@@ -256,6 +256,12 @@ workflows:
                 executable_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_path/Info.plist")"
                 archs="$(lipo -archs "$executable")"
 
+                smart_spectra_credential_state="not-embedded"
+                if [ -n "${SMARTSPECTRA_API_KEY:-}" ]; then
+                  /usr/libexec/PlistBuddy -c "Set :LoopLabSmartSpectraAPIKey $SMARTSPECTRA_API_KEY" "$app_path/Info.plist"
+                  smart_spectra_credential_state="embedded-from-bitrise-secret"
+                fi
+
                 test "$bundle_id" = "com.looplab.ios"
                 test "$marketing_version" = "0.1.0"
                 test "$build_version" = "$BITRISE_BUILD_NUMBER"
@@ -297,6 +303,7 @@ workflows:
                 commit=$BITRISE_GIT_COMMIT
                 configuration=Release
                 signing=unsigned-requires-resign-before-install
+                smartspectra_credential=$smart_spectra_credential_state
                 EOF
 
                 delivery="$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-unsigned-IPA.zip"
@@ -313,6 +320,7 @@ workflows:
                 echo "Build version: $build_version"
                 echo "Configuration: Release"
                 echo "Architectures: $archs"
+                echo "SmartSpectra credential: $smart_spectra_credential_state"
                 echo "IPA SHA-256: $sha256"
                 echo "Delivery wrapper: $delivery"
                 ls -lh "$ipa" "$delivery"

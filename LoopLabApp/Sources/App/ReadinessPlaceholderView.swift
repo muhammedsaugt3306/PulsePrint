@@ -6,6 +6,7 @@ struct ReadinessView: View {
     @Bindable var readinessStore: ReadinessStore
 
     let sessionID: UUID
+    let onEnableSensing: () async -> Bool
     let onContinue: () -> Void
     let onContinueWithoutSensing: () -> Void
 
@@ -37,8 +38,10 @@ struct ReadinessView: View {
                             .id("readiness.introduction")
                         selectedKitSection(selectedKit)
                         cameraExplanation
+                        privacyExplanation
                         positioningGuidance
                         currentStatus
+                        sensingAction
                     }
                     .frame(maxWidth: 560, alignment: .leading)
                     .padding(.horizontal, 24)
@@ -97,28 +100,49 @@ struct ReadinessView: View {
         VStack(alignment: .leading, spacing: 12) {
             sectionLabel("CAMERA USE")
 
-            Text("The front camera can sense movement that shapes the music.")
+            Text("The front camera estimates pulse, breathing, and expression signals that can shape the music.")
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "camera.fill")
+                Image(systemName: cameraSystemImage)
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(LoopLabTheme.interactiveBlue)
                     .frame(width: 28, height: 28)
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Camera is off")
+                    Text(cameraHeadline)
                         .font(.headline)
-                        .accessibilityIdentifier("readiness.cameraNotStarted")
+                        .accessibilityIdentifier(cameraHeadlineIdentifier)
 
-                    Text("Permission hasn’t been requested.")
+                    Text(cameraDetail)
                         .font(.subheadline)
                         .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+    }
+
+    private var privacyExplanation: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionLabel("PRIVACY")
+
+            guidanceRow(
+                systemImage: "video.slash.fill",
+                title: "Loop Lab does not record or save raw camera video."
+            )
+            guidanceRow(
+                systemImage: "network.slash",
+                title: "SmartSpectra session telemetry is disabled."
+            )
+
+            Text("Sensing runs only for the jam you start. You can always play without the camera.")
+                .font(.footnote)
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.privacySummary")
         }
     }
 
@@ -147,15 +171,11 @@ struct ReadinessView: View {
 
             statusRow(
                 title: "Camera access",
-                value: readinessStore.state.cameraAccess == .authorizedUITestFixture
-                    ? "Test fixture"
-                    : "Not started"
+                value: cameraStatusText
             )
             statusRow(
                 title: "Sensing readiness",
-                value: readinessStore.state.sensing == .readyUITestFixture
-                    ? "Test fixture"
-                    : "Not connected"
+                value: sensingStatusText
             )
 
             if readinessStore.state.usesUITestFixture {
@@ -165,14 +185,56 @@ struct ReadinessView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 16)
                     .accessibilityIdentifier("readiness.fixtureNotice")
-            } else {
-                Text("SmartSpectra capture is still off. You can continue without the camera and test the groove now.")
+            } else if readinessStore.state == .integrationPending {
+                Text("Camera sensing is off. Start it only if you want your live signals to shape this jam.")
                     .font(.footnote)
                     .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 16)
                     .accessibilityIdentifier("readiness.integrationPending")
+            } else if let message = sensingFailureMessage {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 16)
+                    .accessibilityIdentifier("readiness.sensingFailure")
+            } else if readinessStore.state.canContinue {
+                Text("Camera sensing is ready. Continue when your framing feels comfortable.")
+                    .font(.footnote)
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 16)
+                    .accessibilityIdentifier("readiness.sensingReady")
             }
+        }
+    }
+
+    @ViewBuilder
+    private var sensingAction: some View {
+        if !readinessStore.state.usesUITestFixture {
+            Button {
+                Task {
+                    _ = await onEnableSensing()
+                }
+            } label: {
+                HStack(spacing: 10) {
+                    if readinessStore.state.isStarting {
+                        ProgressView()
+                            .controlSize(.small)
+                            .accessibilityHidden(true)
+                    }
+                    Text(sensingActionTitle)
+                        .font(.headline)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 48)
+            }
+            .buttonStyle(.bordered)
+            .tint(LoopLabTheme.interactiveBlue)
+            .disabled(readinessStore.state.isStarting || readinessStore.state.canContinue)
+            .accessibilityIdentifier("readiness.enableSensing")
+            .accessibilityHint("Requests camera permission if needed, then starts SmartSpectra sensing for this jam.")
         }
     }
 
@@ -238,8 +300,8 @@ struct ReadinessView: View {
             .accessibilityIdentifier("readiness.continue")
             .accessibilityHint(
                 readinessStore.state.canContinue
-                    ? "Continues to the Live Jam shell."
-                    : "Camera permission and sensing readiness are not connected in this build."
+                    ? "Continues to Live Jam with camera sensing active."
+                    : "Start camera sensing first, or choose Play without camera."
             )
             .padding(.horizontal, 24)
             .padding(.top, 12)
@@ -263,6 +325,115 @@ struct ReadinessView: View {
             .frame(maxWidth: .infinity)
         }
         .background(AccessibleSemanticColors.background(for: colorScheme))
+    }
+
+    private var cameraHeadline: String {
+        switch readinessStore.state.cameraAccess {
+        case .notStarted:
+            return "Camera is off"
+        case .requesting:
+            return "Waiting for permission"
+        case .authorized, .authorizedUITestFixture:
+            return "Camera access allowed"
+        case .denied:
+            return "Camera access denied"
+        case .restricted:
+            return "Camera access restricted"
+        }
+    }
+
+    private var cameraHeadlineIdentifier: String {
+        readinessStore.state.cameraAccess == .notStarted
+            ? "readiness.cameraNotStarted"
+            : "readiness.cameraState"
+    }
+
+    private var cameraDetail: String {
+        switch readinessStore.state.cameraAccess {
+        case .notStarted:
+            return "Permission hasn’t been requested."
+        case .requesting:
+            return "Use the iOS permission prompt to choose."
+        case .authorized:
+            return "Front-camera access is available for this jam."
+        case .authorizedUITestFixture:
+            return "Injected only for automated navigation testing."
+        case .denied:
+            return "Camera sensing stays off. Play without camera still works."
+        case .restricted:
+            return "Camera access is unavailable on this device configuration."
+        }
+    }
+
+    private var cameraSystemImage: String {
+        switch readinessStore.state.cameraAccess {
+        case .authorized, .authorizedUITestFixture:
+            return "camera.fill"
+        case .requesting:
+            return "camera.badge.clock"
+        case .denied, .restricted:
+            return "camera.slash.fill"
+        case .notStarted:
+            return "camera.fill"
+        }
+    }
+
+    private var cameraStatusText: String {
+        switch readinessStore.state.cameraAccess {
+        case .notStarted: return "Not started"
+        case .requesting: return "Requesting"
+        case .authorized: return "Allowed"
+        case .denied: return "Denied"
+        case .restricted: return "Restricted"
+        case .authorizedUITestFixture: return "Test fixture"
+        }
+    }
+
+    private var sensingStatusText: String {
+        switch readinessStore.state.sensing {
+        case .notConnected: return "Off"
+        case .starting: return "Starting"
+        case .ready: return "Ready"
+        case .failed: return "Needs attention"
+        case .readyUITestFixture: return "Test fixture"
+        }
+    }
+
+    private var sensingActionTitle: String {
+        switch readinessStore.state.sensing {
+        case .failed:
+            return "Retry camera sensing"
+        case .starting:
+            return "Starting sensing…"
+        case .ready, .readyUITestFixture:
+            return "Sensing ready"
+        case .notConnected:
+            return readinessStore.state.cameraAccess == .denied
+                || readinessStore.state.cameraAccess == .restricted
+                ? "Camera sensing unavailable"
+                : "Enable camera sensing"
+        }
+    }
+
+    private var sensingFailureMessage: String? {
+        guard case .failed(let code) = readinessStore.state.sensing else {
+            return nil
+        }
+
+        switch code {
+        case .missingCredential:
+            return "This build is not configured for SmartSpectra sensing. Play without camera is still available."
+        case .authenticationFailed:
+            return "SmartSpectra could not authenticate. Try again after checking the sensing configuration."
+        case .creditExhausted:
+            return "SmartSpectra sensing is temporarily unavailable for this build."
+        case .networkError, .serverError:
+            return "SmartSpectra could not connect. Check your connection and try again."
+        case .inputUnavailable:
+            return "The front camera is unavailable. You can keep playing without sensing."
+        default:
+            return "Camera sensing could not start cleanly. Try again, or play without camera."
+        }
     }
 
     private var unavailableContent: some View {

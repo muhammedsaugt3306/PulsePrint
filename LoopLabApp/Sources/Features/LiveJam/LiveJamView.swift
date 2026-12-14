@@ -8,9 +8,11 @@ struct LiveJamView: View {
 
     @Bindable var sessionStore: JamSessionStore
     @Bindable var audioController: LiveJamAudioController
+    @Bindable var sensingService: SmartSpectraSensingService
 
     let sessionID: UUID
     let mode: LiveJamMode
+    let onSensingStopped: () -> Void
     let onFinish: () -> Void
 
     private var activeSession: JamSession? {
@@ -40,10 +42,22 @@ struct LiveJamView: View {
             if audioController.activeSessionID == sessionID {
                 audioController.stop()
             }
+            if mode == .sensing, sensingService.isCaptureActive {
+                Task {
+                    await sensingService.stop()
+                    onSensingStopped()
+                }
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
                 audioController.suspendForBackground()
+                if mode == .sensing, sensingService.isCaptureActive {
+                    Task {
+                        await sensingService.stop()
+                        onSensingStopped()
+                    }
+                }
             }
         }
     }
@@ -95,7 +109,7 @@ struct LiveJamView: View {
 
                     Text(mode == .touchOnly
                          ? "Playing locally. Camera sensing is off."
-                         : "Base groove is local. Camera sensing is waiting for readiness.")
+                         : sensingIntroductionText)
                         .font(.body)
                         .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                         .fixedSize(horizontal: false, vertical: true)
@@ -284,17 +298,141 @@ struct LiveJamView: View {
         }
     }
 
+    private var sensingIntroductionText: String {
+        switch sensingService.phase {
+        case .running:
+            return "Camera sensing is live. Stable signals appear below as they are validated."
+        case .starting:
+            return "Camera sensing is starting. The groove stays playable while signals settle."
+        case .failed:
+            return "Camera sensing needs attention. The groove and touch controls still work."
+        case .stopping:
+            return "Camera sensing is stopping. The groove stays local and playable."
+        case .configured:
+            return "Camera sensing is not connected. The groove and touch controls still work."
+        }
+    }
+
     private var connectionStatus: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 10) {
             sectionLabel("SENSING", identifier: "liveJam.connectionHeading")
-                .padding(.bottom, 8)
+                .padding(.bottom, 2)
 
             statusRow(
                 title: "Camera sensing",
-                value: mode == .touchOnly ? "Off — touch only" : "Not connected",
+                value: sensingStatusText,
                 identifier: "liveJam.cameraStatus"
             )
+
+            if mode == .sensing, sensingService.phase == .running {
+                liveSignalRow(
+                    systemImage: "heart.fill",
+                    title: pulseSignalText,
+                    identifier: "liveJam.pulseSignal"
+                )
+                liveSignalRow(
+                    systemImage: "wind",
+                    title: breathingSignalText,
+                    identifier: "liveJam.breathSignal"
+                )
+
+                if sensingService.signalSnapshot.validation?.code != .ok {
+                    Text(validationGuidanceText)
+                        .font(.footnote)
+                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("liveJam.sensingGuidance")
+                }
+            }
         }
+    }
+
+    private var sensingStatusText: String {
+        guard mode == .sensing else {
+            return "Off — touch only"
+        }
+
+        switch sensingService.phase {
+        case .running: return "Live"
+        case .starting: return "Starting"
+        case .stopping: return "Stopping"
+        case .failed: return "Needs attention"
+        case .configured: return "Not connected"
+        }
+    }
+
+    private var pulseSignalText: String {
+        guard sensingService.signalSnapshot.validation?.code == .ok,
+              let sample = sensingService.signalSnapshot.pulseRate,
+              sample.stable else {
+            return "Finding pulse…"
+        }
+
+        return "Pulse \(Int(sample.value.rounded())) BPM → Drums"
+    }
+
+    private var breathingSignalText: String {
+        guard sensingService.signalSnapshot.validation?.code == .ok,
+              let sample = sensingService.signalSnapshot.breathingRate,
+              sample.stable else {
+            return "Finding breath…"
+        }
+
+        return "Breath \(Int(sample.value.rounded()))/min → Keys"
+    }
+
+    private var validationGuidanceText: String {
+        guard let validation = sensingService.signalSnapshot.validation else {
+            return "Hold still with your face and upper chest in frame while Loop Lab finds stable signals."
+        }
+
+        switch validation.code {
+        case .ok:
+            return ""
+        case .noFaceFound:
+            return "Move your face into the camera frame."
+        case .multipleFacesFound:
+            return "Keep one person in frame for this jam."
+        case .faceNotCentered, .faceTooHigh, .faceTooLow:
+            return "Center your face in the frame."
+        case .faceSizeOutOfRange, .faceTooClose, .faceTooFar:
+            return "Adjust your distance until your face and upper chest fit comfortably."
+        case .tooDark:
+            return "Move to more even light."
+        case .tooBright:
+            return "Reduce harsh light on your face."
+        case .chestNotVisible:
+            return "Include your upper chest in the frame for breathing sensing."
+        case .cameraTuning:
+            return "Camera sensing is tuning. Hold steady for a moment."
+        case .frameRateTooLow, .excessiveMotion:
+            return "Keep the phone and your body steadier while signals settle."
+        case .faceNotForward:
+            return "Face the camera more directly."
+        case .unknown:
+            return "Hold still with your face and upper chest in frame while Loop Lab finds stable signals."
+        }
+    }
+
+    private func liveSignalRow(
+        systemImage: String,
+        title: String,
+        identifier: String
+    ) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: systemImage)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(identifier)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 
     private func statusRow(

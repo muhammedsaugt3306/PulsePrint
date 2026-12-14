@@ -31,6 +31,9 @@ struct AppRootView: View {
                         sessionStore: coordinator.sessionStore,
                         readinessStore: coordinator.readinessStore,
                         sessionID: sessionID,
+                        onEnableSensing: {
+                            await coordinator.enableSensing(sessionID: sessionID)
+                        },
                         onContinue: {
                             _ = coordinator.continueToLiveJam(sessionID: sessionID)
                         },
@@ -42,8 +45,10 @@ struct AppRootView: View {
                     LiveJamView(
                         sessionStore: coordinator.sessionStore,
                         audioController: coordinator.liveJamAudioController,
+                        sensingService: coordinator.sensingService,
                         sessionID: sessionID,
                         mode: mode,
+                        onSensingStopped: coordinator.markSensingStopped,
                         onFinish: {
                             _ = coordinator.finishLiveJam(
                                 sessionID: sessionID,

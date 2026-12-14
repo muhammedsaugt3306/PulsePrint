@@ -28,6 +28,12 @@ final class AppCoordinator {
     let savedLoopReplayController: SavedLoopReplayController
     let savedLoopAudioExporter: any SavedLoopAudioExporting
     let jamResultStore: JamResultStore
+    let sensingService: SmartSpectraSensingService
+
+    @ObservationIgnored
+    private let cameraPermissionService: any CameraPermissionProviding
+    @ObservationIgnored
+    private let sensingCredentialProvider: () -> String?
 
     init(
         repository: (any LoopLibraryRepository)? = nil,
@@ -35,7 +41,10 @@ final class AppCoordinator {
         audioEngineOwner: LoopAudioEngineOwner? = nil,
         previewController: SoundKitPreviewController? = nil,
         liveJamAudioController: LiveJamAudioController? = nil,
-        savedLoopAudioExporter: (any SavedLoopAudioExporting)? = nil
+        savedLoopAudioExporter: (any SavedLoopAudioExporting)? = nil,
+        sensingService: SmartSpectraSensingService? = nil,
+        cameraPermissionService: (any CameraPermissionProviding)? = nil,
+        sensingCredentialProvider: (() -> String?)? = nil
     ) {
         let libraryRepository = repository ?? EmptyLoopLibraryRepository()
         self.libraryRepository = libraryRepository
@@ -55,6 +64,12 @@ final class AppCoordinator {
         self.savedLoopAudioExporter = savedLoopAudioExporter
             ?? CompositionAudioExportService()
         jamResultStore = JamResultStore()
+        self.sensingService = sensingService ?? SmartSpectraSensingService()
+        self.cameraPermissionService =
+            cameraPermissionService ?? SystemCameraPermissionService()
+        self.sensingCredentialProvider = sensingCredentialProvider ?? {
+            SmartSpectraRuntimeConfiguration.resolve().apiKey
+        }
     }
 
     func beginNewJam() {
@@ -81,12 +96,93 @@ final class AppCoordinator {
     }
 
     @discardableResult
+    func enableSensing(sessionID: UUID) async -> Bool {
+        guard let session = sessionStore.currentSession,
+              session.id == sessionID,
+              session.selectedKit != nil,
+              path.last == .readiness(sessionID: sessionID) else {
+            return false
+        }
+
+        if readinessStore.state.usesUITestFixture {
+            return readinessStore.state.canContinue
+        }
+
+        let cameraState = cameraPermissionService.authorizationState()
+        let resolvedCameraState: CameraAuthorizationState
+        if cameraState == .notDetermined {
+            readinessStore.setCameraAccess(.requesting)
+            resolvedCameraState = await cameraPermissionService.requestAuthorization()
+        } else {
+            resolvedCameraState = cameraState
+        }
+
+        switch resolvedCameraState {
+        case .authorized:
+            readinessStore.setCameraAccess(.authorized)
+        case .denied:
+            readinessStore.setCameraAccess(.denied)
+            readinessStore.setSensing(.notConnected)
+            return false
+        case .restricted:
+            readinessStore.setCameraAccess(.restricted)
+            readinessStore.setSensing(.notConnected)
+            return false
+        case .notDetermined:
+            readinessStore.setCameraAccess(.notStarted)
+            readinessStore.setSensing(.notConnected)
+            return false
+        }
+
+        guard let apiKey = sensingCredentialProvider() else {
+            readinessStore.setSensing(.failed(.missingCredential))
+            return false
+        }
+
+        if sensingService.phase == .running, sensingService.isCaptureActive {
+            readinessStore.setSensing(.ready)
+            return true
+        }
+
+        if sensingService.phase == .failed {
+            await sensingService.stop()
+        }
+
+        readinessStore.setSensing(.starting)
+        let started = await sensingService.start(apiKey: apiKey)
+
+        if started, sensingService.phase == .running {
+            readinessStore.setSensing(.ready)
+            return true
+        }
+
+        readinessStore.setSensing(
+            .failed(sensingService.lastFailure?.code ?? .unknown)
+        )
+        return false
+    }
+
+    func stopSensing(resetReadiness: Bool = false) async {
+        await sensingService.stop()
+        if resetReadiness {
+            readinessStore.resetProductionState()
+        }
+    }
+
+    func markSensingStopped() {
+        readinessStore.resetProductionState()
+    }
+
+    @discardableResult
     func continueToLiveJam(sessionID: UUID) -> Bool {
+        let hasRealSession =
+            sensingService.phase == .running && sensingService.isCaptureActive
         guard let session = sessionStore.currentSession,
               session.id == sessionID,
               session.selectedKit != nil,
               path.last == .readiness(sessionID: sessionID),
-              readinessStore.state.canContinue else {
+              readinessStore.state.canContinue,
+              readinessStore.state.usesUITestFixture || hasRealSession else {
             return false
         }
 
@@ -103,6 +199,10 @@ final class AppCoordinator {
             return false
         }
 
+        Task { [weak self] in
+            guard let self else { return }
+            await self.stopSensing()
+        }
         path.append(.liveJam(sessionID: sessionID, mode: .touchOnly))
         return true
     }
@@ -131,6 +231,12 @@ final class AppCoordinator {
         )
 
         liveJamAudioController.stop()
+        if mode == .sensing {
+            Task { [weak self] in
+                guard let self else { return }
+                await self.stopSensing(resetReadiness: true)
+            }
+        }
         guard sessionStore.finishSession(id: sessionID) != nil else {
             return false
         }

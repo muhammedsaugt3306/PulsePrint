@@ -30,7 +30,9 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "Loop Lab"
-        INFOPLIST_KEY_NSCameraUsageDescription: "Loop Lab uses the front camera during a jam so live physiological signals and movement can shape the music."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Loop Lab uses the front camera during a jam to estimate pulse, breathing, and expression signals that can shape the music. Loop Lab does not record raw camera video."
+        LOOPLAB_SMARTSPECTRA_API_KEY: ""
+        INFOPLIST_KEY_LoopLabSmartSpectraAPIKey: "$(LOOPLAB_SMARTSPECTRA_API_KEY)"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         SUPPORTS_MACCATALYST: NO
   LoopLabAppTests:

@@ -113,6 +113,48 @@ final class AppCoordinatorTests: XCTestCase {
         )
     }
 
+    func testEnableSensingKeepsCameraDeniedAsAnHonestFallbackState() async {
+        let camera = CoordinatorCameraPermission(state: .denied)
+        let coordinator = AppCoordinator(
+            cameraPermissionService: camera,
+            sensingCredentialProvider: { "unused-because-camera-is-denied" }
+        )
+        coordinator.beginNewJam()
+        let sessionID = coordinator.sessionStore.currentSession!.id
+        _ = coordinator.sessionStore.selectKit(.afroGroove, for: sessionID)
+        _ = coordinator.continueToReadiness(sessionID: sessionID)
+
+        let started = await coordinator.enableSensing(sessionID: sessionID)
+
+        XCTAssertFalse(started)
+        XCTAssertEqual(coordinator.readinessStore.state.cameraAccess, .denied)
+        XCTAssertEqual(coordinator.readinessStore.state.sensing, .notConnected)
+        XCTAssertFalse(coordinator.sensingService.isCaptureActive)
+        XCTAssertFalse(coordinator.continueToLiveJam(sessionID: sessionID))
+    }
+
+    func testEnableSensingAuthorizedWithoutCredentialNeverStartsCapture() async {
+        let camera = CoordinatorCameraPermission(state: .authorized)
+        let coordinator = AppCoordinator(
+            cameraPermissionService: camera,
+            sensingCredentialProvider: { nil }
+        )
+        coordinator.beginNewJam()
+        let sessionID = coordinator.sessionStore.currentSession!.id
+        _ = coordinator.sessionStore.selectKit(.afroGroove, for: sessionID)
+        _ = coordinator.continueToReadiness(sessionID: sessionID)
+
+        let started = await coordinator.enableSensing(sessionID: sessionID)
+
+        XCTAssertFalse(started)
+        XCTAssertEqual(coordinator.readinessStore.state.cameraAccess, .authorized)
+        XCTAssertEqual(
+            coordinator.readinessStore.state.sensing,
+            .failed(.missingCredential)
+        )
+        XCTAssertFalse(coordinator.sensingService.isCaptureActive)
+        XCTAssertFalse(coordinator.continueToLiveJam(sessionID: sessionID))
+    }
 
     func testProductionReadinessCanEnterTouchOnlyLiveJamWithoutPretendingSensingIsReady() {
         let coordinator = AppCoordinator()
@@ -646,6 +688,23 @@ final class AppCoordinatorTests: XCTestCase {
     }
 
 
+}
+
+@MainActor
+private final class CoordinatorCameraPermission: CameraPermissionProviding {
+    private var state: CameraAuthorizationState
+
+    init(state: CameraAuthorizationState) {
+        self.state = state
+    }
+
+    func authorizationState() -> CameraAuthorizationState {
+        state
+    }
+
+    func requestAuthorization() async -> CameraAuthorizationState {
+        state
+    }
 }
 
 @MainActor
