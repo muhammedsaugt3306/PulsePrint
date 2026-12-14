@@ -233,20 +233,20 @@ jobs:
             sha256="$(shasum -a 256 "$ipa" | awk '{print $1}')"
 
             manifest="$PWD/device-artifacts/LoopLab-M03-DeviceBootstrap-manifest.txt"
-            cat > "$manifest" <<EOF
-            product=Loop Lab
-            artifact=unsigned-release-device-bootstrap
-            bundle_id=$bundle_id
-            minimum_os=$minimum_os
-            marketing_version=$marketing_version
-            build_version=$build_version
-            architectures=$archs
-            sha256=$sha256
-            commit=$CIRCLE_SHA1
-            configuration=Release
-            signing=unsigned-requires-resign-before-install
-            smartspectra_credential=$smart_spectra_credential_state
-            EOF
+            printf '%s\n' \
+              "product=Loop Lab" \
+              "artifact=unsigned-release-device-bootstrap" \
+              "bundle_id=$bundle_id" \
+              "minimum_os=$minimum_os" \
+              "marketing_version=$marketing_version" \
+              "build_version=$build_version" \
+              "architectures=$archs" \
+              "sha256=$sha256" \
+              "commit=$CIRCLE_SHA1" \
+              "configuration=Release" \
+              "signing=unsigned-requires-resign-before-install" \
+              "smartspectra_credential=$smart_spectra_credential_state" \
+              > "$manifest"
 
             echo "Device artifact ready: $ipa"
             echo "SmartSpectra credential: $smart_spectra_credential_state"
