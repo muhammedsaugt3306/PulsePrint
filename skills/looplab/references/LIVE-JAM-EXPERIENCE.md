@@ -1,7 +1,7 @@
 # Live Jam Experience — gameplay, instruments and signal feedback
 
-Status: **Proposed interaction contract for product-owner review. This is a behaviour and information-hierarchy decision, not final visual approval or an instruction to redesign the current M02 shell.**
-Date: 2026-12-11.
+Status: **Approved interaction contract. The real Live Jam stage, authored Drums/Keys states and touch fallback are implemented and cross-device CI-verified; final visual approval and physical SmartSpectra/audio acceptance remain open.**
+Last updated: 2026-12-14.
 Implementation ownership: M04 audio previews and playback; M05 signal-to-music interaction; M06 final screen design and visual refinement.
 
 ## 1. Product promise
@@ -166,7 +166,7 @@ Technical note: SmartSpectra 3.5.0 exposes an SDK-owned live preview through ima
 | Starting | A short honest starting state. Do not claim a signal is ready yet. |
 | Signal warm-up | The authored base groove plays. Say “Finding your rhythm” or “Getting the groove ready”; do not show fabricated numbers. |
 | Pulse valid | A concise pulse/groove status appears only when a fresh accepted sample changes a musical parameter. |
-| Breathing valid | Keys modulation becomes audible and the UI explains that breathing is shaping the sustained sound. |
+| Breathing valid | Fresh accepted breathing-rate data selects Soft / Open / Lifted; the authored Keys phrase changes at the next bar and the UI names the applied state. |
 | Expression command ready | LIFT/SPARK guidance appears only when the feature is enabled and validated. |
 | Expression command applied | One event confirmation, matching track highlight and actual musical variation/fill. |
 | Low confidence or stale signal | Music continues. Hold the last valid parameter briefly, then ease to the authored neutral pattern. Give one useful positioning hint if needed. |
@@ -189,6 +189,7 @@ Afro Groove                         BAR 03 / 08
 DRUMS / PERCUSSION     [real pattern / beat activity]
 BASS                   [real pattern / beat activity]
 KEYS / MELODY          [real pattern / beat activity]
+Keys phrase: [Soft] [Open] [Lifted]
 
 Your rhythm brought in a fuller drum pattern.
 [PULSE: shaping groove] [BREATH: shaping keys]
@@ -270,3 +271,18 @@ Before any M06 screen implementation, complete the mandatory TWXstars, Impeccabl
 - General DEV/MLH contest rules: https://dev.to/page/official-hackathon-rules
 - Official Apple Human Interface Guidelines: https://developer.apple.com/design/human-interface-guidelines/
 - Impeccable native iOS reference: https://github.com/pbakaus/impeccable/blob/main/skill/reference/ios.md
+
+
+## 12. M05 implementation update — 2026-12-14
+
+Live Jam now exposes the same authored vocabulary to the player and the sensor path:
+
+- Drums pattern controls: Light / Steady / Full.
+- Keys phrase controls: Soft / Open / Lifted.
+- Fresh, stable, validated pulse queues a Drums state change for the next bar.
+- Fresh, stable, validated breathing rate queues a Keys state change for the next bar.
+- Touch selects the same state immediately; selected state is exposed to VoiceOver.
+- The music remains one synchronized composition. Changing Keys does not regenerate or disturb Drums/Bass.
+- Mute/Solo remains authoritative, and missing/invalid signals never stop the touch-only groove.
+
+Automated evidence is green on iPhone 13 and iPhone 13 mini at exact head `eae121da5329063f204aa206737be9661900ea18` (CircleCI `775af0cc-7599-48e7-9186-91ee5a877b80`): Core 21/21; 171 app unit + 39 UI per device; 441/441 total. Physical listening, real SmartSpectra signal causality, VoiceOver spoken-order review and product-owner visual approval remain separate gates.

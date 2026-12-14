@@ -1,7 +1,7 @@
 # Live Jam — input semantics and interaction contract
 
-Status: Product interaction model approved; all sensor mappings remain subject to physical-iPhone validation.  
-Last reviewed: 2026-12-10.
+Status: **Product interaction model approved. Authored Drums/Keys states and touch fallback are implemented and cross-device CI-verified; genuine physical-iPhone SmartSpectra proof remains open.**
+Last reviewed: 2026-12-14.
 
 ## 1. Do not confuse the input types
 
@@ -11,7 +11,7 @@ SmartSpectra does not emit generic hand gestures. Loop Lab has three input famil
 - Pulse rate.
 - Pulse-derived arterial-pressure trace (uncalibrated, unitless; not a blood-pressure value).
 - Chest and abdominal breathing traces.
-- Breathing rate.
+- Breathing rate (currently mapped to authored Keys phrase selection).
 
 These are measurements over time, not user gesture commands.
 
@@ -29,8 +29,9 @@ These are SDK detections, not proof of a person's real emotion or intent.
 - Tap a sequencer step to add/remove an event.
 - Tap a melody pad to add a scale-safe note.
 - Swipe between patterns.
-- Hold a track to solo/mute.
-- Use transport controls.
+- Select Light / Steady / Full for the Drums lane.
+- Select Soft / Open / Lifted for the Keys lane.
+- Mute/Solo tracks and use transport controls.
 
 These are ordinary app gestures and are not supplied by SmartSpectra.
 
@@ -135,3 +136,13 @@ Do not show “Happy” or “Surprised” as a diagnosis or mood statement. Do 
 - The base groove continues without signal input.
 - Users can understand the control mapping without reading a technical manual.
 - Physical-device tests establish whether facial commands and breathing can coexist.
+
+
+## 12. M05 authored arrangement implementation — 2026-12-14
+
+- Drums: Light / Steady / Full are authored, mutually exclusive percussion arrangements. Fresh stable validated pulse queues a change for the next bar; touch can select the same state.
+- Keys: Soft / Open / Lifted are authored, mutually exclusive Keys arrangements. Soft uses a sparse longer-note phrase, Open the normal four-note phrase, and Lifted a denser higher contour. Fresh stable validated breathing rate queues a change for the next bar; touch can select the same state immediately.
+- The engine pre-renders alternate track buffers and schedules all player nodes from one transport start. Signal callbacks do not render buffers on the audio thread.
+- The active Composition and visible step projection reflect the selected arrangement. Drums/Bass remain unchanged by a Keys-only breath selection.
+- Exact automated evidence: head `eae121da5329063f204aa206737be9661900ea18`, CircleCI run `775af0cc-7599-48e7-9186-91ee5a877b80`; Core 21/21, standard 171 unit + 39 UI, compact 171 unit + 39 UI; 441/441 total.
+- Physical speaker/headphone listening and genuine SmartSpectra pulse/breathing causality remain open; do not mark the signal mapping physically accepted from Simulator evidence.

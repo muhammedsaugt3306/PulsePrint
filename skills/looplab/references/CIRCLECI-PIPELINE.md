@@ -1,10 +1,10 @@
 # CircleCI — Loop Lab iOS validation
 
-Status: **ACTIVE + GREEN.** Reactivated at the user's explicit request on 2026-12-12 as the iOS simulator-validation fallback while Bitrise is plan-capped. Exact acceptance head 45ad6fc93fe86cb24aada208435a202f008e1e3a passed the full two-device workflow.
+Status: **ACTIVE + GREEN.** CircleCI is the current iOS simulator-validation path while Bitrise is plan-capped. The validation workflow and the explicit unsigned Release device-package workflow are separate; packaging runs only when `device_package=true` is requested.
 
 ## Scope
 
-CircleCI is used for Loop Lab's iOS validation only. Android and desktop workflows remain on the VPS. This pipeline does not sign, archive, package or publish an IPA.
+CircleCI handles Loop Lab's iOS simulator validation and, when explicitly triggered, builds an unsigned Release ARM64 device IPA. Android and desktop workflows remain on the VPS. The device-package workflow does not sign or publish the IPA; publication to the LivePersona downloads VPS is a separate verified delivery step.
 
 ## Runner
 
@@ -25,6 +25,8 @@ Jobs:
    - iPhone 13, latest installed iOS runtime;
    - iPhone 13 mini, latest installed iOS runtime.
 
+3. looplab-device-package — only when pipeline parameter `device_package=true` is supplied: build `Release-iphoneos` for generic iOS/ARM64, verify bundle/version/architecture/unsigned state, create the IPA and manifest, and store both as CircleCI artifacts. The manifest records whether a SmartSpectra key was embedded; the default is `not-embedded`. This workflow does not install, sign or publish the artifact.
+
 CircleCI's Xcode 27.1 image no longer pre-creates iPhone 13 / iPhone 13 mini, but the image still exposes those CoreSimulator device types. The pipeline creates the exact two acceptance simulators against the installed iOS 27.0 runtime when they are absent, records their UUIDs through BASH_ENV, and runs by UUID. Both simulator runs are sequential and use separate .xcresult bundles. The job preserves both result bundles as CircleCI artifacts.
 
 ## Apple Silicon build correction
@@ -40,8 +42,9 @@ Do not remove these settings without reproducing and understanding the earlier f
 
 ## Branch scope
 
-The workflow is limited to main and the current active development branch:
-codex/m03-device-bootstrap-smartspectra-20261211
+The workflows are limited to main and the active development branches:
+- `codex/m03-device-bootstrap-smartspectra-20261211`
+- `codex/m05-gameplay-audio-ux-20261214`
 
 Update the branch filter when the active development branch changes.
 
@@ -58,7 +61,8 @@ The GitHub push integration is active. Two CircleCI project entries currently wa
 - The complete LoopLab scheme must pass on both iPhone 13 and iPhone 13 mini.
 - Both .xcresult artifacts must be present.
 - A Linux-only pass or portable Swift harness pass does not count as iOS simulator acceptance.
-- Only after the exact-head two-device run passes may M07.0/M07.1 be considered through their respective acceptance gates.
+- Only after the exact-head two-device run passes may a source slice be considered through its own acceptance gate.
+- A device package must come from the intended exact source head, pass Release/ARM64/Info.plist/unsigned/archive checks, and have its SHA-256 verified before any VPS publication.
 
 ## M07 acceptance evidence — GREEN
 
@@ -71,3 +75,25 @@ The GitHub push integration is active. Two CircleCI project entries currently wa
 - Both xcodebuild invocations ended `TEST SUCCEEDED`; both exit codes were 0.
 - Simulator preparation, XcodeGen, pinned-package resolution and artifact upload all succeeded.
 - Both xcresult bundles were uploaded.
+
+
+## M05 authored Drums/Keys gate — GREEN (2026-12-14)
+
+- Exact tested head: `eae121da5329063f204aa206737be9661900ea18`.
+- CircleCI run: `775af0cc-7599-48e7-9186-91ee5a877b80`; workflow `looplab-ios-validation` succeeded.
+- LoopLabCore: 21/21, zero failures.
+- iPhone 13: 171/171 app unit + 39/39 UI.
+- iPhone 13 mini: 171/171 app unit + 39/39 UI.
+- Total: **441/441, zero failures**.
+- Both Xcode runs ended `TEST SUCCEEDED`; standard and compact `.xcresult` bundles were stored as artifacts.
+- This is automated evidence only. It does not replace physical-iPhone audio listening or genuine SmartSpectra signal verification.
+
+
+## M05 exact-head device package — GREEN (2026-12-14)
+
+- Source head: `eae121da5329063f204aa206737be9661900ea18` (same exact product source as the 441/441 two-device validation run).
+- CircleCI device-package run: `03ff1e9f-c6ef-4117-9617-19cff8a31cae`; job `106590a3-5a6b-4057-9f07-c9a1e9e626bd`.
+- Release ARM64 IPA: `LoopLab-iOS-Build172-unsigned.ipa`; bundle `com.looplab.ios`; iOS minimum 17.0; version 0.1.0 (172); unsigned.
+- Manifest credential state: `not-embedded`. Do not claim live SmartSpectra sensing from this package.
+- SHA-256: `da8c488513d34680e30f5908c4bdec5ed2056356fe816a4857af6eef4f7676d5`.
+- Public URL: [https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa). The public file was downloaded back and matched the CI/VPS SHA-256 byte-for-byte.

@@ -1,6 +1,6 @@
 # Loop Lab — Core Musical Interaction Contract
 
-Status: PRODUCT DECISION — freeze before deeper M05 work
+Status: **PRODUCT CONTRACT FROZEN; authored Drums/Keys states are automated-CI green; physical listening remains open**
 Date: 2026-12-14
 
 ## 1. What the user is playing
@@ -171,3 +171,8 @@ If the UI says a signal changed the music, the user must be able to hear and/or 
 A status string such as "Pulse shifted Drums" is not sufficient if the underlying audio remains effectively the same.
 
 This contract takes precedence over previous gain-only or text-only signal feedback.
+
+
+## 10. M05.2 implementation checkpoint — 2026-12-14
+
+The authored Keys contract is implemented in `AfroGrooveComposer`, `LiveJamAudioController` and `LoopAudioEngine`: Soft/Open/Lifted produce distinct deterministic Keys events; breathing-driven changes are applied on a bar boundary; touch selects the same states; Drums/Bass events remain unchanged; Mute/Solo remains authoritative. Exact cross-device CI head `eae121da5329063f204aa206737be9661900ea18` passed CircleCI run `775af0cc-7599-48e7-9186-91ee5a877b80` with 441/441 total Core + standard/compact unit/UI executions and zero failures. This does not waive physical-iPhone listening or genuine SmartSpectra signal proof.

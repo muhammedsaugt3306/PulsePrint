@@ -1,7 +1,7 @@
 # Loop Lab — complete milestone roadmap
 
 Last updated: 2026-12-13.
-Product: **Loop Lab**.  
+Product: **Loop Lab**.
 Repository currently named: muhammedsaugt3306/PulsePrint (the user plans to rename it manually).
 
 This is the durable master plan. Individual milestone documents contain detailed scope and acceptance criteria. The GitHub roadmap, not a chat transcript, is the source of truth for what is planned, complete, blocked or deferred.
@@ -55,7 +55,7 @@ Render the authored composition through AVAudioEngine, create original/licensed 
 Detailed plan: [MILESTONE-04.md](MILESTONE-04.md).
 
 ### M05 — Live Jam integration
-**First causal candidate is green in automated CI.** Exact app-source head `590d50f` passed CircleCI run `b8d96a17-3e29-400e-ab69-2e120fb0d0f1` with Core 19/19 plus 160 unit + 38 UI on both iPhone 13 and iPhone 13 mini, all zero failures. Fresh stable validated pulse changes Drums energy at a bar boundary; fresh stable breathing changes bounded Keys energy; stale/invalid input makes no musical claim. Real-iPhone SmartSpectra listening remains required before acceptance. Next musical refinement after physical proof is authored pattern-density/chest-trace modulation, not more decorative telemetry.
+**Authored gameplay/audio automated gate is GREEN; physical acceptance remains open.** Exact head `eae121d` passed CircleCI run `775af0cc-7599-48e7-9186-91ee5a877b80`: Core 21/21 + 171 app unit/39 UI on each of iPhone 13 and iPhone 13 mini = **441/441, 0 failures**. Fresh stable pulse selects authored Light/Steady/Full Drums at a bar boundary; fresh stable breathing selects authored Soft/Open/Lifted Keys phrases at a bar boundary; touch can select the same states; Mute/Solo remains authoritative. Physical SmartSpectra listening/signal proof, speaker/headphone transition checks and loop-seam/thermal review remain mandatory. Unsigned Release ARM64 Build 172 is publicly verified at [https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa) (SHA-256 `da8c488513d34680e30f5908c4bdec5ed2056356fe816a4857af6eef4f7676d5`); credential is not embedded, so it is for touch-only physical audio review until provisioned.
 
 Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contract: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
