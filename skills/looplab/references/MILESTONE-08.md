@@ -20,16 +20,27 @@ Production interaction contract: [M08-PRODUCTION-FEEL-CONTROL-MAP.md](M08-PRODUC
 - Public unsigned Release ARM64 Build 303 is available for physical touch-only/audio checks: [LoopLab-iOS-Build303-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa), SHA-256 `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`. The package is key-free and cannot prove live SmartSpectra sensing.
 - **Still open:** physical iPhone visual/product-owner approval, actual VoiceOver speech, haptic feel, audio route/interruption matrix, long-session thermal/battery profiling, SmartSpectra OAuth/App Attest physical authentication, privacy/network audit and verified deletion.
 
-## M08.2 — OAuth/App Attest runtime path — implementation in progress (2026-12-14)
+## M08.2 — OAuth/App Attest configuration path — automated gate GREEN; physical acceptance OPEN (2026-12-14)
 
-- Runtime auth selection now supports Presage OAuth from the bundled `PresageService-Info.plist`; OAuth takes precedence over API-key mode.
-- The resolver validates `IS_OAUTH_ENABLED`, nonblank `CLIENT_ID`/`SUB`, and optional exact `BUNDLE_ID`. Invalid static config fails closed as non-retryable `configurationFailed`; it never silently falls back to an API key.
-- A missing OAuth plist or an explicit/legacy OAuth-off flag uses only the private API-key development fallback. No credential still leaves touch-only play available.
+- Exact app-source head: `875989d061dcec9eeb67513ac7e81df7c9ef2c11`.
+- CircleCI validation run: `3806f3b6-3306-433d-b3fa-49f50ad14e75`; workflow `looplab-ios-validation` — **SUCCEEDED**.
+- LoopLabCore: **21/21**.
+- iPhone 13: **184 app unit + 39 UI**.
+- iPhone 13 mini: **184 app unit + 39 UI**.
+- Total: **467/467, zero failures**. Both Xcode runs ended `TEST SUCCEEDED`; standard and compact exits were 0.
+- Sound Kit light/dark Apple accessibility audits, selection continuity, three instrument-preview actions, Dynamic Type and touch-target checks passed on both simulator sizes. Live Jam, Readiness and Your Loop AX3 regressions also passed.
+- Runtime auth selection loads Presage OAuth from a private local `PresageService-Info.plist`; OAuth takes precedence over API-key mode. `IS_OAUTH_ENABLED`, nonblank `CLIENT_ID`/`SUB`, and optional exact `BUNDLE_ID` are validated. Invalid static config fails closed as non-retryable `configurationFailed`.
 - `AppCoordinator` validates authentication before requesting camera permission, so an unconfigured/invalid sensing build does not prompt for camera access unnecessarily.
-- XcodeGen bundles a local-only `LoopLabApp/PresageService-Info.plist`; `.gitignore` excludes it. The app entitlement declares the App Attest environment, default `development` for local Presage sandbox builds.
-- CircleCI/Bitrise public device-package jobs reject both a reusable API key and `PresageService-Info.plist`; they remain key/config-free by design.
-- New runtime-selection and coordinator regression tests are added. **Exact-head macOS compile/test and a fresh device package are pending.**
-- **External blockers:** Presage OAuth registration for Bundle ID `com.looplab.ios` plus the actual 10-character Apple Team ID, the downloaded app-specific plist, local signing with App Attest, and physical-iPhone authentication proof. No live OAuth success is claimed yet.
+- XcodeGen bundles `LoopLabApp/PresageService-Info.plist` only when it exists in the private local workspace; `.gitignore` excludes it. The app target declares the App Attest environment entitlement, default `development` for local Presage sandbox signing.
+- CircleCI/Bitrise public device-package jobs force the reusable API key empty and reject both a non-empty key and `PresageService-Info.plist`; public CI artifacts remain key/config-free.
+- Exact-head device-package run: `a994722d-edcf-42a2-a7d3-82015d25f3b4`; job `9f20f57d-46e0-4478-ba69-75d40a24fcb6`.
+- Release ARM64 IPA: **Build 304**, `LoopLab-iOS-Build304-unsigned.ipa`; bundle `com.looplab.ios`; minimum iOS 17.0; version 0.1.0 (304); intentionally unsigned.
+- SHA-256: `739118f9a4087096e4c92fd70bce4ef444ffdc3e18b431884fd62c2f80984b1e`.
+- Manifest: `smartspectra_credential=not-embedded`, `presage_oauth_configuration=not-embedded`, `app_attest_environment=development`. Independent inspection confirmed ARM64, valid IPA archive, empty API-key field, no OAuth plist, no provisioning profile and no code signature. Public re-download matched the CI artifact byte-for-byte.
+- Public IPA: [https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa).
+- Build 304 is for re-signed touch-only/audio and visual physical review. It cannot authenticate to Presage or prove live SmartSpectra sensing because the OAuth plist is deliberately absent and the IPA is unsigned.
+- **External blockers:** Presage OAuth registration for Bundle ID `com.looplab.ios` plus the actual 10-character Apple Team ID; download of the app-specific OAuth plist; local signing with the App Attest capability; and physical-iPhone proof of App Attest support, successful OAuth, camera start, genuine pulse/breathing/expression samples and bounded recovery. No live OAuth success is claimed yet.
+
 
 ## Objective
 Make the product reliable under realistic iPhone conditions and ensure the privacy and accessibility promises match the shipped code.

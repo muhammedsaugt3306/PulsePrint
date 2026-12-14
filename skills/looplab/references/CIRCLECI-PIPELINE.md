@@ -27,7 +27,7 @@ Jobs:
 
 3. looplab-device-package — only when pipeline parameter `device_package=true` is supplied: build `Release-iphoneos` for generic iOS/ARM64, verify bundle/version/architecture/unsigned state, create the IPA and manifest, and store both as CircleCI artifacts. The manifest records whether a SmartSpectra key was embedded; the required default state is `not-embedded`. This workflow does not install, sign or publish the artifact.
 
-Device packaging also requires an explicit positive integer `device_build_number` pipeline parameter. It is the app's global `CFBundleVersion`, not CircleCI's per-project job number. The default `0` intentionally fails closed; never let a lower CircleCI counter silently downgrade an app build. The most recent recorded project build sequence is #302, so the current candidate is #303. The manifest records both `build_version` and the independent `circleci_run_number` for traceability.
+Device packaging also requires an explicit positive integer `device_build_number` pipeline parameter. It is the app's global `CFBundleVersion`, not CircleCI's per-project job number. The default `0` intentionally fails closed; never let a lower CircleCI counter silently downgrade an app build. The most recent recorded project build sequence is #303, so the current candidate is #304. The manifest records both `build_version` and the independent `circleci_run_number` for traceability.
 
 CircleCI's Xcode 27.1 image no longer pre-creates iPhone 13 / iPhone 13 mini, but the image still exposes those CoreSimulator device types. The pipeline creates the exact two acceptance simulators against the installed iOS 27.0 runtime when they are absent, records their UUIDs through BASH_ENV, and runs by UUID. Both simulator runs are sequential and use separate .xcresult bundles. The job preserves both result bundles as CircleCI artifacts.
 
@@ -120,3 +120,24 @@ The GitHub push integration is active. Two CircleCI project entries currently wa
 - SHA-256: `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`.
 - Public URL: [https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa). HTTP 200; public re-download matched the CI artifact byte-for-byte.
 - This key-free IPA is for re-signed touch-only/audio physical review. It cannot be used as evidence of live SmartSpectra sensing until private credential provisioning or OAuth/App Attest is physically validated.
+
+## M08.2 exact-head validation — GREEN (2026-12-14)
+
+- Exact tested app-source head: `875989d061dcec9eeb67513ac7e81df7c9ef2c11`.
+- CircleCI run: `3806f3b6-3306-433d-b3fa-49f50ad14e75`; workflow `looplab-ios-validation` — **SUCCEEDED**.
+- LoopLabCore: **21/21**.
+- iPhone 13: **184 app unit + 39 UI**.
+- iPhone 13 mini: **184 app unit + 39 UI**.
+- Total: **467/467, zero failures**. Both Xcode runs ended `TEST SUCCEEDED`; standard and compact exits were 0.
+- Sound Kit light/dark contrast, selection continuity, instrument previews, Dynamic Type/touch targets and the full Live Jam/Readiness/Your Loop regression passed.
+
+## Build 304 — exact-head public Release device package (2026-12-14)
+
+- Exact app-source head: `875989d061dcec9eeb67513ac7e81df7c9ef2c11`.
+- CircleCI device-package run: `a994722d-edcf-42a2-a7d3-82015d25f3b4`; job `9f20f57d-46e0-4478-ba69-75d40a24fcb6`.
+- Release ARM64 IPA: `LoopLab-iOS-Build304-unsigned.ipa`; bundle `com.looplab.ios`; minimum iOS 17.0; version 0.1.0 (304); intentionally unsigned.
+- Manifest: `smartspectra_credential=not-embedded`; `presage_oauth_configuration=not-embedded`; `app_attest_environment=development`.
+- Independent inspection confirmed the API-key Info.plist field is empty, no Presage OAuth plist is present, no provisioning profile/code signature is present, and the IPA archive is valid.
+- SHA-256: `739118f9a4087096e4c92fd70bce4ef444ffdc3e18b431884fd62c2f80984b1e`.
+- Public URL: [https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa). HTTP 200; public re-download matched the CI artifact byte-for-byte.
+- This package is for re-signed touch-only/audio physical review. It cannot prove live SmartSpectra sensing; OAuth testing requires a private locally signed build containing the registered app's Presage plist and App Attest capability.

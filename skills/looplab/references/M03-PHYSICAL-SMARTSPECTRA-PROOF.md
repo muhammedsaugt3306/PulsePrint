@@ -8,12 +8,25 @@ Prove on a physical iPhone that Loop Lab starts SmartSpectra only after explicit
 
 This is a sensing acceptance gate, not a medical test.
 
-## Local credential provisioning when CI secret injection is unavailable
+## Current tested source and public package — Build 304 (2026-12-14)
 
-The verified public IPA must stay uncredentialed. To create a private sensing-ready copy on the tester's own computer, use the repository tool `tools/provision_smartspectra_ipa.py`. It rewrites only the top-level Loop Lab `Info.plist`, preserves the IPA ZIP metadata and never prints the credential.
+- Exact app-source head: 875989d061dcec9eeb67513ac7e81df7c9ef2c11.
+- CircleCI regression run: 3806f3b6-3306-433d-b3fa-49f50ad14e75 — **467/467, zero failures** across LoopLabCore, iPhone 13 and iPhone 13 mini.
+- CircleCI package run: a994722d-edcf-42a2-a7d3-82015d25f3b4; job 9f20f57d-46e0-4478-ba69-75d40a24fcb6.
+- Public unsigned Release ARM64 Build 304: com.looplab.ios, version 0.1.0 (304), minimum iOS 17.0.
+- IPA: https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa.
+- SHA-256: 739118f9a4087096e4c92fd70bce4ef444ffdc3e18b431884fd62c2f80984b1e.
+- Manifest: smartspectra_credential=not-embedded; presage_oauth_configuration=not-embedded; app_attest_environment=development.
+- The IPA is intentionally unsigned and contains no OAuth plist, provisioning profile or code signature. Use it for touch-only/audio checks after re-signing; it cannot prove live SmartSpectra authentication or capture.
+
+For genuine sensing proof, create a **private locally signed OAuth/App Attest build from this exact source head** after Presage registers Bundle ID com.looplab.ios and the actual Apple Team ID. Download PresageService-Info.plist, place it in the private LoopLabApp workspace only, and sign with the matching Apple Developer team/profile and App Attest capability. Never commit or publish that plist or the signed private build. The SDK's OAuth/App Attest flow must be proven on a physical iPhone; no live OAuth success is claimed from Build 304.
+
+## Legacy private API-key development fallback (not production proof)
+
+The API-key provisioner is retained only for controlled development fallback. Do not use an API-key IPA as judge-facing OAuth/App Attest evidence. Production sensing proof must use the registered Presage OAuth configuration and App Attest. If a private API-key fallback is explicitly needed, the verified public IPA must stay uncredentialed; use the repository tool `tools/provision_smartspectra_ipa.py`. It rewrites only the top-level Loop Lab `Info.plist`, preserves the IPA ZIP metadata and never prints the credential.
 
 ```sh
-python tools/provision_smartspectra_ipa.py LoopLab-iOS-Build138-unsigned.ipa
+python tools/provision_smartspectra_ipa.py LoopLab-iOS-Build304-unsigned.ipa
 ```
 
 The tool first checks `SMARTSPECTRA_API_KEY`; if it is not set, it asks for the key using a hidden terminal prompt. It writes a separate `*-SmartSpectra-local.ipa`. Re-sign/install that private output with Sideloadly or the normal sideload tool.
@@ -34,7 +47,7 @@ Record:
 - IPA SHA-256;
 - iPhone model and iOS version;
 - SmartSpectra SDK version from the pinned package lock;
-- whether the package manifest says `smartspectra_credential=embedded-from-circleci-secret` or `not-embedded`.
+- whether the public package confirms `smartspectra_credential=not-embedded` and `presage_oauth_configuration=not-embedded`; never record or publish private OAuth values.
 
 Never record or publish the credential value.
 
@@ -110,7 +123,10 @@ M03 can be marked accepted only when all of the following are true:
 
 - [ ] exact standard + compact automated regression is green;
 - [ ] unsigned ARM64 Release device package is verified;
-- [ ] package credential state is known without exposing the value;
+- [ ] public package is confirmed key/config-free; private OAuth plist remains out of Git/public artifacts;
+- [ ] Presage OAuth is registered for `com.looplab.ios` and the actual Apple Team ID;
+- [ ] private signed build has the App Attest capability and physical device reports App Attest support;
+- [ ] OAuth authentication succeeds on the physical iPhone without exposing credentials;
 - [ ] app installs/re-signs and cold-launches on a physical iPhone;
 - [ ] explicit camera consent path works;
 - [ ] real pulse sample observed;

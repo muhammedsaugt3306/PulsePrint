@@ -1,6 +1,6 @@
 # Milestone 05 — Live Jam signal-to-music integration
 
-Status: **AUTHORED GAMEPLAY/AUDIO AUTOMATED GATE GREEN; PHYSICAL ACCEPTANCE OPEN.** Latest app-source head `dc1bd4a10358dc9651b3fe1b416eefc1add7af6c` passed CircleCI run `d66a7e4e-e89b-4386-8a8f-200249d77e80`: LoopLabCore **21/21**; iPhone 13 **171 app unit + 39 UI**; iPhone 13 mini **171 app unit + 39 UI** = **441/441, 0 failures**. Both Xcode simulator runs ended `TEST SUCCEEDED`, including the corrected Live Jam AX3 header and lane/footer placement assertions. The breathing-to-Keys path selects authored Soft/Open/Lifted arrangements; genuine physical-iPhone listening and SmartSpectra signal proof remain mandatory before M05 acceptance.
+Status: **AUTHORED GAMEPLAY/AUDIO AUTOMATED GATE GREEN; PHYSICAL ACCEPTANCE OPEN.** Latest exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore **21/21**; iPhone 13 **184 app unit + 39 UI**; iPhone 13 mini **184 app unit + 39 UI** = **467/467, 0 failures**. Both Xcode runs ended `TEST SUCCEEDED`. The full suite includes Sound Kit contrast/selection/touch-target checks and the authored Drums/Keys, Live Jam and readiness regression. Genuine physical-iPhone listening and SmartSpectra signal proof remain mandatory before M05 acceptance.
 
 ## Objective
 
@@ -73,17 +73,18 @@ Implementation details:
 
 ## Automated verification — GREEN
 
-Exact tested head: `eae121da5329063f204aa206737be9661900ea18`
-CircleCI run: `775af0cc-7599-48e7-9186-91ee5a877b80`
+Exact tested head: `875989d061dcec9eeb67513ac7e81df7c9ef2c11`
+CircleCI run: `3806f3b6-3306-433d-b3fa-49f50ad14e75`
 Workflow: `looplab-ios-validation` — **SUCCEEDED**.
 
-- LoopLabCore: **21/21** passed, including deterministic distinct Soft/Open/Lifted Keys event coverage.
-- iPhone 13: **171/171 app unit + 39/39 UI** passed.
-- iPhone 13 mini: **171/171 app unit + 39/39 UI** passed.
-- Total: **441/441**, zero failures.
-- AX3 accessibility audits passed for Live Jam in light and dark appearance on both device classes.
-- The touch-only Live Jam path verifies the Keys selection control is unobstructed above the fixed transport footer before tapping; selected state and follow-on Pause/Resume controls remain testable.
+- LoopLabCore: **21/21** passed.
+- iPhone 13: **184/184 app unit + 39/39 UI** passed.
+- iPhone 13 mini: **184/184 app unit + 39/39 UI** passed.
+- Total: **467/467**, zero failures.
+- Sound Kit light/dark contrast audits, selection continuity, instrument previews, Dynamic Type and touch-target checks passed on both simulator sizes.
+- Live Jam, Readiness and Your Loop AX3 accessibility regressions passed on both simulator sizes.
 - Both Xcode invocations ended `TEST SUCCEEDED`; CircleCI stored the standard and compact `.xcresult` bundles.
+
 
 ## Contest-proof Live Inputs surface
 
@@ -98,17 +99,17 @@ In sensing mode, Live Jam must expose a compact, non-medical proof of the real s
 
 ## Physical-iPhone acceptance — OPEN
 
-Use [M05-PHYSICAL-GAMEPLAY-PROOF.md](M05-PHYSICAL-GAMEPLAY-PROOF.md) as the single physical acceptance packet for **Build 303**.
+Use [M05-PHYSICAL-GAMEPLAY-PROOF.md](M05-PHYSICAL-GAMEPLAY-PROOF.md) as the single physical acceptance packet for **Build 304**.
 
 A fresh unsigned Release ARM64 package from the latest green app source is built and publicly verified:
 
-- Build: **303**; bundle `com.looplab.ios`; version `0.1.0`; minimum iOS `17.0`.
-- Tested app-source commit: `dc1bd4a10358dc9651b3fe1b416eefc1add7af6c`; package commit `0a6d0f9e1bda2f1be5fc8128ad1a9a9a54d84990` changes only the CircleCI build-number parameter/configuration.
-- CircleCI validation run: `d66a7e4e-e89b-4386-8a8f-200249d77e80`.
-- CircleCI device-package run: `97f4959b-f5d8-4c5b-8786-6f71b68b357c`; job `9564cb8a-dc88-46c1-bc17-2a3b8c706b58`.
-- SHA-256: `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`.
-- Public IPA: [https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa).
-- The manifest says `smartspectra_credential=not-embedded`; this package is suitable for physical touch-only/audio listening after re-signing, but **cannot prove live SmartSpectra capture** until the local private credential path or production OAuth/App Attest path is configured and physically validated.
+- Build: **304**; bundle `com.looplab.ios`; version `0.1.0`; minimum iOS `17.0`.
+- Exact app-source commit: `875989d061dcec9eeb67513ac7e81df7c9ef2c11`.
+- CircleCI validation run: `3806f3b6-3306-433d-b3fa-49f50ad14e75`.
+- CircleCI device-package run: `a994722d-edcf-42a2-a7d3-82015d25f3b4`; job `9f20f57d-46e0-4478-ba69-75d40a24fcb6`.
+- SHA-256: `739118f9a4087096e4c92fd70bce4ef444ffdc3e18b431884fd62c2f80984b1e`.
+- Public IPA: [https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa).
+- The manifest says `smartspectra_credential=not-embedded` and `presage_oauth_configuration=not-embedded`; this package is suitable for physical touch-only/audio listening after re-signing, but **cannot prove live SmartSpectra capture**. Live proof requires a private locally signed OAuth/App Attest build with the registered Presage plist.
 
 Simulator/CI evidence does not prove AVAudioEngine sound quality or real SmartSpectra causality. Before accepting M05, re-sign/install this exact package for touch-only audio checks, then build a credential-enabled package for genuine SmartSpectra checks, and verify on a physical iPhone:
 
