@@ -77,7 +77,7 @@ struct LiveJamView: View {
             if audioController.activeSessionID == sessionID {
                 audioController.stop()
             }
-            if mode == .sensing, sensingService.isCaptureActive {
+            if mode == .sensing, sensingService.phase != .configured {
                 Task {
                     await sensingService.stop()
                     onSensingStopped()
@@ -87,7 +87,7 @@ struct LiveJamView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
                 audioController.suspendForBackground()
-                if mode == .sensing, sensingService.isCaptureActive {
+                if mode == .sensing, sensingService.phase != .configured {
                     Task {
                         await sensingService.stop()
                         onSensingStopped()
@@ -247,6 +247,8 @@ struct LiveJamView: View {
                 .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
         }
         .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(selectedKit.rawValue), \(profile.title), \(profile.subtitle)")
     }
 
     @ViewBuilder
@@ -442,21 +444,35 @@ struct LiveJamView: View {
     }
 
     private var pulseChipValue: String {
-        guard sensingService.signalSnapshot.validation?.code == .ok,
-              let sample = sensingService.signalSnapshot.pulseRate,
+        guard sensingService.phase == .running else {
+            return sensingService.phase == .retrying ? "Reconnecting" : "Connecting"
+        }
+        guard sensingService.signalSnapshot.validation?.code == .ok else {
+            return "Position camera"
+        }
+        guard let sample = sensingService.signalSnapshot.pulseRate,
               sample.value.isFinite,
               sample.isUsable(at: signalNow, maximumAge: 3, minimumConfidence: 40) else {
-            return "Finding pulse"
+            return sensingService.shouldShowSlowSignalNotice(at: signalNow)
+                ? "Pulse warming up"
+                : "Finding pulse"
         }
         return "\(Int(sample.value.rounded())) BPM"
     }
 
     private var breathingChipValue: String {
-        guard sensingService.signalSnapshot.validation?.code == .ok,
-              let sample = sensingService.signalSnapshot.breathingRate,
+        guard sensingService.phase == .running else {
+            return sensingService.phase == .retrying ? "Reconnecting" : "Connecting"
+        }
+        guard sensingService.signalSnapshot.validation?.code == .ok else {
+            return "Position camera"
+        }
+        guard let sample = sensingService.signalSnapshot.breathingRate,
               sample.value.isFinite,
               sample.isUsable(at: signalNow, maximumAge: 3, minimumConfidence: 40) else {
-            return "Finding breath"
+            return sensingService.shouldShowSlowSignalNotice(at: signalNow)
+                ? "Breath warming up"
+                : "Finding breath"
         }
         return "\(Int(sample.value.rounded())) / min"
     }
@@ -565,7 +581,8 @@ struct LiveJamView: View {
         if mode == .sensing,
            allowsSensingRestart,
            sensingService.phase != .running,
-           sensingService.phase != .starting {
+           sensingService.phase != .starting,
+           sensingService.phase != .retrying {
             Button {
                 Task { _ = await onRestartSensing() }
             } label: {
@@ -616,6 +633,8 @@ struct LiveJamView: View {
             return "Sensing is live. Stable signals appear below."
         case .starting:
             return "Starting sensing. The groove stays playable."
+        case .retrying:
+            return "Reconnecting sensing. Touch controls stay playable."
         case .failed:
             return "Sensing needs attention. Touch controls still work."
         case .stopping:
@@ -672,7 +691,8 @@ struct LiveJamView: View {
             if mode == .sensing,
                allowsSensingRestart,
                sensingService.phase != .running,
-               sensingService.phase != .starting {
+               sensingService.phase != .starting,
+               sensingService.phase != .retrying {
                 Button {
                     Task {
                         _ = await onRestartSensing()
@@ -698,7 +718,8 @@ struct LiveJamView: View {
 
         switch sensingService.phase {
         case .running: return "Live"
-        case .starting: return "Starting"
+        case .starting: return "Connecting 1/\(sensingService.maximumConnectionAttempts)"
+        case .retrying: return "Retrying \(sensingService.connectionAttempt)/\(sensingService.maximumConnectionAttempts)"
         case .stopping: return "Stopping"
         case .failed: return "Needs attention"
         case .configured: return "Not connected"
@@ -714,7 +735,9 @@ struct LiveJamView: View {
                   maximumAge: 3,
                   minimumConfidence: 40
               ) else {
-            return "Finding pulse…"
+            return sensingService.shouldShowSlowSignalNotice(at: signalNow)
+                ? "Pulse is still warming up — touch controls stay active"
+                : "Finding pulse…"
         }
 
         return "Pulse \(Int(sample.value.rounded())) BPM → Drums"
@@ -729,7 +752,9 @@ struct LiveJamView: View {
                   maximumAge: 3,
                   minimumConfidence: 40
               ) else {
-            return "Finding breath…"
+            return sensingService.shouldShowSlowSignalNotice(at: signalNow)
+                ? "Breathing is still warming up — touch controls stay active"
+                : "Finding breath…"
         }
 
         return "Breath \(Int(sample.value.rounded()))/min → Keys"
@@ -998,6 +1023,8 @@ private struct LiveJamTrackLane: View {
                     )
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(variationLabel)")
     }
 
     private var trackControls: some View {

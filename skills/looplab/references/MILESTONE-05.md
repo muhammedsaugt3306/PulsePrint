@@ -15,6 +15,12 @@ Read [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md) as the user-facing interac
 - When signals are invalid or temporarily unavailable, music continues with a coherent neutral pattern.
 - Every meaningful change has a concise explanation, e.g. “Your rhythm added a busier percussion pattern.”
 
+## Post-physical-feedback interaction correction — 2026-12-14
+
+The physical audition rejected gain-only / text-only causality as insufficient. The current correction is governed by [CORE-MUSICAL-INTERACTION-CONTRACT.md](CORE-MUSICAL-INTERACTION-CONTRACT.md): Drums/Bass/Keys form one synchronized authored composition; Light/Steady/Full are mutually exclusive authored states of the single Drums lane; pulse changes real percussion patterns; breathing must progress toward authored Soft/Open/Lifted Keys states rather than volume-only proof.
+
+SmartSpectra connection behavior is governed separately by [SMARTSPECTRA-RELIABILITY-CONTRACT.md](SMARTSPECTRA-RELIABILITY-CONTRACT.md). Music and touch controls must stay responsive through network/API failure or biometric warm-up. A missing pulse/breath value never pauses the groove and must never be confused with an API connection failure.
+
 ## M05.1 first end-to-end candidate — 2026-12-14
 
 Local implementation commit: `e15d7a2`; explicit sensing-restart follow-up: `5d16b87`. These are candidate commits, not accepted physical-device evidence.

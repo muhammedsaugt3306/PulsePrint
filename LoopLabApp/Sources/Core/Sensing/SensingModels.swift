@@ -18,6 +18,7 @@ struct SensingConfigurationSummary: Equatable, Sendable {
 enum SensingServicePhase: Equatable, Sendable {
     case configured
     case starting
+    case retrying
     case running
     case stopping
     case failed
@@ -25,6 +26,7 @@ enum SensingServicePhase: Equatable, Sendable {
 
 enum SensingFailureCode: String, Equatable, Sendable {
     case missingCredential
+    case startupTimedOut
     case invalidState
     case authenticationFailed
     case configurationFailed

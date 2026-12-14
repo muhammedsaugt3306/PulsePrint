@@ -83,6 +83,8 @@ A cross-platform local fallback now exists at `tools/provision_smartspectra_ipa.
 
 Physical-device execution packet: [M03-PHYSICAL-SMARTSPECTRA-PROOF.md](M03-PHYSICAL-SMARTSPECTRA-PROOF.md).
 
+Reliability contract: [SMARTSPECTRA-RELIABILITY-CONTRACT.md](SMARTSPECTRA-RELIABILITY-CONTRACT.md). The active post-physical-feedback candidate adds bounded 3-attempt SmartSpectra startup (7 s per attempt), short backoff, fatal-vs-transient retry classification, bounded teardown, distinct biometric warm-up messaging and cancellation of pending sensing ownership when the app backgrounds. This candidate remains unaccepted until the exact Xcode regression and physical reconnect scenarios pass.
+
 ## Required evidence
 - Exact SDK version and Package.resolved.
 - Physical iPhone model and iOS version.

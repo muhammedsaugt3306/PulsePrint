@@ -14,6 +14,7 @@ struct ReadinessView: View {
     let sessionID: UUID
     let onEnableSensing: () async -> Bool
     let onRefreshCameraAuthorization: () -> Void
+    let onStopSensing: () async -> Void
     let onContinue: () -> Void
     let onContinueWithoutSensing: () -> Void
 
@@ -87,6 +88,11 @@ struct ReadinessView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 onRefreshCameraAuthorization()
+            } else if !readinessStore.state.usesUITestFixture,
+                      sensingService.phase != .configured {
+                Task {
+                    await onStopSensing()
+                }
             }
         }
         .sheet(isPresented: $showsPrivacyDetails) {
@@ -98,32 +104,35 @@ struct ReadinessView: View {
         selectedKit: SoundKit,
         profile: AfroGrooveProfile
     ) -> some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    progressHeader
-                        .id("readiness.introduction")
-                    stageContent
-                    selectedJam(selectedKit: selectedKit, profile: profile)
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        progressHeader
+                            .id("readiness.introduction")
+                        stageContent
+                        selectedJam(selectedKit: selectedKit, profile: profile)
+                    }
+                    .frame(maxWidth: 560, alignment: .leading)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 18)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
-                .frame(maxWidth: 560, alignment: .leading)
-                .padding(.horizontal, 24)
-                .padding(.top, 18)
-                .padding(.bottom, 24)
-                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .id(sessionID)
+                .task {
+                    await Task.yield()
+                    proxy.scrollTo("readiness.introduction", anchor: .top)
+                }
+                .frame(maxHeight: .infinity)
+                .background(AccessibleSemanticColors.background(for: colorScheme))
+                .scrollIndicators(.hidden)
+                .accessibilityIdentifier("readiness.scroll")
             }
-            .id(sessionID)
-            .task {
-                await Task.yield()
-                proxy.scrollTo("readiness.introduction", anchor: .top)
-            }
-            .background(AccessibleSemanticColors.background(for: colorScheme))
-            .scrollIndicators(.hidden)
-            .accessibilityIdentifier("readiness.scroll")
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+
             actionFooter
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 
@@ -245,10 +254,24 @@ struct ReadinessView: View {
             ProgressView()
                 .controlSize(.large)
                 .tint(LoopLabTheme.interactiveBlue)
-            Text("Connecting camera…")
-                .font(.headline)
-            Text("Keep Loop Lab open while sensing starts.")
+
+            Text(
+                sensingService.phase == .retrying
+                    ? "Reconnecting camera…"
+                    : "Connecting camera…"
+            )
+            .font(.headline)
+
+            Text(
+                "Attempt \(max(sensingService.connectionAttempt, 1)) of \(sensingService.maximumConnectionAttempts)"
+            )
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(LoopLabTheme.interactiveBlue)
+            .accessibilityIdentifier("readiness.connectionAttempt")
+
+            Text("Touch-only play stays available if sensing cannot connect.")
                 .font(.subheadline)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
         }
         .frame(maxWidth: .infinity, minHeight: 180)
@@ -541,7 +564,10 @@ struct ReadinessView: View {
     private var stageTitle: String {
         switch stage {
         case .choose: return "Play with your rhythm"
-        case .connecting: return "Starting camera"
+        case .connecting:
+            return sensingService.phase == .retrying
+                ? "Retrying camera connection"
+                : "Starting camera"
         case .position: return "Position yourself"
         case .ready: return "Camera ready"
         case .recovery: return "Camera needs attention"
@@ -553,7 +579,10 @@ struct ReadinessView: View {
         case .choose:
             return "Use live pulse and breathing to change the jam."
         case .connecting:
-            return "One moment while sensing connects."
+            if sensingService.phase == .retrying {
+                return "The connection failed temporarily, so Loop Lab is retrying automatically."
+            }
+            return "Loop Lab will fail fast instead of waiting forever if the service cannot connect."
         case .position:
             return "A good frame makes the musical controls more reliable."
         case .ready:
@@ -590,8 +619,10 @@ struct ReadinessView: View {
             return "SmartSpectra could not authenticate."
         case .creditExhausted:
             return "SmartSpectra sensing is temporarily unavailable."
+        case .startupTimedOut:
+            return "Sensing took too long to connect after several attempts. Retry when your connection is stable, or keep playing without camera."
         case .networkError, .serverError:
-            return "Sensing could not connect. Check your connection and retry."
+            return "Sensing could not connect after automatic retries. Check your connection and retry."
         case .inputUnavailable:
             return "The front camera is unavailable."
         default:

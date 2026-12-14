@@ -8,6 +8,8 @@ This directory is the detailed engineering/product memory. Resume from the **can
 - MILESTONE-11-FUTURE.md — explicitly deferred post-V1 ideas.
 - PROJECT-STATUS.md — current verified project state.
 - PRODUCT.md, OUTPUT-DIRECTION.md, LIVE-JAM-INTERACTION.md, LIVE-JAM-EXPERIENCE.md and MUSIC-ENGINE.md — product, live interaction, screen feedback and music behaviour.
+- CORE-MUSICAL-INTERACTION-CONTRACT.md — frozen body-driven conductor/remixer model, synchronized lane ownership, authored Light/Steady/Full Drums states and signal-to-music coherence rules.
+- SMARTSPECTRA-RELIABILITY-CONTRACT.md — bounded startup/stop deadlines, retry classification, signal warm-up vs network failure, background cancellation and physical acceptance scenarios.
 - FINISH-RESULT-FLOW.md — truthful Live Jam completion, transient result ownership and the bridge into M07 persistence.
 - LOCAL-PERSISTENCE-V1.md — versioned M07 local storage schema, privacy boundary, validation and round-trip acceptance.
 - M07-2-SAVE-LIBRARY.md — real Save state machine, production repository wiring, Home refresh contract and M07.2 acceptance.

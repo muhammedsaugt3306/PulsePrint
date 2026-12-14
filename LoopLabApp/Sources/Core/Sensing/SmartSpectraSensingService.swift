@@ -12,11 +12,15 @@ import SmartSpectra
 @Observable
 final class SmartSpectraSensingService {
     private let sdk: SmartSpectraSDK
+    private let reliabilityPolicy: SensingReliabilityPolicy
     private var activeCaptureSessionID: UUID?
+    private var startSequenceID: UUID?
     private var snapshotAccumulator = SensingSnapshotAccumulator()
 
     private(set) var phase: SensingServicePhase = .configured
     private(set) var lastFailure: SensingFailure?
+    private(set) var connectionAttempt = 0
+    private(set) var runningSince: TimeInterval?
     private(set) var signalSnapshot = SensingSignalSnapshot(
         pulseRate: nil,
         breathingRate: nil,
@@ -38,9 +42,31 @@ final class SmartSpectraSensingService {
         ]
     )
 
-    init(sdk: SmartSpectraSDK = .shared) {
+    init(
+        sdk: SmartSpectraSDK = .shared,
+        reliabilityPolicy: SensingReliabilityPolicy = .production
+    ) {
         self.sdk = sdk
+        self.reliabilityPolicy = reliabilityPolicy
         applyPrivacyFirstConfiguration()
+    }
+
+    var maximumConnectionAttempts: Int {
+        reliabilityPolicy.maximumStartAttempts
+    }
+
+    func signalWarmupAge(at now: TimeInterval) -> TimeInterval? {
+        reliabilityPolicy.warmupLabelAge(at: now, since: runningSince)
+    }
+
+    func shouldShowWarmupNotice(at now: TimeInterval) -> Bool {
+        guard let age = signalWarmupAge(at: now) else { return false }
+        return age >= reliabilityPolicy.warmupNoticeAfter
+    }
+
+    func shouldShowSlowSignalNotice(at now: TimeInterval) -> Bool {
+        guard let age = signalWarmupAge(at: now) else { return false }
+        return age >= reliabilityPolicy.slowSignalNoticeAfter
     }
 
     var sdkVersion: String {
@@ -59,6 +85,11 @@ final class SmartSpectraSensingService {
     }
 
     /// Starts one explicit, consented front-camera sensing session.
+    ///
+    /// Transient network/server/startup failures are retried with short bounded
+    /// backoff. Fatal credential/configuration errors fail immediately. Every
+    /// individual SDK reset/start attempt has a hard deadline so the UI never
+    /// waits forever on an online authentication or startup call.
     @discardableResult
     func start(apiKey: String) async -> Bool {
         let trimmedKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -77,61 +108,223 @@ final class SmartSpectraSensingService {
             record(
                 SensingFailure(
                     code: .invalidState,
-                    message: "SmartSpectra can only start from the idle state.",
-                    retryable: true
-                )
-            )
-            return false
-        }
-
-        let sessionID = UUID()
-        activeCaptureSessionID = sessionID
-        snapshotAccumulator.beginSession(sessionID)
-        signalSnapshot = snapshotAccumulator.snapshot(validation: nil)
-        lastFailure = nil
-
-        applyPrivacyFirstConfiguration()
-        sdk.config.apiKey = trimmedKey
-
-        do {
-            // reset() clears any retained SDK output from a previous run while
-            // preserving configuration and the selected input source.
-            try await sdk.reset()
-            guard activeCaptureSessionID == sessionID else { return false }
-
-            try sdk.useCamera(.front)
-            observeSDKState(for: sessionID)
-            phase = .starting
-
-            try await sdk.start()
-            guard activeCaptureSessionID == sessionID else { return false }
-
-            consumeCurrentMetrics(for: sessionID)
-            refreshLifecycleFromSDK()
-            if phase == .running {
-                lastFailure = nil
-            }
-            return phase == .running
-        } catch let error as SmartSpectraError {
-            guard activeCaptureSessionID == sessionID else { return false }
-            endCaptureSession(sessionID)
-            record(error)
-            return false
-        } catch {
-            guard activeCaptureSessionID == sessionID else { return false }
-            endCaptureSession(sessionID)
-            record(
-                SensingFailure(
-                    code: .unknown,
-                    message: error.localizedDescription,
+                    message: "Camera sensing is still closing. Try again in a moment.",
                     retryable: false
                 )
             )
             return false
         }
+
+        let sequenceID = UUID()
+        startSequenceID = sequenceID
+        defer {
+            if startSequenceID == sequenceID {
+                startSequenceID = nil
+            }
+        }
+
+        lastFailure = nil
+        runningSince = nil
+        connectionAttempt = 0
+        applyPrivacyFirstConfiguration()
+        sdk.config.apiKey = trimmedKey
+
+        for attempt in 1...reliabilityPolicy.maximumStartAttempts {
+            guard startSequenceID == sequenceID else { return false }
+            connectionAttempt = attempt
+            phase = attempt == 1 ? .starting : .retrying
+
+            let sessionID = UUID()
+            activeCaptureSessionID = sessionID
+            snapshotAccumulator.beginSession(sessionID)
+            signalSnapshot = snapshotAccumulator.snapshot(validation: nil)
+
+            let outcome = await performStartAttempt(
+                sessionID: sessionID,
+                timeout: reliabilityPolicy.startAttemptTimeout
+            )
+            guard startSequenceID == sequenceID else { return false }
+
+            switch outcome {
+            case .success:
+                guard activeCaptureSessionID == sessionID else { return false }
+                consumeCurrentMetrics(for: sessionID)
+                refreshLifecycleFromSDK()
+                guard phase == .running else {
+                    let failure = SensingFailure(
+                        code: .processingFailed,
+                        message: "Camera sensing did not enter the running state.",
+                        retryable: true
+                    )
+                    endCaptureSession(sessionID)
+                    if await prepareRetryIfAllowed(failure, afterAttempt: attempt) {
+                        continue
+                    }
+                    record(lastFailure ?? failure)
+                    return false
+                }
+
+                lastFailure = nil
+                runningSince = Date().timeIntervalSince1970
+                return true
+
+            case .failure(let failure):
+                if activeCaptureSessionID == sessionID {
+                    endCaptureSession(sessionID)
+                }
+                if await prepareRetryIfAllowed(failure, afterAttempt: attempt) {
+                    continue
+                }
+                record(lastFailure ?? failure)
+                return false
+
+            case .timedOut:
+                if activeCaptureSessionID == sessionID {
+                    endCaptureSession(sessionID)
+                }
+                let failure = SensingFailure(
+                    code: .startupTimedOut,
+                    message: "Camera sensing took too long to connect.",
+                    retryable: true
+                )
+                if await prepareRetryIfAllowed(failure, afterAttempt: attempt) {
+                    continue
+                }
+                record(lastFailure ?? failure)
+                return false
+            }
+        }
+
+        record(
+            SensingFailure(
+                code: .startupTimedOut,
+                message: "Camera sensing could not connect after several attempts.",
+                retryable: true
+            )
+        )
+        return false
+    }
+
+    private func performStartAttempt(
+        sessionID: UUID,
+        timeout: Duration
+    ) async -> SensingStartAttemptOutcome {
+        await withCheckedContinuation { continuation in
+            let gate = SensingStartAttemptGate(continuation: continuation)
+
+            let startTask = Task { @MainActor [weak self] in
+                guard let self, self.activeCaptureSessionID == sessionID else {
+                    _ = gate.resolve(
+                        .failure(
+                            SensingFailure(
+                                code: .invalidState,
+                                message: "Camera sensing session changed before startup completed.",
+                                retryable: false
+                            )
+                        )
+                    )
+                    return
+                }
+
+                do {
+                    // reset() clears retained SDK output from a previous run.
+                    // The attempt deadline covers reset + camera binding + online start.
+                    try await self.sdk.reset()
+                    guard self.activeCaptureSessionID == sessionID else { return }
+
+                    try self.sdk.useCamera(.front)
+                    self.observeSDKState(for: sessionID)
+                    try await self.sdk.start()
+                    guard self.activeCaptureSessionID == sessionID else { return }
+                    _ = gate.resolve(.success)
+                } catch let error as SmartSpectraError {
+                    _ = gate.resolve(.failure(self.failure(from: error)))
+                } catch is CancellationError {
+                    // The timeout task owns the visible outcome.
+                } catch {
+                    _ = gate.resolve(
+                        .failure(
+                            SensingFailure(
+                                code: .unknown,
+                                message: error.localizedDescription,
+                                retryable: true
+                            )
+                        )
+                    )
+                }
+            }
+
+            Task { @MainActor in
+                do {
+                    try await Task.sleep(for: timeout)
+                } catch {
+                    return
+                }
+
+                if gate.resolve(.timedOut) {
+                    startTask.cancel()
+                }
+            }
+        }
+    }
+
+    private func prepareRetryIfAllowed(
+        _ failure: SensingFailure,
+        afterAttempt attempt: Int
+    ) async -> Bool {
+        lastFailure = failure
+        guard reliabilityPolicy.shouldRetry(failure, afterAttempt: attempt) else {
+            return false
+        }
+
+        phase = .retrying
+
+        guard await recoverSDKToIdleWithinDeadline() else {
+            lastFailure = SensingFailure(
+                code: .invalidState,
+                message: "Camera sensing could not reset cleanly. Use Retry or play without camera.",
+                retryable: true
+            )
+            return false
+        }
+
+        do {
+            try await Task.sleep(for: reliabilityPolicy.retryDelay(afterFailedAttempt: attempt))
+        } catch {
+            return false
+        }
+        return true
+    }
+
+    private func recoverSDKToIdleWithinDeadline() async -> Bool {
+        if sdk.processingStatus == .idle { return true }
+
+        let stopTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            try? await self.sdk.stop()
+        }
+
+        let clock = ContinuousClock()
+        let deadline = clock.now + .seconds(2)
+        while sdk.processingStatus != .idle && clock.now < deadline {
+            do {
+                try await Task.sleep(for: .milliseconds(100))
+            } catch {
+                stopTask.cancel()
+                return false
+            }
+        }
+
+        if sdk.processingStatus == .idle {
+            return true
+        }
+
+        stopTask.cancel()
+        return false
     }
 
     func stop() async {
+        startSequenceID = nil
         if phase == .stopping {
             return
         }
@@ -143,42 +336,40 @@ final class SmartSpectraSensingService {
             }
             phase = .configured
             lastFailure = nil
+            connectionAttempt = 0
+            runningSince = nil
             return
         }
 
         phase = .stopping
-        do {
-            try await sdk.stop()
-            if let sessionID {
-                endCaptureSession(sessionID)
-            }
-            phase = .configured
-            lastFailure = nil
-        } catch let error as SmartSpectraError {
-            refreshLifecycleFromSDK()
-            if let sessionID,
-               sdk.processingStatus == .idle || sdk.processingStatus == .error {
-                endCaptureSession(sessionID)
-            }
-            record(error)
-        } catch {
-            refreshLifecycleFromSDK()
-            if let sessionID,
-               sdk.processingStatus == .idle || sdk.processingStatus == .error {
-                endCaptureSession(sessionID)
-            }
+        let stopped = await recoverSDKToIdleWithinDeadline()
+
+        if let sessionID {
+            endCaptureSession(sessionID)
+        }
+
+        guard stopped else {
             record(
                 SensingFailure(
-                    code: .unknown,
-                    message: error.localizedDescription,
-                    retryable: false
+                    code: .invalidState,
+                    message: "Camera sensing did not stop cleanly. You can keep using touch controls and retry sensing.",
+                    retryable: true
                 )
             )
+            return
         }
+
+        phase = .configured
+        lastFailure = nil
+        connectionAttempt = 0
+        runningSince = nil
     }
 
     func refreshLifecycleFromSDK() {
         if let error = sdk.error {
+            if let sessionID = activeCaptureSessionID {
+                endCaptureSession(sessionID)
+            }
             record(error)
             return
         }
@@ -190,6 +381,9 @@ final class SmartSpectraSensingService {
             phase = .starting
         case .running:
             phase = .running
+            if runningSince == nil {
+                runningSince = Date().timeIntervalSince1970
+            }
         case .stopping:
             phase = .stopping
         case .error:
@@ -281,6 +475,7 @@ final class SmartSpectraSensingService {
         guard activeCaptureSessionID == sessionID else { return }
         snapshotAccumulator.endSession(sessionID)
         activeCaptureSessionID = nil
+        runningSince = nil
         signalSnapshot = snapshotAccumulator.snapshot(validation: nil)
     }
 
@@ -294,18 +489,21 @@ final class SmartSpectraSensingService {
             ]
     }
 
-    private func record(_ error: SmartSpectraError) {
-        record(
-            SensingFailure(
-                code: mapErrorCode(error.code),
-                message: error.message,
-                retryable: error.retryable
-            )
+    private func failure(from error: SmartSpectraError) -> SensingFailure {
+        SensingFailure(
+            code: mapErrorCode(error.code),
+            message: error.message,
+            retryable: error.retryable
         )
+    }
+
+    private func record(_ error: SmartSpectraError) {
+        record(failure(from: error))
     }
 
     private func record(_ failure: SensingFailure) {
         lastFailure = failure
+        runningSince = nil
         phase = .failed
     }
 
@@ -412,5 +610,29 @@ final class SmartSpectraSensingService {
         case .sustainedLowFrameRate: return .sustainedLowFrameRate
         @unknown default: return .unknown
         }
+    }
+}
+
+private enum SensingStartAttemptOutcome: Sendable {
+    case success
+    case failure(SensingFailure)
+    case timedOut
+}
+
+@MainActor
+private final class SensingStartAttemptGate {
+    private var resolved = false
+    private let continuation: CheckedContinuation<SensingStartAttemptOutcome, Never>
+
+    init(continuation: CheckedContinuation<SensingStartAttemptOutcome, Never>) {
+        self.continuation = continuation
+    }
+
+    @discardableResult
+    func resolve(_ outcome: SensingStartAttemptOutcome) -> Bool {
+        guard !resolved else { return false }
+        resolved = true
+        continuation.resume(returning: outcome)
+        return true
     }
 }
