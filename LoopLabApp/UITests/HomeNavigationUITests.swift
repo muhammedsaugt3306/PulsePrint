@@ -949,7 +949,13 @@ final class HomeNavigationUITests: XCTestCase {
         let fullPattern = app.buttons["liveJam.pattern.driving"]
         fullPattern.tap()
         XCTAssertTrue(waitForAccessibilityValue("Selected", on: fullPattern, timeout: 3))
-        XCTAssertTrue(app.otherElements["liveJam.signalEffect"].waitForExistence(timeout: 5))
+
+        let liveJamScroll = app.scrollViews["liveJam.scroll"]
+        let signalEffect = app.otherElements["liveJam.signalEffect"]
+        for _ in 0..<5 where !signalEffect.exists {
+            liveJamScroll.swipeUp()
+        }
+        XCTAssertTrue(signalEffect.waitForExistence(timeout: 5))
 
         captureScreenshot(of: app, named: "LiveJam-playing")
 
@@ -1445,7 +1451,10 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertEqual(settingsButton.label, "Settings & Privacy")
         assertMinimumHitTarget(settingsButton)
         settingsButton.tap()
-        XCTAssertTrue(app.staticTexts["Camera consent, privacy information and app preferences will be added in their own implementation slice."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Settings & Privacy"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.segmentedControls["settings.appearance"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Camera runs only during a sensing jam"].exists)
+        XCTAssertTrue(app.staticTexts["Raw camera video is not saved"].exists)
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))

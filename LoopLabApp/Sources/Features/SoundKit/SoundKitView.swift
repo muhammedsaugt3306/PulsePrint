@@ -71,7 +71,7 @@ struct SoundKitView: View {
 
             Text("Choose a starting feel, then preview each part.")
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
