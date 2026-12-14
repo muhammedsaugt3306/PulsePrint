@@ -1,4 +1,4 @@
-# M05 physical gameplay proof — Build 172
+# M05 physical gameplay proof — Build 303
 
 Status: **READY FOR PRODUCT-OWNER PHYSICAL TEST; NOT YET ACCEPTED.**
 Date: 2026-12-14.
@@ -7,18 +7,19 @@ This packet closes the remaining M05 gap with one controlled iPhone test. Automa
 
 ## Exact source and package
 
-- Product source: `eae121da5329063f204aa206737be9661900ea18`.
-- CircleCI validation run: `775af0cc-7599-48e7-9186-91ee5a877b80`.
+- Tested app-source commit: `dc1bd4a10358dc9651b3fe1b416eefc1add7af6c`.
+- CircleCI validation run: `d66a7e4e-e89b-4386-8a8f-200249d77e80`.
 - Automated result: LoopLabCore 21/21; iPhone 13 171 unit + 39 UI; iPhone 13 mini 171 unit + 39 UI; **441/441, zero failures**.
-- CircleCI device-package run: `03ff1e9f-c6ef-4117-9617-19cff8a31cae`.
-- Device-package job: `106590a3-5a6b-4057-9f07-c9a1e9e626bd`.
-- Build: **172**.
+- CircleCI device-package run: `97f4959b-f5d8-4c5b-8786-6f71b68b357c`.
+- Device-package job: `9564cb8a-dc88-46c1-bc17-2a3b8c706b58`.
+- Package commit: `0a6d0f9e1bda2f1be5fc8128ad1a9a9a54d84990` (build-number pipeline configuration only; app source unchanged).
+- Build: **303**.
 - Bundle: `com.looplab.ios`.
-- Version: `0.1.0 (172)`.
+- Version: `0.1.0 (303)`.
 - Minimum iOS: 17.0.
 - Configuration: Release, ARM64, unsigned.
-- IPA: `https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa`.
-- SHA-256: `da8c488513d34680e30f5908c4bdec5ed2056356fe816a4857af6eef4f7676d5`.
+- IPA: `https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa`.
+- SHA-256: `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`.
 - Manifest credential state: `smartspectra_credential=not-embedded`.
 
 The public IPA was downloaded back from LivePersona and matched the CI/VPS SHA-256 byte-for-byte.
@@ -36,17 +37,17 @@ The public provisioner is byte-for-byte identical to `tools/provision_smartspect
 On the private computer that has the real SmartSpectra API key:
 
 ```powershell
-python LoopLab-provision-smartspectra.py LoopLab-iOS-Build172-unsigned.ipa
+python LoopLab-provision-smartspectra.py LoopLab-iOS-Build303-unsigned.ipa
 ```
 
 The script prompts for the key without echoing it and creates:
-`LoopLab-iOS-Build172-unsigned-SmartSpectra-local.ipa`
+`LoopLab-iOS-Build303-unsigned-SmartSpectra-local.ipa`
 
 Re-sign/install that local output with Sideloadly or the normal private sideload tool. Never upload the credentialed IPA to LivePersona, GitHub, CircleCI artifacts or chat.
 
 ## Phase A — touch-only musical proof
 
-This phase does not require SmartSpectra credentials. Re-sign/install Build 172 and choose **Play without camera**.
+This phase does not require SmartSpectra credentials. Re-sign/install Build 303 and choose **Play without camera**.
 
 ### Drums
 
@@ -170,7 +171,7 @@ Let Live Jam run long enough to observe heat/battery behavior. Do not call perfo
 For the product-owner test, record only what was actually observed:
 
 - iPhone model + iOS version.
-- Whether the tested IPA was touch-only Build 172 or the private credentialed Build 172 derivative.
+- Whether the tested IPA was touch-only Build 303 or the private credentialed Build 303 derivative.
 - Drums: Light / Steady / Full audible distinction — PASS/FAIL + one sentence.
 - Keys: Soft / Open / Lifted audible distinction — PASS/FAIL + one sentence.
 - Pulse → Drums real-signal causality — PASS/FAIL/NOT OBSERVED.

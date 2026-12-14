@@ -29,6 +29,7 @@ This directory is the detailed engineering/product memory. Resume from the **can
 - TWXSTARS-ENGINEERING-REFERENCE.md — lessons audited from the TWXstars project.
 - TWXSTARS-UIUX-RULES.md — mandatory preflight before every screen/UI task.
 - UI-UX-QUALITY-GATE.md — design, accessibility, lifecycle and verification checklist.
+- M08-PRODUCTION-FEEL-CONTROL-MAP.md — native control hierarchy, haptic ownership, button placement and TWXstars transfer boundary for the contest flow.
 
 ## Engineering and delivery
 - CODE-ORGANIZATION-STANDARD.md — clean code, meaningful folders, modular responsibilities and developer documentation.

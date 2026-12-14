@@ -87,10 +87,10 @@ Signal-derived musical decisions may be represented only through the resulting d
 
 ## Upgrade path
 
-After this infrastructure gate is green:
-1. wire LocalLoopLibraryRepository as the normal app repository while keeping deterministic XCUITest fixtures isolated;
-2. add a real Save action to the transient Your Loop result;
-3. on successful save, refresh Home from the same repository and show a truthful saved state;
-4. then add deterministic replay from SavedLoopRecord, followed by delete/migration/edit/export/share slices.
+M07.2 now implements steps 1–3 as an acceptance candidate; see [M07-2-SAVE-LIBRARY.md](M07-2-SAVE-LIBRARY.md). The storage owner and V1 schema remain unchanged.
 
-No durable action should be surfaced before its owner passes its focused tests.
+After M07.2 passes its exact-head iOS gate:
+1. add deterministic replay from SavedLoopRecord;
+2. then add delete/migration/edit/export/share slices in bounded gates.
+
+No later durable action should be surfaced before its owner passes focused tests.

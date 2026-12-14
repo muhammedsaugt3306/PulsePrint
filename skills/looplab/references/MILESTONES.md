@@ -1,6 +1,6 @@
 # Loop Lab — complete milestone roadmap
 
-Last updated: 2026-12-13.
+Last updated: 2026-12-14.
 Product: **Loop Lab**.
 Repository currently named: muhammedsaugt3306/PulsePrint (the user plans to rename it manually).
 
@@ -21,10 +21,10 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M02 | Native iOS foundation and app architecture | **Complete** — Build #130/#136: 112/112 automated executions green; architecture/state/accessibility shell verified. Placeholder visual approval deferred to M06 | M01 |
 | M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Automated reliability gate green; physical proof active** — exact `f39253d` passed **438/438** across Core + iPhone 13 + iPhone 13 mini; bounded retry/timeout/background ownership is regression-verified. Unsigned Release ARM64 Build 167 is verified, manifest reports no embedded credential; credential provisioning + real pulse/breathing/expression/reconnect proof remain | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | **Active** — real touch-only groove + transport + 3 lanes + Mute + Solo implemented; M04.6 Solo passed #297 at 240/240. Physical iPhone listening/lifecycle quality remains blocking | M01; isolated work may proceed alongside M03 |
-| M05 | Live Jam signal-to-music integration | **Gameplay/reliability candidate green in automated CI** — exact `f39253d` verifies authored Light/Steady/Full Drums switching, Chill/Bounce/Drive starts, touch fallback and truthful signal UI; authored Soft/Open/Lifted Keys breathing states + real-iPhone SmartSpectra listening/signal proof remain | M03 + M04 |
+| M05 | Live Jam signal-to-music integration | **441/441 automated gate green on latest app source `dc1bd4a`** — authored Drums/Keys states, bar-safe signal mapping, touch fallback, Mute/Solo authority and truthful sensing UI; real-iPhone SmartSpectra/audio proof remains open. Build 303 is published for touch-only physical checks | M03 + M04 |
 | M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
 | M07 | Finished loop, local library, editing and sharing | **M07.0 through M07.6 accepted in automated CI** — save, replay, delete, deterministic remix, temporary WAV export and native sharing are green; physical listening/share-destination compatibility remains | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
-| M08 | Reliability, privacy, accessibility and performance hardening | Planned; hardening also happens after every milestone | M02–M07 |
+| M08 | Reliability, privacy, accessibility and performance hardening | **Active** — M08.1 tactile controls + Live Jam performance-surface hierarchy passed 441/441 on standard/compact simulators; explicit AX3 header fix, haptic preference and button-placement tests accepted. Physical haptic/VoiceOver/visual, lifecycle, privacy and thermal gates remain | M02–M07 |
 | M09 | Beta validation, sound quality and release candidate | Planned | M07 + M08 |
 | M10 | Presage challenge submission and public handoff | **Contest-readiness planning active** — deadline Dec 27, 2026 11:59 PM PST; real-signal proof, consent/data handling, public repo/demo and category positioning are release blockers | M03 + M05 + contest-path M08/M09 gates |
 | M11 | Post-V1 expansion backlog | Deferred, not approved for V1 | M10 or separate reprioritisation |
@@ -55,7 +55,7 @@ Render the authored composition through AVAudioEngine, create original/licensed 
 Detailed plan: [MILESTONE-04.md](MILESTONE-04.md).
 
 ### M05 — Live Jam integration
-**Authored gameplay/audio automated gate is GREEN; physical acceptance remains open.** Exact head `eae121d` passed CircleCI run `775af0cc-7599-48e7-9186-91ee5a877b80`: Core 21/21 + 171 app unit/39 UI on each of iPhone 13 and iPhone 13 mini = **441/441, 0 failures**. Fresh stable pulse selects authored Light/Steady/Full Drums at a bar boundary; fresh stable breathing selects authored Soft/Open/Lifted Keys phrases at a bar boundary; touch can select the same states; Mute/Solo remains authoritative. Physical SmartSpectra listening/signal proof, speaker/headphone transition checks and loop-seam/thermal review remain mandatory. Unsigned Release ARM64 Build 172 is publicly verified at [https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa) (SHA-256 `da8c488513d34680e30f5908c4bdec5ed2056356fe816a4857af6eef4f7676d5`); credential is not embedded, so it is for touch-only physical audio review until provisioned.
+**Authored gameplay/audio automated gate is GREEN; physical acceptance remains open.** Latest app-source head `dc1bd4a10358dc9651b3fe1b416eefc1add7af6c` passed CircleCI run `d66a7e4e-e89b-4386-8a8f-200249d77e80`: Core 21/21 + 171 app unit/39 UI on each of iPhone 13 and iPhone 13 mini = **441/441, 0 failures**. Fresh stable pulse selects authored Light/Steady/Full Drums at a bar boundary; fresh stable breathing selects authored Soft/Open/Lifted Keys phrases at a bar boundary; touch can select the same states; Mute/Solo remains authoritative. Physical SmartSpectra listening/signal proof, speaker/headphone transition checks and loop-seam/thermal review remain mandatory. Unsigned Release ARM64 **Build 303** is publicly verified at [https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa) (SHA-256 `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`); credential is not embedded, so it is for touch-only physical audio review, not live sensing proof.
 
 Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contract: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
@@ -71,7 +71,7 @@ Detailed plan: [MILESTONE-07.md](MILESTONE-07.md).
 Finish/result bridge: [FINISH-RESULT-FLOW.md](FINISH-RESULT-FLOW.md).
 
 ### M08 — Hardening
-Prove camera/audio lifecycle, interruption recovery, stale-event protection, performance, battery/thermal behaviour, privacy, data deletion and accessibility.
+**Active; first production-feel slice accepted in automated CI.** M08.1 adds a deliberate tactile interaction contract and consolidates Live Jam into one performance surface: compact kit/bar/audio/camera header, sensing proof kept secondary, Drums/Keys selectors attached to their own lanes, transport fixed below the scroll area, and no touch-only tutorial callout during performance. A discovered AX3 clipping regression was fixed with an explicit vertical accessibility-size header; audits were retained. Exact app-source head `dc1bd4a` passed 441/441 on Core + iPhone 13 + iPhone 13 mini. Physical haptic tuning, spoken VoiceOver, visual approval, audio/camera interruption matrix, resource/thermal profiling, privacy audit and deletion verification remain open. The complete button hierarchy and TWXstars transfer boundary are frozen in [M08-PRODUCTION-FEEL-CONTROL-MAP.md](M08-PRODUCTION-FEEL-CONTROL-MAP.md).
 
 Detailed plan: [MILESTONE-08.md](MILESTONE-08.md).
 

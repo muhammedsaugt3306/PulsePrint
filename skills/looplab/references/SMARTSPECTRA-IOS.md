@@ -1,6 +1,6 @@
 # SmartSpectra iOS — integration and signal notes
 
-Last reviewed: 2026-12-10 against official SmartSpectra Swift/data-type documentation. Re-verify exact signatures and latest package tag immediately before implementation.
+Last reviewed: 2026-12-14 against the official SmartSpectra v3.5.0 Swift, OAuth, telemetry/privacy and data-type documentation. Re-verify exact signatures and the latest stable package immediately before the release-candidate freeze.
 
 ## Platform and package
 - Swift SDK supports iOS 17+.
@@ -81,19 +81,23 @@ Telemetry is enabled by default in the SDK.
 - Consent/Data Handling copy must reflect the actual implementation.
 
 ## Authentication and backend
-- API-key mode is quickest for a controlled development proof, but a key compiled into an IPA is extractable. Never commit it or log it.
-- Presage OAuth is the preferred production path in current docs; it requires app registration, PresageService-Info.plist, Apple Team ID/Bundle ID configuration and App Attest. Confirm compatibility with the actual signing/sideload path.
+- API-key mode is the controlled development fallback only. A key compiled into an IPA is extractable; never commit it, log it, upload a credentialed IPA, or use it as the public/judge-facing release architecture.
+- The production target is Presage OAuth. Register the exact Loop Lab Bundle ID plus the Apple Team ID, download PresageService-Info.plist, include it only in the app target, and add the App Attest capability.
+- Current v3.5.0 OAuth docs allow Presage sandbox mode to additionally accept development App Attest identities from locally signed builds while still accepting production TestFlight/App Store identities. Use sandbox for private pre-release validation only when the registered Presage app is configured for it.
+- IS_OAUTH_ENABLED=true selects OAuth. If OAuth is enabled and an API key is also present, OAuth takes precedence; invalid OAuth static configuration is non-retryable and must never silently fall back to an API key.
+- OAuth config must contain nonblank CLIENT_ID and SUB values. BUNDLE_ID, when present, must match the running app exactly. Treat PresageService-Info.plist as configuration that belongs to the registered app, not as a reusable master API secret.
+- Physical OAuth validation must confirm App Attest support, successful authentication, camera start, real signal delivery and the existing bounded recovery path before the judge-facing release is accepted.
 - No Loop Lab-owned backend is planned for V1. Presage authentication/service traffic remains external.
 - Revisit a custom backend only for a real requirement such as accounts, cloud sync, remote library or secure credential brokering.
 
 ## Official references
-- https://smartspectra.presagetech.com/docs/swift/
-- https://smartspectra.presagetech.com/docs/swift/metrics/
-- https://smartspectra.presagetech.com/docs/data-types/
-- https://smartspectra.presagetech.com/docs/measurement-quality/
-- https://smartspectra.presagetech.com/docs/swift/migration-guide/
-- https://smartspectra.presagetech.com/docs/swift/option-1-api-key/
-- https://smartspectra.presagetech.com/docs/swift/option-2-oauth/
+- https://presagetech.com/docs/smartspectra-sdk/swift
+- https://presagetech.com/docs/smartspectra-sdk/swift/metrics
+- https://presagetech.com/docs/smartspectra-sdk/data-types
+- https://presagetech.com/docs/smartspectra-sdk/measurement-quality
+- https://presagetech.com/docs/smartspectra-sdk/swift/migration-guide
+- https://presagetech.com/docs/smartspectra-sdk/swift/option-1-api-key
+- https://presagetech.com/docs/smartspectra-sdk/swift/option-2-oauth
 - https://presagetech.com/docs/smartspectra-sdk/telemetry-and-privacy
 
 ## Pinned M03 baseline — 2026-12-11

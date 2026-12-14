@@ -1,5 +1,41 @@
 # Screen 04 — Live Jam
 
+### M08 production-feel slice — tactile Live Jam controls (2026-12-14)
+
+Status: **Automated acceptance GREEN; physical acceptance pending.** Latest app-source head `dc1bd4a` passed 441/441 on Core + iPhone 13 + iPhone 13 mini. Physical iPhone haptic feel, VoiceOver and product-owner visual review remain open.
+
+- Live Jam must feel like a native musical instrument, not a webview or form stack. Every visible control must have an intentional hierarchy, full hit region, immediate pressed state and a meaningful state transition.
+- The current slice transfers the useful TWXstars interaction pattern rather than its Flutter styling: press feedback is separate from action ownership, haptics are owned once, large-text semantics remain intact, and existing audio/sensing lifecycle owners are unchanged.
+- Drums Light/Steady/Full and Keys Soft/Open/Lifted use a short native press-scale/fade and one selection haptic only when the authored state actually changes.
+- Mute/Solo use the same compact tactile treatment and one selection haptic; transport and sensing restart use a light impact; Finish uses a medium impact because it is a major lifecycle transition but **not** a Save confirmation.
+- Haptics use SwiftUI `sensoryFeedback`, remain enabled by default, and can be disabled from the native Settings & Privacy screen. The system remains responsible for whether supported hardware actually plays feedback.
+- Reduce Motion removes the scale animation while retaining a visible pressed-state fade.
+- Signal-driven haptics are intentionally deferred until physical-device tuning. Pulse/breathing changes must never create continuous vibration or duplicate touch haptics.
+- This slice does not add fake animation, change the audio clock, change signal thresholds, change route ownership or alter the bar-quantized musical mapping.
+- Physical-device acceptance must verify that the controls feel responsive, haptics are distinct but restrained, no action double-fires, and no control becomes obstructed by the fixed transport footer.
+
+Preflight inspected for this slice: AGENTS.md, skills/looplab/SKILL.md, UI-DESIGN-STANDARD.md, FACEBOOK-INSPIRED-VISUAL-DIRECTION.md, M06-SCREEN-BY-SCREEN-PLAN.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md, current Live Jam source/tests, and TWXstars haptic_engine.dart, custom_bottom_nav_bar.dart, discovery_widgets_test.dart, and flutter-ui-phase1.md.
+
+### M08 production-feel slice — performance-surface hierarchy (2026-12-14)
+
+Status: **Implementation accepted in exact-head automated CI; physical visual acceptance pending.** The AX3 regression in the first header composition was fixed with an explicit vertical layout at accessibility Dynamic Type sizes; both light/dark audits remain enabled and pass on iPhone 13 and iPhone 13 mini.
+
+The performance screen must read as one native musical surface rather than a vertical sequence of setup/settings sections.
+
+- Session identity, bar position, Audio state and Camera state form one compact performance header.
+- Touch-only mode removes the instructional “Tap a drum pattern below” callout once the jam has already begun.
+- Sensing mode keeps a compact LIVE INPUTS strip because pulse/breath freshness is part of the contest proof, but it remains secondary to the musical lanes.
+- Drums Light / Steady / Full controls are physically attached directly beneath the Drums lane they change.
+- Keys Soft / Open / Lifted controls are physically attached directly beneath the Keys lane they change.
+- Bass intentionally has no invented pattern selector. It remains part of the coherent authored groove, but the current validated contest mapping is pulse → Drums and breath → Keys.
+- Fixed transport remains outside the scroll surface at the bottom; Finish remains in the top performance header.
+- Existing accessibility identifiers and state semantics stay intact so visual consolidation does not weaken automation or VoiceOver.
+- This slice changes presentation hierarchy only. It does not change SmartSpectra validation, musical thresholds, quantization, audio ownership, transport timing, mute/solo behavior or lifecycle recovery.
+
+Automated hierarchy gate — GREEN (2026-12-14): exact app-source head `dc1bd4a10358dc9651b3fe1b416eefc1add7af6c`, CircleCI run `d66a7e4e-e89b-4386-8a8f-200249d77e80`, Core 21/21 + 171 unit/39 UI on each simulator = **441/441, zero failures**. The tests assert Drums selector follows Drums and remains above Bass, Keys selector follows Keys and remains above fixed transport, and touch-only mode has no sensing/setup heading.
+
+Physical visual acceptance must still verify that the screen feels like a native instrument/game at first glance, the primary lanes dominate over explanatory text, selectors visually belong to the correct lane, and no selector is hidden behind the fixed transport footer. Use public key-free Release ARM64 Build 303 for touch-only/audio review: [IPA](https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa), SHA-256 `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`.
+
 ### M05.2 — authored Keys phrase controls and breathing states (2026-12-14)
 
 - A second instrument-state control row now follows the Drums pattern controls: **Soft / Open / Lifted** for the Keys lane.
@@ -16,7 +52,7 @@
 - Core 21/21; iPhone 13 171 app unit + 39 UI; iPhone 13 mini 171 app unit + 39 UI; **441/441, zero failures**.
 - Live Jam AX3 light/dark audits passed on both device sizes. The touch-only test selected Lifted and continued through the real Pause/Resume control path.
 - Physical audio listening, real SmartSpectra pulse/breathing causality, VoiceOver spoken navigation and normal-size screenshot review remain open.
-- Unsigned Release ARM64 Build 172 from exact tested source `eae121da5329063f204aa206737be9661900ea18` is available for re-signed touch-only physical audio checks: [https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build172-unsigned.ipa); SHA-256 `da8c488513d34680e30f5908c4bdec5ed2056356fe816a4857af6eef4f7676d5`. Its manifest reports `smartspectra_credential=not-embedded`, so live sensing must not be claimed from this IPA.
+- Latest unsigned Release ARM64 physical-test package is Build 303: [https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa); SHA-256 `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`. Its manifest reports `smartspectra_credential=not-embedded`, so it is for touch-only/audio review and live sensing must not be claimed from this IPA.
 
 ### Build #302 — M06 stage convergence accepted
 

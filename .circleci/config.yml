@@ -1,0 +1,305 @@
+version: 2.1
+
+parameters:
+  run_validation:
+    type: boolean
+    default: true
+  device_package:
+    type: boolean
+    default: false
+  device_build_number:
+    type: integer
+    default: 0
+
+jobs:
+  looplab-core:
+    docker:
+      - image: swift:6.2.1
+    steps:
+      - checkout
+      - run:
+          name: Verify Swift toolchain
+          command: swift --version
+      - run:
+          name: Build and test LoopLabCore
+          command: swift test --package-path LoopLabCore
+
+  looplab-ios:
+    macos:
+      xcode: "27.1.0"
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Verify Xcode and prepare exact acceptance simulators
+          command: |
+            set -euo pipefail
+            xcodebuild -version
+
+            echo "Available runtimes:"
+            xcrun simctl list runtimes
+            echo "Relevant device types:"
+            xcrun simctl list devicetypes | grep -F "iPhone 13"
+
+            runtime_id="com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+            if ! xcrun simctl list runtimes | grep -Fq "$runtime_id"; then
+              echo "Required iOS 27.0 simulator runtime is not installed." >&2
+              exit 1
+            fi
+
+            create_acceptance_simulator() {
+              local simulator_name="$1"
+              local device_type="$2"
+              local env_key="$3"
+              local simulator_id
+
+              simulator_id="$(xcrun simctl create "$simulator_name" "$device_type" "$runtime_id")"
+              test -n "$simulator_id"
+              echo "export $env_key=$simulator_id" >> "$BASH_ENV"
+              echo "$simulator_name: $simulator_id"
+            }
+
+            create_acceptance_simulator               "LoopLab iPhone 13"               "com.apple.CoreSimulator.SimDeviceType.iPhone-13"               "LOOPLAB_STANDARD_SIMULATOR_ID"
+
+            create_acceptance_simulator               "LoopLab iPhone 13 mini"               "com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini"               "LOOPLAB_COMPACT_SIMULATOR_ID"
+
+            xcrun simctl list devices available
+      - run:
+          name: Install XcodeGen
+          command: |
+            set -euo pipefail
+            if ! command -v xcodegen >/dev/null 2>&1; then
+              brew install xcodegen
+            fi
+            xcodegen --version
+      - run:
+          name: Generate Xcode project and resolve pinned packages
+          command: |
+            set -euo pipefail
+            cd LoopLabApp
+            xcodegen generate --spec project.yml
+            test -d LoopLab.xcodeproj
+
+            lock_dir="LoopLab.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"
+            mkdir -p "$lock_dir" ../artifacts
+            if [ -f Package.resolved ]; then
+              cp Package.resolved "$lock_dir/Package.resolved"
+            fi
+
+            xcodebuild -resolvePackageDependencies \
+              -project LoopLab.xcodeproj \
+              -scheme LoopLab
+
+            test -f "$lock_dir/Package.resolved"
+            echo "Resolved package lock:"
+            cat "$lock_dir/Package.resolved"
+      - run:
+          name: Run full iPhone 13 and iPhone 13 mini regression
+          no_output_timeout: 30m
+          command: |
+            set -uo pipefail
+            mkdir -p artifacts
+
+            run_device_tests() {
+              device_name="$1"
+              simulator_id="$2"
+              result_name="$3"
+              result_path="artifacts/$result_name.xcresult"
+
+              rm -rf "$result_path"
+              echo "Starting full LoopLab test scheme on $device_name ($simulator_id)"
+
+              xcodebuild test \
+                -project LoopLabApp/LoopLab.xcodeproj \
+                -scheme LoopLab \
+                -destination "platform=iOS Simulator,id=$simulator_id,arch=arm64" \
+                -derivedDataPath build/DerivedData \
+                -parallel-testing-enabled NO \
+                -resultBundlePath "$result_path" \
+                ARCHS=arm64 \
+                ONLY_ACTIVE_ARCH=YES \
+                CODE_SIGNING_ALLOWED=NO
+            }
+
+            run_device_tests \
+              "iPhone 13" \
+              "$LOOPLAB_STANDARD_SIMULATOR_ID" \
+              "LoopLab-standard-iphone13"
+            standard_status=$?
+
+            run_device_tests \
+              "iPhone 13 mini" \
+              "$LOOPLAB_COMPACT_SIMULATOR_ID" \
+              "LoopLab-compact-iphone13-mini"
+            compact_status=$?
+
+            echo "Standard iPhone 13 exit: $standard_status"
+            echo "Compact iPhone 13 mini exit: $compact_status"
+
+            if [ "$standard_status" -ne 0 ] || [ "$compact_status" -ne 0 ]; then
+              exit 1
+            fi
+      - when:
+          condition: always
+          steps:
+            - store_artifacts:
+                path: artifacts
+                destination: looplab-ios-test-results
+
+
+  looplab-device-package:
+    macos:
+      xcode: "27.1.0"
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Install XcodeGen
+          command: |
+            set -euo pipefail
+            if ! command -v xcodegen >/dev/null 2>&1; then
+              brew install xcodegen
+            fi
+            xcodegen --version
+      - run:
+          name: Generate project and resolve pinned packages
+          command: |
+            set -euo pipefail
+            cd LoopLabApp
+            xcodegen generate --spec project.yml
+            lock_dir="LoopLab.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"
+            mkdir -p "$lock_dir"
+            cp Package.resolved "$lock_dir/Package.resolved"
+            xcodebuild -resolvePackageDependencies \
+              -project LoopLab.xcodeproj \
+              -scheme LoopLab
+      - run:
+          name: Build and package unsigned Release iPhone IPA
+          command: |
+            set -euo pipefail
+            derived="$PWD/build/DeviceDerivedData"
+            rm -rf "$derived" device-artifacts
+            mkdir -p device-artifacts
+
+            build_number="<< pipeline.parameters.device_build_number >>"
+            case "$build_number" in
+              ''|*[!0-9]*)
+                echo "device_build_number must be a positive integer." >&2
+                exit 1
+                ;;
+            esac
+            if [ "$build_number" -le 0 ]; then
+              echo "device_build_number must be greater than zero." >&2
+              exit 1
+            fi
+
+            xcodebuild \
+              -project LoopLabApp/LoopLab.xcodeproj \
+              -scheme LoopLab \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath "$derived" \
+              MARKETING_VERSION=0.1.0 \
+              CURRENT_PROJECT_VERSION="$build_number" \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              DEVELOPMENT_TEAM="" \
+              LOOPLAB_SMARTSPECTRA_API_KEY="" \
+              build
+
+            app_path="$derived/Build/Products/Release-iphoneos/LoopLab.app"
+            executable="$app_path/LoopLab"
+            test -d "$app_path"
+            test -f "$executable"
+
+            bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app_path/Info.plist")"
+            minimum_os="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app_path/Info.plist")"
+            marketing_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app_path/Info.plist")"
+            build_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app_path/Info.plist")"
+            archs="$(lipo -archs "$executable")"
+
+            smart_spectra_credential_state="not-embedded"
+            packaged_key="$(/usr/libexec/PlistBuddy -c 'Print :LoopLabSmartSpectraAPIKey' "$app_path/Info.plist" 2>/dev/null || true)"
+            if [ -n "$packaged_key" ]; then
+              echo "Refusing to package a CI artifact containing a reusable SmartSpectra API key." >&2
+              exit 1
+            fi
+
+            test "$bundle_id" = "com.looplab.ios"
+            test "$marketing_version" = "0.1.0"
+            test "$build_version" = "$build_number"
+            echo "$archs" | grep -qw arm64
+            if codesign --verify "$app_path" >/dev/null 2>&1; then
+              echo "Expected an unsigned device package, but codesign verification succeeded." >&2
+              exit 1
+            fi
+
+            package_root="$PWD/build/device-package"
+            rm -rf "$package_root"
+            mkdir -p "$package_root/Payload"
+            cp -R "$app_path" "$package_root/Payload/LoopLab.app"
+
+            ipa="$PWD/device-artifacts/LoopLab-M03-DeviceBootstrap-unsigned.ipa"
+            (
+              cd "$package_root"
+              zip -qry "$ipa" Payload
+            )
+            unzip -tq "$ipa"
+            sha256="$(shasum -a 256 "$ipa" | awk '{print $1}')"
+
+            manifest="$PWD/device-artifacts/LoopLab-M03-DeviceBootstrap-manifest.txt"
+            printf '%s\n' \
+              "product=Loop Lab" \
+              "artifact=unsigned-release-device-bootstrap" \
+              "bundle_id=$bundle_id" \
+              "minimum_os=$minimum_os" \
+              "marketing_version=$marketing_version" \
+              "build_version=$build_version" \
+              "circleci_run_number=$CIRCLE_BUILD_NUM" \
+              "architectures=$archs" \
+              "sha256=$sha256" \
+              "commit=$CIRCLE_SHA1" \
+              "configuration=Release" \
+              "signing=unsigned-requires-resign-before-install" \
+              "smartspectra_credential=$smart_spectra_credential_state" \
+              > "$manifest"
+
+            echo "Device artifact ready: $ipa"
+            echo "SmartSpectra credential: $smart_spectra_credential_state"
+            echo "SHA-256: $sha256"
+      - store_artifacts:
+          path: device-artifacts
+          destination: looplab-device-package
+
+workflows:
+  looplab-ios-validation:
+    when: << pipeline.parameters.run_validation >>
+    jobs:
+      - looplab-core:
+          filters:
+            branches:
+              only:
+                - main
+                - codex/m03-device-bootstrap-smartspectra-20261211
+                - codex/m05-gameplay-audio-ux-20261214
+      - looplab-ios:
+          filters:
+            branches:
+              only:
+                - main
+                - codex/m03-device-bootstrap-smartspectra-20261211
+                - codex/m05-gameplay-audio-ux-20261214
+
+
+  looplab-device-package:
+    when: << pipeline.parameters.device_package >>
+    jobs:
+      - looplab-device-package:
+          filters:
+            branches:
+              only:
+                - main
+                - codex/m03-device-bootstrap-smartspectra-20261211
+                - codex/m05-gameplay-audio-ux-20261214

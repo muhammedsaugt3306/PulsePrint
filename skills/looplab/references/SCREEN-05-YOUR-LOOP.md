@@ -1,13 +1,11 @@
 # Screen 05 — Your Loop
 ## M07.6 local WAV export and native sharing — active candidate
 
-Your Loop retains the filled Play/Pause/Resume action and plain-blue Remix action. M07.6 adds one plain-blue secondary Export audio action below Loop Details. It renders the exact saved Composition as a temporary 44.1 kHz stereo PCM16 WAV and presents the native iOS share sheet. Preparing and failure/retry remain local to the export section; the rest of Your Loop stays visible. The temporary file is removed after share completion or cancellation. Export starts no audio engine, camera, SmartSpectra or JamSession. Detailed contract: [M07-6-AUDIO-EXPORT-SHARE.md](M07-6-AUDIO-EXPORT-SHARE.md).
-
-## M07.5 deterministic Groove Feel remix — accepted automated gate
-
-Saved Your Loop exposes one secondary plain-blue **Remix loop** action using the native slider.horizontal.3 symbol. The Remix screen owns Lighter / Original / Fuller Groove Feel selection, real shared-audio preview, and a filled Save Remix action only after a real change. The original saved loop remains intact; successful save creates a new SavedLoopRecord and returns to the new Your Loop while Back still reaches the source. Arbitrary step editing and sound swaps remain out of scope.
+Saved Your Loop now exposes one secondary plain-blue **Remix loop** action using the native slider.horizontal.3 symbol. The Remix screen owns Lighter / Original / Fuller Groove Feel selection, real shared-audio preview, and a filled Save Remix action only after a real change. The original saved loop remains intact; successful save creates a new SavedLoopRecord and returns to the new Your Loop while Back still reaches the source. Arbitrary step editing, sound swaps, export and sharing remain absent.
 
 Detailed remix contract: [M07-5-DETERMINISTIC-REMIX.md](M07-5-DETERMINISTIC-REMIX.md). Exact accepted head ba9653b9413cfdb71fbd3d2352e9d58f83b8680f passed 369/369 across Core + standard/compact iOS suites. Remix AX3 light/dark and normal-size Fuller/preview/save-error screenshots passed on both devices.
+
+M07.6 adds one plain-blue Export audio action below Loop Details. It renders the exact saved Composition as temporary stereo PCM16 WAV and opens the native share sheet. Preparing and failure/retry remain local to the export section; the rest of Your Loop stays visible. The temporary file is removed after share completion/cancel. Detailed contract: [M07-6-AUDIO-EXPORT-SHARE.md](M07-6-AUDIO-EXPORT-SHARE.md).
 
 ## M07.4 local delete ownership — accepted automated gate
 

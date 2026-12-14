@@ -1,6 +1,6 @@
 # Loop Lab — M07.6 local WAV export and native sharing
 
-Status: **Design and ownership contract approved; implementation not yet started.**
+Status: **Accepted in automated CI at exact head `497b11855fa5790685a3c3ab20a08398adbd41d5`. CircleCI run `e3c57c2b-8f4f-4d93-b692-526444595af1` passed standard iPhone 13 150 app unit + 38 UI and compact iPhone 13 mini 150 app unit + 38 UI with zero failures; LoopLabCore also passed. Physical playback/destination compatibility remains open.**
 Date: 2026-12-13.
 
 ## Objective
