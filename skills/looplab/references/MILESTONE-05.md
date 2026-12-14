@@ -98,6 +98,8 @@ In sensing mode, Live Jam must expose a compact, non-medical proof of the real s
 
 ## Physical-iPhone acceptance — OPEN
 
+Use [M05-PHYSICAL-GAMEPLAY-PROOF.md](M05-PHYSICAL-GAMEPLAY-PROOF.md) as the single physical acceptance packet for Build 172.
+
 A fresh unsigned Release ARM64 package from the exact tested source is built and publicly verified:
 
 - Build: **172**; bundle `com.looplab.ios`; version `0.1.0`; minimum iOS `17.0`.
