@@ -1,5 +1,19 @@
 # Screen 03 — Camera Consent / Position & Readiness
 
+## Post-physical-feedback setup contract — 2026-12-14
+
+This section supersedes older presentation wording below while preserving the same consent/privacy truth boundary.
+
+- Initial production state is deliberately simple: one concise explanation, `Pulse → Drums`, `Breath → Keys`, **Enable camera sensing**, **How camera data is used**, and **Play without camera**.
+- Do **not** show a disabled sensing-only `Start Live Jam` action before readiness. The sensing primary action appears only after real camera framing/validation is ready; touch-only fallback stays available throughout.
+- Setup is staged instead of presenting every instruction at once: choose sensing → bounded connection/retry → positioning → ready.
+- Connection status must follow `SMARTSPECTRA-RELIABILITY-CONTRACT.md`: three bounded startup attempts, visible attempt number, fatal-vs-transient classification, finite recovery, no endless spinner.
+- Valid camera framing and biometric-rate warm-up are separate. The user may enter the sensing jam after real framing validation; pulse/breath may continue warming without blocking audio or touch controls.
+- Backgrounding during start/retry/running invalidates sensing ownership and stops the SDK path. Returning to foreground must not silently restart the camera.
+- Large Dynamic Type uses a real vertical layout, not fixed-height cards or a footer overlay. The scroll viewport must end above the fixed fallback/action footer.
+- Default visual direction remains light blue-and-white; dark appearance stays explicitly testable and selectable, not silently forced by the phone.
+
+
 ### Build #302 — convergence accepted
 
 The concise Camera Setup presentation passed the full standard + compact regression at exact commit 3524227099facdf67bfea94b707a6a839d34086c. Production truth remains Not started / Not connected and the real touch-only path remains available. AX3 light/dark audits passed on both simulator sizes.

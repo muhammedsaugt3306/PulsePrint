@@ -793,7 +793,7 @@ final class HomeNavigationUITests: XCTestCase {
             positionForUnobstructedTap(
                 kitOption,
                 in: scrollView,
-                above: continueButton,
+                above: footerButton,
                 attempts: 4
             ),
             "Afro Groove must be fully visible above the fixed Continue footer before tapping."
@@ -838,39 +838,48 @@ final class HomeNavigationUITests: XCTestCase {
         )
         captureScreenshot(of: app, named: "Readiness-integration-pending")
 
-        let cameraNotStarted = app.staticTexts["readiness.cameraNotStarted"]
-        for _ in 0..<4 where !cameraNotStarted.isHittable {
-            scrollView.swipeUp()
-        }
-        XCTAssertTrue(cameraNotStarted.isHittable)
+        let footerButton = app.buttons["readiness.touchOnly"]
+        XCTAssertTrue(footerButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(footerButton.isEnabled)
+        XCTAssertEqual(footerButton.label, "Play without camera")
+        assertMinimumHitTarget(footerButton)
 
-        let integrationPending = app.staticTexts["readiness.integrationPending"]
-        for _ in 0..<5 where !integrationPending.isHittable {
-            scrollView.swipeUp()
-        }
-        XCTAssertTrue(integrationPending.isHittable)
-        XCTAssertFalse(app.staticTexts["readiness.fixtureNotice"].exists)
+        XCTAssertFalse(
+            app.buttons["readiness.continue"].exists,
+            "Start Live Jam should appear only after real sensing readiness."
+        )
 
         let enableSensing = app.buttons["readiness.enableSensing"]
         XCTAssertTrue(enableSensing.waitForExistence(timeout: 5))
-        for _ in 0..<3 where !enableSensing.isHittable {
-            scrollView.swipeUp()
-        }
-        XCTAssertTrue(enableSensing.isHittable)
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                enableSensing,
+                in: scrollView,
+                above: footerButton,
+                attempts: 6
+            )
+        )
         XCTAssertTrue(enableSensing.isEnabled)
         XCTAssertEqual(enableSensing.label, "Enable camera sensing")
         assertMinimumHitTarget(enableSensing)
 
-        let continueButton = app.buttons["readiness.continue"]
-        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
-        XCTAssertFalse(continueButton.isEnabled)
-        assertMinimumHitTarget(continueButton)
+        let privacy = app.buttons["readiness.privacyDetails"]
+        XCTAssertTrue(privacy.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                privacy,
+                in: scrollView,
+                above: footerButton,
+                attempts: 6
+            )
+        )
+        assertMinimumHitTarget(privacy)
 
-        let touchOnlyButton = app.buttons["readiness.touchOnly"]
-        XCTAssertTrue(touchOnlyButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(touchOnlyButton.isEnabled)
-        XCTAssertEqual(touchOnlyButton.label, "Play without camera")
-        assertMinimumHitTarget(touchOnlyButton)
+        let cameraNotStarted = app.staticTexts["readiness.cameraNotStarted"]
+        XCTAssertTrue(cameraNotStarted.waitForExistence(timeout: 5))
+        let integrationPending = app.staticTexts["readiness.integrationPending"]
+        XCTAssertTrue(integrationPending.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["readiness.fixtureNotice"].exists)
     }
 
     @MainActor
@@ -1321,14 +1330,17 @@ final class HomeNavigationUITests: XCTestCase {
             "Use live pulse and breathing to change the jam."
         )
 
-        let continueButton = app.buttons["readiness.continue"]
-        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
-        XCTAssertFalse(continueButton.isEnabled)
-        assertMinimumHitTarget(continueButton)
+        XCTAssertFalse(
+            app.buttons["readiness.continue"].exists,
+            "The sensing-only primary action should stay out of the initial setup screen."
+        )
+        let footerButton = app.buttons["readiness.touchOnly"]
+        XCTAssertTrue(footerButton.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(footerButton)
         XCTAssertLessThanOrEqual(
             scrollView.frame.maxY,
-            continueButton.frame.minY + 1,
-            "The Readiness scroll viewport must end above the fixed footer at AX3."
+            footerButton.frame.minY + 1,
+            "The Readiness scroll viewport must end above the fixed fallback footer at AX3."
         )
 
         let enable = app.buttons["readiness.enableSensing"]
@@ -1337,7 +1349,7 @@ final class HomeNavigationUITests: XCTestCase {
             positionForUnobstructedTap(
                 enable,
                 in: scrollView,
-                above: continueButton,
+                above: footerButton,
                 attempts: 8
             )
         )
@@ -1349,14 +1361,14 @@ final class HomeNavigationUITests: XCTestCase {
             positionForUnobstructedTap(
                 privacy,
                 in: scrollView,
-                above: continueButton,
+                above: footerButton,
                 attempts: 8
             )
         )
         assertMinimumHitTarget(privacy)
 
         captureScreenshot(of: app, named: "Readiness-setup-xxxl-\(appearance)")
-        print("READINESS_A11Y_GEOMETRY|appearance=\(appearance)|heading=\(heading.frame)|scroll=\(scrollView.frame)|footer=\(continueButton.frame)")
+        print("READINESS_A11Y_GEOMETRY|appearance=\(appearance)|heading=\(heading.frame)|scroll=\(scrollView.frame)|footer=\(footerButton.frame)")
         try assertAccessibilityAudit(app)
     }
 

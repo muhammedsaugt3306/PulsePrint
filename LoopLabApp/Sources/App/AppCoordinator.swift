@@ -173,6 +173,14 @@ final class AppCoordinator {
             return true
         }
 
+        // A background/route stop can intentionally cancel an in-flight start.
+        // Preserve that clean stopped state instead of inventing an unknown failure
+        // when the original async start call eventually returns.
+        if sensingService.phase == .configured, sensingService.lastFailure == nil {
+            readinessStore.setSensing(.notConnected)
+            return false
+        }
+
         readinessStore.setSensing(
             .failed(sensingService.lastFailure?.code ?? .unknown)
         )

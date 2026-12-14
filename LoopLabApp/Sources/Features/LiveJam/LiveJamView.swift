@@ -245,6 +245,7 @@ struct LiveJamView: View {
             Text(profile.subtitle)
                 .font(.caption)
                 .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
@@ -345,31 +346,23 @@ struct LiveJamView: View {
 
     private var liveControlStrip: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                HStack(spacing: 5) {
-                    Image(systemName: "speaker.wave.2.fill")
-                        .accessibilityHidden(true)
-                    Text(audioStatusText)
-                        .accessibilityIdentifier("liveJam.audioStatus")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    playbackStatusBadge
+                    Spacer(minLength: 8)
+                    sensingStatusBadge
                 }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
 
-                Spacer(minLength: 4)
-
-                HStack(spacing: 5) {
-                    Image(systemName: mode == .sensing ? "camera.fill" : "camera.slash.fill")
-                        .accessibilityHidden(true)
-                    Text(sensingStatusText)
-                        .accessibilityIdentifier("liveJam.cameraStatus")
+                VStack(alignment: .leading, spacing: 6) {
+                    playbackStatusBadge
+                    sensingStatusBadge
                 }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
             }
 
             if mode == .sensing {
                 Text("LIVE INPUTS")
                     .font(.caption.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                     .tracking(0.8)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .accessibilityIdentifier("liveJam.connectionHeading")
@@ -414,6 +407,34 @@ struct LiveJamView: View {
                     .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
         }
+    }
+
+    private var playbackStatusBadge: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "speaker.wave.2.fill")
+                .accessibilityHidden(true)
+            Text(audioStatusText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("liveJam.audioStatus")
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Audio \(audioStatusText)")
+    }
+
+    private var sensingStatusBadge: some View {
+        HStack(spacing: 5) {
+            Image(systemName: mode == .sensing ? "camera.fill" : "camera.slash.fill")
+                .accessibilityHidden(true)
+            Text(sensingStatusText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("liveJam.cameraStatus")
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Camera sensing \(sensingStatusText)")
     }
 
     private func signalChip(
@@ -1016,6 +1037,7 @@ private struct LiveJamTrackLane: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(variationLabel)
                     .font(.caption.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(
                         isSignalInfluenced
                             ? LoopLabTheme.interactiveBlue

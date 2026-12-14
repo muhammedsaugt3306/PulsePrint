@@ -107,8 +107,8 @@ struct ReadinessView: View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
-                        progressHeader
+                    VStack(alignment: .leading, spacing: 24) {
+                        stageHeader
                             .id("readiness.introduction")
                         stageContent
                         selectedJam(selectedKit: selectedKit, profile: profile)
@@ -136,34 +136,25 @@ struct ReadinessView: View {
         .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 
-    private var progressHeader: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                stageDot(systemImage: "camera.fill", isActive: true)
-                stageConnector(isActive: stage != .choose)
-                stageDot(
-                    systemImage: "viewfinder",
-                    isActive: stage == .position || stage == .ready
-                )
-                stageConnector(isActive: stage == .ready)
-                stageDot(systemImage: "music.note", isActive: stage == .ready)
-            }
-            .accessibilityHidden(true)
+    private var stageHeader: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(stageStepText, systemImage: stageSystemImage)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .fixedSize(horizontal: false, vertical: true)
 
-            VStack(alignment: .leading, spacing: 5) {
-                Text(stageTitle)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("readiness.introductionHeading")
-                    .accessibilityAddTraits(.isHeader)
+            Text(stageTitle)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.introductionHeading")
+                .accessibilityAddTraits(.isHeader)
 
-                Text(stageSubtitle)
-                    .font(.body)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("readiness.introductionExplanation")
-            }
+            Text(stageSubtitle)
+                .font(.body)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.introductionExplanation")
         }
     }
 
@@ -184,34 +175,17 @@ struct ReadinessView: View {
     }
 
     private var chooseSensing: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    influenceRow(
-                        systemImage: "heart.fill",
-                        title: "Pulse",
-                        outcome: "changes the drum pattern"
-                    )
-                    influenceRow(
-                        systemImage: "wind",
-                        title: "Breath",
-                        outcome: "shapes the keys"
-                    )
-                }
-
-                VStack(spacing: 10) {
-                    influenceRow(
-                        systemImage: "heart.fill",
-                        title: "Pulse",
-                        outcome: "changes the drum pattern"
-                    )
-                    influenceRow(
-                        systemImage: "wind",
-                        title: "Breath",
-                        outcome: "shapes the keys"
-                    )
-                }
-            }
+        VStack(alignment: .leading, spacing: 16) {
+            signalGuideRow(
+                systemImage: "heart.fill",
+                title: "Pulse",
+                outcome: "Changes the drum pattern"
+            )
+            signalGuideRow(
+                systemImage: "wind",
+                title: "Breath",
+                outcome: "Shapes the keys"
+            )
 
             Button {
                 Task { _ = await onEnableSensing() }
@@ -221,7 +195,7 @@ struct ReadinessView: View {
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 50)
             }
-            .buttonStyle(ReadinessPrimaryButtonStyle(isEnabled: true))
+            .buttonStyle(ReadinessPrimaryButtonStyle())
             .disabled(readinessStore.state.isStarting)
             .accessibilityIdentifier("readiness.enableSensing")
             .accessibilityHint("Requests camera permission if needed, then starts live sensing for this jam.")
@@ -231,26 +205,34 @@ struct ReadinessView: View {
             } label: {
                 Label("How camera data is used", systemImage: "lock.shield")
                     .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
             .foregroundStyle(LoopLabTheme.interactiveBlue)
             .accessibilityIdentifier("readiness.privacyDetails")
 
-            Text("Camera is off")
-                .font(.caption)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                .accessibilityIdentifier("readiness.cameraNotStarted")
+            HStack(spacing: 8) {
+                Image(systemName: "camera.slash.fill")
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .accessibilityHidden(true)
+                Text("Camera off")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("readiness.cameraNotStarted")
+            }
 
-            Text("Sensing starts only when you tap Enable.")
-                .font(.caption)
+            Text("Sensing starts only after you tap Enable.")
+                .font(.footnote)
                 .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("readiness.integrationPending")
         }
     }
 
     private var connectingSensing: some View {
-        VStack(spacing: 18) {
+        VStack(alignment: .leading, spacing: 14) {
             ProgressView()
                 .controlSize(.large)
                 .tint(LoopLabTheme.interactiveBlue)
@@ -261,44 +243,40 @@ struct ReadinessView: View {
                     : "Connecting camera…"
             )
             .font(.headline)
+            .fixedSize(horizontal: false, vertical: true)
 
             Text(
                 "Attempt \(max(sensingService.connectionAttempt, 1)) of \(sensingService.maximumConnectionAttempts)"
             )
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(LoopLabTheme.interactiveBlue)
+            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("readiness.connectionAttempt")
 
-            Text("Touch-only play stays available if sensing cannot connect.")
+            Text("If sensing cannot connect, you can keep playing without the camera.")
                 .font(.subheadline)
-                .multilineTextAlignment(.center)
                 .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, minHeight: 180)
-        .accessibilityElement(children: .combine)
     }
 
     private var positioning: some View {
         VStack(alignment: .leading, spacing: 16) {
-            positionHero
-
-            VStack(alignment: .leading, spacing: 8) {
-                positioningRow(
-                    systemImage: "person.crop.rectangle",
-                    title: "Face + upper chest",
-                    detail: "Keep both comfortably in frame."
-                )
-                positioningRow(
-                    systemImage: "iphone",
-                    title: "Keep still",
-                    detail: "Rest the phone if you can."
-                )
-                positioningRow(
-                    systemImage: "sun.max.fill",
-                    title: "Even light",
-                    detail: "Avoid a bright window behind you."
-                )
-            }
+            signalGuideRow(
+                systemImage: "person.crop.rectangle",
+                title: "Face + upper chest",
+                outcome: "Keep both comfortably in frame"
+            )
+            signalGuideRow(
+                systemImage: "iphone",
+                title: "Keep still",
+                outcome: "Rest the phone if you can"
+            )
+            signalGuideRow(
+                systemImage: "sun.max.fill",
+                title: "Even light",
+                outcome: "Avoid a bright window behind you"
+            )
 
             if let validation = sensingService.signalSnapshot.validation,
                validation.code != .ok {
@@ -307,54 +285,29 @@ struct ReadinessView: View {
                     systemImage: "viewfinder"
                 )
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("readiness.validationGuidance")
             }
 
             Text("Camera connected")
-                .font(.caption.weight(.semibold))
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("readiness.sensingReady")
         }
     }
 
-    private var positionHero: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(LoopLabTheme.brandTint)
-                .frame(height: 178)
-
-            VStack(spacing: 12) {
-                Image(systemName: "person.crop.rectangle")
-                    .font(.system(size: 54, weight: .regular))
-                    .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    .accessibilityHidden(true)
-                Text("Get in frame")
-                    .font(.title3.weight(.semibold))
-                Text("We’ll unlock Continue when framing is valid.")
-                    .font(.subheadline)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-            }
-            .padding()
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     private var readyState: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 64, weight: .semibold))
-                .foregroundStyle(LoopLabTheme.interactiveBlue)
-                .accessibilityHidden(true)
-
-            Text("Ready to jam")
-                .font(.title2.weight(.semibold))
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Ready to jam", systemImage: "checkmark.circle.fill")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("readiness.sensingReady")
 
             Text("Your camera is framed. Live signals can now shape the music.")
                 .font(.body)
-                .multilineTextAlignment(.center)
                 .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -366,8 +319,6 @@ struct ReadinessView: View {
                     .accessibilityIdentifier("readiness.fixtureNotice")
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 18)
     }
 
     @ViewBuilder
@@ -376,6 +327,7 @@ struct ReadinessView: View {
             Label(recoveryTitle, systemImage: "exclamationmark.triangle.fill")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
 
             Text(recoveryMessage)
                 .font(.body)
@@ -392,6 +344,7 @@ struct ReadinessView: View {
                 } label: {
                     Label("Open Camera Settings", systemImage: "gear")
                         .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 50)
                 }
@@ -404,6 +357,7 @@ struct ReadinessView: View {
                 } label: {
                     Label("Try camera again", systemImage: "arrow.clockwise")
                         .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 50)
                 }
@@ -418,138 +372,72 @@ struct ReadinessView: View {
         selectedKit: SoundKit,
         profile: AfroGrooveProfile
     ) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
-                Image(systemName: "music.note.house.fill")
-                    .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 3) {
+            Text("\(selectedKit.rawValue) · \(profile.title)")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.selectedKit")
 
-                Text("\(selectedKit.rawValue) · \(profile.title)")
-                    .font(.subheadline.weight(.semibold))
-                    .accessibilityIdentifier("readiness.selectedKit")
-
-                Spacer(minLength: 8)
-
-                Text(profile.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                Label("\(selectedKit.rawValue) · \(profile.title)", systemImage: "music.note.house.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    .accessibilityIdentifier("readiness.selectedKit")
-                Text(profile.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-            }
-        }
-        .padding(.horizontal, 12)
-        .frame(minHeight: 46)
-        .background(
-            LoopLabTheme.secondarySurface,
-            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-        )
-    }
-
-    private func influenceRow(
-        systemImage: String,
-        title: String,
-        outcome: String
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: systemImage)
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(LoopLabTheme.interactiveBlue)
-                .accessibilityHidden(true)
-            Text(title)
-                .font(.headline)
-            Text(outcome)
+            Text(profile.subtitle)
                 .font(.caption)
                 .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, minHeight: 106, alignment: .topLeading)
-        .background(
-            LoopLabTheme.secondarySurface,
-            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-        )
+        .padding(.top, 4)
     }
 
-    private func positioningRow(
+    private func signalGuideRow(
         systemImage: String,
         title: String,
-        detail: String
+        outcome: String
     ) -> some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
             Image(systemName: systemImage)
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(LoopLabTheme.interactiveBlue)
-                .frame(width: 34, height: 34)
-                .background(
-                    LoopLabTheme.brandTint,
-                    in: RoundedRectangle(cornerRadius: 9, style: .continuous)
-                )
+                .frame(width: 28)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.headline)
-                Text(detail)
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(outcome)
                     .font(.subheadline)
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
-    private func stageDot(systemImage: String, isActive: Bool) -> some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(isActive ? Color.white : LoopLabTheme.interactiveBlue)
-            .frame(width: 32, height: 32)
-            .background(
-                isActive ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint,
-                in: Circle()
-            )
-    }
-
-    private func stageConnector(isActive: Bool) -> some View {
-        Capsule()
-            .fill(isActive ? LoopLabTheme.actionBlue : LoopLabTheme.secondarySurface)
-            .frame(maxWidth: .infinity)
-            .frame(height: 3)
-    }
-
+    @ViewBuilder
     private var actionFooter: some View {
-        VStack(spacing: 2) {
-            Button(action: onContinue) {
-                Label("Start Live Jam", systemImage: "play.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 50)
+        VStack(spacing: 8) {
+            if canEnterSensingJam {
+                Button(action: onContinue) {
+                    Label("Start Live Jam", systemImage: "play.fill")
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 50)
+                }
+                .buttonStyle(ReadinessPrimaryButtonStyle())
+                .accessibilityIdentifier("readiness.continue")
+                .accessibilityHint("Starts Live Jam with camera sensing active.")
             }
-            .buttonStyle(ReadinessPrimaryButtonStyle(isEnabled: canEnterSensingJam))
-            .disabled(!canEnterSensingJam)
-            .accessibilityIdentifier("readiness.continue")
-            .accessibilityHint(
-                canEnterSensingJam
-                    ? "Starts Live Jam with camera sensing active."
-                    : "Finish camera setup first, or play without camera."
-            )
 
             Button(action: onContinueWithoutSensing) {
-                Text("Play without camera")
+                Label("Play without camera", systemImage: "hand.tap.fill")
                     .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
-                    .frame(minHeight: 46)
+                    .frame(minHeight: 48)
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(LoopLabTheme.interactiveBlue)
-            .contentShape(Rectangle())
+            .buttonStyle(.bordered)
+            .tint(LoopLabTheme.interactiveBlue)
             .accessibilityIdentifier("readiness.touchOnly")
             .accessibilityHint("Starts the local groove without camera sensing.")
         }
@@ -561,16 +449,38 @@ struct ReadinessView: View {
         .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 
+    private var stageStepText: String {
+        switch stage {
+        case .choose: return "Step 1 of 3"
+        case .connecting: return "Connecting"
+        case .position: return "Step 2 of 3"
+        case .ready: return "Step 3 of 3"
+        case .recovery: return "Camera setup"
+        }
+    }
+
+    private var stageSystemImage: String {
+        switch stage {
+        case .choose, .connecting, .recovery: return "camera.fill"
+        case .position: return "viewfinder"
+        case .ready: return "music.note"
+        }
+    }
+
     private var stageTitle: String {
         switch stage {
-        case .choose: return "Play with your rhythm"
+        case .choose:
+            return "Play with your rhythm"
         case .connecting:
             return sensingService.phase == .retrying
                 ? "Retrying camera connection"
                 : "Starting camera"
-        case .position: return "Position yourself"
-        case .ready: return "Camera ready"
-        case .recovery: return "Camera needs attention"
+        case .position:
+            return "Position yourself"
+        case .ready:
+            return "Camera ready"
+        case .recovery:
+            return "Camera needs attention"
         }
     }
 
@@ -579,16 +489,15 @@ struct ReadinessView: View {
         case .choose:
             return "Use live pulse and breathing to change the jam."
         case .connecting:
-            if sensingService.phase == .retrying {
-                return "The connection failed temporarily, so Loop Lab is retrying automatically."
-            }
-            return "Loop Lab will fail fast instead of waiting forever if the service cannot connect."
+            return sensingService.phase == .retrying
+                ? "The service failed temporarily, so Loop Lab is retrying automatically."
+                : "Loop Lab will stop waiting if the service cannot connect."
         case .position:
-            return "A good frame makes the musical controls more reliable."
+            return "Good framing makes the live controls more reliable."
         case .ready:
             return "Everything is set for live play."
         case .recovery:
-            return "You can fix sensing or keep playing without it."
+            return "Fix sensing or keep playing without it."
         }
     }
 
@@ -713,15 +622,13 @@ struct ReadinessView: View {
 }
 
 private struct ReadinessPrimaryButtonStyle: ButtonStyle {
-    let isEnabled: Bool
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(isEnabled ? Color.white : LoopLabTheme.primaryText)
+            .foregroundStyle(Color.white)
             .background(
-                isEnabled
-                    ? (configuration.isPressed ? LoopLabTheme.pressedBlue : LoopLabTheme.actionBlue)
-                    : LoopLabTheme.secondarySurface,
+                configuration.isPressed
+                    ? LoopLabTheme.pressedBlue
+                    : LoopLabTheme.actionBlue,
                 in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
     }
