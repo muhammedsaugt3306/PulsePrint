@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import LoopLabCore
 
 enum SavedLoopAudioExportError: Error, Equatable {
     case missingTrackAudio
