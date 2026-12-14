@@ -207,26 +207,40 @@ struct LiveJamView: View {
     }
 
     private func sessionSummary(_ selectedKit: SoundKit) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text(selectedKit.rawValue)
-                .font(.headline.weight(.semibold))
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("liveJam.selectedKit")
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 16) {
+                selectedKitLabel(selectedKit)
+                Spacer(minLength: 8)
+                barPositionLabel
+            }
 
-            Spacer(minLength: 8)
-
-            if let barNumber = audioController.barNumber {
-                Text("BAR \(barNumber) / \(audioController.totalBars)")
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .multilineTextAlignment(.trailing)
-                    .accessibilityIdentifier("liveJam.barPosition")
+            VStack(alignment: .leading, spacing: 8) {
+                selectedKitLabel(selectedKit)
+                barPositionLabel
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func selectedKitLabel(_ selectedKit: SoundKit) -> some View {
+        Text(selectedKit.rawValue)
+            .font(.headline.weight(.semibold))
+            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("liveJam.selectedKit")
+    }
+
+    @ViewBuilder
+    private var barPositionLabel: some View {
+        if let barNumber = audioController.barNumber {
+            Text("BAR \(barNumber) / \(audioController.totalBars)")
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.trailing)
+                .accessibilityIdentifier("liveJam.barPosition")
+        }
     }
 
     @ViewBuilder
@@ -339,15 +353,15 @@ struct LiveJamView: View {
     private var sensingIntroductionText: String {
         switch sensingService.phase {
         case .running:
-            return "Camera sensing is live. Stable signals appear below as they are validated."
+            return "Sensing is live. Stable signals appear below."
         case .starting:
-            return "Camera sensing is starting. The groove stays playable while signals settle."
+            return "Starting sensing. The groove stays playable."
         case .failed:
-            return "Camera sensing needs attention. The groove and touch controls still work."
+            return "Sensing needs attention. Touch controls still work."
         case .stopping:
-            return "Camera sensing is stopping. The groove stays local and playable."
+            return "Stopping sensing. The groove stays playable."
         case .configured:
-            return "Camera sensing is not connected. The groove and touch controls still work."
+            return "Sensing is off. Touch controls still work."
         }
     }
 
