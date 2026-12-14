@@ -8,8 +8,9 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-**Canonical memory snapshot — 2026-12-12**
+**Canonical memory snapshot — 2026-12-14**
 
+- **Contest priority is now explicit:** Round Two closes **Dec 27, 2026 at 11:59 PM PST**. Finish the already-started M07.6 candidate, then prioritize M03 physical SmartSpectra proof and M05 real signal-to-music integration over additional nonessential result features. Primary category: Best Game or Interactive Experience; secondary category: Best Accessibility or Wellbeing Use only without medical framing. See M10-WINNING-SUBMISSION-PLAN.md.
 - **M00, M01 and M02 are complete.** M02 is closed at engineering-foundation scope; the old grayscale shell is historical scaffolding, not the current milestone.
 - **M03 is active:** SmartSpectra 3.5.0 is pinned/configured, but real consented camera lifecycle plus physical pulse/breathing/expression proof remain open.
 - **M04 is active:** real local Afro Groove playback, sample-time transport, three authored Live Jam lanes, per-track Mute and single-track Solo are implemented. **M04.6 Solo passed Build #297 with 240/240 automated executions.** Physical-iPhone speaker/headphone listening, loop-seam, interruption/route and longer stability evidence remain open.

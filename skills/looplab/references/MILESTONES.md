@@ -26,7 +26,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M07 | Finished loop, local library, editing and sharing | **Active — M07.0 through M07.5 GREEN; M07.6 candidate** — local WAV export and native sharing is the next verified vertical slice | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | Planned; hardening also happens after every milestone | M02–M07 |
 | M09 | Beta validation, sound quality and release candidate | Planned | M07 + M08 |
-| M10 | Presage challenge submission and public handoff | Planned; only if all gates pass | M09 |
+| M10 | Presage challenge submission and public handoff | **Contest-readiness planning active** — deadline Dec 27, 2026 11:59 PM PST; real-signal proof, consent/data handling, public repo/demo and category positioning are release blockers | M03 + M05 + contest-path M08/M09 gates |
 | M11 | Post-V1 expansion backlog | Deferred, not approved for V1 | M10 or separate reprioritisation |
 
 ## What each stage delivers
@@ -81,9 +81,9 @@ Validate with at least five independent users, review at least ten loops, test t
 Detailed plan: [MILESTONE-09.md](MILESTONE-09.md).
 
 ### M10 — Challenge submission
-Prepare public source/setup, real-signal demo, consent/data disclosure, licences, secret scan and DEV submission. Submission requires user approval and all mandatory gates.
+Contest-readiness planning is active because the Round Two deadline is **Dec 27, 2026 at 11:59 PM PST**. Primary positioning is Best Game or Interactive Experience; the same entry may also enter Best Accessibility or Wellbeing Use without turning the product into a medical app. Public source/setup, a real-signal demo, consent/data disclosure, licences, secret scan and DEV submission are mandatory. Judges must be able to trace camera → SmartSpectra → accepted signal → musical change from the repo and demo.
 
-Detailed plan: [MILESTONE-10.md](MILESTONE-10.md).
+Detailed plan: [MILESTONE-10.md](MILESTONE-10.md). Winning strategy and demo/repo proof plan: [M10-WINNING-SUBMISSION-PLAN.md](M10-WINNING-SUBMISSION-PLAN.md).
 
 ### M11 — Future backlog
 Additional kits, richer instruments, advanced editing, cloud sync, accounts, social features and optional AI are deferred. They are not V1 commitments.

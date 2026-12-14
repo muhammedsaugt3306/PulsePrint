@@ -111,12 +111,20 @@ A tap on a track selects/focuses that track for editing. It must not unexpectedl
 
 ### C. Live input-to-music feedback
 
-Use a compact, low-noise status area rather than a persistent telemetry panel.
+Use a compact, low-noise status area rather than a persistent telemetry panel. Because Round Two judges explicitly verify live SmartSpectra use from the demo and public repository, sensing-mode Live Jam must make the real input-to-music chain visible without turning the product into a health dashboard.
 
-The user should be able to understand:
+The user/judge should be able to understand:
 - which live input is currently usable;
+- the fresh stable value when a simple numeric value materially helps verification;
 - which musical role it influences;
 - what changed in the music.
+
+First candidate proof row:
+- **Pulse 76 BPM → Drums**
+- **Breath 13/min → Keys**
+- optional **LIFT ready** / **SPARK ready** only when the real expression-command owner is genuinely armed.
+
+If data is not ready, use **Finding pulse** / **Finding breath**. Never show zero placeholders, confidence percentages, synthetic values or interpretations such as calm/stressed/healthy/abnormal.
 
 Examples of truthful copy:
 - “Your rhythm brought in a fuller drum pattern.”
@@ -246,6 +254,8 @@ Camera and signal use must be consensual and accurately disclosed. The current d
 - [ ] VoiceOver, Dynamic Type, Reduce Motion, contrast, safe areas and touch targets pass.
 - [ ] Physical-iPhone tests prove the camera, signal quality, audio response, battery and thermal behaviour.
 - [ ] Contest demo footage shows a real live signal changing both the screen and music.
+- [ ] Sensing-mode Live Jam exposes compact real-value proof for pulse/breath only when samples are fresh/stable and ties each to the musical role it actually controls.
+- [ ] The contest demo can trace camera → SmartSpectra → accepted signal → audible/visible musical consequence in one continuous sequence.
 
 ## 11. Design and implementation sequencing
 

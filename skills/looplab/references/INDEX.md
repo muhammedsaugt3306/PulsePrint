@@ -15,6 +15,7 @@ This directory is the detailed engineering/product memory. Resume from the **can
 - M07-4-DELETE-OWNERSHIP.md — delete-one/delete-all persistence, confirmation UX, failure truthfulness and M07.4 acceptance.
 - M07-5-DETERMINISTIC-REMIX.md — authored Groove Feel remix transform, original-preserving ownership, real preview/save lifecycle and M07.5 acceptance.
 - M07-6-AUDIO-EXPORT-SHARE.md — deterministic saved-Composition WAV export, temporary file ownership, native share sheet and M07.6 acceptance.
+- M10-WINNING-SUBMISSION-PLAN.md — contest deadline, judging matrix, category positioning, judge-proof Live Jam surface, demo storyboard, public-repo verification map and submission blockers.
 
 ## Design and UI/UX
 - VISUAL-REFERENCE-PROTOCOL.md — user-led reference process and native-prototype approval gate.

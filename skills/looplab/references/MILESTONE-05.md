@@ -40,8 +40,17 @@ Test and compare:
 
 Choose the mode that gives the best signal integrity and experience. If facial movement repeatedly degrades breathing/pulse, use phased control instead of pretending simultaneous capture works.
 
+## Contest-proof UI requirement
+Sensing-mode Live Jam must include a compact, non-medical **Live inputs** proof surface backed only by fresh stable SDK data. The first candidate should show:
+- Pulse value → Drums;
+- Breath value → Keys;
+- optional LIFT/SPARK readiness only when the real expression-command owner is armed.
+
+When a musical change is actually accepted/scheduled, show one short applied-effect message and restrained emphasis on the affected track. If a signal is not ready, show “Finding pulse” / “Finding breath”; never show zeros, fixtures, confidence percentages or health interpretation. This is both user feedback and judge-verifiable SmartSpectra proof.
+
 ## Acceptance criteria
 - [ ] A real live signal causes a repeatable audible and visible musical change.
+- [ ] A judge can see the real live input and affected musical role without opening a diagnostics screen.
 - [ ] The UI explains the musical consequence only after the composition/audio layer accepts and applies or schedules it.
 - [ ] Base groove starts before signal warm-up completes.
 - [ ] Different valid input patterns create distinguishable but coherent arrangements.

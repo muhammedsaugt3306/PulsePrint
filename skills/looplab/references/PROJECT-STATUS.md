@@ -1,10 +1,10 @@
 # Loop Lab — project status
 
-As of: 2026-12-13.
+As of: 2026-12-14.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).  
 Product name: **Loop Lab**.
 
-## Canonical current state — M03 + M04 active; M06 + M07.0 through M07.5 automated gates green; M07.6 export/share candidate (2026-12-13)
+## Canonical current state — contest deadline active; M03/M05 are submission blockers; M07.6 export/share candidate (2026-12-14)
 
 **This section is the authoritative resume point. All dated build sections below it are historical evidence snapshots and must not be interpreted as the current milestone.**
 
@@ -21,7 +21,8 @@ Product name: **Loop Lab**.
 - **M07.5 deterministic Groove Feel remix is accepted in automated CI.** Exact head ba9653b9413cfdb71fbd3d2352e9d58f83b8680f passed CircleCI run 86c675b1-c5cf-4ee8-b423-bd489e73c86b: Core 19/19; iPhone 13 140 app + 35 UI; iPhone 13 mini 140 app + 35 UI = **369/369, 0 failures**. Original-preserving Lighter/Original/Fuller transforms, preview Pause/Resume, Save Remix, failure retry, source-route continuity, Home refresh and AX3 light/dark passed. Both xcresult bundles uploaded. Normal-size Fuller selection, preview and save-error screenshots were visually reviewed on both devices and accepted. Physical-device remix listening remains open.
 - **M07.6 local WAV export and native sharing is the active planned slice.** Export the exact saved Composition as temporary 44.1 kHz stereo PCM16 WAV, then present the native iOS share sheet. Rendering/file work stays off-main, cancellation invalidates stale output, and the temporary file is deleted after share completion/cancel. No audio engine, camera, SmartSpectra, JamSession or network is started. Contract: M07-6-AUDIO-EXPORT-SHARE.md.
 - **CircleCI fallback is GREEN.** Latest accepted product run is M07.5 head ba9653b9413cfdb71fbd3d2352e9d58f83b8680f / run 86c675b1-c5cf-4ee8-b423-bd489e73c86b at **369/369, 0 failures**. Both exact simulators were created on the Xcode 27.1 runner against iOS 27.0 and both xcresult bundles uploaded. The duplicate project run was cancelled; keep one macOS validation run per candidate.
-- **M05 remains dependent on genuine M03 signal proof plus accepted M04 audio behavior.**
+- **Contest-readiness priority:** official Round Two deadline is **Dec 27, 2026 at 11:59 PM PST**. Judges verify SmartSpectra use from the public repo and demo video and score underlying technology, UX/usability and originality/creativity. Primary category is Best Game or Interactive Experience; the entry should also select Best Accessibility or Wellbeing Use only through non-medical mindful/creative play. Detailed strategy: M10-WINNING-SUBMISSION-PLAN.md.
+- **M05 remains dependent on genuine M03 signal proof plus accepted M04 audio behavior, and M03 → M05 is now the highest product priority after the already-started M07.6 candidate closes.** Production Live Jam still does not consume real SmartSpectra signals, so no submission-ready claim is allowed yet.
 - Active implementation branch: codex/m03-device-bootstrap-smartspectra-20261211.
 - Main-memory synchronization rule: after each accepted milestone or material gate change, refresh README + PROJECT-STATUS + MILESTONES (and relevant milestone references) on main even when production code remains on a feature branch.
 
