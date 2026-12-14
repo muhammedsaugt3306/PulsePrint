@@ -66,7 +66,11 @@ The runtime resolver can also read the packaged Info.plist key `LoopLabSmartSpec
 
 The judge-facing release target is Presage OAuth + App Attest after the exact Bundle ID/Apple Team ID registration and physical-device authentication gate pass. API-key mode remains a development fallback, not the public release architecture.
 
-Without a credential, the app remains reviewable and the touch-only music path works, but it will truthfully report that SmartSpectra sensing is not configured rather than fabricating live data.
+For private OAuth setup, register Bundle ID `com.looplab.ios` with the exact 10-character Apple Team ID in the Presage developer portal, enable sandbox for locally signed testing, and download `PresageService-Info.plist`. Place it at `LoopLabApp/PresageService-Info.plist` on the private Mac. The XcodeGen app target bundles it automatically; `.gitignore` keeps it out of Git. The runtime validates `IS_OAUTH_ENABLED`, `CLIENT_ID`, `SUB` and optional `BUNDLE_ID`, gives OAuth precedence over any API key, and fails closed on invalid OAuth config. Do not upload this private plist or a credentialed IPA to public CI/downloads.
+
+App Attest is configured through `LoopLabApp/LoopLabApp.entitlements`; local/sandbox signing defaults to the `development` environment. For a production archive override `APP_ATTEST_ENVIRONMENT=production`. App Attest must be tested on a supported physical iPhone, not the simulator. See [SmartSpectra iOS notes](skills/looplab/references/SMARTSPECTRA-IOS.md).
+
+Without either a valid OAuth plist or a private development API key, the app remains reviewable and the touch-only music path works, but it truthfully reports that SmartSpectra sensing is not configured rather than fabricating live data.
 
 ## Product decisions
 

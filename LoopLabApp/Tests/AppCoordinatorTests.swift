@@ -132,7 +132,7 @@ final class AppCoordinatorTests: XCTestCase {
         let camera = CoordinatorCameraPermission(state: .denied)
         let coordinator = AppCoordinator(
             cameraPermissionService: camera,
-            sensingCredentialProvider: { "unused-because-camera-is-denied" }
+            sensingAuthenticationProvider: { .apiKey("unused-because-camera-is-denied") }
         )
         coordinator.beginNewJam()
         let sessionID = coordinator.sessionStore.currentSession!.id
@@ -148,11 +148,11 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertFalse(coordinator.continueToLiveJam(sessionID: sessionID))
     }
 
-    func testEnableSensingAuthorizedWithoutCredentialNeverStartsCapture() async {
+    func testEnableSensingWithoutCredentialFailsBeforeCameraPermission() async {
         let camera = CoordinatorCameraPermission(state: .authorized)
         let coordinator = AppCoordinator(
             cameraPermissionService: camera,
-            sensingCredentialProvider: { nil }
+            sensingAuthenticationProvider: { .missingCredential }
         )
         coordinator.beginNewJam()
         let sessionID = coordinator.sessionStore.currentSession!.id
@@ -162,7 +162,8 @@ final class AppCoordinatorTests: XCTestCase {
         let started = await coordinator.enableSensing(sessionID: sessionID)
 
         XCTAssertFalse(started)
-        XCTAssertEqual(coordinator.readinessStore.state.cameraAccess, .authorized)
+        XCTAssertEqual(coordinator.readinessStore.state.cameraAccess, .notStarted)
+        XCTAssertEqual(camera.requestCount, 0)
         XCTAssertEqual(
             coordinator.readinessStore.state.sensing,
             .failed(.missingCredential)
@@ -171,11 +172,34 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertFalse(coordinator.continueToLiveJam(sessionID: sessionID))
     }
 
+    func testInvalidOAuthConfigurationFailsBeforeRequestingCameraPermission() async {
+        let camera = CoordinatorCameraPermission(state: .notDetermined)
+        let coordinator = AppCoordinator(
+            cameraPermissionService: camera,
+            sensingAuthenticationProvider: { .configurationFailed }
+        )
+        coordinator.beginNewJam()
+        let sessionID = coordinator.sessionStore.currentSession!.id
+        _ = coordinator.sessionStore.selectKit(.afroGroove, for: sessionID)
+        _ = coordinator.continueToReadiness(sessionID: sessionID)
+
+        let started = await coordinator.enableSensing(sessionID: sessionID)
+
+        XCTAssertFalse(started)
+        XCTAssertEqual(camera.requestCount, 0)
+        XCTAssertEqual(coordinator.readinessStore.state.cameraAccess, .notStarted)
+        XCTAssertEqual(
+            coordinator.readinessStore.state.sensing,
+            .failed(.configurationFailed)
+        )
+        XCTAssertFalse(coordinator.sensingService.isCaptureActive)
+    }
+
     func testCameraAuthorizationRefreshDoesNotAutoStartSensing() {
         let camera = CoordinatorCameraPermission(state: .denied)
         let coordinator = AppCoordinator(
             cameraPermissionService: camera,
-            sensingCredentialProvider: { "credential-not-used-by-refresh" }
+            sensingAuthenticationProvider: { .apiKey("credential-not-used-by-refresh") }
         )
 
         coordinator.refreshCameraAuthorizationState()
@@ -196,7 +220,7 @@ final class AppCoordinatorTests: XCTestCase {
         let camera = CoordinatorCameraPermission(state: .authorized)
         let coordinator = AppCoordinator(
             cameraPermissionService: camera,
-            sensingCredentialProvider: { nil }
+            sensingAuthenticationProvider: { .missingCredential }
         )
         coordinator.beginNewJam()
         let sessionID = coordinator.sessionStore.currentSession!.id
@@ -211,7 +235,8 @@ final class AppCoordinatorTests: XCTestCase {
         )
 
         XCTAssertFalse(restarted)
-        XCTAssertEqual(coordinator.readinessStore.state.cameraAccess, .authorized)
+        XCTAssertEqual(coordinator.readinessStore.state.cameraAccess, .notStarted)
+        XCTAssertEqual(camera.requestCount, 0)
         XCTAssertEqual(
             coordinator.readinessStore.state.sensing,
             .failed(.missingCredential)
@@ -756,6 +781,7 @@ final class AppCoordinatorTests: XCTestCase {
 @MainActor
 private final class CoordinatorCameraPermission: CameraPermissionProviding {
     private var state: CameraAuthorizationState
+    private(set) var requestCount = 0
 
     init(state: CameraAuthorizationState) {
         self.state = state
@@ -766,7 +792,8 @@ private final class CoordinatorCameraPermission: CameraPermissionProviding {
     }
 
     func requestAuthorization() async -> CameraAuthorizationState {
-        state
+        requestCount += 1
+        return state
     }
 
     func setState(_ state: CameraAuthorizationState) {

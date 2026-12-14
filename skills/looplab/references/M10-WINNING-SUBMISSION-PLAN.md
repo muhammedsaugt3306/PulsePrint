@@ -140,13 +140,16 @@ A judge should not have to search the entire repository to prove SDK usage.
 
 The private API-key provisioner is a development tool, not the public submission architecture.
 
+Implementation now includes the OAuth resolver, strict plist validation, a local-only `LoopLabApp/PresageService-Info.plist` bundle-copy path, and the App Attest entitlement (development by default). These are code-path preparations, not proof of a registered or authenticated app.
+
 Before the judge-facing release candidate:
 - register `com.looplab.ios` with Presage using the actual Apple Team ID;
 - enable Presage sandbox only for locally signed pre-release OAuth testing;
-- add the downloaded `PresageService-Info.plist` to the app target and enable App Attest;
+- download the exact app-specific `PresageService-Info.plist` and place it locally at `LoopLabApp/PresageService-Info.plist`; never commit it;
+- sign a local physical-device build with the App Attest development entitlement and verify `DCAppAttestService.shared.isSupported`;
 - make OAuth the release authentication path and verify that no reusable SmartSpectra API key is present in the public IPA, repository, CI artifacts or demo materials;
-- physically verify OAuth authentication, App Attest support, camera startup, real pulse/breath delivery, background/foreground recovery and bounded failure messaging;
-- keep API-key mode available only as a private development fallback until OAuth physical proof passes, then exclude the key from every public/judge-facing package.
+- physically verify OAuth authentication, camera startup, real pulse/breath delivery, background/foreground recovery and bounded failure messaging;
+- for distribution, use the production App Attest environment/TestFlight or App Store signing; keep API-key mode available only as a private development fallback until OAuth physical proof passes.
 
 Authentication success is not a sensing-success claim. The UI must continue to separate API/network connection from camera validation and biometric warm-up.
 

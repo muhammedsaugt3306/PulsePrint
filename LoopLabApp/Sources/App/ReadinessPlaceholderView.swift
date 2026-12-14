@@ -528,6 +528,8 @@ struct ReadinessView: View {
             return "This build is not configured for SmartSpectra sensing."
         case .authenticationFailed:
             return "SmartSpectra could not authenticate."
+        case .configurationFailed:
+            return "SmartSpectra OAuth setup needs attention. Check the Presage app registration and configuration file."
         case .creditExhausted:
             return "SmartSpectra sensing is temporarily unavailable."
         case .startupTimedOut:

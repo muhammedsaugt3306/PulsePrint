@@ -33,7 +33,7 @@ final class AppCoordinator {
     @ObservationIgnored
     private let cameraPermissionService: any CameraPermissionProviding
     @ObservationIgnored
-    private let sensingCredentialProvider: () -> String?
+    private let sensingAuthenticationProvider: () -> SmartSpectraAuthentication
 
     init(
         repository: (any LoopLibraryRepository)? = nil,
@@ -44,7 +44,7 @@ final class AppCoordinator {
         savedLoopAudioExporter: (any SavedLoopAudioExporting)? = nil,
         sensingService: SmartSpectraSensingService? = nil,
         cameraPermissionService: (any CameraPermissionProviding)? = nil,
-        sensingCredentialProvider: (() -> String?)? = nil
+        sensingAuthenticationProvider: (() -> SmartSpectraAuthentication)? = nil
     ) {
         let libraryRepository = repository ?? EmptyLoopLibraryRepository()
         self.libraryRepository = libraryRepository
@@ -67,8 +67,8 @@ final class AppCoordinator {
         self.sensingService = sensingService ?? SmartSpectraSensingService()
         self.cameraPermissionService =
             cameraPermissionService ?? SystemCameraPermissionService()
-        self.sensingCredentialProvider = sensingCredentialProvider ?? {
-            SmartSpectraRuntimeConfiguration.resolve().apiKey
+        self.sensingAuthenticationProvider = sensingAuthenticationProvider ?? {
+            SmartSpectraRuntimeConfiguration.resolve().authentication
         }
     }
 
@@ -125,6 +125,18 @@ final class AppCoordinator {
     }
 
     private func startProductionSensing() async -> Bool {
+        let authentication = sensingAuthenticationProvider()
+        switch authentication {
+        case .missingCredential:
+            readinessStore.setSensing(.failed(.missingCredential))
+            return false
+        case .configurationFailed:
+            readinessStore.setSensing(.failed(.configurationFailed))
+            return false
+        case .oauth, .apiKey:
+            break
+        }
+
         let cameraState = cameraPermissionService.authorizationState()
         let resolvedCameraState: CameraAuthorizationState
         if cameraState == .notDetermined {
@@ -151,11 +163,6 @@ final class AppCoordinator {
             return false
         }
 
-        guard let apiKey = sensingCredentialProvider() else {
-            readinessStore.setSensing(.failed(.missingCredential))
-            return false
-        }
-
         if sensingService.phase == .running, sensingService.isCaptureActive {
             readinessStore.setSensing(.ready)
             return true
@@ -166,7 +173,7 @@ final class AppCoordinator {
         }
 
         readinessStore.setSensing(.starting)
-        let started = await sensingService.start(apiKey: apiKey)
+        let started = await sensingService.start(authentication: authentication)
 
         if started, sensingService.phase == .running {
             readinessStore.setSensing(.ready)

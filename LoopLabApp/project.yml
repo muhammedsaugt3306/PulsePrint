@@ -35,6 +35,25 @@ targets:
         INFOPLIST_KEY_LoopLabSmartSpectraAPIKey: "$(LOOPLAB_SMARTSPECTRA_API_KEY)"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_ENTITLEMENTS: LoopLabApp.entitlements
+        APP_ATTEST_ENVIRONMENT: development
+    postCompileScripts:
+      - name: Bundle Presage OAuth configuration when provided
+        script: |
+          set -eu
+          source_plist="$SRCROOT/PresageService-Info.plist"
+          resources_dir="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          if [ -f "$source_plist" ]; then
+            mkdir -p "$resources_dir"
+            /usr/bin/install -m 0644 "$source_plist" "$resources_dir/PresageService-Info.plist"
+            echo "Bundled local Presage OAuth configuration."
+          else
+            if [ -d "$resources_dir" ]; then
+              rm -f "$resources_dir/PresageService-Info.plist"
+            fi
+            echo "No local PresageService-Info.plist; API-key development fallback only."
+          fi
+        showEnvVars: false
   LoopLabAppTests:
     type: bundle.unit-test
     platform: iOS

@@ -92,12 +92,46 @@ final class SmartSpectraSensingService {
     /// waits forever on an online authentication or startup call.
     @discardableResult
     func start(apiKey: String) async -> Bool {
-        let trimmedKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedKey.isEmpty else {
+        await start(authentication: .apiKey(apiKey))
+    }
+
+    @discardableResult
+    func start(authentication: SmartSpectraAuthentication) async -> Bool {
+        switch authentication {
+        case .oauth:
+            // The SDK loads PresageService-Info.plist from the app bundle.
+            // Clear any previous API key so OAuth remains the sole auth path.
+            sdk.config.apiKey = ""
+
+        case .apiKey(let apiKey):
+            let trimmedKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedKey.isEmpty else {
+                record(
+                    SensingFailure(
+                        code: .missingCredential,
+                        message: "SmartSpectra credential is not configured.",
+                        retryable: false
+                    )
+                )
+                return false
+            }
+            sdk.config.apiKey = trimmedKey
+
+        case .missingCredential:
             record(
                 SensingFailure(
                     code: .missingCredential,
                     message: "SmartSpectra credential is not configured.",
+                    retryable: false
+                )
+            )
+            return false
+
+        case .configurationFailed:
+            record(
+                SensingFailure(
+                    code: .configurationFailed,
+                    message: "SmartSpectra OAuth configuration is invalid.",
                     retryable: false
                 )
             )
@@ -127,7 +161,6 @@ final class SmartSpectraSensingService {
         runningSince = nil
         connectionAttempt = 0
         applyPrivacyFirstConfiguration()
-        sdk.config.apiKey = trimmedKey
 
         for attempt in 1...reliabilityPolicy.maximumStartAttempts {
             guard startSequenceID == sequenceID else { return false }

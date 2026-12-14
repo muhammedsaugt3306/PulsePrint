@@ -20,6 +20,17 @@ Production interaction contract: [M08-PRODUCTION-FEEL-CONTROL-MAP.md](M08-PRODUC
 - Public unsigned Release ARM64 Build 303 is available for physical touch-only/audio checks: [LoopLab-iOS-Build303-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build303-unsigned.ipa), SHA-256 `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`. The package is key-free and cannot prove live SmartSpectra sensing.
 - **Still open:** physical iPhone visual/product-owner approval, actual VoiceOver speech, haptic feel, audio route/interruption matrix, long-session thermal/battery profiling, SmartSpectra OAuth/App Attest physical authentication, privacy/network audit and verified deletion.
 
+## M08.2 — OAuth/App Attest runtime path — implementation in progress (2026-12-14)
+
+- Runtime auth selection now supports Presage OAuth from the bundled `PresageService-Info.plist`; OAuth takes precedence over API-key mode.
+- The resolver validates `IS_OAUTH_ENABLED`, nonblank `CLIENT_ID`/`SUB`, and optional exact `BUNDLE_ID`. Invalid static config fails closed as non-retryable `configurationFailed`; it never silently falls back to an API key.
+- A missing OAuth plist or an explicit/legacy OAuth-off flag uses only the private API-key development fallback. No credential still leaves touch-only play available.
+- `AppCoordinator` validates authentication before requesting camera permission, so an unconfigured/invalid sensing build does not prompt for camera access unnecessarily.
+- XcodeGen bundles a local-only `LoopLabApp/PresageService-Info.plist`; `.gitignore` excludes it. The app entitlement declares the App Attest environment, default `development` for local Presage sandbox builds.
+- CircleCI/Bitrise public device-package jobs reject both a reusable API key and `PresageService-Info.plist`; they remain key/config-free by design.
+- New runtime-selection and coordinator regression tests are added. **Exact-head macOS compile/test and a fresh device package are pending.**
+- **External blockers:** Presage OAuth registration for Bundle ID `com.looplab.ios` plus the actual 10-character Apple Team ID, the downloaded app-specific plist, local signing with App Attest, and physical-iPhone authentication proof. No live OAuth success is claimed yet.
+
 ## Objective
 Make the product reliable under realistic iPhone conditions and ensure the privacy and accessibility promises match the shipped code.
 
