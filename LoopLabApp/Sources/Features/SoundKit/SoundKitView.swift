@@ -65,18 +65,18 @@ struct SoundKitView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Pick your groove")
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
             Text("Choose a starting feel, then preview each part.")
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .foregroundStyle(colorScheme == .dark ? Color.white : Color.black)
                 .fixedSize(horizontal: false, vertical: true)
         }
         // Give the audit a concrete semantic surface instead of relying on the
         // transparent stack to inherit the ScrollView background.
-        .background(AccessibleSemanticColors.background(for: colorScheme))
+        .background(colorScheme == .dark ? Color.black : Color.white)
     }
 
     private func kitSelection(selectedKit: SoundKit?) -> some View {
