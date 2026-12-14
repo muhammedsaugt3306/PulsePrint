@@ -984,11 +984,20 @@ final class HomeNavigationUITests: XCTestCase {
         }
         XCTAssertTrue(signalEffect.waitForExistence(timeout: 5))
 
+        let pauseButton = app.buttons["liveJam.pause"]
+        XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
+
         let liftedKeys = app.buttons["liveJam.keys.lifted"]
-        for _ in 0..<5 where !liftedKeys.exists {
-            liveJamScroll.swipeUp()
-        }
         XCTAssertTrue(liftedKeys.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            positionForUnobstructedTap(
+                liftedKeys,
+                in: liveJamScroll,
+                above: pauseButton,
+                attempts: 8
+            ),
+            "Lifted Keys must be fully above the fixed transport footer before tapping."
+        )
         liftedKeys.tap()
         XCTAssertTrue(waitForAccessibilityValue("Selected", on: liftedKeys, timeout: 3))
 
@@ -1008,7 +1017,6 @@ final class HomeNavigationUITests: XCTestCase {
         bassMute.tap()
         XCTAssertEqual(bassMute.label, "Mute Bass")
 
-        let pauseButton = app.buttons["liveJam.pause"]
         XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
         assertMinimumHitTarget(pauseButton)
         pauseButton.tap()
