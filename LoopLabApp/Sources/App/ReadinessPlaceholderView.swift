@@ -1,12 +1,16 @@
 import SwiftUI
+import UIKit
 
 struct ReadinessView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @Bindable var sessionStore: JamSessionStore
     @Bindable var readinessStore: ReadinessStore
 
     let sessionID: UUID
     let onEnableSensing: () async -> Bool
+    let onRefreshCameraAuthorization: () -> Void
     let onContinue: () -> Void
     let onContinueWithoutSensing: () -> Void
 
@@ -27,6 +31,11 @@ struct ReadinessView: View {
         }
         .navigationTitle("Camera Setup")
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                onRefreshCameraAuthorization()
+            }
+        }
     }
 
     private func readinessContent(selectedKit: SoundKit) -> some View {
@@ -213,28 +222,57 @@ struct ReadinessView: View {
     @ViewBuilder
     private var sensingAction: some View {
         if !readinessStore.state.usesUITestFixture {
-            Button {
-                Task {
-                    _ = await onEnableSensing()
-                }
-            } label: {
-                HStack(spacing: 10) {
-                    if readinessStore.state.isStarting {
-                        ProgressView()
-                            .controlSize(.small)
-                            .accessibilityHidden(true)
+            switch readinessStore.state.cameraAccess {
+            case .denied:
+                Button {
+                    guard let settingsURL = URL(
+                        string: UIApplication.openSettingsURLString
+                    ) else {
+                        return
                     }
-                    Text(sensingActionTitle)
+                    openURL(settingsURL)
+                } label: {
+                    Text("Open Camera Settings")
                         .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 48)
                 }
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 48)
+                .buttonStyle(.bordered)
+                .tint(LoopLabTheme.interactiveBlue)
+                .accessibilityIdentifier("readiness.openCameraSettings")
+                .accessibilityHint("Opens iOS Settings so you can change Loop Lab camera permission.")
+
+            case .restricted:
+                Text("Camera sensing is unavailable on this device. Play without camera remains available.")
+                    .font(.footnote)
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("readiness.cameraRestrictedRecovery")
+
+            default:
+                Button {
+                    Task {
+                        _ = await onEnableSensing()
+                    }
+                } label: {
+                    HStack(spacing: 10) {
+                        if readinessStore.state.isStarting {
+                            ProgressView()
+                                .controlSize(.small)
+                                .accessibilityHidden(true)
+                        }
+                        Text(sensingActionTitle)
+                            .font(.headline)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 48)
+                }
+                .buttonStyle(.bordered)
+                .tint(LoopLabTheme.interactiveBlue)
+                .disabled(readinessStore.state.isStarting || readinessStore.state.canContinue)
+                .accessibilityIdentifier("readiness.enableSensing")
+                .accessibilityHint("Requests camera permission if needed, then starts SmartSpectra sensing for this jam.")
             }
-            .buttonStyle(.bordered)
-            .tint(LoopLabTheme.interactiveBlue)
-            .disabled(readinessStore.state.isStarting || readinessStore.state.canContinue)
-            .accessibilityIdentifier("readiness.enableSensing")
-            .accessibilityHint("Requests camera permission if needed, then starts SmartSpectra sensing for this jam.")
         }
     }
 

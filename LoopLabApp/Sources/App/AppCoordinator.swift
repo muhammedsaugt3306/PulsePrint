@@ -190,6 +190,23 @@ final class AppCoordinator {
         readinessStore.resetProductionState()
     }
 
+    func refreshCameraAuthorizationState() {
+        guard !readinessStore.state.usesUITestFixture else { return }
+
+        switch cameraPermissionService.authorizationState() {
+        case .notDetermined:
+            if readinessStore.state.cameraAccess != .requesting {
+                readinessStore.setCameraAccess(.notStarted)
+            }
+        case .authorized:
+            readinessStore.setCameraAccess(.authorized)
+        case .denied:
+            readinessStore.setCameraAccess(.denied)
+        case .restricted:
+            readinessStore.setCameraAccess(.restricted)
+        }
+    }
+
     @discardableResult
     func continueToLiveJam(sessionID: UUID) -> Bool {
         let hasRealSession =

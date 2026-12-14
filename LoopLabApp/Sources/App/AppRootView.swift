@@ -34,6 +34,9 @@ struct AppRootView: View {
                         onEnableSensing: {
                             await coordinator.enableSensing(sessionID: sessionID)
                         },
+                        onRefreshCameraAuthorization: {
+                            coordinator.refreshCameraAuthorizationState()
+                        },
                         onContinue: {
                             _ = coordinator.continueToLiveJam(sessionID: sessionID)
                         },

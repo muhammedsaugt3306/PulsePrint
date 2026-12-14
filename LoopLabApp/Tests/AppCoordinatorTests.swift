@@ -156,6 +156,27 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertFalse(coordinator.continueToLiveJam(sessionID: sessionID))
     }
 
+    func testCameraAuthorizationRefreshDoesNotAutoStartSensing() {
+        let camera = CoordinatorCameraPermission(state: .denied)
+        let coordinator = AppCoordinator(
+            cameraPermissionService: camera,
+            sensingCredentialProvider: { "credential-not-used-by-refresh" }
+        )
+
+        coordinator.refreshCameraAuthorizationState()
+        XCTAssertEqual(coordinator.readinessStore.state.cameraAccess, .denied)
+        XCTAssertEqual(coordinator.readinessStore.state.sensing, .notConnected)
+        XCTAssertFalse(coordinator.sensingService.isCaptureActive)
+
+        camera.setState(.authorized)
+        coordinator.refreshCameraAuthorizationState()
+
+        XCTAssertEqual(coordinator.readinessStore.state.cameraAccess, .authorized)
+        XCTAssertEqual(coordinator.readinessStore.state.sensing, .notConnected)
+        XCTAssertFalse(coordinator.sensingService.isCaptureActive)
+        XCTAssertFalse(coordinator.readinessStore.state.canContinue)
+    }
+
     func testLiveJamSensingRestartStillRequiresProductionCredential() async {
         let camera = CoordinatorCameraPermission(state: .authorized)
         let coordinator = AppCoordinator(
@@ -731,6 +752,10 @@ private final class CoordinatorCameraPermission: CameraPermissionProviding {
 
     func requestAuthorization() async -> CameraAuthorizationState {
         state
+    }
+
+    func setState(_ state: CameraAuthorizationState) {
+        self.state = state
     }
 }
 
