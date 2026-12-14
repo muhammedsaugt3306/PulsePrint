@@ -74,6 +74,9 @@ struct SoundKitView: View {
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
+        // Give the audit a concrete semantic surface instead of relying on the
+        // transparent stack to inherit the ScrollView background.
+        .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 
     private func kitSelection(selectedKit: SoundKit?) -> some View {

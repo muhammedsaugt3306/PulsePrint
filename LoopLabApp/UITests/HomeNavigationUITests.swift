@@ -946,12 +946,17 @@ final class HomeNavigationUITests: XCTestCase {
             assertMinimumHitTarget(patternButton)
         }
 
+        let lightPattern = app.buttons["liveJam.pattern.sparse"]
         let fullPattern = app.buttons["liveJam.pattern.driving"]
-        fullPattern.tap()
-        XCTAssertTrue(waitForAccessibilityValue("Selected", on: fullPattern, timeout: 3))
+        let patternToChange = (fullPattern.value as? String) == "Selected"
+            ? lightPattern
+            : fullPattern
+
+        patternToChange.tap()
+        XCTAssertTrue(waitForAccessibilityValue("Selected", on: patternToChange, timeout: 3))
 
         let liveJamScroll = app.scrollViews["liveJam.scroll"]
-        let signalEffect = app.otherElements["liveJam.signalEffect"]
+        let signalEffect = app.descendants(matching: .any)["liveJam.signalEffect"]
         for _ in 0..<5 where !signalEffect.exists {
             liveJamScroll.swipeUp()
         }
