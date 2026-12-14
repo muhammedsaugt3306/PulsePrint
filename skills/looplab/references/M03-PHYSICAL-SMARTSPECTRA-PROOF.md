@@ -8,6 +8,25 @@ Prove on a physical iPhone that Loop Lab starts SmartSpectra only after explicit
 
 This is a sensing acceptance gate, not a medical test.
 
+## Local credential provisioning when CI secret injection is unavailable
+
+The verified public IPA must stay uncredentialed. To create a private sensing-ready copy on the tester's own computer, use the repository tool `tools/provision_smartspectra_ipa.py`. It rewrites only the top-level Loop Lab `Info.plist`, preserves the IPA ZIP metadata and never prints the credential.
+
+```sh
+python tools/provision_smartspectra_ipa.py LoopLab-iOS-Build138-unsigned.ipa
+```
+
+The tool first checks `SMARTSPECTRA_API_KEY`; if it is not set, it asks for the key using a hidden terminal prompt. It writes a separate `*-SmartSpectra-local.ipa`. Re-sign/install that private output with Sideloadly or the normal sideload tool.
+
+Rules:
+- never commit the credentialed IPA;
+- never upload the credentialed IPA to the public download server;
+- never paste the key into chat, shell history or a command-line argument;
+- use the hidden prompt or a local environment variable;
+- keep the uncredentialed source IPA as the reproducible public artifact.
+
+The provisioner was dry-run against the verified build-138 IPA with a dummy test value: archive integrity passed and the original executable ZIP metadata was preserved.
+
 ## Before the run
 
 Record:

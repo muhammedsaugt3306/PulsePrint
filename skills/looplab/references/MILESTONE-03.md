@@ -79,6 +79,8 @@ Verified independently after artifact download:
 
 This closes the fresh packaging mechanics, not the live sensing gate. Do not describe this IPA as SmartSpectra-ready until a valid credential is provisioned through an approved secret path. Bitrise's current stored M03 workflow contains the guarded `SMARTSPECTRA_API_KEY` injection, but a retry on 2026-12-14 was rejected before starting because the workspace plan resource limit is exhausted.
 
+A cross-platform local fallback now exists at `tools/provision_smartspectra_ipa.py`. It reads the credential from a hidden prompt or local environment, rewrites only the unsigned IPA's app plist while preserving ZIP metadata, and produces a separate private IPA for re-signing. A dummy-key dry run against build 138 passed archive integrity and executable-metadata preservation. The credentialed result must never be uploaded publicly.
+
 Physical-device execution packet: [M03-PHYSICAL-SMARTSPECTRA-PROOF.md](M03-PHYSICAL-SMARTSPECTRA-PROOF.md).
 
 ## Required evidence
