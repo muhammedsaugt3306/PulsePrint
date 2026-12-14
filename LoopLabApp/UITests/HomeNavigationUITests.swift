@@ -536,7 +536,8 @@ final class HomeNavigationUITests: XCTestCase {
         for identifier in [
             "yourLoop.playbackHeading",
             "yourLoop.detailsHeading",
-            "yourLoop.capabilitiesHeading",
+            "yourLoop.exportHeading",
+            "yourLoop.editingHeading",
             "yourLoop.cameraHeading"
         ] {
             let heading = app.staticTexts[identifier]
@@ -579,7 +580,8 @@ final class HomeNavigationUITests: XCTestCase {
         for identifier in [
             "yourLoop.playbackHeading",
             "yourLoop.detailsHeading",
-            "yourLoop.capabilitiesHeading",
+            "yourLoop.exportHeading",
+            "yourLoop.editingHeading",
             "yourLoop.cameraHeading"
         ] {
             let heading = app.staticTexts[identifier]
