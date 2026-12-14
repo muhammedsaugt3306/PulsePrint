@@ -1,0 +1,114 @@
+# M03 physical iPhone SmartSpectra proof packet
+
+Status: **Required before M03 acceptance.** This packet is for the real-device proof run only. Simulator fixtures, prerecorded traces and synthetic values are not acceptable evidence.
+
+## Goal
+
+Prove on a physical iPhone that Loop Lab starts SmartSpectra only after explicit user intent, receives genuine live signals, handles loss/backgrounding honestly, and stops/restarts camera sensing without duplicate sessions.
+
+This is a sensing acceptance gate, not a medical test.
+
+## Before the run
+
+Record:
+- exact app commit and device-package manifest;
+- IPA SHA-256;
+- iPhone model and iOS version;
+- SmartSpectra SDK version from the pinned package lock;
+- whether the package manifest says `smartspectra_credential=embedded-from-circleci-secret` or `not-embedded`.
+
+Never record or publish the credential value.
+
+Use ordinary indoor lighting and a stable front-camera position. Do not artificially substitute test fixtures for live values.
+
+## Gate A — consent and cold launch
+
+1. Cold launch Loop Lab.
+2. Confirm the camera does not start on Home.
+3. Start New Jam and choose Afro Groove.
+4. Reach Readiness.
+5. Confirm the screen explains camera purpose before the iOS permission request.
+6. Tap **Enable camera sensing**.
+7. If permission is not yet granted, accept the native iOS camera prompt.
+8. Confirm SmartSpectra starts only after this action.
+9. Capture the visible camera/sensing status and any honest setup guidance.
+
+Pass only if no camera session starts before explicit user intent.
+
+## Gate B — real signal acquisition
+
+During the same physical session:
+
+- obtain a fresh valid pulse value;
+- obtain a fresh valid breathing value;
+- observe expression data/stability from the real SDK if available;
+- capture the SDK validation state needed to explain any warm-up or positioning issue;
+- confirm the Live Jam **LIVE INPUTS** surface shows real values only after they are fresh/stable/valid;
+- confirm unavailable values show a truthful finding/recovery state rather than zero, a fixture or a fake confidence meter.
+
+Required proof:
+- one continuous on-device recording showing the person, the consented sensing session and the real UI;
+- sanitized timestamped logs or screenshots sufficient to associate a live accepted sample with the session;
+- no API key, token or credential in the evidence.
+
+## Gate C — lifecycle and recovery
+
+1. With sensing active, background the app.
+2. Confirm camera sensing stops.
+3. Return to Loop Lab.
+4. Confirm sensing does **not** silently auto-restart.
+5. Tap **Restart camera sensing**.
+6. Confirm a fresh SmartSpectra session starts through the same permission/credential path.
+7. Repeat start → stop → restart at least three times.
+8. Confirm there is no duplicate camera session, duplicate callback stream or stale session value carried into the new session.
+9. Finish/leave Live Jam and confirm sensing stops.
+10. Open a saved loop/replay/remix/export route and confirm none of those routes starts camera sensing.
+
+## Gate D — honest failure/fallback
+
+Exercise at least:
+- no-face / face moved away;
+- poor framing or temporary signal loss;
+- permission-denied recovery path if practical;
+- missing/unavailable sensing path using a non-production fixture only as a UI test, never as live proof;
+- **Play without camera**.
+
+Pass only if the groove remains usable and the app does not claim a live signal while sensing is unavailable.
+
+## Gate E — privacy/runtime truth
+
+Verify against the running build:
+- SmartSpectra telemetry is disabled by Loop Lab configuration;
+- SmartSpectra image output is disabled;
+- Loop Lab does not record/persist raw camera video or frames;
+- live pulse/breath/expression estimates are transient and not written into the saved-loop record;
+- saved-loop replay/remix/export works without restarting SmartSpectra;
+- any Presage authentication/service traffic remains honestly disclosed.
+
+## M03 acceptance record
+
+M03 can be marked accepted only when all of the following are true:
+
+- [ ] exact standard + compact automated regression is green;
+- [ ] unsigned ARM64 Release device package is verified;
+- [ ] package credential state is known without exposing the value;
+- [ ] app installs/re-signs and cold-launches on a physical iPhone;
+- [ ] explicit camera consent path works;
+- [ ] real pulse sample observed;
+- [ ] real breathing sample observed;
+- [ ] real expression scores/stability observed or documented as unreliable with no fake claim;
+- [ ] background stops sensing and return does not auto-restart it;
+- [ ] explicit restart works;
+- [ ] repeated sessions do not duplicate/leak;
+- [ ] signal-loss/fallback behavior is honest;
+- [ ] sanitized evidence is captured;
+- [ ] no raw camera recording is stored;
+- [ ] public consent/data-handling copy matches the accepted build.
+
+## Handoff to M05
+
+After M03 is accepted, M05 proof must use the same genuine session path. The required contest story is:
+
+**real SmartSpectra input → validation/freshness gate → musical decision → visible lane response → audible change.**
+
+Do not use simulator fixtures as the challenge demonstration.
