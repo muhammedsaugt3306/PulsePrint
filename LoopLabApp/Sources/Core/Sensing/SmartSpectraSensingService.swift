@@ -132,6 +132,10 @@ final class SmartSpectraSensingService {
     }
 
     func stop() async {
+        if phase == .stopping {
+            return
+        }
+
         let sessionID = activeCaptureSessionID
         guard sdk.processingStatus != .idle else {
             if let sessionID {

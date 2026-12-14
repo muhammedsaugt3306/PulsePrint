@@ -46,4 +46,15 @@ final class SmartSpectraSensingServiceTests: XCTestCase {
         XCTAssertNil(snapshot.abdomenTrace)
         XCTAssertNil(snapshot.expression)
     }
+
+    func testRepeatedDormantStopIsSafeAndLeavesServiceConfigured() async {
+        let service = SmartSpectraSensingService()
+
+        await service.stop()
+        await service.stop()
+
+        XCTAssertEqual(service.phase, .configured)
+        XCTAssertFalse(service.isCaptureActive)
+        XCTAssertNil(service.lastFailure)
+    }
 }
