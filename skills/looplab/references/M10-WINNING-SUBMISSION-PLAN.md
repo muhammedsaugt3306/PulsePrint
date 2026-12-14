@@ -136,6 +136,20 @@ The README must expose a short “Judge verification” section near the top wit
 
 A judge should not have to search the entire repository to prove SDK usage.
 
+## Production authentication gate
+
+The private API-key provisioner is a development tool, not the public submission architecture.
+
+Before the judge-facing release candidate:
+- register `com.looplab.ios` with Presage using the actual Apple Team ID;
+- enable Presage sandbox only for locally signed pre-release OAuth testing;
+- add the downloaded `PresageService-Info.plist` to the app target and enable App Attest;
+- make OAuth the release authentication path and verify that no reusable SmartSpectra API key is present in the public IPA, repository, CI artifacts or demo materials;
+- physically verify OAuth authentication, App Attest support, camera startup, real pulse/breath delivery, background/foreground recovery and bounded failure messaging;
+- keep API-key mode available only as a private development fallback until OAuth physical proof passes, then exclude the key from every public/judge-facing package.
+
+Authentication success is not a sensing-success claim. The UI must continue to separate API/network connection from camera validation and biometric warm-up.
+
 ## Consent and data handling position
 
 Public disclosure: [../../../CONSENT-DATA-HANDLING.md](../../../CONSENT-DATA-HANDLING.md).
@@ -191,6 +205,7 @@ Do not call the entry ready unless all are true:
 - consent/data handling section matches code;
 - telemetry state is disclosed;
 - no secret/API key is public;
+- judge-facing authentication uses the accepted production OAuth/App Attest path, or any remaining authentication limitation is explicitly disclosed rather than hidden;
 - no prohibited medical/diagnostic claims;
 - category selection is included;
 - setup instructions are reproducible;

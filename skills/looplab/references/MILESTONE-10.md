@@ -16,6 +16,7 @@ Prepare a credible public entry that proves real SmartSpectra integration and co
 - Mandatory Consent and Data Handling disclosure that matches actual code.
 - Attribution/licensing for sound assets and other third-party materials.
 - Secret scan and removal of private credentials, user data and diagnostic payloads.
+- Judge-facing authentication that does not embed a reusable SmartSpectra API key; target Presage OAuth + App Attest after exact Bundle ID/Team ID registration and physical-device validation.
 
 ## Demo requirements
 - Show the camera consent/positioning step.
@@ -41,5 +42,6 @@ The challenge reference records the published dates and official links; re-check
 - [ ] Consent and Data Handling statement verified against source.
 - [ ] Third-party licences and attribution complete.
 - [ ] Secret scan passes.
+- [ ] Judge-facing package contains no reusable SmartSpectra API key and the selected OAuth/App Attest path has physical-device proof.
 - [ ] DEV post uses official template and tag.
 - [ ] User approves the final entry before publication.
