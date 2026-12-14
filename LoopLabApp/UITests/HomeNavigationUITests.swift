@@ -815,6 +815,16 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(integrationPending.isHittable)
         XCTAssertFalse(app.staticTexts["readiness.fixtureNotice"].exists)
 
+        let enableSensing = app.buttons["readiness.enableSensing"]
+        XCTAssertTrue(enableSensing.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !enableSensing.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(enableSensing.isHittable)
+        XCTAssertTrue(enableSensing.isEnabled)
+        XCTAssertEqual(enableSensing.label, "Enable camera sensing")
+        assertMinimumHitTarget(enableSensing)
+
         let continueButton = app.buttons["readiness.continue"]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
         XCTAssertFalse(continueButton.isEnabled)
@@ -1092,6 +1102,10 @@ final class HomeNavigationUITests: XCTestCase {
             "The base groove should start independently of sensing readiness."
         )
         XCTAssertEqual(app.staticTexts["liveJam.cameraStatus"].label, "Not connected")
+        XCTAssertFalse(
+            app.buttons["liveJam.restartSensing"].exists,
+            "The test-only sensing-ready fixture must never expose a fake production restart path."
+        )
         XCTAssertFalse(
             app.staticTexts["liveJam.kitSelected"].exists,
             "The selected kit is already presented in its own section; avoid redundant copy."
