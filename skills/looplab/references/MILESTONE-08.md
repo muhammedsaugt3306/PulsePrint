@@ -43,6 +43,9 @@ Make the product reliable under realistic iPhone conditions and ensure the priva
 - Respect Reduce Motion; pressed states must remain visible without requiring scale animation.
 - Verify full touch regions, narrow-device layout, large Dynamic Type, accidental-scroll rejection and fixed-footer obstruction.
 - Preserve audio/sensing ownership and stale-session protection while adding presentation feedback.
+- Treat Live Jam as one performance surface: status belongs in the compact session header, sensing evidence stays compact, and lane-specific selectors must sit with the lane they actually control.
+- Do not keep setup/tutorial callouts visible once the user is already performing unless they are required for an active recovery state.
+- Do not invent equal-looking controls for every lane. Visual symmetry is secondary to truthful musical/signal ownership.
 
 ## Accessibility
 - VoiceOver labels, values and hints for pads, tracks, transport, commands and custom controls.

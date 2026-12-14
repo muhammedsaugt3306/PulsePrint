@@ -16,6 +16,24 @@ Status: **Implementation active; automated and physical acceptance pending.**
 
 Preflight inspected for this slice: AGENTS.md, skills/looplab/SKILL.md, UI-DESIGN-STANDARD.md, FACEBOOK-INSPIRED-VISUAL-DIRECTION.md, M06-SCREEN-BY-SCREEN-PLAN.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md, current Live Jam source/tests, and TWXstars haptic_engine.dart, custom_bottom_nav_bar.dart, discovery_widgets_test.dart, and flutter-ui-phase1.md.
 
+### M08 production-feel slice — performance-surface hierarchy (2026-12-14)
+
+Status: **Implementation active; exact-head iOS and physical visual acceptance pending.**
+
+The performance screen must read as one native musical surface rather than a vertical sequence of setup/settings sections.
+
+- Session identity, bar position, Audio state and Camera state form one compact performance header.
+- Touch-only mode removes the instructional “Tap a drum pattern below” callout once the jam has already begun.
+- Sensing mode keeps a compact LIVE INPUTS strip because pulse/breath freshness is part of the contest proof, but it remains secondary to the musical lanes.
+- Drums Light / Steady / Full controls are physically attached directly beneath the Drums lane they change.
+- Keys Soft / Open / Lifted controls are physically attached directly beneath the Keys lane they change.
+- Bass intentionally has no invented pattern selector. It remains part of the coherent authored groove, but the current validated contest mapping is pulse → Drums and breath → Keys.
+- Fixed transport remains outside the scroll surface at the bottom; Finish remains in the top performance header.
+- Existing accessibility identifiers and state semantics stay intact so visual consolidation does not weaken automation or VoiceOver.
+- This slice changes presentation hierarchy only. It does not change SmartSpectra validation, musical thresholds, quantization, audio ownership, transport timing, mute/solo behavior or lifecycle recovery.
+
+Physical visual acceptance must verify that the screen feels like a native instrument/game at first glance, the primary lanes dominate over explanatory text, selectors visually belong to the correct lane, and no selector is hidden behind the fixed transport footer.
+
 ### M05.2 — authored Keys phrase controls and breathing states (2026-12-14)
 
 - A second instrument-state control row now follows the Drums pattern controls: **Soft / Open / Lifted** for the Keys lane.

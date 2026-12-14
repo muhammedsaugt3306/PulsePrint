@@ -117,13 +117,11 @@ struct LiveJamView: View {
     ) -> some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 14) {
                     introduction
                     sessionSummary(selectedKit, profile: profile)
                     liveControlStrip
                     instrumentStage(profile: profile)
-                    drumPatternControls
-                    keysArrangementControls
                     latestMove
                     compactRecovery
                 }
@@ -236,16 +234,31 @@ struct LiveJamView: View {
         _ selectedKit: SoundKit,
         profile: AfroGrooveProfile
     ) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                selectedKitLabel(selectedKit, profile: profile)
-                Spacer(minLength: 8)
-                barPositionLabel
+        VStack(alignment: .leading, spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    selectedKitLabel(selectedKit, profile: profile)
+                    Spacer(minLength: 8)
+                    barPositionLabel
+                }
+
+                VStack(alignment: .leading, spacing: 6) {
+                    selectedKitLabel(selectedKit, profile: profile)
+                    barPositionLabel
+                }
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                selectedKitLabel(selectedKit, profile: profile)
-                barPositionLabel
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    playbackStatusBadge
+                    Spacer(minLength: 8)
+                    sensingStatusBadge
+                }
+
+                VStack(alignment: .leading, spacing: 5) {
+                    playbackStatusBadge
+                    sensingStatusBadge
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -326,6 +339,8 @@ struct LiveJamView: View {
                     }
                 )
 
+                drumPatternControls
+
                 LiveJamTrackLane(
                     track: .bass,
                     title: "Bass",
@@ -376,32 +391,17 @@ struct LiveJamView: View {
                         audioController.toggleMute(.keys)
                     }
                 )
+
+                keysArrangementControls
             }
         }
     }
 
+    @ViewBuilder
     private var liveControlStrip: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 6) {
-                    playbackStatusBadge
-                    sensingStatusBadge
-                }
-            } else {
-                HStack(spacing: 12) {
-                    playbackStatusBadge
-                    Spacer(minLength: 8)
-                    sensingStatusBadge
-                }
-            }
-
-            if mode == .sensing {
-                Text("LIVE INPUTS")
-                    .font(.caption.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .tracking(0.8)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                    .accessibilityIdentifier("liveJam.connectionHeading")
+        if mode == .sensing {
+            VStack(alignment: .leading, spacing: 8) {
+                sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
 
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(spacing: 8) {
@@ -434,13 +434,6 @@ struct LiveJamView: View {
                         )
                     }
                 }
-            } else {
-                Label("Tap a drum pattern below to change the groove.", systemImage: "hand.tap.fill")
-                    .font(.subheadline)
-                    .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .padding(.horizontal, 12)
-                    .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
         }
     }
@@ -538,15 +531,9 @@ struct LiveJamView: View {
 
     private var drumPatternControls: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Label("Drum pattern", systemImage: "square.grid.3x3.fill")
-                    .font(.subheadline.weight(.semibold))
-                Spacer(minLength: 8)
-                Text("Tap to play")
-                    .font(.caption)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text("Pattern")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
 
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: 8) {
@@ -604,15 +591,9 @@ struct LiveJamView: View {
 
     private var keysArrangementControls: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Label("Keys phrase", systemImage: "pianokeys")
-                    .font(.subheadline.weight(.semibold))
-                Spacer(minLength: 8)
-                Text("Tap to play")
-                    .font(.caption)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text("Phrase")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
 
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: 8) {
