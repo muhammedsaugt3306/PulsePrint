@@ -1,6 +1,6 @@
 # Milestone 03 — SmartSpectra live integration and signal proof
 
-Status: **ACTIVE — automated production-sensing gate GREEN; physical proof remains mandatory.** SmartSpectra 3.5.0 remains pinned with telemetry and preview output disabled. Exact app-source head `590d50f` passed CircleCI run `b8d96a17-3e29-400e-ab69-2e120fb0d0f1`: LoopLabCore 19/19, iPhone 13 160 app unit + 38 UI, iPhone 13 mini 160 app unit + 38 UI = **415/415, 0 failures**. Explicit camera permission, real SDK lifecycle/live snapshots, honest fallback and manual post-background restart are now regression-verified. CircleCI has now produced and independently verified a fresh unsigned Release ARM64 package, but its manifest reports `smartspectra_credential=not-embedded`. Credential provisioning plus genuine physical-iPhone pulse/breathing/expression proof remain outstanding, so M03 is not accepted yet.**
+Status: **ACTIVE — automated production-sensing/reliability gate GREEN; physical proof remains mandatory.** Latest exact app-source head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: Core 21/21 + iPhone 13 184 unit/39 UI + iPhone 13 mini 184 unit/39 UI = **467/467, zero failures**. SmartSpectra 3.5.0 remains pinned with telemetry and preview output disabled. Build 304 is the latest public unsigned ARM64 package, deliberately without reusable API key or OAuth plist. Presage OAuth registration, private local configuration, App Attest signing and genuine physical pulse/breathing/expression proof remain outstanding.
 
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.
@@ -25,26 +25,38 @@ M03.0 acceptance:
 
 The earlier device-bootstrap gate is now complete enough to permit the consented SmartSpectra production path. Physical signal proof remains mandatory before M03 acceptance.
 
-## Current production-wiring candidate — 2026-12-14
+## Current production-wiring candidate — exact head 875989d (2026-12-14)
 
-Local candidate commit stack begins at `4219007` and is intentionally not yet described as accepted CI evidence.
+Automated acceptance is green on exact app-source head 875989d061dcec9eeb67513ac7e81df7c9ef2c11 / CircleCI run 3806f3b6-3306-433d-b3fa-49f50ad14e75: Core 21/21 + iPhone 13 184 app unit/39 UI + iPhone 13 mini 184 app unit/39 UI = **467/467, zero failures**.
 
-Implemented:
+Implemented and regression-verified:
 - explicit iOS camera authorization service; no camera prompt or sensing starts automatically;
-- production Readiness action that starts SmartSpectra only after user intent and authorized camera access;
-- secret-safe credential resolution from `LOOPLAB_SMARTSPECTRA_API_KEY` or the packaged `LoopLabSmartSpectraAPIKey` value, with no credential committed to Git;
-- app-owned observable signal snapshot sourced from the real SDK metrics/validation state;
-- telemetry remains disabled and image output remains disabled before every session start;
+- production Readiness action starts SmartSpectra only after user intent and authorized camera access;
+- OAuth runtime configuration loads a private local PresageService-Info.plist, gives OAuth precedence, validates required fields and fails closed on invalid static configuration;
+- AppCoordinator checks sensing authentication/configuration before requesting camera permission;
+- app target declares the App Attest environment entitlement; sandbox defaults to development;
+- XcodeGen bundles the OAuth plist only when present in the private workspace; .gitignore excludes it;
+- public CircleCI/Bitrise device packages force the reusable API key empty and reject a non-empty key or Presage OAuth plist;
+- app-owned observable signal snapshot sourced from real SDK metrics/validation state;
+- telemetry and image output remain disabled before every session start;
 - touch-only fallback remains available when permission, credential, network or SDK startup fails;
 - camera sensing stops when Live Jam backgrounds/exits and never auto-restarts;
-- explicit production-only **Restart camera sensing** action reuses the same permission/credential path;
-- Historical packaging note: the original Bitrise M03 bootstrap could inject a `SMARTSPECTRA_API_KEY` secret without printing it. **M08 security hardening supersedes that path:** CI device packaging must now force the packaged key empty and fail if a reusable SmartSpectra API key is present.
+- explicit production-only Restart camera sensing reuses the same permission/authentication path.
+
+Latest public package:
+- Build 304; unsigned Release ARM64; bundle com.looplab.ios; version 0.1.0 (304); minimum iOS 17.0.
+- Device-package run a994722d-edcf-42a2-a7d3-82015d25f3b4; job 9f20f57d-46e0-4478-ba69-75d40a24fcb6.
+- SHA-256 739118f9a4087096e4c92fd70bce4ef444ffdc3e18b431884fd62c2f80984b1e.
+- Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa.
+- Manifest records smartspectra_credential=not-embedded and presage_oauth_configuration=not-embedded; this is a touch-only/audio package, not live-sensing proof.
 
 Still required before M03 acceptance:
-- build and verify the fresh unsigned Release physical-device package from the green source gate;
-- record the package SmartSpectra credential state without exposing any credential value;
-- real iPhone camera consent, clean start/stop, background/explicit-restart and repeated-session proof;
-- genuine pulse, breathing and expression samples with stable/freshness/validation evidence;
+- Presage OAuth registration for Bundle ID com.looplab.ios and the actual Apple Team ID;
+- download and private placement of PresageService-Info.plist (never commit it);
+- local signed build with the App Attest capability and sandbox/development environment;
+- physical iPhone App Attest support and successful OAuth authentication;
+- real pulse, breathing and expression samples with stable/freshness/validation evidence;
+- background/explicit-restart and repeated-session proof;
 - sanitized physical-device logs and demo footage.
 
 ## Scope
@@ -105,7 +117,7 @@ Independent verification after artifact download:
 - credential state: **`smartspectra_credential=not-embedded`**;
 - public uncredentialed IPA: `https://livepersona.app/downloads/LoopLab-iOS-Build167-unsigned.ipa`; the public file was downloaded back and matched the same SHA-256 byte-for-byte.
 
-Build 167 supersedes Build 138 for the next physical reliability/gameplay proof. Use `tools/provision_smartspectra_ipa.py` locally to create a private credentialed copy; never upload the credentialed output publicly.
+Build 304 supersedes Build 167 for touch-only physical review. For live sensing, use the private OAuth/App Attest build from exact source head 875989d after Presage registration; the API-key provisioner is development fallback only and must never be used as judge-facing proof.
 
 ## Required evidence
 - Exact SDK version and Package.resolved.
