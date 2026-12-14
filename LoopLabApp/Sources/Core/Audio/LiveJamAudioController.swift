@@ -115,6 +115,17 @@ final class LiveJamAudioController {
                 )
             )
         )
+        let percussionVariants = Dictionary(
+            uniqueKeysWithValues: GrooveDensity.allCases.map { density in
+                (
+                    density,
+                    percussionVariantComposition(
+                        from: composition,
+                        density: density
+                    )
+                )
+            }
+        )
         activeComposition = composition
 
         do {
@@ -122,11 +133,16 @@ final class LiveJamAudioController {
             audio.onPlaybackInterrupted = { [weak self] in
                 self?.handleInterruption()
             }
-            try await audio.prepare(composition)
+            try await audio.prepareLiveJam(
+                composition,
+                percussionVariants: percussionVariants
+            )
             guard generation == requestID else { return }
 
             mutedTracks.removeAll()
             soloedTrack = nil
+            activePulseDensity = .steady
+            audio.setPercussionDensity(.steady)
             applyTrackGains(using: audio)
 
             try await audio.play()
@@ -370,30 +386,73 @@ final class LiveJamAudioController {
     }
 
     private func applyPendingPulseDensity() {
-        guard let density = pendingPulseDensity else { return }
+        guard let density = pendingPulseDensity,
+              density != activePulseDensity else {
+            pendingPulseDensity = nil
+            return
+        }
         pendingPulseDensity = nil
         activePulseDensity = density
+        playback?.setPercussionDensity(density)
 
-        let gain: Float
+        if let composition = activeComposition {
+            activeComposition = percussionVariantComposition(
+                from: composition,
+                density: density
+            )
+        }
+
         let message: String
         switch density {
         case .sparse:
-            gain = 0.62
-            message = "Pulse shifted Drums to lighter energy."
+            message = "Pulse opened a lighter drum pattern."
         case .steady:
-            gain = 0.82
-            message = "Pulse shifted Drums to steady energy."
+            message = "Pulse returned the steady drum pattern."
         case .driving:
-            gain = 1.0
-            message = "Pulse shifted Drums to fuller energy."
+            message = "Pulse added a fuller drum pattern."
         }
 
-        signalTrackGains[.percussion] = gain
-        applyTrackGains()
         if isTrackAudible(.percussion) {
             lastSignalEffectMessage = message
             signalAffectedTrack = .percussion
         }
+    }
+
+    private func percussionVariantComposition(
+        from base: Composition,
+        density: GrooveDensity
+    ) -> Composition {
+        let authoredVariant = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: base.seed,
+                bars: base.bars,
+                tempoBPM: base.tempoBPM,
+                influence: MusicalInfluence(
+                    grooveDensity: density,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+
+        let preservedEvents = base.events.filter { $0.track != .percussion }
+        let percussionEvents = authoredVariant.events.filter {
+            $0.track == .percussion
+        }
+        let events = (preservedEvents + percussionEvents).sorted { lhs, rhs in
+            if lhs.bar != rhs.bar { return lhs.bar < rhs.bar }
+            if lhs.step != rhs.step { return lhs.step < rhs.step }
+            return lhs.track.rawValue < rhs.track.rawValue
+        }
+
+        return Composition(
+            seed: base.seed,
+            bars: base.bars,
+            tempoBPM: base.tempoBPM,
+            meterNumerator: base.meterNumerator,
+            meterDenominator: base.meterDenominator,
+            events: events,
+            automation: base.automation
+        )
     }
 
     private func handleInterruption() {

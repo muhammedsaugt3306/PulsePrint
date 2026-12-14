@@ -35,6 +35,59 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
         XCTAssertFalse(owner.hasCreatedEngine)
     }
 
+    func testPrepareLiveJamLazilyCreatesEngineWithAuthoredPercussionVariants() async throws {
+        let owner = LoopAudioEngineOwner()
+        let composer = AfroGrooveComposer()
+        let base = composer.compose(
+            CompositionRequest(
+                seed: 7,
+                bars: 1,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+        let sparse = composer.compose(
+            CompositionRequest(
+                seed: 7,
+                bars: 1,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .sparse,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+        let driving = composer.compose(
+            CompositionRequest(
+                seed: 7,
+                bars: 1,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .driving,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+
+        try await owner.prepareLiveJam(
+            base,
+            percussionVariants: [
+                .sparse: sparse,
+                .steady: base,
+                .driving: driving,
+            ]
+        )
+
+        XCTAssertTrue(owner.hasCreatedEngine)
+        owner.setPercussionDensity(.sparse)
+        owner.setPercussionDensity(.driving)
+        owner.shutdown()
+        XCTAssertFalse(owner.hasCreatedEngine)
+    }
+
     func testResumeFailsUnlessPreparedPlaybackIsActuallyPaused() async throws {
         let owner = LoopAudioEngineOwner()
         let composition = AfroGrooveComposer().compose(

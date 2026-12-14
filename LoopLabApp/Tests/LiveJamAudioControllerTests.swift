@@ -22,6 +22,11 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(composition.bars, 8)
         XCTAssertEqual(composition.tempoBPM, 96)
         XCTAssertFalse(composition.events.isEmpty)
+        XCTAssertEqual(
+            Set(playback.preparedPercussionVariants.keys),
+            Set(GrooveDensity.allCases)
+        )
+        XCTAssertEqual(playback.percussionDensityChanges, [.steady])
 
         let expectedPercussionSteps = Array(
             Set(
@@ -55,7 +60,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.patternSteps(for: .bass), expectedBassSteps)
     }
 
-    func testStablePulseSchedulesDrumEnergyAndAppliesOnlyAtNextBar() async {
+    func testStablePulseSchedulesAuthoredDrumPatternAndAppliesOnlyAtNextBar() async {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 0, beat: 0)
         let controller = LiveJamAudioController(
@@ -76,17 +81,31 @@ final class LiveJamAudioControllerTests: XCTestCase {
             now: 100
         )
 
-        XCTAssertNil(controller.activePulseDensity)
-        XCTAssertEqual(playback.trackGains[.percussion], 1)
+        XCTAssertEqual(controller.activePulseDensity, .steady)
+        XCTAssertEqual(playback.percussionDensityChanges, [.steady])
 
         playback.position = position(bar: 1, beat: 0)
         try? await Task.sleep(for: .milliseconds(35))
 
         XCTAssertEqual(controller.activePulseDensity, .sparse)
-        XCTAssertEqual(playback.trackGains[.percussion], Float(0.62))
+        XCTAssertEqual(playback.percussionDensityChanges, [.steady, .sparse])
+        XCTAssertEqual(playback.trackGains[.percussion], 1)
+
+        let sparseVariant = playback.preparedPercussionVariants[.sparse]
+        let expectedSparseSteps = Array(
+            Set(
+                sparseVariant?.events
+                    .filter { $0.track == .percussion && $0.bar == 1 }
+                    .map(\.step) ?? []
+            )
+        ).sorted()
+        XCTAssertEqual(
+            controller.patternSteps(for: .percussion),
+            expectedSparseSteps
+        )
         XCTAssertEqual(
             controller.lastSignalEffectMessage,
-            "Pulse shifted Drums to lighter energy."
+            "Pulse opened a lighter drum pattern."
         )
         XCTAssertEqual(controller.signalAffectedTrack, .percussion)
     }
@@ -140,7 +159,8 @@ final class LiveJamAudioControllerTests: XCTestCase {
 
         XCTAssertEqual(playback.trackGains[.percussion], 1)
         XCTAssertEqual(playback.trackGains[.keys], 1)
-        XCTAssertNil(controller.activePulseDensity)
+        XCTAssertEqual(controller.activePulseDensity, .steady)
+        XCTAssertEqual(playback.percussionDensityChanges, [.steady])
         XCTAssertNil(controller.lastSignalEffectMessage)
     }
 
@@ -534,6 +554,8 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
 
     var onPlaybackInterrupted: (@MainActor () -> Void)?
     var preparedCompositions: [Composition] = []
+    var preparedPercussionVariants: [GrooveDensity: Composition] = [:]
+    var percussionDensityChanges: [GrooveDensity] = []
     var position: LoopTransportPosition?
     var prepareDelayNanoseconds: UInt64 = 0
     var shouldFailPrepare = false
@@ -554,6 +576,14 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
         if shouldFailPrepare {
             throw Failure.prepare
         }
+    }
+
+    func prepareLiveJam(
+        _ composition: Composition,
+        percussionVariants: [GrooveDensity: Composition]
+    ) async throws {
+        preparedPercussionVariants = percussionVariants
+        try await prepare(composition)
     }
 
     func play() async throws {
@@ -584,6 +614,10 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
 
     func setTrackGain(_ gain: Float, for track: InstrumentTrack) {
         trackGains[track] = gain
+    }
+
+    func setPercussionDensity(_ density: GrooveDensity) {
+        percussionDensityChanges.append(density)
     }
 
     func shutdown() {

@@ -22,6 +22,16 @@ final class LoopAudioEngineOwner: LoopAudioPlayback, LoopFullAudioPlayback {
         try await service.prepare(composition)
     }
 
+    func prepareLiveJam(
+        _ composition: Composition,
+        percussionVariants: [GrooveDensity: Composition]
+    ) async throws {
+        try await service.prepareLiveJam(
+            composition,
+            percussionVariants: percussionVariants
+        )
+    }
+
     func playPreview(
         _ track: InstrumentTrack,
         onCompletion: (@MainActor () -> Void)?
@@ -54,6 +64,10 @@ final class LoopAudioEngineOwner: LoopAudioPlayback, LoopFullAudioPlayback {
 
     func setTrackGain(_ gain: Float, for track: InstrumentTrack) {
         engine?.setTrackGain(gain, for: track)
+    }
+
+    func setPercussionDensity(_ density: GrooveDensity) {
+        engine?.setPercussionDensity(density)
     }
 
     func shutdown() {

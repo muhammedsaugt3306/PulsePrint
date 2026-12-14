@@ -23,6 +23,12 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     private let engine = AVAudioEngine()
     private var playerNodes: [InstrumentTrack: AVAudioPlayerNode] = [:]
     private var buffers: [InstrumentTrack: AVAudioPCMBuffer] = [:]
+    private var percussionVariantPlayers: [GrooveDensity: AVAudioPlayerNode] = [:]
+    private var percussionVariantBuffers: [GrooveDensity: AVAudioPCMBuffer] = [:]
+    private var trackGains: [InstrumentTrack: Float] = Dictionary(
+        uniqueKeysWithValues: InstrumentTrack.allCases.map { ($0, 1) }
+    )
+    private var activePercussionDensity: GrooveDensity = .steady
     private var notificationObservers: [NSObjectProtocol] = []
     private var preparationID = UUID()
     private var previewPlaybackID = UUID()
@@ -50,6 +56,13 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             playerNodes[track] = player
         }
 
+        for density in [GrooveDensity.sparse, .driving] {
+            let player = AVAudioPlayerNode()
+            engine.attach(player)
+            engine.connect(player, to: engine.mainMixerNode, format: format)
+            percussionVariantPlayers[density] = player
+        }
+
         installAudioSessionObservers()
     }
 
@@ -62,9 +75,14 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         transportConfiguration = nil
         pausedTransportPosition = nil
 
-        playerNodes.values.forEach { $0.stop() }
+        allPlayerNodes.forEach { $0.stop() }
         engine.stop()
         buffers.removeAll()
+        percussionVariantBuffers.removeAll()
+        trackGains = Dictionary(
+            uniqueKeysWithValues: InstrumentTrack.allCases.map { ($0, 1) }
+        )
+        activePercussionDensity = .steady
         activePreviewTrack = nil
         state = .preparing
 
@@ -131,6 +149,63 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         }
     }
 
+    func prepareLiveJam(
+        _ composition: Composition,
+        percussionVariants: [GrooveDensity: Composition]
+    ) async throws {
+        try await prepare(composition)
+        let currentPreparationID = preparationID
+
+        guard let transportConfiguration else {
+            throw PlaybackError.compositionNotPrepared
+        }
+
+        let format = AVAudioFormat(
+            standardFormatWithSampleRate: transportConfiguration.sampleRate,
+            channels: 1
+        )!
+
+        var preparedVariants: [GrooveDensity: AVAudioPCMBuffer] = [:]
+        for density in [GrooveDensity.sparse, .driving] {
+            guard let variantComposition = percussionVariants[density] else {
+                continue
+            }
+
+            let rendered = try await Task.detached(priority: .userInitiated) {
+                try CompositionAudioRenderer().render(variantComposition)
+            }.value
+
+            guard !Task.isCancelled,
+                  preparationID == currentPreparationID else {
+                throw CancellationError()
+            }
+            guard rendered.frameCount == Int(transportConfiguration.frameCount),
+                  abs(rendered.sampleRate - transportConfiguration.sampleRate) < 0.5,
+                  let percussion = rendered.tracks.first(where: { $0.track == .percussion }),
+                  let buffer = AVAudioPCMBuffer(
+                    pcmFormat: format,
+                    frameCapacity: AVAudioFrameCount(rendered.frameCount)
+                  ),
+                  let channel = buffer.floatChannelData?.pointee else {
+                throw PlaybackError.bufferAllocationFailed
+            }
+
+            buffer.frameLength = AVAudioFrameCount(rendered.frameCount)
+            percussion.samples.withUnsafeBufferPointer { samples in
+                guard let baseAddress = samples.baseAddress else { return }
+                channel.update(from: baseAddress, count: rendered.frameCount)
+            }
+            preparedVariants[density] = buffer
+        }
+
+        guard preparationID == currentPreparationID else {
+            throw CancellationError()
+        }
+        percussionVariantBuffers = preparedVariants
+        activePercussionDensity = .steady
+        applyTrackVolumes()
+    }
+
     func play() async throws {
         guard !buffers.isEmpty else {
             throw PlaybackError.compositionNotPrepared
@@ -142,7 +217,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         previewPlaybackID = UUID()
         previewCompletion = nil
         pausedTransportPosition = nil
-        playerNodes.values.forEach { $0.stop() }
+        allPlayerNodes.forEach { $0.stop() }
 
         try await audioSessionWorker.activatePlayback()
         guard sessionOperationID == currentSessionOperationID else {
@@ -176,8 +251,24 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             }
         }
 
+        for (density, player) in percussionVariantPlayers {
+            guard let buffer = percussionVariantBuffers[density] else { continue }
+            player.stop()
+            player.scheduleBuffer(
+                buffer,
+                at: startTime,
+                options: .loops,
+                completionCallbackType: .dataConsumed
+            ) { _ in }
+        }
+
+        applyTrackVolumes()
         for track in InstrumentTrack.allCases {
             playerNodes[track]?.play(at: startTime)
+        }
+        for (density, player) in percussionVariantPlayers
+            where percussionVariantBuffers[density] != nil {
+            player.play(at: startTime)
         }
 
         activePreviewTrack = nil
@@ -194,7 +285,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
 
         let currentSessionOperationID = UUID()
         sessionOperationID = currentSessionOperationID
-        playerNodes.values.forEach { $0.stop() }
+        allPlayerNodes.forEach { $0.stop() }
 
         try await audioSessionWorker.activatePlayback()
         guard sessionOperationID == currentSessionOperationID else {
@@ -231,7 +322,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     func pause() {
         guard state == .playing, activePreviewTrack == nil else { return }
         pausedTransportPosition = currentTransportPosition()
-        playerNodes.values.forEach { $0.pause() }
+        allPlayerNodes.forEach { $0.pause() }
         state = .paused
     }
 
@@ -252,7 +343,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         if !engine.isRunning {
             try engine.start()
         }
-        playerNodes.values.forEach { $0.play() }
+        allPlayerNodes.forEach { $0.play() }
         state = .playing
         pausedTransportPosition = nil
     }
@@ -263,7 +354,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         previewPlaybackID = UUID()
         previewCompletion = nil
         pausedTransportPosition = nil
-        playerNodes.values.forEach { $0.stop() }
+        allPlayerNodes.forEach { $0.stop() }
         engine.stop()
         audioSessionWorker.scheduleDeactivation()
         activePreviewTrack = nil
@@ -271,7 +362,13 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     }
 
     func setTrackGain(_ gain: Float, for track: InstrumentTrack) {
-        playerNodes[track]?.volume = min(max(gain, 0), 1)
+        trackGains[track] = min(max(gain, 0), 1)
+        applyTrackVolumes()
+    }
+
+    func setPercussionDensity(_ density: GrooveDensity) {
+        activePercussionDensity = density
+        applyTrackVolumes()
     }
 
     func setMasterGain(_ gain: Float) {
@@ -305,11 +402,28 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         notificationObservers.removeAll()
     }
 
+    private var allPlayerNodes: [AVAudioPlayerNode] {
+        Array(playerNodes.values) + Array(percussionVariantPlayers.values)
+    }
+
+    private func applyTrackVolumes() {
+        for track in InstrumentTrack.allCases where track != .percussion {
+            playerNodes[track]?.volume = trackGains[track] ?? 1
+        }
+
+        let percussionGain = trackGains[.percussion] ?? 1
+        playerNodes[.percussion]?.volume =
+            activePercussionDensity == .steady ? percussionGain : 0
+        for (density, player) in percussionVariantPlayers {
+            player.volume = activePercussionDensity == density ? percussionGain : 0
+        }
+    }
+
     private func finishPreview(playbackID: UUID) {
         guard previewPlaybackID == playbackID, activePreviewTrack != nil else { return }
 
         // This runs on the main actor, not inside AVAudioPlayerNode's completion callback.
-        playerNodes.values.forEach { $0.stop() }
+        allPlayerNodes.forEach { $0.stop() }
         engine.stop()
         sessionOperationID = UUID()
         audioSessionWorker.scheduleDeactivation()
@@ -360,7 +474,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         }
 
         if type == .began {
-            playerNodes.values.forEach { $0.pause() }
+            allPlayerNodes.forEach { $0.pause() }
             sessionOperationID = UUID()
             previewPlaybackID = UUID()
             previewCompletion = nil
@@ -369,7 +483,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             onPlaybackInterrupted?()
         } else if type == .ended, state == .interrupted {
             // Do not resume audio unexpectedly. The next explicit Play starts a clean loop.
-            playerNodes.values.forEach { $0.stop() }
+            allPlayerNodes.forEach { $0.stop() }
         }
     }
 
@@ -381,7 +495,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         }
 
         if reason == .oldDeviceUnavailable {
-            playerNodes.values.forEach { $0.pause() }
+            allPlayerNodes.forEach { $0.pause() }
             sessionOperationID = UUID()
             previewPlaybackID = UUID()
             previewCompletion = nil
