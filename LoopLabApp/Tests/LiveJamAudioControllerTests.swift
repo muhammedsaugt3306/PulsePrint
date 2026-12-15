@@ -230,6 +230,154 @@ final class LiveJamAudioControllerTests: XCTestCase {
         )
     }
 
+
+    func testNewestValidSignalCanCancelAPendingBarBoundaryMove() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 55,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                ),
+                breath: TimedSignalSample(
+                    value: 6,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                )
+            ),
+            now: 100
+        )
+
+        // Before the bar boundary, newer real measurements return to the
+        // currently playing Steady/Open states. Those newer measurements must
+        // cancel the earlier pending Light/Soft decisions.
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 82,
+                    timestamp: 101,
+                    confidence: 90,
+                    stable: true
+                ),
+                breath: TimedSignalSample(
+                    value: 15,
+                    timestamp: 101,
+                    confidence: 90,
+                    stable: true
+                )
+            ),
+            now: 101
+        )
+
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.activePulseDensity, .steady)
+        XCTAssertEqual(controller.activeKeysArrangement, .open)
+        XCTAssertEqual(playback.percussionDensityChanges, [.steady])
+        XCTAssertEqual(playback.keysArrangementChanges, [.open])
+    }
+
+    func testBlockedOrStaleCaptureCancelsPendingBarBoundaryMoves() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        let pulse = TimedSignalSample(
+            value: 55.0,
+            timestamp: 100,
+            confidence: 90,
+            stable: true
+        )
+        let breath = TimedSignalSample(
+            value: 6.0,
+            timestamp: 100,
+            confidence: 90,
+            stable: true
+        )
+        controller.applySensingSnapshot(
+            sensingSnapshot(pulse: pulse, breath: breath),
+            now: 100
+        )
+
+        // A blocked capture state invalidates both pending decisions.
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: pulse,
+                breath: breath,
+                validation: .tooDark
+            ),
+            now: 101
+        )
+
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.activePulseDensity, .steady)
+        XCTAssertEqual(controller.activeKeysArrangement, .open)
+
+        // Queue again on the next bar, then let the same samples age out.
+        playback.position = position(bar: 1, beat: 1)
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 55,
+                    timestamp: 102,
+                    confidence: 90,
+                    stable: true
+                ),
+                breath: TimedSignalSample(
+                    value: 6,
+                    timestamp: 102,
+                    confidence: 90,
+                    stable: true
+                )
+            ),
+            now: 102
+        )
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 55,
+                    timestamp: 102,
+                    confidence: 90,
+                    stable: true
+                ),
+                breath: TimedSignalSample(
+                    value: 6,
+                    timestamp: 102,
+                    confidence: 90,
+                    stable: true
+                )
+            ),
+            now: 106
+        )
+
+        playback.position = position(bar: 2, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.activePulseDensity, .steady)
+        XCTAssertEqual(controller.activeKeysArrangement, .open)
+        XCTAssertEqual(playback.percussionDensityChanges, [.steady])
+        XCTAssertEqual(playback.keysArrangementChanges, [.open])
+    }
+
     func testUnstableOrStaleSignalsNeverChangeTheMix() async {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 0, beat: 0)

@@ -231,47 +231,61 @@ final class LiveJamAudioController {
         guard state == .playing else { return }
 
         // CHEST_NOT_VISIBLE blocks breathing measurements and waveforms, but it
-        // does not invalidate an otherwise usable face/pulse sample.
+        // does not invalidate an otherwise usable face/pulse sample. Pending
+        // bar-boundary decisions are canceled as soon as the latest signal is
+        // blocked or no longer fresh enough to justify that decision.
         if snapshot.validation?.blocks(.pulseRate) == false,
            let pulse = snapshot.pulseRate,
-           pulse.timestamp > lastPulseTimestamp {
-            let influence = signalMapper.map(
-                LiveSignalFrame(
-                    now: now,
-                    pulseRate: pulse,
-                    breathingExpression: nil
+           pulse.value.isFinite,
+           pulse.isUsable(
+               at: now,
+               maximumAge: 3,
+               minimumConfidence: 40
+           ) {
+            if pulse.timestamp > lastPulseTimestamp {
+                let influence = signalMapper.map(
+                    LiveSignalFrame(
+                        now: now,
+                        pulseRate: pulse,
+                        breathingExpression: nil
+                    )
                 )
-            )
-            if let density = influence.grooveDensity,
-               density != activePulseDensity,
-               density != pendingPulseDensity {
-                pendingPulseDensity = density
+                if let density = influence.grooveDensity,
+                   density != activePulseDensity {
+                    pendingPulseDensity = density
+                } else {
+                    pendingPulseDensity = nil
+                }
+                lastPulseTimestamp = pulse.timestamp
             }
-            lastPulseTimestamp = pulse.timestamp
+        } else {
+            pendingPulseDensity = nil
         }
 
         if snapshot.validation?.blocks(.breathingRate) == false,
            let breath = snapshot.breathingRate,
-           breath.timestamp > lastBreathTimestamp,
            breath.value.isFinite,
            breath.isUsable(
                at: now,
                maximumAge: 3,
                minimumConfidence: 40
            ) {
-            let normalized = min(max((breath.value - 6) / 18, 0), 1)
-            let arrangement: KeysArrangement
-            switch normalized {
-            case ..<0.34: arrangement = .soft
-            case ..<0.67: arrangement = .open
-            default: arrangement = .lifted
-            }
+            if breath.timestamp > lastBreathTimestamp {
+                let normalized = min(max((breath.value - 6) / 18, 0), 1)
+                let arrangement: KeysArrangement
+                switch normalized {
+                case ..<0.34: arrangement = .soft
+                case ..<0.67: arrangement = .open
+                default: arrangement = .lifted
+                }
 
-            if arrangement != activeKeysArrangement,
-               arrangement != pendingKeysArrangement {
-                pendingKeysArrangement = arrangement
+                pendingKeysArrangement = arrangement == activeKeysArrangement
+                    ? nil
+                    : arrangement
+                lastBreathTimestamp = breath.timestamp
             }
-            lastBreathTimestamp = breath.timestamp
+        } else {
+            pendingKeysArrangement = nil
         }
 
         applyChestTrace(
