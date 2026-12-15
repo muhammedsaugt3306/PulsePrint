@@ -109,7 +109,7 @@ final class SavedLoopExportViewModelTests: XCTestCase {
     ) async {
         for _ in 0..<200 {
             if model.state == expected { return }
-            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(10))
         }
         XCTFail("Expected export state \(expected), received \(model.state).")
     }
@@ -178,14 +178,14 @@ private actor DeferredSavedLoopAudioExporter: SavedLoopAudioExporting {
     func waitForExportCount(_ count: Int) async {
         for _ in 0..<200 {
             if currentExportCount >= count { return }
-            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(10))
         }
     }
 
     func waitForCleanupCount(_ count: Int) async {
         for _ in 0..<200 {
             if cleanupURLs.count >= count { return }
-            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(10))
         }
     }
 }
@@ -222,7 +222,7 @@ private actor FailOnceSavedLoopAudioExporter: SavedLoopAudioExporting {
     func waitForCleanupCount(_ count: Int) async {
         for _ in 0..<200 {
             if cleanupURLs.count >= count { return }
-            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(10))
         }
     }
 
