@@ -48,6 +48,12 @@ Do not begin screen code until this review is done. Record the applicable TWXsta
 ## Explicit exclusions
 No gratuitous neon gradients, repeated glass cards, floating orbs/particles, fake waveforms, decorative signal charts, generic dashboard patterns, excessive rounded cards, oversized marketing text or meaningless badges. Do not copy TWXstars styling; transfer its engineering and UX discipline.
 
+## 2026-12-14 — Control Guide implementation
+
+The last placeholder destination is replaced by a native Control Guide. It teaches only release-owned inputs: Pulse → Drums, Breathing → Keys and direct touch alternatives. LIFT/SPARK are intentionally omitted because their core command logic is not yet physically accepted/enabled for this release. The guide starts no camera, audio or Presage authentication and contains no simulated detector.
+
+Automated coverage now verifies real Home → Control Guide navigation, no provider-auth/camera side effects, AX3/dark layout reachability and absence of premature LIFT/SPARK teaching. Physical visual/VoiceOver approval remains open.
+
 ## Acceptance criteria
 - [ ] Every planned screen has a written goal, wireframe, states, navigation and acceptance test.
 - [ ] TWXstars preflight is completed for every screen implementation.

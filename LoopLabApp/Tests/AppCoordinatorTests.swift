@@ -4,6 +4,26 @@ import LoopLabCore
 
 @MainActor
 final class AppCoordinatorTests: XCTestCase {
+    func testOpeningControlGuideDoesNotResolveAuthenticationOrStartCamera() {
+        var authenticationResolutionCount = 0
+        let camera = CoordinatorCameraPermission(state: .notDetermined)
+        let coordinator = AppCoordinator(
+            cameraPermissionService: camera,
+            sensingAuthenticationProvider: {
+                authenticationResolutionCount += 1
+                return .missingCredential
+            }
+        )
+
+        coordinator.openControlGuide()
+
+        XCTAssertEqual(coordinator.path, [.controlGuide])
+        XCTAssertEqual(authenticationResolutionCount, 0)
+        XCTAssertEqual(camera.requestCount, 0)
+        XCTAssertFalse(coordinator.sensingService.isCaptureActive)
+        XCTAssertEqual(coordinator.sensingService.phase, .configured)
+    }
+
     func testHomeAndReadinessDoNotResolvePresageAuthenticationBeforeExplicitSensingIntent() {
         var authenticationResolutionCount = 0
         let camera = CoordinatorCameraPermission(state: .authorized)
