@@ -494,6 +494,34 @@ struct LiveJamView: View {
         )
     }
 
+    private var playbackStatusBadge: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "speaker.wave.2.fill")
+                .accessibilityHidden(true)
+            Text(audioStatusText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("liveJam.audioStatus")
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Audio \(audioStatusText)")
+    }
+
+    private var sensingStatusBadge: some View {
+        HStack(spacing: 5) {
+            Image(systemName: mode == .sensing ? "camera.fill" : "camera.slash.fill")
+                .accessibilityHidden(true)
+            Text(sensingStatusText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("liveJam.cameraStatus")
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Camera sensing \(sensingStatusText)")
+    }
+
     private var pulseChipValue: String {
         guard sensingService.phase == .running else {
             return sensingService.phase == .retrying ? "Reconnecting" : "Connecting"
