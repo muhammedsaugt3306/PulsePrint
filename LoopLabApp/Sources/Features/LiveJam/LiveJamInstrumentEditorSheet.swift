@@ -103,9 +103,11 @@ struct LiveJamInstrumentEditorSheet: View {
         } label: {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: 48)
         }
         .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.97))
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
         .foregroundStyle(selected ? Color.white : LoopLabTheme.interactiveBlue)
         .background(
             selected ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint,
@@ -144,9 +146,11 @@ struct LiveJamInstrumentEditorSheet: View {
         } label: {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: 48)
         }
         .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.97))
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
         .foregroundStyle(selected ? Color.white : LoopLabTheme.interactiveBlue)
         .background(
             selected ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint,
