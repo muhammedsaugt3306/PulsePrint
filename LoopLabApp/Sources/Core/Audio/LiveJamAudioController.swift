@@ -448,6 +448,8 @@ final class LiveJamAudioController {
     }
 
     func suspendForBackground() {
+        clearSensingInfluenceForLifecycleStop()
+
         switch state {
         case .playing:
             pause()
@@ -464,16 +466,26 @@ final class LiveJamAudioController {
         }
     }
 
-    func stop() {
-        generation = UUID()
-        projectionTask?.cancel()
-        projectionTask = nil
-        playback?.stop()
+    private func clearSensingInfluenceForLifecycleStop() {
+        pendingPulseDensity = nil
+        pendingKeysArrangement = nil
+        lastPulseTimestamp = -.infinity
+        lastBreathTimestamp = -.infinity
         chestTraceInterpreter.reset()
         activeKeysFilterOpenness = 0.5
         targetKeysFilterOpenness = 0.5
         lastKeysFilterUpdateAt = nil
         playback?.setKeysFilterOpenness(0.5)
+        lastSignalEffectMessage = nil
+        signalAffectedTrack = nil
+    }
+
+    func stop() {
+        generation = UUID()
+        projectionTask?.cancel()
+        projectionTask = nil
+        playback?.stop()
+        clearSensingInfluenceForLifecycleStop()
         activeSessionID = nil
         activeComposition = nil
         transportPosition = nil
@@ -482,13 +494,7 @@ final class LiveJamAudioController {
         soloedTrack = nil
         activePulseDensity = nil
         activeKeysArrangement = nil
-        lastSignalEffectMessage = nil
-        signalAffectedTrack = nil
         signalTrackGains.removeAll()
-        pendingPulseDensity = nil
-        pendingKeysArrangement = nil
-        lastPulseTimestamp = -.infinity
-        lastBreathTimestamp = -.infinity
         state = .idle
     }
 
