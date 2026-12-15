@@ -150,7 +150,7 @@ struct LiveJamView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     introduction
                     sessionSummary(selectedKit, profile: profile)
-                    liveControlStrip
+                    performanceSignalStage
                     instrumentStage(profile: profile)
                     latestMove
                     compactRecovery
@@ -343,24 +343,28 @@ struct LiveJamView: View {
         if audioController.activeComposition != nil {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .firstTextBaseline) {
-                    sectionLabel("GROOVE", identifier: "liveJam.grooveHeading")
+                    sectionLabel("PLAYING NOW", identifier: "liveJam.grooveHeading")
                     Spacer(minLength: 8)
 
-                    if let stepNumber = audioController.stepNumber {
-                        Text("STEP \(stepNumber) / \(Composition.stepsPerBar)")
+                    if let beatNumber = audioController.beatNumber {
+                        Text("BEAT \(beatNumber) / 4")
                             .font(.caption.weight(.semibold))
                             .monospacedDigit()
-                            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                            .accessibilityIdentifier("liveJam.stepPosition")
+                            .foregroundStyle(LoopLabTheme.interactiveBlue)
+                            .accessibilityIdentifier("liveJam.beatPosition")
                     }
                 }
 
                 LiveJamTrackLane(
                     track: .percussion,
                     title: "Drums",
-                    systemImage: "music.note",
+                    systemImage: "circle.grid.3x3.fill",
                     variationLabel: audioController.drumPatternLabel,
-                    activeSteps: audioController.patternSteps(for: .percussion),
+                    pendingVariationLabel: mode == .sensing
+                        ? audioController.pendingDrumPatternLabel
+                        : nil,
+                    controlSourceLabel: mode == .sensing ? "PULSE CONTROL" : nil,
+                    events: audioController.patternEvents(for: .percussion),
                     currentStep: audioController.transportPosition?.stepIndex,
                     barNumber: audioController.barNumber,
                     totalBars: audioController.totalBars,
@@ -370,7 +374,11 @@ struct LiveJamView: View {
                     isSilencedBySolo: audioController.soloedTrack != nil
                         && !audioController.isTrackSoloed(.percussion),
                     isSignalInfluenced: mode == .sensing
+                        && audioController.lastChangeSource == .pulse
                         && audioController.signalAffectedTrack == .percussion,
+                    reactionToken: audioController.lastChangeSource == .pulse
+                        ? audioController.reactionSequence
+                        : 0,
                     onToggleSolo: {
                         selectionFeedbackToken += 1
                         audioController.toggleSolo(.percussion)
@@ -388,7 +396,9 @@ struct LiveJamView: View {
                     title: "Bass",
                     systemImage: "waveform",
                     variationLabel: profile.keyName,
-                    activeSteps: audioController.patternSteps(for: .bass),
+                    pendingVariationLabel: nil,
+                    controlSourceLabel: nil,
+                    events: audioController.patternEvents(for: .bass),
                     currentStep: audioController.transportPosition?.stepIndex,
                     barNumber: audioController.barNumber,
                     totalBars: audioController.totalBars,
@@ -398,6 +408,7 @@ struct LiveJamView: View {
                     isSilencedBySolo: audioController.soloedTrack != nil
                         && !audioController.isTrackSoloed(.bass),
                     isSignalInfluenced: false,
+                    reactionToken: 0,
                     onToggleSolo: {
                         selectionFeedbackToken += 1
                         audioController.toggleSolo(.bass)
@@ -413,7 +424,11 @@ struct LiveJamView: View {
                     title: "Keys / melody",
                     systemImage: "pianokeys",
                     variationLabel: audioController.keysEnergyLabel,
-                    activeSteps: audioController.patternSteps(for: .keys),
+                    pendingVariationLabel: mode == .sensing
+                        ? audioController.pendingKeysEnergyLabel
+                        : nil,
+                    controlSourceLabel: mode == .sensing ? "BREATH + CHEST" : nil,
+                    events: audioController.patternEvents(for: .keys),
                     currentStep: audioController.transportPosition?.stepIndex,
                     barNumber: audioController.barNumber,
                     totalBars: audioController.totalBars,
@@ -423,7 +438,13 @@ struct LiveJamView: View {
                     isSilencedBySolo: audioController.soloedTrack != nil
                         && !audioController.isTrackSoloed(.keys),
                     isSignalInfluenced: mode == .sensing
+                        && (audioController.lastChangeSource == .breath
+                            || audioController.lastChangeSource == .chest)
                         && audioController.signalAffectedTrack == .keys,
+                    reactionToken: (audioController.lastChangeSource == .breath
+                        || audioController.lastChangeSource == .chest)
+                        ? audioController.reactionSequence
+                        : 0,
                     onToggleSolo: {
                         selectionFeedbackToken += 1
                         audioController.toggleSolo(.keys)
@@ -440,70 +461,113 @@ struct LiveJamView: View {
     }
 
     @ViewBuilder
-    private var liveControlStrip: some View {
+    private var performanceSignalStage: some View {
         if mode == .sensing {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
 #if DEBUG
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .center, spacing: 8) {
-                        sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        sectionLabel("BODY → MUSIC", identifier: "liveJam.connectionHeading")
                         Spacer(minLength: 8)
+                        Text("REAL CAMERA INPUT")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                         signalInspectorButton
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
-                        signalInspectorButton
+                        sectionLabel("BODY → MUSIC", identifier: "liveJam.connectionHeading")
+                        HStack(spacing: 8) {
+                            Text("REAL CAMERA INPUT")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                            Spacer(minLength: 8)
+                            signalInspectorButton
+                        }
                     }
                 }
 #else
-                sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    sectionLabel("BODY → MUSIC", identifier: "liveJam.connectionHeading")
+                    Spacer(minLength: 8)
+                    Text("REAL CAMERA INPUT")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                }
 #endif
 
+                Text("Watch each accepted signal become a musical move.")
+                    .font(.footnote)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+
                 if dynamicTypeSize.isAccessibilitySize {
-                    VStack(spacing: 8) {
-                        signalChip(
-                            systemImage: "heart.fill",
-                            value: pulseChipValue,
-                            target: "Drums",
-                            identifier: "liveJam.pulseSignal"
-                        )
-                        signalChip(
-                            systemImage: "wind",
-                            value: breathingChipValue,
-                            target: "Keys phrase",
-                            identifier: "liveJam.breathSignal"
-                        )
-                        signalChip(
-                            systemImage: "waveform.path.ecg",
-                            value: chestMovementChipValue,
-                            target: "Keys tone",
-                            identifier: "liveJam.chestSignal"
-                        )
+                    VStack(spacing: 10) {
+                        pulsePerformanceCard
+                        breathPerformanceCard
+                        chestPerformanceCard
                     }
                 } else {
-                    HStack(spacing: 8) {
-                        signalChip(
-                            systemImage: "heart.fill",
-                            value: pulseChipValue,
-                            target: "Drums",
-                            identifier: "liveJam.pulseSignal"
-                        )
-                        signalChip(
-                            systemImage: "wind",
-                            value: breathingChipValue,
-                            target: "Keys phrase",
-                            identifier: "liveJam.breathSignal"
-                        )
+                    VStack(spacing: 10) {
+                        HStack(alignment: .top, spacing: 10) {
+                            pulsePerformanceCard
+                            breathPerformanceCard
+                        }
+                        chestPerformanceCard
                     }
-                    signalChip(
-                        systemImage: "waveform.path.ecg",
-                        value: chestMovementChipValue,
-                        target: "Keys tone",
-                        identifier: "liveJam.chestSignal"
-                    )
                 }
             }
         }
+    }
+
+    private var pulsePerformanceCard: some View {
+        LiveSignalControlCard(
+            systemImage: "heart.fill",
+            signalName: "PULSE",
+            value: pulseChipValue,
+            target: "Drums",
+            currentState: audioController.drumPatternLabel,
+            pendingState: audioController.pendingDrumPatternLabel,
+            isRecentBodyMove: audioController.lastChangeSource == .pulse
+                && audioController.signalAffectedTrack == .percussion,
+            reactionToken: audioController.lastChangeSource == .pulse
+                ? audioController.reactionSequence
+                : 0,
+            identifier: "liveJam.pulseSignal"
+        )
+    }
+
+    private var breathPerformanceCard: some View {
+        LiveSignalControlCard(
+            systemImage: "wind",
+            signalName: "BREATH",
+            value: breathingChipValue,
+            target: "Keys",
+            currentState: audioController.keysEnergyLabel,
+            pendingState: audioController.pendingKeysEnergyLabel,
+            isRecentBodyMove: audioController.lastChangeSource == .breath
+                && audioController.signalAffectedTrack == .keys,
+            reactionToken: audioController.lastChangeSource == .breath
+                ? audioController.reactionSequence
+                : 0,
+            identifier: "liveJam.breathSignal"
+        )
+    }
+
+    private var chestPerformanceCard: some View {
+        LiveSignalControlCard(
+            systemImage: "waveform.path.ecg",
+            signalName: "CHEST",
+            value: chestMovementChipValue,
+            target: "Keys tone",
+            currentState: chestMovementChipValue == "Chest movement live" ? "Tone shaping" : "Neutral",
+            pendingState: nil,
+            isRecentBodyMove: audioController.lastChangeSource == .chest
+                && audioController.signalAffectedTrack == .keys,
+            reactionToken: audioController.lastChangeSource == .chest
+                ? audioController.reactionSequence
+                : 0,
+            identifier: "liveJam.chestSignal"
+        )
     }
 
 #if DEBUG
@@ -550,36 +614,6 @@ struct LiveJamView: View {
         .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Camera sensing \(sensingStatusText)")
-    }
-
-    private func signalChip(
-        systemImage: String,
-        value: String,
-        target: String,
-        identifier: String
-    ) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(LoopLabTheme.interactiveBlue)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(value)
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("→ \(target)")
-                    .font(.caption)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-        .padding(.horizontal, 12)
-        .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(value). Signal target: \(target).")
-        .accessibilityIdentifier(identifier)
     }
 
     private var sensingConnectionFallback: String? {
@@ -780,21 +814,58 @@ struct LiveJamView: View {
     @ViewBuilder
     private var latestMove: some View {
         if let message = audioController.lastSignalEffectMessage {
-            HStack(alignment: .center, spacing: 10) {
-                Image(systemName: "bolt.circle.fill")
-                    .font(.system(size: 20, weight: .semibold))
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: latestMoveSystemImage)
+                    .font(.system(size: 21, weight: .semibold))
                     .foregroundStyle(LoopLabTheme.interactiveBlue)
                     .accessibilityHidden(true)
-                Text(message)
-                    .font(.subheadline.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(latestMoveEyebrow)
+                        .font(.caption2.weight(.bold))
+                        .tracking(0.8)
+                        .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    Text(message)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 0)
+
+                if audioController.lastChangeSource != .touch {
+                    Text("APPLIED")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(LoopLabTheme.interactiveBlue)
+                }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(
+                LoopLabTheme.brandTint,
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
             .accessibilityIdentifier("liveJam.signalEffect")
-            .accessibilityLabel("Latest music move. \(message)")
+            .accessibilityLabel("\(latestMoveEyebrow). \(message)")
+        }
+    }
+
+    private var latestMoveSystemImage: String {
+        switch audioController.lastChangeSource {
+        case .touch: return "hand.tap.fill"
+        case .chest: return "waveform.path.ecg"
+        case .pulse, .breath, nil: return "bolt.heart.fill"
+        }
+    }
+
+    private var latestMoveEyebrow: String {
+        switch audioController.lastChangeSource {
+        case .pulse: return "PULSE → DRUMS"
+        case .breath: return "BREATH → KEYS"
+        case .chest: return "CHEST → KEYS TONE"
+        case .touch: return "TOUCH MOVE"
+        case nil: return "MUSIC MOVE"
         }
     }
 
@@ -996,12 +1067,16 @@ struct LiveJamView: View {
 
 private struct LiveJamTrackLane: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var reactionScale: CGFloat = 1
 
     let track: InstrumentTrack
     let title: String
     let systemImage: String
     let variationLabel: String
-    let activeSteps: [Int]
+    let pendingVariationLabel: String?
+    let controlSourceLabel: String?
+    let events: [MusicalEvent]
     let currentStep: Int?
     let barNumber: Int?
     let totalBars: Int
@@ -1010,11 +1085,12 @@ private struct LiveJamTrackLane: View {
     let isSoloed: Bool
     let isSilencedBySolo: Bool
     let isSignalInfluenced: Bool
+    let reactionToken: Int
     let onToggleSolo: () -> Void
     let onToggleMute: () -> Void
 
     private var activeStepSet: Set<Int> {
-        Set(activeSteps)
+        Set(events.map(\.step))
     }
 
     private var stateDescription: String {
@@ -1030,13 +1106,19 @@ private struct LiveJamTrackLane: View {
 
     private var laneAccessibilityValue: String {
         var parts: [String] = [
-            "\(activeSteps.count) active steps in this bar",
+            "\(activeStepSet.count) active steps in this bar",
             isMuted
                 ? "Muted"
                 : (isSoloed
                     ? "Soloed"
                     : (isSilencedBySolo ? "Silenced by solo" : stateDescription))
         ]
+        if let controlSourceLabel {
+            parts.append(controlSourceLabel.replacingOccurrences(of: " CONTROL", with: " controls this lane"))
+        }
+        if let pendingVariationLabel {
+            parts.append("Next bar \(pendingVariationLabel)")
+        }
         if let barNumber {
             parts.append("Bar \(barNumber) of \(totalBars)")
         }
@@ -1058,36 +1140,53 @@ private struct LiveJamTrackLane: View {
             Image(systemName: systemImage)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(LoopLabTheme.interactiveBlue)
-                .frame(width: 34, height: 34)
+                .frame(width: 36, height: 36)
                 .background(
-                    LoopLabTheme.brandTint,
+                    isSignalInfluenced ? LoopLabTheme.actionBlue.opacity(0.12) : LoopLabTheme.brandTint,
                     in: RoundedRectangle(cornerRadius: 10, style: .continuous)
                 )
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(
-                        isMuted || isSilencedBySolo
-                            ? LoopLabTheme.secondaryText
-                            : (
-                                isSignalInfluenced
-                                    ? LoopLabTheme.interactiveBlue
-                                    : LoopLabTheme.primaryText
-                            )
-                    )
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(variationLabel)
-                    .font(.caption.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .foregroundStyle(
-                        isSignalInfluenced
-                            ? LoopLabTheme.interactiveBlue
-                            : LoopLabTheme.secondaryText
-                    )
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 7) {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundStyle(
+                            isMuted || isSilencedBySolo
+                                ? LoopLabTheme.secondaryText
+                                : LoopLabTheme.primaryText
+                        )
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if let controlSourceLabel {
+                        Text(controlSourceLabel)
+                            .font(.caption2.weight(.bold))
+                            .tracking(0.5)
+                            .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    }
+                }
+
+                HStack(spacing: 8) {
+                    Text(variationLabel.uppercased())
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(isSignalInfluenced ? Color.white : LoopLabTheme.interactiveBlue)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(
+                            isSignalInfluenced ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint,
+                            in: Capsule()
+                        )
+
+                    if let pendingVariationLabel {
+                        Text("Next bar → \(pendingVariationLabel)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(LoopLabTheme.interactiveBlue)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
         }
+        .scaleEffect(reactionScale)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title), \(variationLabel)")
     }
@@ -1103,7 +1202,7 @@ private struct LiveJamTrackLane: View {
                     .foregroundStyle(
                         isSoloed ? LoopLabTheme.primaryText : LoopLabTheme.interactiveBlue
                     )
-                    .frame(minWidth: 60, minHeight: 44)
+                    .frame(minWidth: 60, minHeight: 48)
                     .background(
                         isSoloed ? LoopLabTheme.brandTint : Color.clear,
                         in: RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -1124,7 +1223,7 @@ private struct LiveJamTrackLane: View {
                     .font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    .frame(minWidth: 64, minHeight: 44)
+                    .frame(minWidth: 64, minHeight: 48)
                     .contentShape(Rectangle())
             }
             .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.96))
@@ -1151,49 +1250,184 @@ private struct LiveJamTrackLane: View {
                 }
             }
 
-            HStack(spacing: 7) {
-                ForEach(0..<4, id: \.self) { beat in
-                    HStack(spacing: 3) {
-                        ForEach(0..<4, id: \.self) { localStep in
-                            let step = beat * 4 + localStep
-                            let isEvent = activeStepSet.contains(step)
-                            let isPlayhead = currentStep == step
-
-                            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                .fill(
-                                    isPlayhead
-                                        ? (
-                                            isEvent && !isMuted && !isSilencedBySolo
-                                                ? LoopLabTheme.actionBlue
-                                                : LoopLabTheme.brandTint
-                                        )
-                                        : (
-                                            isEvent && !isMuted && !isSilencedBySolo
-                                                ? LoopLabTheme.interactiveBlue.opacity(0.68)
-                                                : LoopLabTheme.secondarySurface
-                                        )
-                                )
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 14)
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                        .stroke(
-                                            isPlayhead ? LoopLabTheme.actionBlue : Color.clear,
-                                            lineWidth: isPlayhead ? 2 : 0
-                                        )
-                                }
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
+            rhythmRail
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(title) pattern")
+                .accessibilityValue(laneAccessibilityValue)
+                .accessibilityIdentifier("liveJam.track.\(track.rawValue)")
+        }
+        .padding(.vertical, 3)
+        .onChange(of: reactionToken) { oldValue, newValue in
+            guard newValue != oldValue, newValue > 0, !reduceMotion else { return }
+            withAnimation(.spring(response: 0.18, dampingFraction: 0.62)) {
+                reactionScale = 1.045
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(180))
+                withAnimation(.easeOut(duration: 0.14)) {
+                    reactionScale = 1
                 }
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(title) pattern")
-            .accessibilityValue(laneAccessibilityValue)
-            .accessibilityIdentifier("liveJam.track.\(track.rawValue)")
         }
-        .padding(.vertical, 2)
+    }
+
+    private var rhythmRail: some View {
+        HStack(spacing: 7) {
+            ForEach(0..<4, id: \.self) { beat in
+                HStack(alignment: .bottom, spacing: 3) {
+                    ForEach(0..<4, id: \.self) { localStep in
+                        let step = beat * 4 + localStep
+                        let event = events.first(where: { $0.step == step })
+                        let isPlayhead = currentStep == step
+                        eventCell(event: event, isPlayhead: isPlayhead)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(minHeight: 30)
+    }
+
+    @ViewBuilder
+    private func eventCell(
+        event: MusicalEvent?,
+        isPlayhead: Bool
+    ) -> some View {
+        let isAudibleEvent = event != nil && !isMuted && !isSilencedBySolo
+        let baseColor = isAudibleEvent
+            ? LoopLabTheme.interactiveBlue.opacity(0.74)
+            : LoopLabTheme.secondarySurface
+        let playheadColor = isAudibleEvent ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint
+
+        switch track {
+        case .percussion:
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(isPlayhead ? playheadColor : baseColor)
+                .frame(maxWidth: .infinity)
+                .frame(height: isPlayhead ? 22 : (isAudibleEvent ? 16 : 9))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .stroke(isPlayhead ? LoopLabTheme.actionBlue : Color.clear, lineWidth: 2)
+                }
+                .accessibilityHidden(true)
+
+        case .bass:
+            Capsule()
+                .fill(isPlayhead ? playheadColor : baseColor)
+                .frame(maxWidth: .infinity)
+                .frame(height: isPlayhead ? 12 : (isAudibleEvent ? 8 : 5))
+                .frame(height: 28, alignment: .bottom)
+                .overlay(alignment: .top) {
+                    if isPlayhead {
+                        Circle()
+                            .fill(LoopLabTheme.actionBlue)
+                            .frame(width: 5, height: 5)
+                    }
+                }
+                .accessibilityHidden(true)
+
+        case .keys:
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(isPlayhead ? playheadColor : baseColor)
+                .frame(maxWidth: .infinity)
+                .frame(height: keyBarHeight(for: event, isPlayhead: isPlayhead))
+                .frame(height: 30, alignment: .bottom)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .stroke(isPlayhead ? LoopLabTheme.actionBlue : Color.clear, lineWidth: 1.5)
+                }
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func keyBarHeight(for event: MusicalEvent?, isPlayhead: Bool) -> CGFloat {
+        guard let event else {
+            return isPlayhead ? 10 : 5
+        }
+        let normalized = min(max(CGFloat(event.midiNote - 48) / 36, 0), 1)
+        let musicalHeight = 10 + normalized * 15
+        return isPlayhead ? min(musicalHeight + 4, 30) : musicalHeight
+    }
+}
+
+private struct LiveSignalControlCard: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var reactionScale: CGFloat = 1
+
+    let systemImage: String
+    let signalName: String
+    let value: String
+    let target: String
+    let currentState: String
+    let pendingState: String?
+    let isRecentBodyMove: Bool
+    let reactionToken: Int
+    let identifier: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 7) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    .accessibilityHidden(true)
+
+                Text("\(signalName) → \(target.uppercased())")
+                    .font(.caption2.weight(.bold))
+                    .tracking(0.6)
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+            }
+
+            Text(value)
+                .font(.title3.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(LoopLabTheme.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let pendingState {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.right.circle.fill")
+                        .accessibilityHidden(true)
+                    Text("Next bar: \(pendingState)")
+                        .font(.caption.weight(.bold))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+            } else {
+                Text("\(target) now: \(currentState)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(LoopLabTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 116, alignment: .topLeading)
+        .padding(14)
+        .background(
+            isRecentBodyMove ? LoopLabTheme.brandTint : LoopLabTheme.secondarySurface,
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(
+                    isRecentBodyMove ? LoopLabTheme.actionBlue.opacity(0.7) : Color.clear,
+                    lineWidth: isRecentBodyMove ? 1.5 : 0
+                )
+        }
+        .scaleEffect(reactionScale)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(identifier)
+        .onChange(of: reactionToken) { oldValue, newValue in
+            guard newValue != oldValue, newValue > 0, !reduceMotion else { return }
+            withAnimation(.spring(response: 0.18, dampingFraction: 0.64)) {
+                reactionScale = 1.035
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(180))
+                withAnimation(.easeOut(duration: 0.14)) {
+                    reactionScale = 1
+                }
+            }
+        }
     }
 }
 

@@ -929,7 +929,7 @@ final class HomeNavigationUITests: XCTestCase {
             "Touch-only performance should not retain a sensing/setup section."
         )
         XCTAssertTrue(app.staticTexts["liveJam.barPosition"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["liveJam.stepPosition"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["liveJam.beatPosition"].waitForExistence(timeout: 5))
 
         for identifier in [
             "liveJam.track.percussion",
@@ -1620,9 +1620,55 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertEqual(guideButton.label, "Learn the controls")
         assertMinimumHitTarget(guideButton)
         guideButton.tap()
-        XCTAssertTrue(app.staticTexts["Learn how pulse, breathing, LIFT, SPARK and touch can shape a loop."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Control Guide"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["controlGuide.heading"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["controlGuide.heading"].label, "Shape the loop two ways")
+        XCTAssertTrue(app.descendants(matching: .any)["controlGuide.pulseLesson"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["controlGuide.breathLesson"].exists)
+        XCTAssertTrue(app.staticTexts["Touch is always available"].exists)
+        XCTAssertFalse(app.staticTexts["LIFT"].exists)
+        XCTAssertFalse(app.staticTexts["SPARK"].exists)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testControlGuideSupportsAccessibilityTextSizeAndDarkAppearance() {
+        let app = XCUIApplication()
+        launchFresh(
+            app,
+            appearance: .dark,
+            additionalArguments: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityXXXL"
+            ]
+        )
+
+        let guideButton = app.buttons["home.controlGuide"]
+        XCTAssertTrue(guideButton.waitForExistence(timeout: 5))
+        if !guideButton.isHittable {
+            app.scrollViews.firstMatch.swipeUp()
+        }
+        XCTAssertTrue(guideButton.isHittable)
+        assertMinimumHitTarget(guideButton)
+        guideButton.tap()
+
+        let heading = app.staticTexts["controlGuide.heading"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(heading.frame.height, CGFloat(44))
+
+        let scroll = app.scrollViews["controlGuide.scroll"]
+        XCTAssertTrue(scroll.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["controlGuide.pulseLesson"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["controlGuide.breathLesson"].exists)
+
+        let cameraNote = app.descendants(matching: .any)["controlGuide.cameraNote"]
+        for _ in 0..<4 where !cameraNote.exists {
+            scroll.swipeUp()
+        }
+        XCTAssertTrue(app.staticTexts["Touch is always available"].waitForExistence(timeout: 5))
+        XCTAssertTrue(cameraNote.waitForExistence(timeout: 5))
+        captureScreenshot(of: app, named: "ControlGuide-accessibility-dark")
     }
 
     @MainActor

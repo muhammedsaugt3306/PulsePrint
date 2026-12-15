@@ -1,6 +1,35 @@
 # Milestone 03 — SmartSpectra live integration and signal proof
 
-Status: **ACTIVE — automated production-sensing/reliability gate GREEN; physical proof remains mandatory.** Latest exact app-source head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: Core 21/21 + iPhone 13 184 unit/39 UI + iPhone 13 mini 184 unit/39 UI = **467/467, zero failures**. SmartSpectra 3.5.0 remains pinned with telemetry and preview output disabled. Build 304 is the latest public unsigned ARM64 package, deliberately without reusable API key or OAuth plist. Presage OAuth registration, private local configuration, App Attest signing and genuine physical pulse/breathing/expression proof remain outstanding.
+
+## 2026-12-15 — Build 306 accepted automated candidate
+
+Exact app-source head 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed CircleCI run b3fd4739-0bde-4faa-9162-eb440ddf3498 with **475/475 tests, zero failures**: LoopLabCore **21/21**; iPhone 13 **187 app unit + 40 UI**; iPhone 13 mini **187 app unit + 40 UI**. Both Xcode device-class runs ended TEST SUCCEEDED.
+
+This head includes the branded AppIcon, the corrected Camera Setup → Live Jam entry gate, the native Control Guide, and hardened async export-test waits. There are no placeholder destinations left in LoopLabApp/Sources.
+
+Unsigned ARM64 Release **Build 306** was produced by package run 5120a413-c717-4cf5-94fd-aea0764da3be / job dc930882-076b-43c0-b8c8-9a125291d64e from the same exact app-source head. Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build306-unsigned.ipa. SHA-256: 6af9c2744d5f6359b538befbf360ec916107b2a809d047972dec8753d2664fce. Independent inspection confirms com.looplab.ios, version 0.1.0 (306), iOS 17+, ARM64, compiled AppIcon assets, empty reusable SmartSpectra API-key field, no Presage OAuth plist, and no signature. The public re-download matched the CI artifact byte-for-byte.
+
+Build 306 is the current public key-free device candidate. For the owner's private physical SmartSpectra proof only, provision a separate local copy with the hidden-key provisioner and re-sign it privately. Do not upload or share the credentialed derivative.
+
+Automated acceptance does **not** close physical sensing, listening, haptic, VoiceOver, visual, lifecycle or thermal gates.
+
+Status: **ACTIVE — latest automated gate GREEN; physical SmartSpectra proof remains mandatory.** Exact app-source head 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed CircleCI run b3fd4739-0bde-4faa-9162-eb440ddf3498 with **475/475, zero failures**. SmartSpectra 3.5.0 remains pinned with telemetry and preview output disabled. Build 306 is the current public unsigned ARM64 package and deliberately contains neither a reusable API key nor Presage OAuth plist. Genuine physical pulse/breathing causality remains outstanding.
+
+## 2026-12-14 — centralized authentication requirement
+
+The product owner requires a single admin-managed Presage service identity for all Loop Lab installs; end users must never supply their own API key. The supported production candidate remains Presage OAuth because the v3.5.0 Swift SDK documents an app-specific OAuth plist and App Attest flow, but no custom token-provider or API-key exchange hook for a Loop Lab-owned endpoint.
+
+A custom backend that returns the permanent API key is explicitly rejected: the key would remain extractable from the client response. Do not build an undocumented SDK reverse proxy or stream raw camera frames through Loop Lab. A custom broker is blocked until Presage confirms a supported short-lived token exchange that the SDK can consume.
+
+For the pre-December-20 physical proof, the existing private API-key IPA provisioner may be used on the owner's device only, with a private key and no public upload. This is development/demo evidence, not production distribution. See [SMARTSPECTRA-AUTH-ARCHITECTURE.md](SMARTSPECTRA-AUTH-ARCHITECTURE.md).
+
+Home must remain free of an authentication spinner or Presage network dependency. The existing explicit-consent sensing-start path owns provider authentication; touch-only music remains immediately usable.
+
+## 2026-12-14 — first private physical run found an entry-gate defect
+
+The owner installed a privately API-key-provisioned Build 304. The run exposed a missing app icon and a Camera Setup UX/route defect: the SmartSpectra session could report connected while the primary Live Jam action stayed hidden until SDK validation was exactly .ok, leaving Play without camera as the visible footer action and preventing the owner from reliably reaching the core sensing experience. At least one startup error was also observed. No physical sensing acceptance is claimed from this run.
+
+The correction makes active/running camera capture sufficient to enter Live Jam; signal validation remains mandatory before any signal can affect music. Live Jam already owns truthful warm-up/validation guidance and rejects invalid/stale data. A branded AppIcon catalog is also added. Rebuild and physical retest are required.
 
 ## Objective
 First prove that the verified native foundation can be packaged for a real iPhone and booted outside the simulator. Then prove that the current supported SmartSpectra Swift SDK can start a consented front-camera session and deliver valid, timestamped physiological and facial data to Loop Lab.

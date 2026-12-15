@@ -136,6 +136,16 @@ final class LiveJamAudioControllerTests: XCTestCase {
         ).sorted()
 
         XCTAssertEqual(controller.patternSteps(for: .bass), expectedBassSteps)
+        XCTAssertEqual(
+            controller.patternEvents(for: .bass).map(\.step),
+            composition.events
+                .filter { $0.track == .bass && $0.bar == 3 }
+                .sorted { lhs, rhs in
+                    if lhs.step != rhs.step { return lhs.step < rhs.step }
+                    return lhs.midiNote < rhs.midiNote
+                }
+                .map(\.step)
+        )
     }
 
     func testStablePulseSchedulesAuthoredDrumPatternAndAppliesOnlyAtNextBar() async {
@@ -161,6 +171,8 @@ final class LiveJamAudioControllerTests: XCTestCase {
 
         XCTAssertEqual(controller.activePulseDensity, .steady)
         XCTAssertEqual(playback.percussionDensityChanges, [.steady])
+        XCTAssertEqual(controller.pendingDrumPatternLabel, "Light")
+        XCTAssertNil(controller.lastChangeSource)
 
         playback.position = position(bar: 1, beat: 0)
         try? await Task.sleep(for: .milliseconds(35))
@@ -186,6 +198,9 @@ final class LiveJamAudioControllerTests: XCTestCase {
             "Pulse opened a lighter drum pattern."
         )
         XCTAssertEqual(controller.signalAffectedTrack, .percussion)
+        XCTAssertEqual(controller.lastChangeSource, .pulse)
+        XCTAssertEqual(controller.reactionSequence, 1)
+        XCTAssertNil(controller.pendingDrumPatternLabel)
     }
 
     func testStableFreshBreathingSchedulesAuthoredKeysPhraseAtNextBar() async throws {
@@ -212,6 +227,8 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.activeKeysArrangement, .open)
         XCTAssertEqual(playback.keysArrangementChanges, [.open])
         XCTAssertNil(controller.lastSignalEffectMessage)
+        XCTAssertEqual(controller.pendingKeysEnergyLabel, "Soft")
+        XCTAssertNil(controller.lastChangeSource)
 
         playback.position = position(bar: 1, beat: 0)
         try? await Task.sleep(for: .milliseconds(35))
@@ -222,6 +239,9 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.keysEnergyLabel, "Soft")
         XCTAssertEqual(controller.lastSignalEffectMessage, "Breath softened the Keys phrase.")
         XCTAssertEqual(controller.signalAffectedTrack, .keys)
+        XCTAssertEqual(controller.lastChangeSource, .breath)
+        XCTAssertEqual(controller.reactionSequence, 1)
+        XCTAssertNil(controller.pendingKeysEnergyLabel)
 
         let soft = try XCTUnwrap(playback.preparedKeysVariants[.soft])
         XCTAssertEqual(
@@ -974,6 +994,8 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(playback.keysFilterOpennessChanges.last, controller.activeKeysFilterOpenness)
         XCTAssertEqual(controller.lastSignalEffectMessage, "Chest movement shaped the Keys tone.")
         XCTAssertEqual(controller.signalAffectedTrack, .keys)
+        XCTAssertEqual(controller.lastChangeSource, .chest)
+        XCTAssertGreaterThan(controller.reactionSequence, 0)
     }
 
     func testChestTraceRequiresExplicitValidationAndFreshBreathingRate() async {
@@ -1059,6 +1081,12 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertLessThan(controller.activeKeysFilterOpenness, opennessBeforeStale)
         XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5, accuracy: 0.005)
         XCTAssertEqual(controller.chestTraceStatus, .stale)
+        XCTAssertNil(controller.lastChangeSource)
+        XCTAssertEqual(controller.reactionSequence, 1)
+        XCTAssertEqual(
+            controller.lastSignalEffectMessage,
+            "Chest signal paused; the Keys tone returned to neutral."
+        )
         XCTAssertEqual(
             playback.keysFilterOpennessChanges.last ?? -1,
             controller.activeKeysFilterOpenness,

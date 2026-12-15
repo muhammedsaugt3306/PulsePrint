@@ -224,17 +224,16 @@ final class AppCoordinator {
 
     @discardableResult
     func continueToLiveJam(sessionID: UUID) -> Bool {
-        let hasRealSession =
-            sensingService.phase == .running && sensingService.isCaptureActive
-        let hasValidFraming =
-            sensingService.signalSnapshot.validation?.code == .ok
+        let canEnterSensingJam = ReadinessEntryPolicy.canEnterSensingJam(
+            state: readinessStore.state,
+            sensingPhase: sensingService.phase,
+            isCaptureActive: sensingService.isCaptureActive
+        )
         guard let session = sessionStore.currentSession,
               session.id == sessionID,
               session.selectedKit != nil,
               path.last == .readiness(sessionID: sessionID),
-              readinessStore.state.canContinue,
-              readinessStore.state.usesUITestFixture
-                || (hasRealSession && hasValidFraming) else {
+              canEnterSensingJam else {
             return false
         }
 

@@ -18,6 +18,9 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         case bufferAllocationFailed
         case trackNotPrepared
         case playbackNotResumable
+        case outputVolumeMuted
+        case noAudioOutput
+        case transportDidNotStart
     }
 
     private let engine = AVAudioEngine()
@@ -291,6 +294,17 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             throw CancellationError()
         }
 
+#if !targetEnvironment(simulator)
+        let session = AVAudioSession.sharedInstance()
+        guard !session.currentRoute.outputs.isEmpty else {
+            throw PlaybackError.noAudioOutput
+        }
+        guard session.outputVolume > 0.01 else {
+            throw PlaybackError.outputVolumeMuted
+        }
+#endif
+
+        engine.mainMixerNode.outputVolume = 1
         engine.prepare()
         if !engine.isRunning {
             try engine.start()
@@ -352,6 +366,20 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
 
         activePreviewTrack = nil
         state = .playing
+
+        var transportStarted = false
+        for _ in 0..<12 {
+            if currentTransportPosition() != nil {
+                transportStarted = true
+                break
+            }
+            try await Task.sleep(nanoseconds: 25_000_000)
+        }
+
+        guard transportStarted else {
+            stop()
+            throw PlaybackError.transportDidNotStart
+        }
     }
 
     func playPreview(

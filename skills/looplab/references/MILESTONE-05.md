@@ -2,6 +2,38 @@
 
 Status: **M05.1/M05.2 AUTHORED GAMEPLAY/AUDIO BASELINE GREEN; M05.3 SIGNAL DIAGNOSTICS IMPLEMENTED; M05.4 CHEST-TRACE MUSICAL CONTROL IMPLEMENTATION IN PROGRESS; PHYSICAL ACCEPTANCE OPEN.** Latest exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore **21/21**; iPhone 13 **184 app unit + 39 UI**; iPhone 13 mini **184 app unit + 39 UI** = **467/467, 0 failures**. Both Xcode runs ended `TEST SUCCEEDED`. The full suite includes Sound Kit contrast/selection/touch-target checks and the authored Drums/Keys, Live Jam and readiness regression. Genuine physical-iPhone listening and SmartSpectra signal proof remain mandatory before M05 acceptance.
 
+## 2026-12-15 — Build 307 Live Jam gameplay rework
+
+Physical owner feedback rejected the prior Live Jam presentation as too sequencer/debug-like: the 1–16 step counter moved too quickly, the three lane visualizations read as the same animation, audible output was not trustworthy, and the body-signal-to-music relationship was not obvious enough.
+
+Exact app-source head ba23750fb9c49f83eac16df9a6f78c2064cad849 replaces that presentation with a signal-first performance surface:
+- BODY → MUSIC is the primary sensing hierarchy;
+- Pulse → Drums and Breath → Keys each show the real input state/value, current authored musical state and any truthful next-bar queued change;
+- headline timing is Beat 1–4 rather than a fast Step 1–16 counter;
+- Drums, Bass and Keys use distinct real-event visualizations, with Keys contour derived from actual MIDI notes;
+- accepted body-driven changes produce a restrained lane/card reaction and an APPLIED move message; touch changes remain labeled as touch;
+- audio startup now checks physical output route/volume and verifies the AVAudioEngine transport is actually advancing before the UI may claim Playing.
+
+The exact head passed CircleCI run 5b7dbccd-7092-45bd-a389-1bca26c6ff03: LoopLabCore 21/21; iPhone 13 187 unit + 40 UI; iPhone 13 mini 187 unit + 40 UI = **475/475, zero failures**, with TEST SUCCEEDED on both device classes. A 44-pt pixel-rounding defect found during the first redesign regression was fixed by raising Live Jam Mute/Solo hit regions to 48 pt and rerunning the complete gate.
+
+Unsigned ARM64 Release Build 307 was produced by package run 2e061c17-99b9-4768-8ae5-22266884e184. Public key-free IPA: https://livepersona.app/downloads/LoopLab-iOS-Build307-unsigned.ipa. SHA-256: 6e2ec563b88b9a17774be48f6d2112adfee55d37fedd784b3f3b843872c0b622. Inspection confirms AppIcon assets are present, the reusable SmartSpectra API-key field is empty and no Presage OAuth plist is bundled.
+
+Build 307 remains a **physical gameplay/audio/sensing candidate**, not physical acceptance. The owner must verify audible groove output and the real camera → signal → queued musical move → visible/audible applied change on iPhone.
+
+## 2026-12-15 — Build 306 accepted automated candidate
+
+Exact app-source head 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed CircleCI run b3fd4739-0bde-4faa-9162-eb440ddf3498 with **475/475 tests, zero failures**: LoopLabCore **21/21**; iPhone 13 **187 app unit + 40 UI**; iPhone 13 mini **187 app unit + 40 UI**. Both Xcode device-class runs ended TEST SUCCEEDED.
+
+This head includes the branded AppIcon, the corrected Camera Setup → Live Jam entry gate, the native Control Guide, and hardened async export-test waits. There are no placeholder destinations left in LoopLabApp/Sources.
+
+Unsigned ARM64 Release **Build 306** was produced by package run 5120a413-c717-4cf5-94fd-aea0764da3be / job dc930882-076b-43c0-b8c8-9a125291d64e from the same exact app-source head. Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build306-unsigned.ipa. SHA-256: 6af9c2744d5f6359b538befbf360ec916107b2a809d047972dec8753d2664fce. Independent inspection confirms com.looplab.ios, version 0.1.0 (306), iOS 17+, ARM64, compiled AppIcon assets, empty reusable SmartSpectra API-key field, no Presage OAuth plist, and no signature. The public re-download matched the CI artifact byte-for-byte.
+
+Build 306 is the current public key-free device candidate. For the owner's private physical SmartSpectra proof only, provision a separate local copy with the hidden-key provisioner and re-sign it privately. Do not upload or share the credentialed derivative.
+
+Automated acceptance does **not** close physical sensing, listening, haptic, VoiceOver, visual, lifecycle or thermal gates.
+
+Status: **AUTHORED GAMEPLAY/AUDIO AUTOMATED GATE GREEN; PHYSICAL ACCEPTANCE OPEN.** Exact head 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed CircleCI run b3fd4739-0bde-4faa-9162-eb440ddf3498: LoopLabCore **21/21**; iPhone 13 **187 app unit + 40 UI**; iPhone 13 mini **187 app unit + 40 UI** = **475/475, zero failures**. Both Xcode runs ended TEST SUCCEEDED. Genuine physical-iPhone listening and SmartSpectra signal-to-music proof remain mandatory before M05 acceptance.
+
 ## Objective
 
 Make the music respond to actual live SmartSpectra inputs in a way users can hear, understand and intentionally play.

@@ -243,6 +243,9 @@ No permanent social feed, profile, follower, messaging, notification or social t
 
 **User job:** Learn the live inputs and touch alternatives without reading a technical manual.
 
+**Implementation update — 2026-12-14:** Control Guide now ships as a real native screen. The current release teaches Pulse → Drums, Breathing → Keys and direct touch controls. LIFT/SPARK are intentionally not shown until their release owner is enabled and physical reliability is proven. The screen starts no sensing/audio work and contains no fake “Try it” state. Physical visual and VoiceOver review remain open.
+
+
 Use short, visual lessons:
 1. Your rhythm — how a valid pulse input influences the groove.
 2. Your breathing — how a valid breathing trace can shape the keys.

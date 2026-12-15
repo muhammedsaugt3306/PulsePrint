@@ -138,7 +138,7 @@ A judge should not have to search the entire repository to prove SDK usage.
 
 ## Production authentication gate
 
-The private API-key provisioner is a development tool, not the public submission architecture.
+The private API-key provisioner is a development tool, not the public submission architecture. The product owner requires one centrally managed Presage identity and no per-user key entry. Use documented Presage OAuth as the preferred shared-app path; do not implement a custom broker unless Presage confirms an SDK-supported short-lived token exchange. See [SMARTSPECTRA-AUTH-ARCHITECTURE.md](SMARTSPECTRA-AUTH-ARCHITECTURE.md).
 
 Implementation now includes the OAuth resolver, strict plist validation, a local-only `LoopLabApp/PresageService-Info.plist` bundle-copy path, and the App Attest entitlement (development by default). These are code-path preparations, not proof of a registered or authenticated app.
 
@@ -190,8 +190,10 @@ Do not distort the product into a health app to chase the second category.
 
 ## Calendar
 
-- **Dec 14–17:** M03 physical sensing path and privacy/lifecycle proof.
-- **Dec 18–20:** M05 signal-to-music integration and real Live inputs UI.
+- **Dec 14–15:** settle the supported centralized-auth route and prepare a private owner-device build without changing the public key-free artifact.
+- **Dec 16–17:** M03 physical iPhone consent, SmartSpectra authentication, real pulse/breathing acquisition and sanitized proof.
+- **Dec 18–19:** M05 prove a genuine signal causes a repeatable audible + visible change; record a short continuous demo and prepare an honest public progress post.
+- **Dec 20:** publish an intermediate progress post only for behaviour actually demonstrated; do not claim unproven live sensing is complete.
 - **Dec 21–22:** physical audio/signal tuning, interruptions, thermal/battery and fallbacks.
 - **Dec 23–24:** M08 contest-path hardening, accessibility and privacy verification.
 - **Dec 25:** release-candidate freeze; secret/license/setup audit.

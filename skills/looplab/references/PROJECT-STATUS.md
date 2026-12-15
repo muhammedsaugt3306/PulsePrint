@@ -4,6 +4,11 @@ As of: 2026-12-15.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).
 Product name: **Loop Lab**.
 
+
+## 2026-12-15 — Build 307 Live Jam gameplay foundation integrated
+
+The M05.4 chest-trace branch now includes the later Build 307 signal-first Live Jam surface, authored Drums/Bass/Keys visualizations, truthful body-to-music move feedback, output-route/volume startup checks, transport-advancement verification, the branded AppIcon, and the native Control Guide. This is an integration checkpoint, not physical acceptance: genuine SmartSpectra capture, smooth audible chest-to-Keys response, and lifecycle/thermal listening checks remain open. The current M05.4 branch and exact CI evidence below take precedence over older dated build snapshots.
+
 ## Canonical current state — contest deadline active; M07.6 accepted; M03/M05 and physical OAuth proof remain submission blockers (2026-12-14)
 
 **This section is the authoritative resume point. All dated build sections below it are historical evidence snapshots and must not be interpreted as the current milestone.**

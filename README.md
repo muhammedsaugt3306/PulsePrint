@@ -1,12 +1,20 @@
 # Loop Lab
 
+- **SmartSpectra input inventory:** five requested channels, current audio-use gaps and the proposed personalised musical mapping are documented in [SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md](skills/looplab/references/SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md).
+
+- **Live Jam visual reference:** the approved Facebook-style top/lower-scroll composition and its functional state contract are in [LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md](skills/looplab/references/LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md).
+
 **Make music with your live rhythm, expressive play and simple touch controls.**
+
+- **Build 306 / latest accepted automated head (Dec 15):** exact app-source 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed CircleCI b3fd4739-0bde-4faa-9162-eb440ddf3498 with **475/475, zero failures** — Core 21/21; iPhone 13 187 unit + 40 UI; iPhone 13 mini 187 unit + 40 UI. Both Xcode runs ended TEST SUCCEEDED. Build 306 is the current public key-free unsigned ARM64 candidate: https://livepersona.app/downloads/LoopLab-iOS-Build306-unsigned.ipa; SHA-256 6af9c2744d5f6359b538befbf360ec916107b2a809d047972dec8753d2664fce. It includes the AppIcon, corrected connected-camera → Live Jam entry, and the real native Control Guide. Physical SmartSpectra/audio/product-feel acceptance remains open.
 
 Loop Lab is a native iPhone music-making game. It turns live SmartSpectra signals into meaningful musical changes, gives users optional facial-expression commands to learn and play, and lets them shape the result with simple touch controls.
 
 The music is composed locally from authored musical patterns and original/licensed sound assets. It is not a random track generator or a medical app.
 
 ## Current status
+
+- **Build 307 / Live Jam gameplay candidate (Dec 15):** exact app-source ba23750fb9c49f83eac16df9a6f78c2064cad849 passed 5b7dbccd-7092-45bd-a389-1bca26c6ff03 with **475/475, zero failures**. Live Jam is now signal-first (BODY → MUSIC; Pulse → Drums; Breath → Keys), uses Beat 1–4 as the headline clock, distinct real-event lane visuals, truthful next-bar/apply feedback, and physical audio-start validation. Public key-free IPA: https://livepersona.app/downloads/LoopLab-iOS-Build307-unsigned.ipa; SHA-256 6e2ec563b88b9a17774be48f6d2112adfee55d37fedd784b3f3b843872c0b622. Physical iPhone gameplay/audio/SmartSpectra acceptance remains open.
 
 **Canonical memory snapshot — 2026-12-14**
 
@@ -19,6 +27,7 @@ The music is composed locally from authored musical patterns and original/licens
 
 - **M05 authored gameplay/audio gate is green in automated CI; physical acceptance remains open:** exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore **21/21**; iPhone 13 **184 app unit + 39 UI**; iPhone 13 mini **184 app unit + 39 UI** = **467/467, 0 failures**. This full regression includes Sound Kit light/dark contrast, selection continuity, instrument previews, Dynamic Type/touch targets, Live Jam/Readiness/Your Loop accessibility and authored Drums/Keys gameplay. Physical SmartSpectra causality, audio listening, speaker/headphone transitions, loop seams, thermal/battery and spoken VoiceOver remain open. Public unsigned Release ARM64 **Build 304** is verified at [https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa) (SHA-256 `739118f9a4087096e4c92fd70bce4ef444ffdc3e18b431884fd62c2f80984b1e`); the manifest confirms neither a reusable SmartSpectra key nor the OAuth plist is embedded, so use it for re-signed touch-only/audio checks, not live-sensing proof.
 - **M08.1 production-feel slice is green in automated CI; physical approval remains open.** The Live Jam screen now behaves as one performance surface, with compact status, lane-attached selectors, fixed-footer placement assertions, immediate tactile feedback and optional haptics. An AX3 clipping regression was corrected with a dedicated vertical header for accessibility text sizes; the original audits remain enabled. See `M08-PRODUCTION-FEEL-CONTROL-MAP.md`. This does not close all M08 reliability/privacy/thermal/physical-device work.
+- **Centralized SmartSpectra access requirement (Dec 14):** end users must never enter a Presage API key. Preferred production path is the documented Presage OAuth registration; a custom Loop Lab broker is blocked until Presage confirms a supported short-lived token exchange. Never return the master key to the app. Home remains authentication-free; authentication starts only after explicit camera-sensing intent. A private API-key-provisioned IPA may be used only for the owner's pre-Dec-20 physical proof and must never be shared or uploaded. See skills/looplab/references/SMARTSPECTRA-AUTH-ARCHITECTURE.md.
 - **M08.2 OAuth/App Attest configuration path is green in automated CI; physical authentication remains open:** the runtime resolves Presage OAuth from a private local `PresageService-Info.plist`, gives OAuth precedence, fails closed on invalid configuration, and checks authentication before requesting camera permission. The app target declares the App Attest environment; public CircleCI/Bitrise packages reject both reusable API keys and the private OAuth plist. Exact head `875989d` passed the 467/467 two-device run above. Presage registration for Bundle ID `com.looplab.ios` plus the Apple Team ID, private plist, local signing and physical OAuth/App Attest proof remain outstanding. Build 304 is deliberately key/config-free and cannot prove live sensing.
 
 Active implementation branch: codex/m05-gameplay-audio-ux-20261214.

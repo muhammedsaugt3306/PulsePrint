@@ -110,10 +110,7 @@ struct AppRootView: View {
                         }
                     )
                 case .controlGuide:
-                    PlaceholderDestinationView(
-                        title: "Control Guide",
-                        message: "Learn how pulse, breathing, LIFT, SPARK and touch can shape a loop."
-                    )
+                    ControlGuideView()
                 case .settings:
                     SettingsPrivacyView()
                 }

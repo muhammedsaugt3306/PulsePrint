@@ -2,6 +2,21 @@
 
 Status: **Required before M03 acceptance.** This packet is for the real-device proof run only. Simulator fixtures, prerecorded traces and synthetic values are not acceptable evidence.
 
+## 2026-12-14 physical Build 304 findings and correction
+
+Owner-device testing found three concrete issues in the first private API-key run:
+- the installed app had no branded application icon;
+- after camera startup the fixed footer still showed Play without camera while Start Live Jam remained hidden until SDK validation became exactly .ok, making a genuinely connected session look disconnected;
+- the user did not reach the core Live Jam experience during the first test and saw at least one startup error, so no physical SmartSpectra causality is accepted yet.
+
+Correction on branch codex/m03-central-auth-20261214:
+- add a real Loop Lab AppIcon asset catalog and configure the target to compile it;
+- allow a genuinely running/active capture session to enter Live Jam while framing and pulse/breath signals continue warming up;
+- keep validation/freshness gates inside Live Jam so invalid or unstable SDK data still cannot change the music;
+- keep Play without camera as a fallback, not as evidence that a connected camera session failed.
+
+A new device package must be built, privately provisioned with the owner's Presage API key, re-signed, installed and physically re-tested before this correction is accepted.
+
 ## Goal
 
 Prove on a physical iPhone that Loop Lab starts SmartSpectra only after explicit user intent, receives genuine live signals, handles loss/backgrounding honestly, and stops/restarts camera sensing without duplicate sessions.
@@ -39,6 +54,33 @@ Rules:
 - keep the uncredentialed source IPA as the reproducible public artifact.
 
 The provisioner was dry-run against the verified build-138 IPA with a dummy test value: archive integrity passed and the original executable ZIP metadata was preserved.
+
+## Build 306 — current physical proof candidate
+
+Use public key-free Build 306 as the source artifact for the next owner-device run:
+- app-source head: 9105ecde4cf37d77f741aba3b7064bc2d8a92959;
+- automated gate: b3fd4739-0bde-4faa-9162-eb440ddf3498 — **475/475, zero failures**;
+- IPA: https://livepersona.app/downloads/LoopLab-iOS-Build306-unsigned.ipa;
+- SHA-256: 6af9c2744d5f6359b538befbf360ec916107b2a809d047972dec8753d2664fce;
+- icon assets are compiled;
+- Camera Setup now exposes Start Live Jam once the real SmartSpectra session is running/capture-active, while signal validation continues inside Live Jam;
+- Live Jam visibly exposes real BPM → Drums, breathing/min → Keys, camera state, framing/warm-up guidance and the latest accepted musical move;
+- Control Guide is implemented and deliberately omits LIFT/SPARK until those inputs are physically accepted.
+
+For private API-key testing, run the local provisioner against Build 306, then re-sign/install the resulting local IPA. Never upload or share the credentialed derivative.
+
+Physical acceptance still requires observing the complete real chain on the iPhone: **camera → real SmartSpectra signal → fresh accepted pulse/breath → visible lane reaction → audible authored arrangement change → finished loop**.
+
+
+## Pre-December-20 owner-device proof route
+
+The public Build 304 remains key/config-free. For the fastest physical sensing proof before the December 20 progress-post target, the owner may create a separate private API-key-provisioned copy using the existing tools/provision_smartspectra_ipa.py flow and re-sign it with the available Personal Team workflow.
+
+This private path is only for the owner's controlled device test. The permanent key is present in that private test app and therefore must be treated as exposed to that device: never share the IPA, never upload it, never commit it, and rotate the key if the artifact is lost or shared. This does not replace the production OAuth/App Attest target and does not qualify as secure broad distribution.
+
+Do not ask end users to enter a key. Do not return the key from a Loop Lab endpoint. Home remains authentication-free; provider authentication begins only when the user explicitly enables camera sensing.
+
+See [SMARTSPECTRA-AUTH-ARCHITECTURE.md](SMARTSPECTRA-AUTH-ARCHITECTURE.md).
 
 ## Before the run
 
