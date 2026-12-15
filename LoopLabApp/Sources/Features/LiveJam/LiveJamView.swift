@@ -541,7 +541,7 @@ struct LiveJamView: View {
             systemImage: "wind",
             signalName: "BREATH",
             value: breathingChipValue,
-            target: "Keys",
+            target: "Keys phrase",
             currentState: audioController.keysEnergyLabel,
             pendingState: audioController.pendingKeysEnergyLabel,
             isRecentBodyMove: audioController.lastChangeSource == .breath
@@ -1364,6 +1364,13 @@ private struct LiveSignalControlCard: View {
     let reactionToken: Int
     let identifier: String
 
+    private var accessibilitySummary: String {
+        if let pendingState {
+            return "\(signalName). \(value). Signal target: \(target). Next bar: \(pendingState)."
+        }
+        return "\(signalName). \(value). Signal target: \(target). \(target) now: \(currentState)."
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 7) {
@@ -1414,7 +1421,8 @@ private struct LiveSignalControlCard: View {
                 )
         }
         .scaleEffect(reactionScale)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilitySummary)
         .accessibilityIdentifier(identifier)
         .onChange(of: reactionToken) { oldValue, newValue in
             guard newValue != oldValue, newValue > 0, !reduceMotion else { return }

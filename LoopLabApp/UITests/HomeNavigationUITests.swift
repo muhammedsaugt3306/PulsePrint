@@ -1262,19 +1262,17 @@ final class HomeNavigationUITests: XCTestCase {
         )
         XCTAssertTrue(app.staticTexts["liveJam.barPosition"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["liveJam.pause"].exists)
-        XCTAssertTrue(
-            app.otherElements["liveJam.pulseSignal"].exists
-                || app.staticTexts["liveJam.pulseSignal"].exists
-        )
-        XCTAssertTrue(
-            app.otherElements["liveJam.breathSignal"].exists
-                || app.staticTexts["liveJam.breathSignal"].exists
-        )
+        let pulseSignal = app.descendants(matching: .any)["liveJam.pulseSignal"]
+        let breathSignal = app.descendants(matching: .any)["liveJam.breathSignal"]
         let chestSignal = app.descendants(matching: .any)["liveJam.chestSignal"]
+        XCTAssertTrue(pulseSignal.exists)
+        XCTAssertTrue(breathSignal.exists)
         XCTAssertTrue(
             chestSignal.exists,
             "Sensing Live Jam must expose chest movement → Keys tone causality."
         )
+        XCTAssertTrue(pulseSignal.label.contains("Signal target: Drums"))
+        XCTAssertTrue(breathSignal.label.contains("Signal target: Keys phrase"))
         XCTAssertTrue(chestSignal.label.contains("Not connected"))
         XCTAssertTrue(chestSignal.label.contains("Signal target: Keys tone"))
         let finishButton = app.buttons["liveJam.finish"]

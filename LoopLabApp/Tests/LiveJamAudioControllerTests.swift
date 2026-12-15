@@ -742,6 +742,8 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertNil(controller.lastProcessedChestTraceTimestamp)
         XCTAssertNil(controller.lastSignalEffectMessage)
         XCTAssertNil(controller.signalAffectedTrack)
+        XCTAssertNil(controller.lastChangeSource)
+        XCTAssertEqual(controller.reactionSequence, 0)
         XCTAssertEqual(
             playback.keysFilterOpennessChanges.last ?? -1,
             0.5,
@@ -996,6 +998,118 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.signalAffectedTrack, .keys)
         XCTAssertEqual(controller.lastChangeSource, .chest)
         XCTAssertGreaterThan(controller.reactionSequence, 0)
+    }
+
+    func testChestVisibilityLossReturnsKeysToNeutralAndRequiresFreshTraceAfterRecovery() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            startsProjectionAutomatically: false
+        )
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        let initialRate = TimedSignalSample(
+            value: 12.0,
+            timestamp: 100,
+            confidence: 90,
+            stable: true
+        )
+        let initialSamples = (0...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = 90 + Double(index) / 30
+            let value = sin(2 * Double.pi * (timestamp - 90) / 5 + .pi / 2)
+            return TimedSignalSample(value: value, timestamp: timestamp, stable: true)
+        }
+        controller.applySensingSnapshot(
+            sensingSnapshot(breath: initialRate),
+            chestTraceSamples: initialSamples,
+            now: 100
+        )
+        controller.advanceKeysFilterSmoothing(at: 100.1)
+        XCTAssertEqual(controller.chestTraceStatus, .ready)
+        XCTAssertGreaterThan(controller.activeKeysFilterOpenness, 0.5)
+        XCTAssertEqual(controller.lastChangeSource, .chest)
+        XCTAssertEqual(controller.reactionSequence, 1)
+
+        // Losing upper-chest visibility blocks only respiratory influence. A
+        // valid pulse remains available, while the Keys timbre ramps to neutral.
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 55,
+                    timestamp: 101,
+                    confidence: 90,
+                    stable: true
+                ),
+                breath: TimedSignalSample(
+                    value: 12,
+                    timestamp: 101,
+                    confidence: 90,
+                    stable: true
+                ),
+                validation: .chestNotVisible
+            ),
+            now: 101
+        )
+        XCTAssertEqual(controller.chestTraceStatus, .blocked)
+        XCTAssertEqual(controller.pendingDrumPatternLabel, "Light")
+        XCTAssertNil(controller.lastChangeSource)
+        XCTAssertEqual(controller.reactionSequence, 1)
+        XCTAssertEqual(
+            controller.lastSignalEffectMessage,
+            "Chest signal paused; the Keys tone returned to neutral."
+        )
+
+        for step in 1...10 {
+            controller.advanceKeysFilterSmoothing(at: 101 + Double(step) / 10)
+        }
+        XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5, accuracy: 0.005)
+
+        // Replaying the old pre-loss batch cannot make the trace ready again.
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                breath: TimedSignalSample(
+                    value: 12,
+                    timestamp: 102.1,
+                    confidence: 90,
+                    stable: true
+                )
+            ),
+            chestTraceSamples: initialSamples,
+            now: 102.1
+        )
+        XCTAssertEqual(controller.chestTraceStatus, .warmingUp)
+        XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5, accuracy: 0.005)
+        XCTAssertEqual(controller.lastProcessedChestTraceTimestamp ?? -.infinity, 100, accuracy: 0.001)
+
+        // A new continuous trace window is required after camera recovery.
+        let recoveredSamples = (1...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = 102.1 + Double(index) / 30
+            let value = sin(2 * Double.pi * (timestamp - 102.1) / 5 + .pi / 2)
+            return TimedSignalSample(value: value, timestamp: timestamp, stable: true)
+        }
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                breath: TimedSignalSample(
+                    value: 12,
+                    timestamp: 112.1,
+                    confidence: 90,
+                    stable: true
+                )
+            ),
+            chestTraceSamples: recoveredSamples,
+            now: 112.1
+        )
+        controller.advanceKeysFilterSmoothing(at: 112.2)
+
+        XCTAssertEqual(controller.chestTraceStatus, .ready)
+        XCTAssertGreaterThan(controller.activeKeysFilterOpenness, 0.5)
+        XCTAssertEqual(controller.lastChangeSource, .chest)
+        XCTAssertEqual(controller.reactionSequence, 2)
+        XCTAssertEqual(
+            controller.lastSignalEffectMessage,
+            "Chest movement shaped the Keys tone."
+        )
     }
 
     func testChestTraceRequiresExplicitValidationAndFreshBreathingRate() async {
