@@ -97,7 +97,7 @@ public struct CompositionRemixer: Sendable {
     ) {
         let authoredBass = events
             .filter { $0.track == .bass && $0.bar == bar }
-            .sorted(by: eventOrdering)
+            .sorted(by: MusicalEvent.canonicalOrder)
 
         guard let authoredRoot = authoredBass.first else {
             return
@@ -135,21 +135,8 @@ public struct CompositionRemixer: Sendable {
             tempoBPM: composition.tempoBPM,
             meterNumerator: composition.meterNumerator,
             meterDenominator: composition.meterDenominator,
-            events: events.sorted(by: eventOrdering),
+            events: events.sorted(by: MusicalEvent.canonicalOrder),
             automation: composition.automation
         )
-    }
-
-    private func eventOrdering(
-        _ lhs: MusicalEvent,
-        _ rhs: MusicalEvent
-    ) -> Bool {
-        if lhs.bar != rhs.bar { return lhs.bar < rhs.bar }
-        if lhs.step != rhs.step { return lhs.step < rhs.step }
-        if lhs.track != rhs.track { return lhs.track.rawValue < rhs.track.rawValue }
-        if lhs.voice != rhs.voice { return (lhs.voice?.rawValue ?? "") < (rhs.voice?.rawValue ?? "") }
-        if lhs.midiNote != rhs.midiNote { return lhs.midiNote < rhs.midiNote }
-        if lhs.velocity != rhs.velocity { return lhs.velocity < rhs.velocity }
-        return lhs.durationSteps < rhs.durationSteps
     }
 }

@@ -23,11 +23,11 @@ struct LiveJamInstrumentEditorSheet: View {
         guard let selectedPalette, selectedPalette.isPlayable else { return [] }
         switch track {
         case .percussion:
-            return selectedPalette?.percussionVoices ?? []
+            return selectedPalette.percussionVoices
         case .bass:
-            return (selectedPalette?.bassVoices ?? []).filter { activeVoices.contains($0) }
+            return selectedPalette.bassVoices.filter { activeVoices.contains($0) }
         case .keys:
-            return (selectedPalette?.keysVoices ?? []).filter { activeVoices.contains($0) }
+            return selectedPalette.keysVoices.filter { activeVoices.contains($0) }
         }
     }
 

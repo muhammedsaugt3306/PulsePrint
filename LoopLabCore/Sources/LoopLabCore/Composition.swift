@@ -187,6 +187,19 @@ public struct MusicalEvent: Equatable, Codable, Sendable {
         self.velocity = velocity
         self.durationSteps = durationSteps
     }
+
+    /// Stable canonical event order used by composition, remix and playback
+    /// projections. Voice identity participates before pitch so two semantic
+    /// sounds sharing a step never depend on insertion order.
+    public static func canonicalOrder(_ lhs: MusicalEvent, _ rhs: MusicalEvent) -> Bool {
+        if lhs.bar != rhs.bar { return lhs.bar < rhs.bar }
+        if lhs.step != rhs.step { return lhs.step < rhs.step }
+        if lhs.track != rhs.track { return lhs.track.rawValue < rhs.track.rawValue }
+        if lhs.voice != rhs.voice { return (lhs.voice?.rawValue ?? "") < (rhs.voice?.rawValue ?? "") }
+        if lhs.midiNote != rhs.midiNote { return lhs.midiNote < rhs.midiNote }
+        if lhs.velocity != rhs.velocity { return lhs.velocity < rhs.velocity }
+        return lhs.durationSteps < rhs.durationSteps
+    }
 }
 
 public enum MusicalParameter: String, Codable, Sendable {
@@ -338,11 +351,7 @@ public struct AfroGrooveComposer: Sendable {
                                      parameter: .keysFilterOpenness, value: min(max(breath, 0), 1)))
         }
 
-        events.sort {
-            if $0.bar != $1.bar { return $0.bar < $1.bar }
-            if $0.step != $1.step { return $0.step < $1.step }
-            return $0.track.rawValue < $1.track.rawValue
-        }
+        events.sort(by: MusicalEvent.canonicalOrder)
         automation.sort {
             if $0.bar != $1.bar { return $0.bar < $1.bar }
             return $0.step < $1.step
