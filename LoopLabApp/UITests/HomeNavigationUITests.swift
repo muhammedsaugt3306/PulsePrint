@@ -1270,11 +1270,13 @@ final class HomeNavigationUITests: XCTestCase {
             app.otherElements["liveJam.breathSignal"].exists
                 || app.staticTexts["liveJam.breathSignal"].exists
         )
+        let chestSignal = app.descendants(matching: .any)["liveJam.chestSignal"]
         XCTAssertTrue(
-            app.otherElements["liveJam.chestSignal"].exists
-                || app.staticTexts["liveJam.chestSignal"].exists,
+            chestSignal.exists,
             "Sensing Live Jam must expose chest movement → Keys tone causality."
         )
+        XCTAssertTrue(chestSignal.label.contains("Not connected"))
+        XCTAssertTrue(chestSignal.label.contains("Signal target: Keys tone"))
         let finishButton = app.buttons["liveJam.finish"]
         XCTAssertTrue(finishButton.waitForExistence(timeout: 5))
         assertMinimumHitTarget(finishButton)

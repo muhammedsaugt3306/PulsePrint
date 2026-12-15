@@ -578,13 +578,30 @@ struct LiveJamView: View {
         .padding(.horizontal, 12)
         .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(value). Affects \(target).")
+        .accessibilityLabel("\(value). Signal target: \(target).")
         .accessibilityIdentifier(identifier)
     }
 
+    private var sensingConnectionFallback: String? {
+        switch sensingService.phase {
+        case .configured:
+            return "Not connected"
+        case .starting:
+            return "Connecting"
+        case .retrying:
+            return "Reconnecting"
+        case .stopping:
+            return "Stopping"
+        case .failed:
+            return "Unavailable"
+        case .running:
+            return nil
+        }
+    }
+
     private var pulseChipValue: String {
-        guard sensingService.phase == .running else {
-            return sensingService.phase == .retrying ? "Reconnecting" : "Connecting"
+        if let fallback = sensingConnectionFallback {
+            return fallback
         }
         guard sensingService.signalSnapshot.validation?.blocks(.pulseRate) == false else {
             return "Position camera"
@@ -600,8 +617,8 @@ struct LiveJamView: View {
     }
 
     private var breathingChipValue: String {
-        guard sensingService.phase == .running else {
-            return sensingService.phase == .retrying ? "Reconnecting" : "Connecting"
+        if let fallback = sensingConnectionFallback {
+            return fallback
         }
         guard sensingService.signalSnapshot.validation?.blocks(.breathingRate) == false else {
             return "Position camera"
@@ -617,8 +634,8 @@ struct LiveJamView: View {
     }
 
     private var chestMovementChipValue: String {
-        guard sensingService.phase == .running else {
-            return sensingService.phase == .retrying ? "Reconnecting" : "Connecting"
+        if let fallback = sensingConnectionFallback {
+            return fallback
         }
         guard sensingService.signalSnapshot.validation?.blocks(.chestBreathing) == false else {
             return "Position camera"
