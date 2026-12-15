@@ -143,7 +143,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         playback.position = position(bar: 0, beat: 0)
         let controller = LiveJamAudioController(
             playback: playback,
-            startsProjectionAutomatically: false
+            projectionInterval: .milliseconds(10)
         )
 
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
@@ -193,7 +193,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         playback.position = position(bar: 0, beat: 0)
         let controller = LiveJamAudioController(
             playback: playback,
-            startsProjectionAutomatically: false
+            projectionInterval: .milliseconds(10)
         )
 
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
@@ -708,7 +708,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         playback.position = position(bar: 0, beat: 0)
         let controller = LiveJamAudioController(
             playback: playback,
-            projectionInterval: .milliseconds(10)
+            startsProjectionAutomatically: false
         )
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
 
@@ -776,7 +776,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         playback.position = position(bar: 0, beat: 0)
         let controller = LiveJamAudioController(
             playback: playback,
-            projectionInterval: .milliseconds(10)
+            startsProjectionAutomatically: false
         )
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
 
