@@ -5,6 +5,12 @@ import Observation
 @MainActor
 @Observable
 final class LiveJamAudioController {
+    enum ChangeSource: Equatable {
+        case touch
+        case pulse
+        case breath
+    }
+
     enum State: Equatable {
         case idle
         case preparing
@@ -24,6 +30,8 @@ final class LiveJamAudioController {
     private(set) var activeKeysArrangement: KeysArrangement?
     private(set) var lastSignalEffectMessage: String?
     private(set) var signalAffectedTrack: InstrumentTrack?
+    private(set) var lastChangeSource: ChangeSource?
+    private(set) var reactionSequence = 0
 
     @ObservationIgnored private var playback: (any LoopFullAudioPlayback)?
     @ObservationIgnored private let ownsPlayback: Bool
@@ -69,7 +77,7 @@ final class LiveJamAudioController {
         transportPosition.map { $0.stepIndex + 1 }
     }
 
-    func patternSteps(for track: InstrumentTrack) -> [Int] {
+    func patternEvents(for track: InstrumentTrack) -> [MusicalEvent] {
         guard let composition = activeComposition else { return [] }
 
         let barIndex = min(
@@ -77,13 +85,16 @@ final class LiveJamAudioController {
             max(composition.bars - 1, 0)
         )
 
-        return Array(
-            Set(
-                composition.events
-                    .filter { $0.track == track && $0.bar == barIndex }
-                    .map(\.step)
-            )
-        ).sorted()
+        return composition.events
+            .filter { $0.track == track && $0.bar == barIndex }
+            .sorted { lhs, rhs in
+                if lhs.step != rhs.step { return lhs.step < rhs.step }
+                return lhs.midiNote < rhs.midiNote
+            }
+    }
+
+    func patternSteps(for track: InstrumentTrack) -> [Int] {
+        Array(Set(patternEvents(for: track).map(\.step))).sorted()
     }
 
     func start(
@@ -172,6 +183,20 @@ final class LiveJamAudioController {
             guard generation == requestID else { return }
             playback?.stop()
             state = .idle
+        } catch let error as LoopAudioEngine.PlaybackError {
+            guard generation == requestID else { return }
+            playback?.stop()
+            state = .failed
+            switch error {
+            case .outputVolumeMuted:
+                lastFailureMessage = "Turn up your iPhone volume, then tap Restart groove."
+            case .noAudioOutput:
+                lastFailureMessage = "No audio output is available. Check your speaker or headphones, then restart the groove."
+            case .transportDidNotStart:
+                lastFailureMessage = "Audio did not start on this device. Tap Restart groove."
+            default:
+                lastFailureMessage = "The groove couldn't start. Try again."
+            }
         } catch {
             guard generation == requestID else { return }
             playback?.stop()
@@ -255,19 +280,19 @@ final class LiveJamAudioController {
     }
 
     var drumPatternLabel: String {
-        switch activePulseDensity ?? .steady {
-        case .sparse: return "Light"
-        case .steady: return "Steady"
-        case .driving: return "Full"
-        }
+        label(for: activePulseDensity ?? .steady)
+    }
+
+    var pendingDrumPatternLabel: String? {
+        pendingPulseDensity.map { label(for: $0) }
     }
 
     var keysEnergyLabel: String {
-        switch activeKeysArrangement ?? .open {
-        case .soft: return "Soft"
-        case .open: return "Open"
-        case .lifted: return "Lifted"
-        }
+        label(for: activeKeysArrangement ?? .open)
+    }
+
+    var pendingKeysEnergyLabel: String? {
+        pendingKeysArrangement.map { label(for: $0) }
     }
 
     func selectKeysArrangement(_ arrangement: KeysArrangement) {
@@ -293,6 +318,8 @@ final class LiveJamAudioController {
         }
         lastSignalEffectMessage = message
         signalAffectedTrack = .keys
+        lastChangeSource = .touch
+        reactionSequence += 1
     }
 
     func selectDrumPattern(_ density: GrooveDensity) {
@@ -318,6 +345,8 @@ final class LiveJamAudioController {
         }
         lastSignalEffectMessage = message
         signalAffectedTrack = .percussion
+        lastChangeSource = .touch
+        reactionSequence += 1
     }
 
     func isTrackMuted(_ track: InstrumentTrack) -> Bool {
@@ -378,6 +407,8 @@ final class LiveJamAudioController {
         activeKeysArrangement = nil
         lastSignalEffectMessage = nil
         signalAffectedTrack = nil
+        lastChangeSource = nil
+        reactionSequence = 0
         signalTrackGains.removeAll()
         pendingPulseDensity = nil
         pendingKeysArrangement = nil
@@ -480,6 +511,8 @@ final class LiveJamAudioController {
         if isTrackAudible(.percussion) {
             lastSignalEffectMessage = message
             signalAffectedTrack = .percussion
+            lastChangeSource = .pulse
+            reactionSequence += 1
         }
     }
 
@@ -512,6 +545,24 @@ final class LiveJamAudioController {
         if isTrackAudible(.keys) {
             lastSignalEffectMessage = message
             signalAffectedTrack = .keys
+            lastChangeSource = .breath
+            reactionSequence += 1
+        }
+    }
+
+    private func label(for density: GrooveDensity) -> String {
+        switch density {
+        case .sparse: return "Light"
+        case .steady: return "Steady"
+        case .driving: return "Full"
+        }
+    }
+
+    private func label(for arrangement: KeysArrangement) -> String {
+        switch arrangement {
+        case .soft: return "Soft"
+        case .open: return "Open"
+        case .lifted: return "Lifted"
         }
     }
 

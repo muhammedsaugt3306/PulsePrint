@@ -929,7 +929,7 @@ final class HomeNavigationUITests: XCTestCase {
             "Touch-only performance should not retain a sensing/setup section."
         )
         XCTAssertTrue(app.staticTexts["liveJam.barPosition"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["liveJam.stepPosition"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["liveJam.beatPosition"].waitForExistence(timeout: 5))
 
         for identifier in [
             "liveJam.track.percussion",
