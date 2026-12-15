@@ -38,6 +38,59 @@ These are important, but they are not additional musical input channels:
 
 A source configuration requesting a metric is not proof that a physical iPhone has received a fresh, valid sample for it. Real OAuth/App Attest/device payload proof remains a separate acceptance gate.
 
+
+## 2.1 SDK cadence, warm-up and measurement quality (verified against current official docs)
+
+The installed app pins SmartSpectra-Swift **3.5.0**. Presage's current official Swift guide documents two distinct update behaviours:
+
+| Input | SDK behaviour | Musical timing consequence |
+|---|---|---|
+| Pulse rate | Rolling average over a 12-second analysis window in the v3.5.0 SDK guide; event/cycle-driven updates, not a 30 Hz stream | Use new timestamped values to adjust groove energy/tempo subtly. Do not expect one new pulse-rate value per frame or equate one BPM with song BPM. |
+| Breathing rate | 30-second average in the v3.5.0 guide; event/cycle-driven updates | Use it for phrase-level decisions and gradual changes, not frame-by-frame note generation. |
+| Upper/lower breathing traces | Frame-driven near camera cadence; SDK callbacks rate-limited to about 30 Hz. Their stability is inherited from the breathing-rate verdict, with no independent confidence score. | Preserve a bounded recent sample history and extract a smoothed envelope/phase; never drive audio directly from raw frame noise. |
+| Facial expressions | Frame-driven near camera cadence; SDK callbacks rate-limited to about 30 Hz. Each sample has a timestamp, stable flag and confidence scores across eight classes. | Smooth score distributions, require stable persistence, then schedule musical changes on safe musical boundaries. |
+| Blink/talking | Binary frame-driven detections when requested | Treat as edge events with refractory/debounce and optional user-controlled use; never fire repeatedly while a detection remains true. |
+| HRV | 60-second beat-to-beat statistics; confidence is zero until its window fills | Optional slow session-level texture control, not a fast live trigger. |
+
+**Official-document discrepancy to resolve on device:** the v3.5.0 Swift guide describes pulse as a 12-second average with a 40–110 BPM operating range. The current pulse model card (model version d205a6f0, dated 2026-11-06) describes a 10.6-second ECG comparison window and 40–180 BPM range. The v3.5.0 guide describes a 30-second breathing window; the current breathing model card says approximately 45 seconds of uninterrupted capture and a 4–40 BrPM range. Until verified against the actual installed runtime, do not hard-code the disputed upper/lower physiological limits or assume the shortest warm-up is sufficient.
+
+Published model-card performance, at the specified confidence threshold and 80% sample return rate:
+- Pulse: MAE 0.37 BPM, RMSE 0.69 BPM at confidence >= 97; validation used 118 subjects and 413 videos.
+- Breathing: MAE 0.38 BrPM, RMSE 0.70 BrPM at confidence >= 79; validation used 93 subjects and 184 videos.
+
+These are aggregate validation results for returned samples, not guarantees for every user/session.
+
+**Trace quality note:** the current breathing model card reports higher correlation for the upper chest waveform than the lower abdominal waveform (at confidence >= 0: 0.795 versus 0.614; at confidence >= 80: 0.857 versus 0.643). Therefore, the upper trace is the stronger first experiment. Treat abdomen trace as experimental until its stability and audible usefulness are confirmed on our physical devices. The face-analysis documentation lists its outputs but does not provide a comparable numeric accuracy score for the eight expression classes; do not invent one. The pulse model card reports material differences in high-confidence sample return across skin-tone groups and lighting; physical-device testing must include diverse participants and real indoor lighting.
+
+Capture constraints:
+- Keep sustained camera input at roughly 25 fps minimum; target 30 fps.
+- Pulse tolerates a relatively stable handheld camera, but breathing rate and chest/abdomen traces require a stationary camera.
+- Keep one unobstructed, centred face; include upper chest; include the waistline for lower abdominal trace.
+- Use even, steady lighting. Avoid talking, large movement, dark clothing and high-contrast tight stripes during breathing capture.
+- Use SDK stable state, confidence, timestamps and validation feedback; do not infer validity merely because a numeric value exists.
+
+References:
+- [Presage Swift metrics guide](https://presagetech.com/docs/smartspectra-sdk/swift/metrics)
+- [Presage measurement-quality guide](https://presagetech.com/docs/smartspectra-sdk/measurement-quality)
+- [Presage data types](https://presagetech.com/docs/smartspectra-sdk/data-types)
+- [Pulse model card](https://presagetech.com/model-cards/pulse-rate/)
+- [Breathing model card](https://presagetech.com/model-cards/breathing/)
+
+## 2.2 Additional SDK capabilities not requested by the current app
+
+The current app explicitly requests only five channels: chest breathing, abdomen breathing, breathing rate, pulse rate and expressions.
+
+The SDK's face metric bundle can additionally request:
+- Blinking: binary detected/stable/timestamp event.
+- Talking: binary detected/stable/timestamp event.
+- Face landmarks: 478 x/y landmark coordinates.
+
+The cardio bundle can additionally request:
+- HRV: 60-second statistics (RMSSD, mean NN, SDNN and Baevsky index).
+- Relative arterial-pressure waveform: waveform shape only, not blood pressure.
+
+These are optional candidates, not a mandate to enable everything. Blink/talking could become carefully debounced interaction events; landmarks could support validated head-motion controls; HRV could influence a slow session texture. The waveform must be evaluated for signal quality and audible utility. Add one capability at a time and prove its contribution without degrading the existing channels.
+
 ## 3. Current implementation audit
 
 The app configuration requests SmartSpectraConfig.breathingMetrics + [pulseRate, expressions]. The adapter consumes all five output arrays and the snapshot accumulator retains the latest accepted timestamp for each channel.
@@ -54,6 +107,22 @@ Current personalization is too coarse:
 - The session seed currently chooses only two authored base-pattern variants (seed modulo 2). Combined with three pulse states and three breathing states, that is at most 18 coarse combinations before touch edits; it is not a distinct response for every measured input trajectory.
 
 As a result, different measured values can land in the same state and produce the same lane arrangement. A different sensor reading does not currently guarantee a distinct audible response.
+
+## 3.1 Source-level gaps found in the current implementation
+
+The service processes every sample in each incremental SDK payload, but SensingSnapshotAccumulator retains only the newest sample for each channel. That is appropriate for displaying the latest rate value, but it discards the time-series history needed to interpret chest/abdomen waveforms and expression transitions musically.
+
+The Live Jam audio controller currently:
+- Reads only pulse rate and breathing rate.
+- Ignores chest trace, abdomen trace and expression observations.
+- Uses a global validation.code == .ok guard before applying any sensor influence, rather than independent per-channel gates. A breathing-specific validation issue should not automatically erase an otherwise valid face/pulse signal.
+- Uses a shared three-second maximum sample age and coarse thresholds. Cadence and staleness must be measured per metric before setting production expiry windows.
+- Uses a pulse normalization range of 55–120 BPM, while current official SDK/model documentation has inconsistent operating ranges. Replace this with a documented, runtime-verified and preferably session-relative mapping rather than relying on that fixed range.
+- Uses only three percussion-density states, three keys arrangements and two base pattern variants.
+
+The generic sensing notices currently appear after 8 and 20 seconds. Those are UI notice thresholds, not proof that the relevant signal is ready. The UI must show separate readiness for pulse, breathing rate, traces and expressions; breathing must not be declared ready before its own valid, stable SDK sample arrives.
+
+The app's current ExpressionCommandGate is a useful tested starting point, but it is not connected to the live audio controller. It currently maps only stable, sufficiently confident happy/surprise transitions to LIFT/SPARK and uses neutral to re-arm. It does not yet turn the full eight-score distribution into musical expression.
 
 ## 4. Proposed input taxonomy and musical roles
 
@@ -150,6 +219,41 @@ A sensible implementation combines:
 
 Do not promise that every two people will always produce completely different music. The acceptance requirement is that different valid input trajectories have a measurable, audible influence and are not collapsed into the same three presets.
 
+## 5.1 The three engineering pillars
+
+### Pillar 1 — Sensor truth and reliability
+
+Build a per-channel signal-quality pipeline:
+- Preserve timestamps, confidence, stable state, validation feedback and measured inter-sample intervals.
+- Maintain short, bounded in-memory ring buffers for frame-driven traces and expression scores; do not persist raw video or biometric histories.
+- Calibrate actual callback cadence, warm-up, confidence thresholds and stale-sample expiry on physical iPhones.
+- Distinguish requested, received, warmed-up, valid, fresh and musically applied.
+- Keep a touch-only path playable when any sensor is unavailable.
+- Add a local diagnostic overlay for testing: sample age/cadence, confidence/stability, validation hint, and the exact musical parameter changed. No fake values and no hidden telemetry.
+
+### Pillar 2 — A genuinely responsive authored music engine
+
+Retain the three understandable top-level groove and phrase identities, but expand each into several authored variations and independent musical dimensions:
+- Session seed chooses from a larger authored library of drum, bass and keys motifs.
+- Pulse influences bounded groove energy: subdivision, hat/shaker activity, accents, bass rhythm and, only after listening tests, a subtle bounded tempo adjustment.
+- Breathing rate influences phrase density, note spacing, sustain and contour.
+- Chest trace influences a smoothed Keys/pad envelope or filter movement.
+- Abdomen trace influences a separate, subtle bass envelope/low-end parameter only if it is sufficiently reliable and not redundant with chest trace.
+- The full expression-score vector can blend authored timbral/phrase choices. Stable transitions can additionally trigger one-shot LIFT/SPARK-style events. No classification is displayed as the user's true emotion.
+- Blink/talking/HRV are evaluated as optional later inputs, not automatically enabled.
+- Major pattern decisions land on bar/phrase boundaries; continuous controls are smoothed and bounded. All notes stay in the authored key/scale and chord vocabulary.
+
+Different valid input trajectories should create measurably different performances, including when they fall inside the same former three-state band. Do not promise every pair of users will always produce different compositions. Preserve a shared musical identity and avoid random, incoherent note generation.
+
+### Pillar 3 — Replayable proof and contest-ready experience
+
+- Start a coherent, session-seeded groove immediately; let sensor channels warm up in parallel rather than blocking music for 30–45 seconds.
+- As each real channel becomes valid, visibly identify it as ready and introduce its musical influence. Never fake a value or announce an effect before the audio owner applies it.
+- Record the resulting musical decisions/events in the composition, not raw camera video or raw biometric time-series.
+- Save, replay and remix the exact resulting loop without requiring the camera to run again.
+- Demo the complete chain: camera → genuine SmartSpectra sample → quality gate → mapped musical decision → visible lane reaction → audible authored change → finished loop → replay/remix.
+- Keep a touch-only fallback so the app remains a game even if the camera is unavailable.
+
 ## 6. Proposed implementation order
 
 1. Add tests and instrumentation for all five SDK channels, including freshness, stability, timestamp ordering, validation and missing-data behaviour.
@@ -161,6 +265,19 @@ Do not promise that every two people will always produce completely different mu
 7. Connect the existing expression gate to the actual Live Jam audio controller for LIFT/SPARK, only after device validation.
 8. Record accepted musical decisions in the finished composition so local save/replay/remix preserves the user's exact performance.
 9. Add A/B audio tests and physical-device listening tests across genuinely different input trajectories.
+
+## 6.1 Physical-device experiment matrix before enabling new mappings
+
+Run the same controlled test with multiple physical iPhones, camera positions and lighting conditions:
+1. Capture a stable baseline, then change one input at a time while the music plays.
+2. Log timestamps and inter-sample intervals to establish real cadence for each channel.
+3. Compare pulse changes with Drums changes; compare breathing changes with Keys phrase changes.
+4. Compare chest/abdomen traces with actual visual movement and determine whether they are sufficiently independent.
+5. Compare stable expression-score transitions with one-shot musical events; test talking, head movement and expression ambiguity.
+6. Test signal loss, low light, movement, camera interruption, app backgrounding, audio route changes, heat and battery.
+7. Verify saved playback exactly reproduces the captured musical result without live sensing.
+
+Only enable a mapping in production after it is repeatable, audible, musically coherent and does not harm capture reliability.
 
 ## 7. Acceptance requirements
 
