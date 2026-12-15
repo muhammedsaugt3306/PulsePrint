@@ -256,6 +256,82 @@ final class LoopLabCoreTests: XCTestCase {
         XCTAssertEqual(InstrumentVoice.legacyVoice(for: event.midiNote, track: event.track), .kick)
     }
 
+    func testLoFiRoomAndNightDriveHaveDistinctDeterministicAuthoredGrammars() {
+        let request = CompositionRequest(
+            seed: 0xA11CE,
+            bars: 8,
+            tempoBPM: 96,
+            influence: .init(grooveDensity: .steady, breathingExpression: 0.58),
+            bodyProfile: .init(
+                pulseEnergy: 0.64,
+                breathingEnergy: 0.58,
+                chestPosition: 0.62,
+                chestMotion: 0.44,
+                fingerprintSeed: 0xA11CE
+            )
+        )
+
+        let loFi = LoFiRoomComposer().compose(request)
+        let loFiAgain = LoFiRoomComposer().compose(request)
+        let night = NightDriveComposer().compose(request)
+        let nightAgain = NightDriveComposer().compose(request)
+
+        XCTAssertEqual(loFi, loFiAgain)
+        XCTAssertEqual(night, nightAgain)
+        XCTAssertNotEqual(loFi.events, night.events)
+
+        let loFiVoices = Set(loFi.events.compactMap(\.voice))
+        XCTAssertTrue(loFiVoices.isSuperset(of: [
+            .kick, .snare, .rim, .closedHat, .openHat, .shaker,
+            .bassFoundation, .bassSub, .keysChord, .keysPad, .keysPluck, .keysLead
+        ]))
+        XCTAssertFalse(loFiVoices.contains(.congaLow))
+        XCTAssertFalse(loFiVoices.contains(.metallicAccent))
+
+        let nightVoices = Set(night.events.compactMap(\.voice))
+        XCTAssertTrue(nightVoices.isSuperset(of: [
+            .kick, .snare, .rim, .closedHat, .openHat, .metallicAccent,
+            .bassSub, .bassSynth, .keysPad, .keysPluck, .keysLead
+        ]))
+        XCTAssertFalse(nightVoices.contains(.congaLow))
+        XCTAssertFalse(nightVoices.contains(.shaker))
+
+        XCTAssertTrue(loFi.events.allSatisfy { $0.voice?.track == $0.track })
+        XCTAssertTrue(night.events.allSatisfy { $0.voice?.track == $0.track })
+    }
+
+    func testBodyProfileChangesLoFiAndNightDriveMusicalEventSequences() {
+        let low = BodyDrivenMusicalProfile(
+            pulseEnergy: 0.15, breathingEnergy: 0.2,
+            chestPosition: 0.25, chestMotion: 0.2, fingerprintSeed: 11
+        )
+        let high = BodyDrivenMusicalProfile(
+            pulseEnergy: 0.9, breathingEnergy: 0.88,
+            chestPosition: 0.85, chestMotion: 0.8, fingerprintSeed: 99
+        )
+        func request(_ profile: BodyDrivenMusicalProfile) -> CompositionRequest {
+            .init(
+                seed: profile.fingerprintSeed,
+                bars: 8,
+                tempoBPM: 96,
+                influence: .init(
+                    grooveDensity: profile.pulseEnergy < 0.34 ? .sparse : .driving,
+                    breathingExpression: profile.breathingEnergy
+                ),
+                bodyProfile: profile
+            )
+        }
+
+        XCTAssertNotEqual(
+            LoFiRoomComposer().compose(request(low)).events,
+            LoFiRoomComposer().compose(request(high)).events
+        )
+        XCTAssertNotEqual(
+            NightDriveComposer().compose(request(low)).events,
+            NightDriveComposer().compose(request(high)).events
+        )
+    }
+
     func testThreePaletteCatalogueKeepsUnimplementedKitsUnavailable() throws {
         XCTAssertEqual(SoundPaletteDefinition.all.map(\.id), [.afroGroove, .loFiRoom, .nightDrive])
         let afro = try XCTUnwrap(SoundPaletteDefinition.definition(for: .afroGroove))

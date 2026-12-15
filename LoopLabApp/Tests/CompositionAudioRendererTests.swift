@@ -94,6 +94,52 @@ final class CompositionAudioRendererTests: XCTestCase {
         XCTAssertNotEqual(try render(.keysPad), try render(.keysPluck))
     }
 
+    func testLoFiAndNightDriveRenderAsDistinctAudibleLocalMixes() throws {
+        let request = CompositionRequest(
+            seed: 0x5150,
+            bars: 2,
+            tempoBPM: 96,
+            influence: .init(grooveDensity: .steady, breathingExpression: 0.62),
+            bodyProfile: .init(
+                pulseEnergy: 0.62,
+                breathingEnergy: 0.62,
+                chestPosition: 0.58,
+                chestMotion: 0.46,
+                fingerprintSeed: 0x5150
+            )
+        )
+        let loFi = try renderer.render(LoFiRoomComposer().compose(request), sampleRate: 8_000)
+        let night = try renderer.render(NightDriveComposer().compose(request), sampleRate: 8_000)
+
+        XCTAssertEqual(loFi.tracks.map(\.track), [.percussion, .bass, .keys])
+        XCTAssertEqual(night.tracks.map(\.track), [.percussion, .bass, .keys])
+        XCTAssertNotEqual(loFi, night)
+
+        for rendered in [loFi, night] {
+            for track in rendered.tracks {
+                XCTAssertGreaterThan(
+                    rootMeanSquare(track.samples),
+                    0.001,
+                    "\(track.track) should contain audible energy for every hidden palette candidate."
+                )
+                XCTAssertTrue(track.samples.allSatisfy(\.isFinite))
+            }
+        }
+
+        XCTAssertNotEqual(
+            try XCTUnwrap(loFi.tracks.first { $0.track == .percussion }).samples,
+            try XCTUnwrap(night.tracks.first { $0.track == .percussion }).samples
+        )
+        XCTAssertNotEqual(
+            try XCTUnwrap(loFi.tracks.first { $0.track == .bass }).samples,
+            try XCTUnwrap(night.tracks.first { $0.track == .bass }).samples
+        )
+        XCTAssertNotEqual(
+            try XCTUnwrap(loFi.tracks.first { $0.track == .keys }).samples,
+            try XCTUnwrap(night.tracks.first { $0.track == .keys }).samples
+        )
+    }
+
     func testLoopDurationUsesTheCompositionBarCount() throws {
         let composition = makeComposition(bars: 4)
         let rendered = try renderer.render(composition, sampleRate: 8_000)
