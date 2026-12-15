@@ -39,17 +39,29 @@ struct LiveJamView: View {
                 let profile = session.selectedProfile ?? .bounce
                 liveJamContent(selectedKit: selectedKit, profile: profile)
                     .task(id: sessionID) {
-                        let now = Date().timeIntervalSince1970
-                        let initialSnapshot = mode == .sensing
-                            ? sensingService.latestSnapshot()
-                            : nil
-                        let bodyProfile = initialSnapshot.map { snapshot in
-                            BodySessionMusicProfiler().makeProfile(
-                                snapshot: snapshot,
-                                history: sensingService.signalHistorySnapshot(),
-                                now: now
-                            )
-                        } ?? nil
+                        var resolvedNow = Date().timeIntervalSince1970
+                        var initialSnapshot: SensingSignalSnapshot?
+                        var bodyProfile: BodyDrivenMusicalProfile?
+
+                        if mode == .sensing {
+                            let profiler = BodySessionMusicProfiler()
+                            for attempt in 0..<7 {
+                                resolvedNow = Date().timeIntervalSince1970
+                                let snapshot = sensingService.latestSnapshot()
+                                initialSnapshot = snapshot
+                                bodyProfile = profiler.makeProfile(
+                                    snapshot: snapshot,
+                                    history: sensingService.signalHistorySnapshot(),
+                                    now: resolvedNow
+                                )
+                                if bodyProfile != nil || attempt == 6 { break }
+                                do {
+                                    try await Task.sleep(for: .milliseconds(250))
+                                } catch {
+                                    return
+                                }
+                            }
+                        }
 
                         await audioController.start(
                             sessionID: sessionID,
@@ -58,14 +70,14 @@ struct LiveJamView: View {
                             bodyProfile: bodyProfile
                         )
                         if mode == .sensing, let snapshot = initialSnapshot {
-                            signalNow = now
+                            signalNow = resolvedNow
                             let chestSamples = sensingService.chestTraceSamples(
                                 after: audioController.lastProcessedChestTraceTimestamp
                             )
                             audioController.applySensingSnapshot(
                                 snapshot,
                                 chestTraceSamples: chestSamples,
-                                now: now
+                                now: resolvedNow
                             )
                         }
                     }
@@ -521,7 +533,8 @@ struct LiveJamView: View {
 
     private var bodyMixCode: String? {
         guard let profile = audioController.bodyDrivenProfile else { return nil }
-        return String(format: "%04X", profile.fingerprintSeed & 0xFFFF)
+        let raw = String(profile.fingerprintSeed & 0xFFFF, radix: 16).uppercased()
+        return String(repeating: "0", count: max(0, 4 - raw.count)) + raw
     }
 
     private var pulsePerformanceCard: some View {
@@ -819,33 +832,21 @@ struct LiveJamView: View {
     @ViewBuilder
     private var latestMove: some View {
         if let message = audioController.lastSignalEffectMessage {
-            HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: .center, spacing: 10) {
                 Image(systemName: latestMoveSystemImage)
-                    .font(.system(size: 21, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(LoopLabTheme.interactiveBlue)
                     .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(latestMoveEyebrow)
-                        .font(.caption2.weight(.bold))
-                        .tracking(0.8)
-                        .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    Text(message)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text(message)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Spacer(minLength: 0)
-
-                if audioController.lastChangeSource != .touch {
-                    Text("APPLIED")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(LoopLabTheme.interactiveBlue)
-                }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 LoopLabTheme.brandTint,
