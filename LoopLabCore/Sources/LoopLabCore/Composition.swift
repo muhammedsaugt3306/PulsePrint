@@ -572,7 +572,8 @@ public struct AfroGrooveComposer: Sendable {
                     step: step,
                     midiNote: note,
                     velocity: 82,
-                    durationSteps: 2
+                    durationSteps: 2,
+                    voice: .keysLead
                 )
             }
         }

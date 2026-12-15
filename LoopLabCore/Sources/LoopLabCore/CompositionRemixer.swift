@@ -147,6 +147,7 @@ public struct CompositionRemixer: Sendable {
         if lhs.bar != rhs.bar { return lhs.bar < rhs.bar }
         if lhs.step != rhs.step { return lhs.step < rhs.step }
         if lhs.track != rhs.track { return lhs.track.rawValue < rhs.track.rawValue }
+        if lhs.voice != rhs.voice { return (lhs.voice?.rawValue ?? "") < (rhs.voice?.rawValue ?? "") }
         if lhs.midiNote != rhs.midiNote { return lhs.midiNote < rhs.midiNote }
         if lhs.velocity != rhs.velocity { return lhs.velocity < rhs.velocity }
         return lhs.durationSteps < rhs.durationSteps

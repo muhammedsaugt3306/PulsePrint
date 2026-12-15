@@ -424,6 +424,7 @@ final class LoopLabCoreTests: XCTestCase {
                 if $0.bar != $1.bar { return $0.bar < $1.bar }
                 if $0.step != $1.step { return $0.step < $1.step }
                 if $0.track != $1.track { return $0.track.rawValue < $1.track.rawValue }
+                if $0.voice != $1.voice { return ($0.voice?.rawValue ?? "") < ($1.voice?.rawValue ?? "") }
                 if $0.midiNote != $1.midiNote { return $0.midiNote < $1.midiNote }
                 if $0.velocity != $1.velocity { return $0.velocity < $1.velocity }
                 return $0.durationSteps < $1.durationSteps
