@@ -40,6 +40,7 @@ final class LiveJamAudioController {
     @ObservationIgnored private var lastKeysFilterUpdateAt: TimeInterval?
 
     private let projectionInterval: Duration
+    private let startsProjectionAutomatically: Bool
     private let keysFilterSmoothingTimeConstant: TimeInterval = 0.25
     private let signalMapper = SignalToMusicMapper(
         configuration: SignalMappingConfiguration(
@@ -55,11 +56,13 @@ final class LiveJamAudioController {
 
     init(
         playback: (any LoopFullAudioPlayback)? = nil,
-        projectionInterval: Duration = .milliseconds(100)
+        projectionInterval: Duration = .milliseconds(100),
+        startsProjectionAutomatically: Bool = true
     ) {
         self.playback = playback
         ownsPlayback = playback == nil
         self.projectionInterval = projectionInterval
+        self.startsProjectionAutomatically = startsProjectionAutomatically
     }
 
     var barNumber: Int? {
@@ -181,7 +184,9 @@ final class LiveJamAudioController {
 
             state = .playing
             refreshTransport()
-            startProjection()
+            if startsProjectionAutomatically {
+                startProjection()
+            }
         } catch is CancellationError {
             guard generation == requestID else { return }
             playback?.stop()
@@ -327,7 +332,7 @@ final class LiveJamAudioController {
     /// The existing 10 Hz transport projection also ramps the Keys filter.
     /// Parameter changes stay on the control actor and never enter the render
     /// callback, avoiding audible one-second zipper steps from sensor polling.
-    private func advanceKeysFilterSmoothing(
+    func advanceKeysFilterSmoothing(
         at now: TimeInterval = Date().timeIntervalSince1970
     ) {
         guard now.isFinite else { return }

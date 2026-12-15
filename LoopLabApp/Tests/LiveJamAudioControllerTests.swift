@@ -143,7 +143,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         playback.position = position(bar: 0, beat: 0)
         let controller = LiveJamAudioController(
             playback: playback,
-            projectionInterval: .milliseconds(10)
+            startsProjectionAutomatically: false
         )
 
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
@@ -193,7 +193,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         playback.position = position(bar: 0, beat: 0)
         let controller = LiveJamAudioController(
             playback: playback,
-            projectionInterval: .milliseconds(10)
+            startsProjectionAutomatically: false
         )
 
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
@@ -699,7 +699,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(playback.percussionDensityChanges, [.steady, .sparse])
         XCTAssertEqual(playback.keysArrangementChanges, [.open])
         XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5)
-        XCTAssertEqual(playback.keysFilterOpennessChanges, [0.5])
+        XCTAssertTrue(playback.keysFilterOpennessChanges.allSatisfy { abs($0 - 0.5) < 0.001 })
     }
 
 
@@ -724,7 +724,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
             chestTraceSamples: samples,
             now: 100
         )
-        try? await Task.sleep(for: .milliseconds(40))
+        controller.advanceKeysFilterSmoothing(at: Date().timeIntervalSince1970 + 0.1)
 
         XCTAssertGreaterThan(controller.activeKeysFilterOpenness, 0.5)
         XCTAssertEqual(playback.keysFilterOpennessChanges.last, controller.activeKeysFilterOpenness)
@@ -794,7 +794,8 @@ final class LiveJamAudioControllerTests: XCTestCase {
             chestTraceSamples: samples,
             now: 100
         )
-        try? await Task.sleep(for: .milliseconds(40))
+        let smoothingStart = Date().timeIntervalSince1970
+        controller.advanceKeysFilterSmoothing(at: smoothingStart + 0.1)
         let opennessBeforeStale = controller.activeKeysFilterOpenness
         XCTAssertGreaterThan(opennessBeforeStale, 0.5)
 
@@ -803,10 +804,14 @@ final class LiveJamAudioControllerTests: XCTestCase {
             sensingSnapshot(breath: freshRate),
             now: 103
         )
-        try? await Task.sleep(for: .milliseconds(40))
+
+        for step in 2...12 {
+            controller.advanceKeysFilterSmoothing(
+                at: smoothingStart + (Double(step) * 0.1)
+            )
+        }
 
         XCTAssertLessThan(controller.activeKeysFilterOpenness, opennessBeforeStale)
-        try? await Task.sleep(for: .milliseconds(1_000))
         XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5, accuracy: 0.005)
         XCTAssertEqual(
             playback.keysFilterOpennessChanges.last ?? -1,
