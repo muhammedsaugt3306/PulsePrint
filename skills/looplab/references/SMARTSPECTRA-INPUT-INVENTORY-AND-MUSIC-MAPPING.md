@@ -188,6 +188,23 @@ Commands must be edge-triggered, timestamp-ordered, stability/confidence-gated, 
 
 Only expose these controls after the app-level gate is connected to the real live audio owner and physical testing proves reliable detection without unacceptable degradation of pulse/breathing capture.
 
+### E.1 Eight expression-score sound-design hypotheses
+
+These are internal composition mappings, not statements about a user's emotional state. The app should use the stable score distribution across categories, not switch on a single noisy top label. The first audible effect should be small and authored; repeated or sustained classifications must not generate repeated fills.
+
+| SDK classification | Initial musical dimension to explore |
+|---|---|
+| Happy | Brighter timbre and an ascending melodic variation |
+| Surprise | A one-shot percussion fill or melodic ornament |
+| Neutral | Stable home motif and return to the core groove |
+| Sad | Longer, more spacious melodic phrasing |
+| Angry | Sharper articulation and more pronounced percussion accents |
+| Fear | Restrained, sparse arrangement and suspended musical tension |
+| Disgust | Muted, clipped or staccato texture |
+| Contempt | Syncopated response and contrasting melodic articulation |
+
+These associations are creative hypotheses only. They must be A/B tested with listeners, softened when scores are ambiguous, and never surfaced as a diagnosis or claim about the person's feelings. The SDK documentation provides expression probabilities and stability metadata, but not a comparable numeric accuracy result for these eight classes.
+
 ### F. Touch — deliberate user performance
 
 Touch is not an SDK metric. It is the user's explicit creative control:
@@ -235,7 +252,7 @@ Build a per-channel signal-quality pipeline:
 
 Retain the three understandable top-level groove and phrase identities, but expand each into several authored variations and independent musical dimensions:
 - Session seed chooses from a larger authored library of drum, bass and keys motifs.
-- Pulse influences bounded groove energy: subdivision, hat/shaker activity, accents, bass rhythm and, only after listening tests, a subtle bounded tempo adjustment.
+- Pulse influences bounded groove energy: subdivision, hat/shaker activity, accents and bass rhythm. A subtle bounded tempo adjustment is a later engine task, not a direct pulse-to-BPM mapping.
 - Breathing rate influences phrase density, note spacing, sustain and contour.
 - Chest trace influences a smoothed Keys/pad envelope or filter movement.
 - Abdomen trace influences a separate, subtle bass envelope/low-end parameter only if it is sufficiently reliable and not redundant with chest trace.
