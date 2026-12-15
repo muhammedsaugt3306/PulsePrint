@@ -8,6 +8,9 @@ struct LiveJamView: View {
     @AppStorage(LoopLabInteractionPreferences.hapticsEnabledKey)
     private var hapticsEnabled = true
     @State private var signalNow = Date().timeIntervalSince1970
+#if DEBUG
+    @State private var showingSignalInspector = false
+#endif
     @State private var selectionFeedbackToken = 0
     @State private var lightImpactFeedbackToken = 0
     @State private var mediumImpactFeedbackToken = 0
@@ -56,6 +59,15 @@ struct LiveJamView: View {
         }
         .navigationTitle("Live Jam")
         .navigationBarTitleDisplayMode(.inline)
+#if DEBUG
+        .sheet(isPresented: $showingSignalInspector) {
+            NavigationStack {
+                SignalInspectorView(sensingService: sensingService)
+            }
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+        }
+#endif
         .sensoryFeedback(trigger: selectionFeedbackToken) {
             hapticsEnabled ? .selection : nil
         }
@@ -413,7 +425,21 @@ struct LiveJamView: View {
     private var liveControlStrip: some View {
         if mode == .sensing {
             VStack(alignment: .leading, spacing: 8) {
+#if DEBUG
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 8) {
+                        sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
+                        Spacer(minLength: 8)
+                        signalInspectorButton
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
+                        signalInspectorButton
+                    }
+                }
+#else
                 sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
+#endif
 
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(spacing: 8) {
@@ -449,6 +475,24 @@ struct LiveJamView: View {
             }
         }
     }
+
+#if DEBUG
+    private var signalInspectorButton: some View {
+        Button {
+            showingSignalInspector = true
+        } label: {
+            Image(systemName: "waveform.path.ecg")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Signal Inspector")
+        .accessibilityHint("Opens local SmartSpectra sample diagnostics.")
+        .accessibilityIdentifier("liveJam.signalInspector")
+    }
+#endif
 
     private var playbackStatusBadge: some View {
         HStack(spacing: 5) {
@@ -511,7 +555,7 @@ struct LiveJamView: View {
         guard sensingService.phase == .running else {
             return sensingService.phase == .retrying ? "Reconnecting" : "Connecting"
         }
-        guard sensingService.signalSnapshot.validation?.code == .ok else {
+        guard sensingService.signalSnapshot.validation?.blocks(.pulseRate) == false else {
             return "Position camera"
         }
         guard let sample = sensingService.signalSnapshot.pulseRate,
@@ -528,7 +572,7 @@ struct LiveJamView: View {
         guard sensingService.phase == .running else {
             return sensingService.phase == .retrying ? "Reconnecting" : "Connecting"
         }
-        guard sensingService.signalSnapshot.validation?.code == .ok else {
+        guard sensingService.signalSnapshot.validation?.blocks(.breathingRate) == false else {
             return "Position camera"
         }
         guard let sample = sensingService.signalSnapshot.breathingRate,

@@ -1,6 +1,6 @@
 # Milestone 05 — Live Jam signal-to-music integration
 
-Status: **AUTHORED GAMEPLAY/AUDIO AUTOMATED GATE GREEN; PHYSICAL ACCEPTANCE OPEN.** Latest exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore **21/21**; iPhone 13 **184 app unit + 39 UI**; iPhone 13 mini **184 app unit + 39 UI** = **467/467, 0 failures**. Both Xcode runs ended `TEST SUCCEEDED`. The full suite includes Sound Kit contrast/selection/touch-target checks and the authored Drums/Keys, Live Jam and readiness regression. Genuine physical-iPhone listening and SmartSpectra signal proof remain mandatory before M05 acceptance.
+Status: **M05.1/M05.2 AUTHORED GAMEPLAY/AUDIO AUTOMATED GATE GREEN; M05.3 SIGNAL INTELLIGENCE IMPLEMENTATION IN PROGRESS; PHYSICAL ACCEPTANCE OPEN.** Latest exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore **21/21**; iPhone 13 **184 app unit + 39 UI**; iPhone 13 mini **184 app unit + 39 UI** = **467/467, 0 failures**. Both Xcode runs ended `TEST SUCCEEDED`. The full suite includes Sound Kit contrast/selection/touch-target checks and the authored Drums/Keys, Live Jam and readiness regression. Genuine physical-iPhone listening and SmartSpectra signal proof remain mandatory before M05 acceptance.
 
 ## Objective
 
@@ -61,17 +61,29 @@ Implementation details:
 - The Live Jam controls expose selected state through VoiceOver and retain a 44 pt-plus hit region.
 - Mute/Solo still owns audibility; changing a Keys arrangement never overrides a muted or soloed lane.
 
+## M05.3 — signal history, diagnostics and independent validation — 2026-12-15
+
+Implementation is in progress on branch codex/m05-signal-intelligence-20261215. This does not renumber or reopen accepted M05.1 Drums/pulse or M05.2 Keys/breathing work.
+
+The slice adds bounded in-memory circular histories for all five requested channels (64 pulse, 64 breathing-rate, 1,350 chest trace, 1,350 abdomen trace, 90 expression samples), records SDK sample timestamps separately from app receive times, calculates observed sample/delivery rates and ages, and exposes per-channel quality statuses. Histories clear on session end and never include camera frames or disk persistence.
+
+Validation is now per-channel: chestNotVisible blocks breathing rate and both breathing traces but preserves an otherwise valid pulse/expression sample; other non-OK SDK validation states block all requested channels. Missing validation remains closed. Live Jam only publishes rate/validation changes to SwiftUI; frame-driven trace/expression history does not trigger a full-screen redraw on every SDK update.
+
+A Debug-only Signal Inspector is available from the Live Inputs heading. It shows all five actual channels, sample/delivery rates, ages, confidence/stability, bounded history counts and current music wiring. Chest/abdomen traces and expression are explicitly labelled as not connected to live audio yet. Release builds exclude this inspector.
+
+Automated unit/UI coverage has been added for bounded history, cadence separation, freshness, validation, missing/invalid data, session cleanup and the debug inspector. **CircleCI has not yet run on this implementation candidate.** Physical iPhone cadence and diagnostic verification remain open. Full scope and acceptance checklist: [M05.3-SIGNAL-INTELLIGENCE.md](M05.3-SIGNAL-INTELLIGENCE.md).
+
 ## Signal integrity and failure behaviour
 
 - Only fresh, ordered, stable samples that pass SDK validation and the configured confidence threshold can influence music.
 - Stale, duplicate, future, unstable, invalid-camera or low-confidence samples do not change the active arrangement.
 - Breathing-rate changes are discrete arrangement choices, not a medical interpretation and not a claim that the app is measuring emotional state.
-- Chest/abdominal trace modulation remains a separate future experiment; raw frame samples must never be sent directly to the audio engine.
+- Chest/abdominal trace modulation remains a separate future experiment; raw frame samples must never be sent directly to the audio engine. M05.3 now preserves bounded histories for in-memory interpretation and measures actual cadence without enabling those traces as audio controls.
 - The base groove starts before sensor warm-up completes and remains coherent through signal loss.
 - UI messages are tied to applied/scheduled audio state, not raw callbacks.
 - Signal processing and buffer rendering remain off the audio render callback.
 
-## Automated verification — GREEN
+## M05.1/M05.2 baseline automated verification — GREEN
 
 Exact tested head: `875989d061dcec9eeb67513ac7e81df7c9ef2c11`
 CircleCI run: `3806f3b6-3306-433d-b3fa-49f50ad14e75`

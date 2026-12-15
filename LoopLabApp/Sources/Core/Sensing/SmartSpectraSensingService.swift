@@ -15,7 +15,15 @@ final class SmartSpectraSensingService {
     private let reliabilityPolicy: SensingReliabilityPolicy
     private var activeCaptureSessionID: UUID?
     private var startSequenceID: UUID?
-    private var snapshotAccumulator = SensingSnapshotAccumulator()
+    @ObservationIgnored private var snapshotAccumulator = SensingSnapshotAccumulator()
+    @ObservationIgnored private var latestSignalSnapshot = SensingSignalSnapshot(
+        pulseRate: nil,
+        breathingRate: nil,
+        chestTrace: nil,
+        abdomenTrace: nil,
+        expression: nil,
+        validation: nil
+    )
 
     private(set) var phase: SensingServicePhase = .configured
     private(set) var lastFailure: SensingFailure?
@@ -170,7 +178,8 @@ final class SmartSpectraSensingService {
             let sessionID = UUID()
             activeCaptureSessionID = sessionID
             snapshotAccumulator.beginSession(sessionID)
-            signalSnapshot = snapshotAccumulator.snapshot(validation: nil)
+            latestSignalSnapshot = snapshotAccumulator.snapshot(validation: nil)
+            signalSnapshot = latestSignalSnapshot
 
             let outcome = await performStartAttempt(
                 sessionID: sessionID,
@@ -426,9 +435,10 @@ final class SmartSpectraSensingService {
         }
 
         if activeCaptureSessionID != nil {
-            signalSnapshot = snapshotAccumulator.snapshot(
+            latestSignalSnapshot = snapshotAccumulator.snapshot(
                 validation: validationSnapshot()
             )
+            publishIfUIRelevant(latestSignalSnapshot)
         }
     }
 
@@ -436,10 +446,24 @@ final class SmartSpectraSensingService {
         if let sessionID = activeCaptureSessionID {
             consumeCurrentMetrics(for: sessionID)
         }
-        signalSnapshot = snapshotAccumulator.snapshot(
-            validation: validationSnapshot()
+        return latestSignalSnapshot
+    }
+
+    /// Developer diagnostics are computed on demand so sample ages advance
+    /// without mutating or persisting the underlying in-memory history.
+    func diagnosticsSnapshot(
+        at now: TimeInterval = Date().timeIntervalSince1970
+    ) -> SensingDiagnosticsSnapshot {
+        snapshotAccumulator.diagnosticsSnapshot(
+            at: now,
+            sessionStartedAt: runningSince,
+            validation: latestSignalSnapshot.validation
         )
-        return signalSnapshot
+    }
+
+    /// Bounded sample history for local signal analysis. Cleared on session end.
+    func signalHistorySnapshot() -> SensingSignalHistorySnapshot {
+        snapshotAccumulator.historySnapshot()
     }
 
     private func observeSDKState(for sessionID: UUID) {
@@ -467,41 +491,62 @@ final class SmartSpectraSensingService {
         }
 
         // The SDK publishes incremental payloads. Process every sample in each
-        // delivered array and retain the latest accepted timestamp per metric.
+        // delivered array, preserving its SDK timestamp and the local delivery
+        // time so diagnostics can distinguish sample cadence from delivery cadence.
+        let receivedAt = Date().timeIntervalSince1970
         for sample in metrics.cardio.pulseRate {
             snapshotAccumulator.consume(
                 for: sessionID,
-                pulseRate: mapMeasurementWithConfidence(sample)
+                pulseRate: mapMeasurementWithConfidence(sample),
+                receivedAt: receivedAt
             )
         }
         for sample in metrics.breathing.rate {
             snapshotAccumulator.consume(
                 for: sessionID,
-                breathingRate: mapMeasurementWithConfidence(sample)
+                breathingRate: mapMeasurementWithConfidence(sample),
+                receivedAt: receivedAt
             )
         }
         for sample in metrics.breathing.upperTrace {
             snapshotAccumulator.consume(
                 for: sessionID,
-                chestTrace: mapMeasurement(sample)
+                chestTrace: mapMeasurement(sample),
+                receivedAt: receivedAt
             )
         }
         for sample in metrics.breathing.lowerTrace {
             snapshotAccumulator.consume(
                 for: sessionID,
-                abdomenTrace: mapMeasurement(sample)
+                abdomenTrace: mapMeasurement(sample),
+                receivedAt: receivedAt
             )
         }
         for sample in metrics.face.expression {
             snapshotAccumulator.consume(
                 for: sessionID,
-                expression: mapExpression(sample)
+                expression: mapExpression(sample),
+                receivedAt: receivedAt
             )
         }
 
-        signalSnapshot = snapshotAccumulator.snapshot(
+        latestSignalSnapshot = snapshotAccumulator.snapshot(
             validation: validationSnapshot()
         )
+        publishIfUIRelevant(latestSignalSnapshot)
+    }
+
+    private func publishIfUIRelevant(_ snapshot: SensingSignalSnapshot) {
+        // Frame-driven trace/expression samples remain in the in-memory history.
+        // Only publish rate/validation changes to SwiftUI so a 30 Hz SDK stream
+        // cannot invalidate the full Live Jam screen.
+        guard SensingSnapshotPublicationPolicy.shouldPublish(
+            previous: signalSnapshot,
+            next: snapshot
+        ) else {
+            return
+        }
+        signalSnapshot = snapshot
     }
 
     private func endCaptureSession(_ sessionID: UUID) {
@@ -509,7 +554,8 @@ final class SmartSpectraSensingService {
         snapshotAccumulator.endSession(sessionID)
         activeCaptureSessionID = nil
         runningSince = nil
-        signalSnapshot = snapshotAccumulator.snapshot(validation: nil)
+        latestSignalSnapshot = snapshotAccumulator.snapshot(validation: nil)
+        signalSnapshot = latestSignalSnapshot
     }
 
     private func applyPrivacyFirstConfiguration() {

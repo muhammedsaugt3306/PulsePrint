@@ -133,7 +133,7 @@ The UI must look hand-designed and production-ready, not AI-generated.
 - Keep audio scheduling independent from SwiftUI rendering and SDK callbacks.
 - Unit-test mappings and deterministic composition with synthetic fixtures. Synthetic data is test-only and never contest demo evidence.
 - Physical iPhone testing is required for camera and live Presage proof.
-- CI: Bitrise macOS Xcode stack for iOS builds and Simulator tests; keep LoopLabCore tests in the same workflow. Pin external dependencies and commit Package.resolved when external packages are added.
+- CI: CircleCI macOS Xcode 27.1 is the active M05 validation path for LoopLabCore plus standard/compact iPhone Simulator app/UI tests; Bitrise remains available for device-package builds and alternate validation. Pin external dependencies and commit Package.resolved when external packages are added. Pin external dependencies and commit Package.resolved when external packages are added.
 - No secrets, Presage keys, OAuth plist, signing material or personal data in Git.
 
 ## Backend and privacy boundary
@@ -175,6 +175,8 @@ The repository may still be named PulsePrint until the user manually renames it.
 - references/SCREEN-ARCHITECTURE.md
 - references/MILESTONE-00-PRODUCT-DIRECTION.md
 - references/MILESTONE-01.md through references/MILESTONE-10.md
+- references/M05.3-SIGNAL-INTELLIGENCE.md
+- references/SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md
 - references/MILESTONE-11-FUTURE.md
 - references/MILESTONES.md
 - references/TWXSTARS-UIUX-RULES.md

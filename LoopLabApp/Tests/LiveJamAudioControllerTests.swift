@@ -616,6 +616,81 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.stepNumber, 2)
     }
 
+
+    func testMissingValidationDoesNotApplySensorInfluence() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.applySensingSnapshot(
+            SensingSignalSnapshot(
+                pulseRate: TimedSignalSample(
+                    value: 55,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                ),
+                breathingRate: TimedSignalSample(
+                    value: 6,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                ),
+                chestTrace: nil,
+                abdomenTrace: nil,
+                expression: nil,
+                validation: nil
+            ),
+            now: 100
+        )
+
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.activePulseDensity, .steady)
+        XCTAssertEqual(controller.activeKeysArrangement, .open)
+        XCTAssertEqual(playback.percussionDensityChanges, [.steady])
+        XCTAssertEqual(playback.keysArrangementChanges, [.open])
+    }
+
+    func testChestVisibilityWarningBlocksBreathingButKeepsValidPulseControl() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 55,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                ),
+                breath: TimedSignalSample(
+                    value: 6,
+                    timestamp: 100,
+                    confidence: 90,
+                    stable: true
+                ),
+                validation: .chestNotVisible
+            ),
+            now: 100
+        )
+
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.activePulseDensity, .sparse)
+        XCTAssertEqual(controller.activeKeysArrangement, .open)
+        XCTAssertEqual(playback.percussionDensityChanges, [.steady, .sparse])
+        XCTAssertEqual(playback.keysArrangementChanges, [.open])
+    }
+
     private func sensingSnapshot(
         pulse: TimedSignalSample<Double>? = nil,
         breath: TimedSignalSample<Double>? = nil,

@@ -1273,6 +1273,58 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["readiness.selectedKit"].label, "Afro Groove · Bounce")
     }
 
+
+#if DEBUG
+    @MainActor
+    func testDeveloperSignalInspectorShowsAllFiveChannelsWithoutInventingSamples() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "readiness-ready")
+        openReadiness(in: app)
+
+        let continueButton = app.buttons["readiness.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        continueButton.tap()
+
+        let inspectorButton = app.buttons["liveJam.signalInspector"]
+        XCTAssertTrue(
+            inspectorButton.waitForExistence(timeout: 5),
+            "The sensing-mode debug build should expose the local Signal Inspector."
+        )
+        assertMinimumHitTarget(inspectorButton)
+        inspectorButton.tap()
+
+        XCTAssertTrue(app.navigationBars["Signal Inspector"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            app.descendants(matching: .any)
+                .matching(identifier: "signalInspector.noSamples")
+                .firstMatch.waitForExistence(timeout: 5),
+            "A test-only readiness fixture must not fabricate sensor samples."
+        )
+
+        let metricIdentifiers = [
+            "signalInspector.metric.pulseRate",
+            "signalInspector.metric.breathingRate",
+            "signalInspector.metric.chestTrace",
+            "signalInspector.metric.abdomenTrace",
+            "signalInspector.metric.expressions"
+        ]
+        for identifier in metricIdentifiers {
+            let metricHeader = app.descendants(matching: .any)
+                .matching(identifier: identifier)
+                .firstMatch
+            if !metricHeader.exists {
+                app.swipeUp()
+            }
+            XCTAssertTrue(
+                metricHeader.waitForExistence(timeout: 3),
+                "Signal Inspector must account for every requested SDK channel: \(identifier)"
+            )
+        }
+        XCTAssertTrue(app.buttons["signalInspector.done"].exists)
+    }
+
+#endif
+
     @MainActor
     func testLiveJamPassesAccessibilityAuditAtAX3() throws {
         let app = XCUIApplication()

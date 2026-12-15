@@ -208,12 +208,12 @@ final class LiveJamAudioController {
         _ snapshot: SensingSignalSnapshot,
         now: TimeInterval = Date().timeIntervalSince1970
     ) {
-        guard state == .playing,
-              snapshot.validation?.code == .ok else {
-            return
-        }
+        guard state == .playing else { return }
 
-        if let pulse = snapshot.pulseRate,
+        // CHEST_NOT_VISIBLE blocks breathing measurements and waveforms, but it
+        // does not invalidate an otherwise usable face/pulse sample.
+        if snapshot.validation?.blocks(.pulseRate) == false,
+           let pulse = snapshot.pulseRate,
            pulse.timestamp > lastPulseTimestamp {
             let influence = signalMapper.map(
                 LiveSignalFrame(
@@ -230,7 +230,8 @@ final class LiveJamAudioController {
             lastPulseTimestamp = pulse.timestamp
         }
 
-        if let breath = snapshot.breathingRate,
+        if snapshot.validation?.blocks(.breathingRate) == false,
+           let breath = snapshot.breathingRate,
            breath.timestamp > lastBreathTimestamp,
            breath.value.isFinite,
            breath.isUsable(

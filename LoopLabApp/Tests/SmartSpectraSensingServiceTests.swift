@@ -57,4 +57,17 @@ final class SmartSpectraSensingServiceTests: XCTestCase {
         XCTAssertFalse(service.isCaptureActive)
         XCTAssertNil(service.lastFailure)
     }
+
+    func testDormantDiagnosticsReportInactiveChannelsWithoutInventingSamples() {
+        let service = SmartSpectraSensingService()
+        let diagnostics = service.diagnosticsSnapshot(at: 100)
+
+        XCTAssertFalse(diagnostics.isSessionActive)
+        XCTAssertNil(diagnostics.sessionElapsedSeconds)
+        XCTAssertEqual(diagnostics.metrics.count, SensingMetric.allCases.count)
+        XCTAssertTrue(diagnostics.metrics.allSatisfy { $0.status == .inactive })
+        XCTAssertTrue(service.signalHistorySnapshot().pulseRate.isEmpty)
+        XCTAssertTrue(service.signalHistorySnapshot().expression.isEmpty)
+    }
+
 }

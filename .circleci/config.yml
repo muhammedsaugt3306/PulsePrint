@@ -292,6 +292,7 @@ workflows:
                 - main
                 - codex/m03-device-bootstrap-smartspectra-20261211
                 - codex/m05-gameplay-audio-ux-20261214
+                - codex/m05-signal-intelligence-20261215
       - looplab-ios:
           filters:
             branches:
@@ -299,6 +300,7 @@ workflows:
                 - main
                 - codex/m03-device-bootstrap-smartspectra-20261211
                 - codex/m05-gameplay-audio-ux-20261214
+                - codex/m05-signal-intelligence-20261215
 
 
   looplab-device-package:
