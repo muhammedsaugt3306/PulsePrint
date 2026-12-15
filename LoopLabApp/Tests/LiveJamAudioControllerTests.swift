@@ -717,6 +717,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         controller.suspendForBackground()
 
         XCTAssertEqual(controller.state, .paused)
+        XCTAssertEqual(controller.chestTraceStatus, .warmingUp)
         XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5, accuracy: 0.001)
         XCTAssertNil(controller.lastProcessedChestTraceTimestamp)
         XCTAssertNil(controller.lastSignalEffectMessage)
@@ -930,21 +931,46 @@ final class LiveJamAudioControllerTests: XCTestCase {
         )
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
 
-        let rate = TimedSignalSample(value: 12.0, timestamp: 100, confidence: 90, stable: true)
-        let samples = (0...300).map { index -> TimedSignalSample<Double> in
-            let timestamp = 90 + Double(index) / 30
-            let value = sin(2 * Double.pi * (timestamp - 90) / 5 + .pi / 2)
+        let initialRate = TimedSignalSample(
+            value: 12.0,
+            timestamp: 100,
+            confidence: 90,
+            stable: true
+        )
+        let warmingSamples = (0...15).map { index -> TimedSignalSample<Double> in
+            let timestamp = 99.5 + Double(index) / 30
+            let value = sin(2 * Double.pi * (timestamp - 99.5) / 5 + .pi / 2)
             return TimedSignalSample(value: value, timestamp: timestamp, stable: true)
         }
 
         controller.applySensingSnapshot(
-            sensingSnapshot(breath: rate),
-            chestTraceSamples: samples,
+            sensingSnapshot(breath: initialRate),
+            chestTraceSamples: warmingSamples,
             now: 100
+        )
+        XCTAssertEqual(controller.chestTraceStatus, .warmingUp)
+        XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5, accuracy: 0.001)
+
+        let readyRate = TimedSignalSample(
+            value: 12.0,
+            timestamp: 110.1,
+            confidence: 90,
+            stable: true
+        )
+        let samples = (1...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = 100 + Double(index) / 30
+            let value = sin(2 * Double.pi * (timestamp - 100) / 5 + .pi / 2)
+            return TimedSignalSample(value: value, timestamp: timestamp, stable: true)
+        }
+        controller.applySensingSnapshot(
+            sensingSnapshot(breath: readyRate),
+            chestTraceSamples: samples,
+            now: 110.1
         )
         controller.advanceKeysFilterSmoothing(at: Date().timeIntervalSince1970 + 0.1)
 
         XCTAssertGreaterThan(controller.activeKeysFilterOpenness, 0.5)
+        XCTAssertEqual(controller.chestTraceStatus, .ready)
         XCTAssertEqual(playback.keysFilterOpennessChanges.last, controller.activeKeysFilterOpenness)
         XCTAssertEqual(controller.lastSignalEffectMessage, "Chest movement shaped the Keys tone.")
         XCTAssertEqual(controller.signalAffectedTrack, .keys)
@@ -980,6 +1006,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
             now: 100
         )
         XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5)
+        XCTAssertEqual(controller.chestTraceStatus, .blocked)
 
         controller.applySensingSnapshot(
             sensingSnapshot(breath: nil),
@@ -1031,6 +1058,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
 
         XCTAssertLessThan(controller.activeKeysFilterOpenness, opennessBeforeStale)
         XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5, accuracy: 0.005)
+        XCTAssertEqual(controller.chestTraceStatus, .stale)
         XCTAssertEqual(
             playback.keysFilterOpennessChanges.last ?? -1,
             controller.activeKeysFilterOpenness,

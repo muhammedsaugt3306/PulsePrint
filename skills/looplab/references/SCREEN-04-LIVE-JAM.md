@@ -44,7 +44,7 @@ The sensing-mode LIVE INPUTS surface now distinguishes the three implemented cau
 - **Breathing rate → Keys phrase** keeps the fresh breaths-per-minute status.
 - **Chest movement → Keys tone** is a full-width secondary signal status beneath the two primary chips at normal text sizes and joins the vertical stack at accessibility Dynamic Type sizes.
 
-The chest status never shows raw waveform amplitude or fabricated confidence. It says **Chest movement live** only for a finite, stable, SDK-validation-open sample no older than 1.5 seconds; otherwise it uses truthful connecting, reconnecting, positioning, finding or warm-up language. The musical lanes remain visually dominant, and the separate latest-move surface still names the actual accepted musical effect.
+The chest status never shows raw waveform amplitude or fabricated confidence. It says **Chest movement live** only after the trace interpreter has passed its warm-up, stability and dynamic-range gates and its last processed sample is no older than 1.5 seconds. It reports warm-up, stale/finding, blocked/breath-needed or invalid-signal states truthfully. The musical lanes remain visually dominant, and the separate latest-move surface still names the actual accepted musical effect.
 
 Accessibility: each signal status is one VoiceOver element with a concise “value/status, affects target” label and a stable automation identifier. The signal statuses are informational, not buttons, so no fake hit target is introduced.
 

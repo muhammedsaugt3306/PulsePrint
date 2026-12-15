@@ -23,6 +23,7 @@ final class LiveJamAudioController {
     private(set) var activePulseDensity: GrooveDensity?
     private(set) var activeKeysArrangement: KeysArrangement?
     private(set) var activeKeysFilterOpenness = 0.5
+    private(set) var chestTraceStatus: BreathingTraceInterpretationStatus = .warmingUp
     private(set) var lastSignalEffectMessage: String?
     private(set) var signalAffectedTrack: InstrumentTrack?
 
@@ -171,6 +172,7 @@ final class LiveJamAudioController {
             targetKeysFilterOpenness = 0.5
             lastKeysFilterUpdateAt = nil
             chestTraceInterpreter.reset()
+            chestTraceStatus = .warmingUp
             audio.setPercussionDensity(.steady)
             audio.setKeysArrangement(.open)
             audio.setKeysFilterOpenness(0.5)
@@ -310,6 +312,7 @@ final class LiveJamAudioController {
                 breathingRate: nil,
                 now: now
             )
+            chestTraceStatus = chestTraceInterpreter.status
             setKeysFilterOpenness(0.5)
             return
         }
@@ -319,8 +322,9 @@ final class LiveJamAudioController {
             breathingRate: snapshot.breathingRate,
             now: now
         )
+        chestTraceStatus = chestTraceInterpreter.status
 
-        switch chestTraceInterpreter.status {
+        switch chestTraceStatus {
         case .ready:
             guard let interpreted else { return }
             // Keep the sensor movement musical and restrained. The raw
@@ -486,6 +490,7 @@ final class LiveJamAudioController {
         lastPulseTimestamp = -.infinity
         lastBreathTimestamp = -.infinity
         chestTraceInterpreter.reset()
+        chestTraceStatus = .warmingUp
         activeKeysFilterOpenness = 0.5
         targetKeysFilterOpenness = 0.5
         lastKeysFilterUpdateAt = nil

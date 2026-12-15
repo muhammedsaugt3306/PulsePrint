@@ -623,14 +623,27 @@ struct LiveJamView: View {
         guard sensingService.signalSnapshot.validation?.blocks(.chestBreathing) == false else {
             return "Position camera"
         }
-        guard let sample = sensingService.signalSnapshot.chestTrace,
-              sample.value.isFinite,
-              sample.isUsable(at: signalNow, maximumAge: 1.5) else {
-            return sensingService.shouldShowSlowSignalNotice(at: signalNow)
-                ? "Movement warming up"
-                : "Finding movement"
+        guard sensingService.signalSnapshot.validation?.blocks(.breathingRate) == false else {
+            return "Breath needed"
         }
-        return "Chest movement live"
+        switch audioController.chestTraceStatus {
+        case .ready:
+            guard let timestamp = audioController.lastProcessedChestTraceTimestamp,
+                  timestamp.isFinite,
+                  signalNow >= timestamp,
+                  signalNow - timestamp <= 1.5 else {
+                return "Finding movement"
+            }
+            return "Chest movement live"
+        case .warmingUp:
+            return "Movement warming up"
+        case .blocked:
+            return "Breath needed"
+        case .stale:
+            return "Finding movement"
+        case .invalidSignal:
+            return "Movement unavailable"
+        }
     }
 
     private var drumPatternControls: some View {
