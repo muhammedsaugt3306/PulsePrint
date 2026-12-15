@@ -10,6 +10,8 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
+- **Build 307 / Live Jam gameplay candidate (Dec 15):** exact app-source ba23750fb9c49f83eac16df9a6f78c2064cad849 passed 5b7dbccd-7092-45bd-a389-1bca26c6ff03 with **475/475, zero failures**. Live Jam is now signal-first (BODY → MUSIC; Pulse → Drums; Breath → Keys), uses Beat 1–4 as the headline clock, distinct real-event lane visuals, truthful next-bar/apply feedback, and physical audio-start validation. Public key-free IPA: https://livepersona.app/downloads/LoopLab-iOS-Build307-unsigned.ipa; SHA-256 6e2ec563b88b9a17774be48f6d2112adfee55d37fedd784b3f3b843872c0b622. Physical iPhone gameplay/audio/SmartSpectra acceptance remains open.
+
 **Canonical memory snapshot — 2026-12-14**
 
 - **Contest priority is now explicit:** Round Two closes **Dec 27, 2026 at 11:59 PM PST**. M07.6 export/share is accepted in automated CI; M03 physical SmartSpectra proof and M05 real signal-to-music integration are now the highest product priority over additional nonessential result features. Primary category: Best Game or Interactive Experience; secondary category: Best Accessibility or Wellbeing Use only without medical framing. See M10-WINNING-SUBMISSION-PLAN.md.
