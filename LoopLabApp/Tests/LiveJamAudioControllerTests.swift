@@ -712,7 +712,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         )
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
 
-        let rate = TimedSignalSample(value: 12, timestamp: 100, confidence: 90, stable: true)
+        let rate = TimedSignalSample(value: 12.0, timestamp: 100, confidence: 90, stable: true)
         let samples = (0...300).map { index -> TimedSignalSample<Double> in
             let timestamp = 90 + Double(index) / 30
             let value = sin(2 * Double.pi * (timestamp - 90) / 5 + .pi / 2)
@@ -738,7 +738,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         let controller = LiveJamAudioController(playback: playback)
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
 
-        let rate = TimedSignalSample(value: 12, timestamp: 100, confidence: 90, stable: true)
+        let rate = TimedSignalSample(value: 12.0, timestamp: 100, confidence: 90, stable: true)
         let samples = (0...300).map { index -> TimedSignalSample<Double> in
             let timestamp = 90 + Double(index) / 30
             return TimedSignalSample(
@@ -780,7 +780,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         )
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
 
-        let initialRate = TimedSignalSample(value: 12, timestamp: 100, confidence: 90, stable: true)
+        let initialRate = TimedSignalSample(value: 12.0, timestamp: 100, confidence: 90, stable: true)
         let samples = (0...300).map { index -> TimedSignalSample<Double> in
             let timestamp = 90 + Double(index) / 30
             return TimedSignalSample(
@@ -798,7 +798,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
         let opennessBeforeStale = controller.activeKeysFilterOpenness
         XCTAssertGreaterThan(opennessBeforeStale, 0.5)
 
-        let freshRate = TimedSignalSample(value: 12, timestamp: 103, confidence: 90, stable: true)
+        let freshRate = TimedSignalSample(value: 12.0, timestamp: 103, confidence: 90, stable: true)
         controller.applySensingSnapshot(
             sensingSnapshot(breath: freshRate),
             now: 103
