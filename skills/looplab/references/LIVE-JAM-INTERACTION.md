@@ -1,5 +1,7 @@
 # Live Jam — input semantics and interaction contract
 
+> Current five-channel SDK inventory, live-use audit and proposed personalised musical mapping: [SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md](SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md).
+
 Status: **Product interaction model approved. Authored Drums/Keys states and touch fallback are implemented and cross-device CI-verified; genuine physical-iPhone SmartSpectra proof remains open.**
 Last reviewed: 2026-12-14.
 

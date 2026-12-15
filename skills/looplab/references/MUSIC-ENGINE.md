@@ -1,5 +1,7 @@
 # Loop Lab — music engine specification
 
+> Current five-channel SDK inventory, live-use audit and proposed personalised musical mapping: [SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md](SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md).
+
 Status: **M04 offline PCM/AVAudioEngine playback, M04.3 sample-time transport and M05 authored Drums/Keys live arrangements are implemented and cross-device CI-verified. Physical-iPhone sound-quality and genuine SmartSpectra listening remain open.**
 Last reviewed: 2026-12-14.
 

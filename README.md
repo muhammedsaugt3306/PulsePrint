@@ -1,5 +1,7 @@
 # Loop Lab
 
+- **SmartSpectra input inventory:** five requested channels, current audio-use gaps and the proposed personalised musical mapping are documented in [SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md](skills/looplab/references/SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md).
+
 - **Live Jam visual reference:** the approved Facebook-style top/lower-scroll composition and its functional state contract are in [LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md](skills/looplab/references/LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md).
 
 **Make music with your live rhythm, expressive play and simple touch controls.**
