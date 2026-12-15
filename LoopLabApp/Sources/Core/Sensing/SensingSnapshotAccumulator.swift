@@ -116,6 +116,19 @@ struct SensingSnapshotAccumulator {
         )
     }
 
+    func chestTraceSamples(after timestamp: TimeInterval?) -> [TimedSignalSample<Double>] {
+        chestHistory.records.compactMap { record in
+            if let timestamp, record.timestamp <= timestamp {
+                return nil
+            }
+            return TimedSignalSample(
+                value: record.value,
+                timestamp: record.timestamp,
+                stable: record.stable
+            )
+        }
+    }
+
     func diagnosticsSnapshot(
         at now: TimeInterval,
         sessionStartedAt: TimeInterval?,

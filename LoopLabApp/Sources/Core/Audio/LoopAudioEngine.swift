@@ -21,6 +21,8 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     }
 
     private let engine = AVAudioEngine()
+    private var keysEqualizers: [AVAudioUnitEQ] = []
+    private(set) var keysFilterOpenness = 0.5
     private var playerNodes: [InstrumentTrack: AVAudioPlayerNode] = [:]
     private var buffers: [InstrumentTrack: AVAudioPCMBuffer] = [:]
     private var percussionVariantPlayers: [GrooveDensity: AVAudioPlayerNode] = [:]
@@ -52,10 +54,20 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             channels: 1
         )!
 
+        let baseKeysEqualizer = AVAudioUnitEQ(numberOfBands: 1)
+        keysEqualizers.append(baseKeysEqualizer)
+        engine.attach(baseKeysEqualizer)
+        engine.connect(baseKeysEqualizer, to: engine.mainMixerNode, format: format)
+        configureKeysEqualizer(openness: 0.5)
+
         for track in InstrumentTrack.allCases {
             let player = AVAudioPlayerNode()
             engine.attach(player)
-            engine.connect(player, to: engine.mainMixerNode, format: format)
+            if track == .keys {
+                engine.connect(player, to: baseKeysEqualizer, format: format)
+            } else {
+                engine.connect(player, to: engine.mainMixerNode, format: format)
+            }
             playerNodes[track] = player
         }
 
@@ -67,9 +79,15 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         }
 
         for arrangement in [KeysArrangement.soft, .lifted] {
+            let equalizer = AVAudioUnitEQ(numberOfBands: 1)
+            keysEqualizers.append(equalizer)
+            engine.attach(equalizer)
+            engine.connect(equalizer, to: engine.mainMixerNode, format: format)
+            configureKeysEqualizer(openness: 0.5)
+
             let player = AVAudioPlayerNode()
             engine.attach(player)
-            engine.connect(player, to: engine.mainMixerNode, format: format)
+            engine.connect(player, to: equalizer, format: format)
             keysVariantPlayers[arrangement] = player
         }
 
@@ -95,6 +113,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         )
         activePercussionDensity = .steady
         activeKeysArrangement = .open
+        configureKeysEqualizer(openness: 0.5)
         activePreviewTrack = nil
         state = .preparing
 
@@ -442,6 +461,22 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     func setKeysArrangement(_ arrangement: KeysArrangement) {
         activeKeysArrangement = arrangement
         applyTrackVolumes()
+    }
+
+    func setKeysFilterOpenness(_ openness: Double) {
+        configureKeysEqualizer(openness: openness)
+    }
+
+    private func configureKeysEqualizer(openness: Double) {
+        let bounded = min(max(openness.isFinite ? openness : 0.5, 0), 1)
+        keysFilterOpenness = bounded
+        for equalizer in keysEqualizers {
+            let band = equalizer.bands[0]
+            band.filterType = .lowPass
+            band.frequency = Float(900 + bounded * 4_100)
+            band.bandwidth = 0.7
+            band.bypass = false
+        }
     }
 
     func setMasterGain(_ gain: Float) {

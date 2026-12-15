@@ -466,6 +466,12 @@ final class SmartSpectraSensingService {
         snapshotAccumulator.historySnapshot()
     }
 
+    /// Incremental chest samples for the audio interpreter. This remains
+    /// observation-ignored so frame-cadence data cannot redraw the Live Jam UI.
+    func chestTraceSamples(after timestamp: TimeInterval?) -> [TimedSignalSample<Double>] {
+        snapshotAccumulator.chestTraceSamples(after: timestamp)
+    }
+
     private func observeSDKState(for sessionID: UUID) {
         // SmartSpectraSDK is @Observable. Outside a SwiftUI View, observation is
         // one-shot, so re-arm it after every change as Presage documents.

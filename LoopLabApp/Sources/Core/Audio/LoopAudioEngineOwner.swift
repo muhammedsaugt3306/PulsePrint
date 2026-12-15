@@ -76,6 +76,10 @@ final class LoopAudioEngineOwner: LoopAudioPlayback, LoopFullAudioPlayback {
         engine?.setKeysArrangement(arrangement)
     }
 
+    func setKeysFilterOpenness(_ openness: Double) {
+        engine?.setKeysFilterOpenness(openness)
+    }
+
     func shutdown() {
         engine?.shutdown()
         engine = nil

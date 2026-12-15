@@ -32,6 +32,7 @@ protocol LoopFullAudioPlayback: AnyObject {
     func setTrackGain(_ gain: Float, for track: InstrumentTrack)
     func setPercussionDensity(_ density: GrooveDensity)
     func setKeysArrangement(_ arrangement: KeysArrangement)
+    func setKeysFilterOpenness(_ openness: Double)
     func shutdown()
 }
 
@@ -46,4 +47,5 @@ extension LoopFullAudioPlayback {
 
     func setPercussionDensity(_ density: GrooveDensity) {}
     func setKeysArrangement(_ arrangement: KeysArrangement) {}
+    func setKeysFilterOpenness(_ openness: Double) {}
 }

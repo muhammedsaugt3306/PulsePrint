@@ -1,6 +1,6 @@
 # Milestone 05 — Live Jam signal-to-music integration
 
-Status: **M05.1/M05.2 AUTHORED GAMEPLAY/AUDIO AUTOMATED GATE GREEN; M05.3 SIGNAL INTELLIGENCE IMPLEMENTATION IN PROGRESS; PHYSICAL ACCEPTANCE OPEN.** Latest exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore **21/21**; iPhone 13 **184 app unit + 39 UI**; iPhone 13 mini **184 app unit + 39 UI** = **467/467, 0 failures**. Both Xcode runs ended `TEST SUCCEEDED`. The full suite includes Sound Kit contrast/selection/touch-target checks and the authored Drums/Keys, Live Jam and readiness regression. Genuine physical-iPhone listening and SmartSpectra signal proof remain mandatory before M05 acceptance.
+Status: **M05.1/M05.2 AUTHORED GAMEPLAY/AUDIO BASELINE GREEN; M05.3 SIGNAL DIAGNOSTICS IMPLEMENTED; M05.4 CHEST-TRACE MUSICAL CONTROL IMPLEMENTATION IN PROGRESS; PHYSICAL ACCEPTANCE OPEN.** Latest exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore **21/21**; iPhone 13 **184 app unit + 39 UI**; iPhone 13 mini **184 app unit + 39 UI** = **467/467, 0 failures**. Both Xcode runs ended `TEST SUCCEEDED`. The full suite includes Sound Kit contrast/selection/touch-target checks and the authored Drums/Keys, Live Jam and readiness regression. Genuine physical-iPhone listening and SmartSpectra signal proof remain mandatory before M05 acceptance.
 
 ## Objective
 
@@ -69,16 +69,24 @@ The slice adds bounded in-memory circular histories for all five requested chann
 
 Validation is now per-channel: chestNotVisible blocks breathing rate and both breathing traces but preserves an otherwise valid pulse/expression sample; other non-OK SDK validation states block all requested channels. Missing validation remains closed. Live Jam only publishes rate/validation changes to SwiftUI; frame-driven trace/expression history does not trigger a full-screen redraw on every SDK update.
 
-A Debug-only Signal Inspector is available from the Live Inputs heading. It shows all five actual channels, sample/delivery rates, ages, confidence/stability, bounded history counts and current music wiring. Chest/abdomen traces and expression are explicitly labelled as not connected to live audio yet. Release builds exclude this inspector.
+A Debug-only Signal Inspector is available from the Live Inputs heading. It shows all five actual channels, sample/delivery rates, ages, confidence/stability, bounded history counts and current music wiring. M05.4 updates the upper-chest route to a quality-gated Keys-filter experiment; abdominal trace and expression remain unconnected to live audio. Release builds exclude this inspector.
 
 Automated unit/UI coverage has been added for bounded history, cadence separation, freshness, validation, missing/invalid data, session cleanup and the debug inspector. **CircleCI has not yet run on this implementation candidate.** Physical iPhone cadence and diagnostic verification remain open. Full scope and acceptance checklist: [M05.3-SIGNAL-INTELLIGENCE.md](M05.3-SIGNAL-INTELLIGENCE.md).
+
+## M05.4 — upper-chest trace → Keys filter — 2026-12-15
+
+Implementation candidate on branch codex/m05.4-chest-trace-20261215. The first trace-based musical path uses the upper-chest waveform only. The interpreter requires explicit SDK validation, a fresh/stable breathing-rate companion sample with confidence ≥40, finite ordered stable chest samples, a recent rolling window spanning approximately two breaths, and a fresh latest sample. It normalizes the unitless trace against its own robust percentile range, smooths it over 1.25 seconds, and maps it into a restrained Keys low-pass filter range.
+
+The Keys base and alternate arrangement players each route through a matched EQ stage driven by the same normalized openness value. Filter changes do not alter authored note events, the pulse-driven Drums state, the breathing-rate-driven Keys arrangement, or Mute/Solo authority. Stale, invalid, blocked or stopped capture returns the filter to neutral. Trace processing remains outside the audio render callback; the 1 Hz task consumes only new history samples and the existing 10 Hz transport projection ramps the EQ parameter smoothly without increasing SwiftUI publication cadence.
+
+Core and app-level tests cover normalization, scale/offset invariance, freshness, confidence, stability, missing validation, flat/insufficient data, neutral reset and bounded EQ control. CircleCI and physical-iPhone validation remain open. Full scope: [M05.4-CHEST-TRACE-MUSICAL-CONTROL.md](M05.4-CHEST-TRACE-MUSICAL-CONTROL.md).
 
 ## Signal integrity and failure behaviour
 
 - Only fresh, ordered, stable samples that pass SDK validation and the configured confidence threshold can influence music.
 - Stale, duplicate, future, unstable, invalid-camera or low-confidence samples do not change the active arrangement.
 - Breathing-rate changes are discrete arrangement choices, not a medical interpretation and not a claim that the app is measuring emotional state.
-- Chest/abdominal trace modulation remains a separate future experiment; raw frame samples must never be sent directly to the audio engine. M05.3 now preserves bounded histories for in-memory interpretation and measures actual cadence without enabling those traces as audio controls.
+- M05.4 adds a quality-gated, unitless-normalized and smoothed upper-chest trace control for the Keys filter. It remains an implementation candidate until real-device signal and audibility tests pass. Abdominal trace remains a future experiment. Raw frame samples must never be sent directly to the audio engine.
 - The base groove starts before sensor warm-up completes and remains coherent through signal loss.
 - UI messages are tied to applied/scheduled audio state, not raw callbacks.
 - Signal processing and buffer rendering remain off the audio render callback.

@@ -663,6 +663,14 @@ final class LiveJamAudioControllerTests: XCTestCase {
         )
 
         await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        let chestSamples = (0...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = 90 + Double(index) / 30
+            return TimedSignalSample(
+                value: sin(2 * Double.pi * (timestamp - 90) / 5),
+                timestamp: timestamp,
+                stable: true
+            )
+        }
         controller.applySensingSnapshot(
             sensingSnapshot(
                 pulse: TimedSignalSample(
@@ -679,6 +687,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
                 ),
                 validation: .chestNotVisible
             ),
+            chestTraceSamples: chestSamples,
             now: 100
         )
 
@@ -689,6 +698,121 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(controller.activeKeysArrangement, .open)
         XCTAssertEqual(playback.percussionDensityChanges, [.steady, .sparse])
         XCTAssertEqual(playback.keysArrangementChanges, [.open])
+        XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5)
+        XCTAssertEqual(playback.keysFilterOpennessChanges, [0.5])
+    }
+
+
+    func testStableChestTraceModulatesKeysFilterAfterTwoBreathWarmup() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        let rate = TimedSignalSample(value: 12, timestamp: 100, confidence: 90, stable: true)
+        let samples = (0...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = 90 + Double(index) / 30
+            let value = sin(2 * Double.pi * (timestamp - 90) / 5 + .pi / 2)
+            return TimedSignalSample(value: value, timestamp: timestamp, stable: true)
+        }
+
+        controller.applySensingSnapshot(
+            sensingSnapshot(breath: rate),
+            chestTraceSamples: samples,
+            now: 100
+        )
+        try? await Task.sleep(for: .milliseconds(40))
+
+        XCTAssertGreaterThan(controller.activeKeysFilterOpenness, 0.5)
+        XCTAssertEqual(playback.keysFilterOpennessChanges.last, controller.activeKeysFilterOpenness)
+        XCTAssertEqual(controller.lastSignalEffectMessage, "Chest movement shaped the Keys tone.")
+        XCTAssertEqual(controller.signalAffectedTrack, .keys)
+    }
+
+    func testChestTraceRequiresExplicitValidationAndFreshBreathingRate() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        let rate = TimedSignalSample(value: 12, timestamp: 100, confidence: 90, stable: true)
+        let samples = (0...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = 90 + Double(index) / 30
+            return TimedSignalSample(
+                value: sin(2 * Double.pi * (timestamp - 90) / 5),
+                timestamp: timestamp,
+                stable: true
+            )
+        }
+        let missingValidation = SensingSignalSnapshot(
+            pulseRate: nil,
+            breathingRate: rate,
+            chestTrace: nil,
+            abdomenTrace: nil,
+            expression: nil,
+            validation: nil
+        )
+
+        controller.applySensingSnapshot(
+            missingValidation,
+            chestTraceSamples: samples,
+            now: 100
+        )
+        XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5)
+
+        controller.applySensingSnapshot(
+            sensingSnapshot(breath: nil),
+            chestTraceSamples: [],
+            now: 100
+        )
+        XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5)
+    }
+
+    func testStaleChestTraceReturnsKeysFilterToNeutral() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        let initialRate = TimedSignalSample(value: 12, timestamp: 100, confidence: 90, stable: true)
+        let samples = (0...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = 90 + Double(index) / 30
+            return TimedSignalSample(
+                value: sin(2 * Double.pi * (timestamp - 90) / 5 + .pi / 2),
+                timestamp: timestamp,
+                stable: true
+            )
+        }
+        controller.applySensingSnapshot(
+            sensingSnapshot(breath: initialRate),
+            chestTraceSamples: samples,
+            now: 100
+        )
+        try? await Task.sleep(for: .milliseconds(40))
+        let opennessBeforeStale = controller.activeKeysFilterOpenness
+        XCTAssertGreaterThan(opennessBeforeStale, 0.5)
+
+        let freshRate = TimedSignalSample(value: 12, timestamp: 103, confidence: 90, stable: true)
+        controller.applySensingSnapshot(
+            sensingSnapshot(breath: freshRate),
+            now: 103
+        )
+        try? await Task.sleep(for: .milliseconds(40))
+
+        XCTAssertLessThan(controller.activeKeysFilterOpenness, opennessBeforeStale)
+        try? await Task.sleep(for: .milliseconds(1_000))
+        XCTAssertEqual(controller.activeKeysFilterOpenness, 0.5, accuracy: 0.005)
+        XCTAssertEqual(
+            playback.keysFilterOpennessChanges.last ?? -1,
+            controller.activeKeysFilterOpenness,
+            accuracy: 0.005
+        )
     }
 
     private func sensingSnapshot(
@@ -743,6 +867,7 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
     var preparedKeysVariants: [KeysArrangement: Composition] = [:]
     var percussionDensityChanges: [GrooveDensity] = []
     var keysArrangementChanges: [KeysArrangement] = []
+    var keysFilterOpennessChanges: [Double] = []
     var position: LoopTransportPosition?
     var prepareDelayNanoseconds: UInt64 = 0
     var shouldFailPrepare = false
@@ -811,6 +936,10 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
 
     func setKeysArrangement(_ arrangement: KeysArrangement) {
         keysArrangementChanges.append(arrangement)
+    }
+
+    func setKeysFilterOpenness(_ openness: Double) {
+        keysFilterOpennessChanges.append(openness)
     }
 
     func shutdown() {

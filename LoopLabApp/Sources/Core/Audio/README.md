@@ -8,6 +8,7 @@ This module owns local music rendering and playback. It has no camera, SmartSpec
 - LoopAudioEngine is the single owner of AVAudioEngine, its three AVAudioPlayerNode instances and the active AVAudioSession configuration.
 - PCM rendering happens away from the audio render callback. The callback is not used for synthesis, sample decoding, allocation or UI publication.
 - Track and master gains are controlled through the playback owner, not from SwiftUI views.
+- Live Jam Keys base/variant players each have a matched low-pass EQ stage. A bounded, smoothed control changes their cutoff from the main-actor audio owner; raw sensing samples never enter the renderer or audio callback.
 
 ## Current prototype sound design
 

@@ -426,6 +426,29 @@ final class SensingSnapshotAccumulatorTests: XCTestCase {
     }
 
 
+
+    func testChestTraceSamplesCanBeReadIncrementallyWithoutPublishingHistory() {
+        var accumulator = SensingSnapshotAccumulator()
+        let sessionID = UUID()
+        accumulator.beginSession(sessionID)
+        accumulator.consume(
+            for: sessionID,
+            chestTrace: TimedSignalSample(value: 0.2, timestamp: 10, stable: true),
+            receivedAt: 10
+        )
+        accumulator.consume(
+            for: sessionID,
+            chestTrace: TimedSignalSample(value: 0.8, timestamp: 10.1, stable: true),
+            receivedAt: 10.1
+        )
+
+        let incremental = accumulator.chestTraceSamples(after: 10)
+
+        XCTAssertEqual(incremental.count, 1)
+        XCTAssertEqual(incremental.first?.value, 0.8)
+        XCTAssertEqual(incremental.first?.timestamp, 10.1)
+    }
+
     func testFrameDrivenTraceAndExpressionChangesDoNotPublishFullScreenSnapshot() {
         let previous = SensingSignalSnapshot(
             pulseRate: nil,

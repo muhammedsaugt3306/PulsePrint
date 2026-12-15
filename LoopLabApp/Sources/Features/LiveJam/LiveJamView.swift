@@ -47,8 +47,13 @@ struct LiveJamView: View {
                         if mode == .sensing {
                             let now = Date().timeIntervalSince1970
                             signalNow = now
+                            let snapshot = sensingService.latestSnapshot()
+                            let chestSamples = sensingService.chestTraceSamples(
+                                after: audioController.lastProcessedChestTraceTimestamp
+                            )
                             audioController.applySensingSnapshot(
-                                sensingService.signalSnapshot,
+                                snapshot,
+                                chestTraceSamples: chestSamples,
                                 now: now
                             )
                         }
@@ -82,8 +87,13 @@ struct LiveJamView: View {
             while !Task.isCancelled {
                 let now = Date().timeIntervalSince1970
                 signalNow = now
+                let snapshot = sensingService.latestSnapshot()
+                let chestSamples = sensingService.chestTraceSamples(
+                    after: audioController.lastProcessedChestTraceTimestamp
+                )
                 audioController.applySensingSnapshot(
-                    sensingService.signalSnapshot,
+                    snapshot,
+                    chestTraceSamples: chestSamples,
                     now: now
                 )
                 do {
@@ -93,11 +103,19 @@ struct LiveJamView: View {
                 }
             }
         }
-        .onChange(of: sensingService.signalSnapshot) { _, snapshot in
+        .onChange(of: sensingService.signalSnapshot) { _, _ in
             guard mode == .sensing else { return }
             let now = Date().timeIntervalSince1970
             signalNow = now
-            audioController.applySensingSnapshot(snapshot, now: now)
+            let snapshot = sensingService.latestSnapshot()
+            let chestSamples = sensingService.chestTraceSamples(
+                after: audioController.lastProcessedChestTraceTimestamp
+            )
+            audioController.applySensingSnapshot(
+                snapshot,
+                chestTraceSamples: chestSamples,
+                now: now
+            )
         }
         .onDisappear {
             if audioController.activeSessionID == sessionID {

@@ -94,7 +94,7 @@ struct SignalInspectorView: View {
                     diagnostics.diagnostics(for: .chestBreathing)?.latestValue,
                     suffix: ""
                 ),
-                audioRoute: "Not connected to audio yet",
+                audioRoute: "Quality-gated chest trace → Keys filter",
                 records: history.chestTrace
             )
 

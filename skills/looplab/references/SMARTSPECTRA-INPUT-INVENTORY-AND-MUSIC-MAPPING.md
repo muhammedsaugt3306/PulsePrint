@@ -12,7 +12,7 @@ The app requests **five SmartSpectra metric channels across three input families
 |---:|---|---|---|---|
 | 1 | metrics.cardio.pulseRate | Cardio / rhythm | pulseRate | Yes — currently selects one of three Drums density states |
 | 2 | metrics.breathing.rate | Respiration | breathingRate | Yes — currently selects one of three Keys arrangements |
-| 3 | metrics.breathing.upperTrace | Respiration | chestTrace | Collected/accumulated; not yet mapped to audio |
+| 3 | metrics.breathing.upperTrace | Respiration | chestTrace | M05.4 quality-gated Keys-filter control implemented; physical-device validation pending |
 | 4 | metrics.breathing.lowerTrace | Respiration | abdomenTrace | Collected/accumulated; not yet mapped to audio |
 | 5 | metrics.face.expression | Facial expression | expression | Parsed into scores; not yet connected to the Live Jam audio controller |
 
@@ -99,7 +99,7 @@ The current live audio controller, however, uses only:
 - Pulse rate → Drums density: Light / Steady / Full.
 - Breathing rate → Keys arrangement: Soft / Open / Lifted.
 
-The upper and lower breathing traces are retained but not connected to an audio parameter. Expression scores are mapped into the Loop Lab domain, and a core ExpressionCommandGate exists with tests, but the gate is not currently invoked by the live audio controller. LIFT/SPARK are therefore not live, audible SmartSpectra commands today.
+The upper chest trace now has an M05.4 quality-gated Keys-filter mapping candidate; physical-device audibility and signal-quality proof remain open. The lower abdominal trace remains diagnostic-only. Expression scores are mapped into the Loop Lab domain, and a core ExpressionCommandGate exists with tests, but the gate is not currently invoked by the live audio controller. LIFT/SPARK are therefore not live, audible SmartSpectra commands today.
 
 Current personalization is too coarse:
 - The pulse mapper collapses the accepted range into three states.
@@ -114,7 +114,7 @@ M05.3 now preserves bounded circular sample histories rather than discarding all
 
 The Live Jam audio controller still:
 - Reads only pulse rate and breathing rate for actual musical changes.
-- Does not yet connect chest trace, abdomen trace or expression observations to an audio parameter.
+- M05.3 did not connect chest trace, abdomen trace or expression observations to an audio parameter; M05.4 adds the first chest-trace Keys-filter experiment.
 - Uses per-channel validation: CHEST_NOT_VISIBLE blocks breathing rate and both breathing traces while allowing otherwise valid pulse/expression samples; other non-OK SDK validation states block all requested channels. Missing validation remains a closed gate.
 - Uses a three-second maximum age in the existing music mapper/controller. M05.3 diagnostics separately measure each channel's sample cadence, app delivery cadence, sample age and delivery age. The diagnostic stale thresholds are heuristics only and must not silently replace the production music gate.
 - Uses a pulse normalization range of 55–120 BPM, while current official SDK/model documentation has inconsistent operating ranges. Replace this only after runtime measurements and physical-device calibration.

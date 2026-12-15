@@ -331,4 +331,129 @@ final class LoopLabCoreTests: XCTestCase {
             )
         )
     }
+
+    func testBreathingTraceNormalizesUnitlessWaveformAndSmoothsTheMusicalControl() {
+        var interpreter = BreathingTraceInterpreter()
+        let samples = (0...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = Double(index) / 30
+            let value = sin(2 * Double.pi * timestamp / 5 + .pi / 2)
+            return TimedSignalSample(value: value, timestamp: timestamp, stable: true)
+        }
+        let rate = TimedSignalSample(value: 12.0, timestamp: 10, confidence: 90, stable: true)
+
+        let result = interpreter.consume(samples, breathingRate: rate, now: 10)
+
+        XCTAssertEqual(interpreter.status, .ready)
+        XCTAssertNotNil(result)
+        XCTAssertGreaterThan(result ?? 0, 0.55)
+        XCTAssertLessThanOrEqual(result ?? 1, 1)
+    }
+
+    func testBreathingTraceNormalizationIsInvariantToUnitlessOffsetAndScale() {
+        let source = (0...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = Double(index) / 30
+            let value = sin(2 * Double.pi * timestamp / 5 + .pi / 2)
+            return TimedSignalSample(value: value, timestamp: timestamp, stable: true)
+        }
+        let transformed = source.map {
+            TimedSignalSample(
+                value: ($0.value * 37) + 420,
+                timestamp: $0.timestamp,
+                stable: $0.stable
+            )
+        }
+        let rate = TimedSignalSample(value: 12.0, timestamp: 10, confidence: 90, stable: true)
+        var first = BreathingTraceInterpreter()
+        var second = BreathingTraceInterpreter()
+
+        let firstValue = first.consume(source, breathingRate: rate, now: 10)
+        let secondValue = second.consume(transformed, breathingRate: rate, now: 10)
+
+        XCTAssertEqual(firstValue ?? -1, secondValue ?? -2, accuracy: 0.000_001)
+    }
+
+    func testBreathingTraceRequiresFreshStableTraceAndConfidentBreathingRate() {
+        let rate = TimedSignalSample(value: 12.0, timestamp: 10, confidence: 90, stable: true)
+        let freshSamples = (0...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = Double(index) / 30
+            return TimedSignalSample(
+                value: sin(2 * Double.pi * timestamp / 5),
+                timestamp: timestamp,
+                stable: true
+            )
+        }
+
+        var stale = BreathingTraceInterpreter()
+        let staleSamples = freshSamples.map {
+            TimedSignalSample(value: $0.value, timestamp: $0.timestamp - 2, stable: true)
+        }
+        XCTAssertNil(stale.consume(staleSamples, breathingRate: rate, now: 10))
+        XCTAssertEqual(stale.status, .stale)
+
+        var lowConfidence = BreathingTraceInterpreter()
+        let weakRate = TimedSignalSample(value: 12.0, timestamp: 10, confidence: 20, stable: true)
+        XCTAssertNil(lowConfidence.consume(freshSamples, breathingRate: weakRate, now: 10))
+        XCTAssertEqual(lowConfidence.status, .blocked)
+
+        var unstable = BreathingTraceInterpreter()
+        var unstableSamples = freshSamples
+        let last = try! XCTUnwrap(unstableSamples.last)
+        unstableSamples.append(
+            TimedSignalSample(value: last.value, timestamp: last.timestamp + 0.01, stable: false)
+        )
+        let currentRate = TimedSignalSample(
+            value: 12.0,
+            timestamp: 10.01,
+            confidence: 90,
+            stable: true
+        )
+        XCTAssertNil(unstable.consume(unstableSamples, breathingRate: currentRate, now: 10.01))
+        XCTAssertEqual(unstable.status, .blocked)
+
+        var future = BreathingTraceInterpreter()
+        let futureSample = TimedSignalSample(value: 0.7, timestamp: 10.1, stable: true)
+        XCTAssertNil(future.consume([futureSample], breathingRate: rate, now: 10))
+        XCTAssertEqual(future.status, .invalidSignal)
+    }
+
+    func testBreathingTraceRejectsFlatAndInsufficientWaveforms() {
+        let rate = TimedSignalSample(value: 12.0, timestamp: 10, confidence: 90, stable: true)
+        var flat = BreathingTraceInterpreter()
+        let flatSamples = (0...300).map { index in
+            TimedSignalSample(value: 0.25, timestamp: Double(index) / 30, stable: true)
+        }
+        XCTAssertNil(flat.consume(flatSamples, breathingRate: rate, now: 10))
+        XCTAssertEqual(flat.status, .invalidSignal)
+
+        var warming = BreathingTraceInterpreter()
+        let shortSamples = (0...20).map { index in
+            TimedSignalSample(
+                value: sin(Double(index) / 3),
+                timestamp: 9 + Double(index) / 30,
+                stable: true
+            )
+        }
+        XCTAssertNil(warming.consume(shortSamples, breathingRate: rate, now: 10))
+        XCTAssertEqual(warming.status, .warmingUp)
+    }
+
+    func testBreathingTraceResetCanPreserveTheConsumedTimestamp() {
+        var interpreter = BreathingTraceInterpreter()
+        let rate = TimedSignalSample(value: 12.0, timestamp: 10, confidence: 90, stable: true)
+        let samples = (0...300).map { index in
+            TimedSignalSample(
+                value: sin(Double(index) / 8),
+                timestamp: Double(index) / 30,
+                stable: true
+            )
+        }
+        _ = interpreter.consume(samples, breathingRate: rate, now: 10)
+        let lastTimestamp = interpreter.lastProcessedSampleTimestamp
+
+        interpreter.reset(preservingTimestamp: true)
+
+        XCTAssertEqual(interpreter.lastProcessedSampleTimestamp, lastTimestamp)
+        XCTAssertEqual(interpreter.status, .warmingUp)
+    }
+
 }

@@ -11,7 +11,22 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
         XCTAssertFalse(owner.hasCreatedEngine)
         owner.stop()
         owner.pause()
+        owner.setKeysFilterOpenness(0.8)
         XCTAssertFalse(owner.hasCreatedEngine)
+    }
+
+    func testKeysFilterOpennessIsFiniteAndBounded() {
+        let engine = LoopAudioEngine()
+
+        engine.setKeysFilterOpenness(0.82)
+        XCTAssertEqual(engine.keysFilterOpenness, 0.82, accuracy: 0.000_001)
+
+        engine.setKeysFilterOpenness(1.5)
+        XCTAssertEqual(engine.keysFilterOpenness, 1, accuracy: 0.000_001)
+
+        engine.setKeysFilterOpenness(.nan)
+        XCTAssertEqual(engine.keysFilterOpenness, 0.5, accuracy: 0.000_001)
+        engine.shutdown()
     }
 
     func testPrepareLazilyCreatesTheSingleEngine() async throws {

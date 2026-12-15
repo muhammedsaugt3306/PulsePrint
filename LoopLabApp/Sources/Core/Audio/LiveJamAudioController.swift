@@ -22,6 +22,7 @@ final class LiveJamAudioController {
     private(set) var soloedTrack: InstrumentTrack?
     private(set) var activePulseDensity: GrooveDensity?
     private(set) var activeKeysArrangement: KeysArrangement?
+    private(set) var activeKeysFilterOpenness = 0.5
     private(set) var lastSignalEffectMessage: String?
     private(set) var signalAffectedTrack: InstrumentTrack?
 
@@ -34,8 +35,12 @@ final class LiveJamAudioController {
     @ObservationIgnored private var pendingKeysArrangement: KeysArrangement?
     @ObservationIgnored private var lastPulseTimestamp: TimeInterval = -.infinity
     @ObservationIgnored private var lastBreathTimestamp: TimeInterval = -.infinity
+    @ObservationIgnored private var chestTraceInterpreter = BreathingTraceInterpreter()
+    @ObservationIgnored private var targetKeysFilterOpenness = 0.5
+    @ObservationIgnored private var lastKeysFilterUpdateAt: TimeInterval?
 
     private let projectionInterval: Duration
+    private let keysFilterSmoothingTimeConstant: TimeInterval = 0.25
     private let signalMapper = SignalToMusicMapper(
         configuration: SignalMappingConfiguration(
             lowerPulseBPM: 55,
@@ -63,6 +68,10 @@ final class LiveJamAudioController {
 
     var beatNumber: Int? {
         transportPosition.map { $0.beatIndex + 1 }
+    }
+
+    var lastProcessedChestTraceTimestamp: TimeInterval? {
+        chestTraceInterpreter.lastProcessedSampleTimestamp
     }
 
     var stepNumber: Int? {
@@ -155,8 +164,13 @@ final class LiveJamAudioController {
             soloedTrack = nil
             activePulseDensity = .steady
             activeKeysArrangement = .open
+            activeKeysFilterOpenness = 0.5
+            targetKeysFilterOpenness = 0.5
+            lastKeysFilterUpdateAt = nil
+            chestTraceInterpreter.reset()
             audio.setPercussionDensity(.steady)
             audio.setKeysArrangement(.open)
+            audio.setKeysFilterOpenness(0.5)
             applyTrackGains(using: audio)
 
             try await audio.play()
@@ -206,6 +220,7 @@ final class LiveJamAudioController {
 
     func applySensingSnapshot(
         _ snapshot: SensingSignalSnapshot,
+        chestTraceSamples: [TimedSignalSample<Double>] = [],
         now: TimeInterval = Date().timeIntervalSince1970
     ) {
         guard state == .playing else { return }
@@ -253,6 +268,86 @@ final class LiveJamAudioController {
             }
             lastBreathTimestamp = breath.timestamp
         }
+
+        applyChestTrace(
+            snapshot,
+            samples: chestTraceSamples,
+            now: now
+        )
+    }
+
+    private func applyChestTrace(
+        _ snapshot: SensingSignalSnapshot,
+        samples: [TimedSignalSample<Double>],
+        now: TimeInterval
+    ) {
+        guard snapshot.validation?.blocks(.chestBreathing) == false,
+              snapshot.validation?.blocks(.breathingRate) == false else {
+            // Consume/discard the current batch while validation is closed so
+            // samples collected during an invalid capture are never replayed
+            // into the music after the camera recovers.
+            _ = chestTraceInterpreter.consume(
+                samples,
+                breathingRate: nil,
+                now: now
+            )
+            setKeysFilterOpenness(0.5)
+            return
+        }
+
+        let interpreted = chestTraceInterpreter.consume(
+            samples,
+            breathingRate: snapshot.breathingRate,
+            now: now
+        )
+
+        switch chestTraceInterpreter.status {
+        case .ready:
+            guard let interpreted else { return }
+            // Keep the sensor movement musical and restrained. The raw
+            // unitless waveform never reaches AVAudioUnitEQ.
+            setKeysFilterOpenness(0.25 + interpreted * 0.5)
+        case .warmingUp:
+            break
+        case .blocked, .stale, .invalidSignal:
+            setKeysFilterOpenness(0.5)
+        }
+    }
+
+    private func setKeysFilterOpenness(_ openness: Double) {
+        let bounded = min(max(openness, 0), 1)
+        guard abs(bounded - targetKeysFilterOpenness) >= 0.015 else { return }
+        targetKeysFilterOpenness = bounded
+        if isTrackAudible(.keys) {
+            lastSignalEffectMessage = "Chest movement shaped the Keys tone."
+            signalAffectedTrack = .keys
+        }
+    }
+
+    /// The existing 10 Hz transport projection also ramps the Keys filter.
+    /// Parameter changes stay on the control actor and never enter the render
+    /// callback, avoiding audible one-second zipper steps from sensor polling.
+    private func advanceKeysFilterSmoothing(
+        at now: TimeInterval = Date().timeIntervalSince1970
+    ) {
+        guard now.isFinite else { return }
+        let elapsed = lastKeysFilterUpdateAt.map {
+            min(max(now - $0, 0), 0.5)
+        } ?? 0.1
+        lastKeysFilterUpdateAt = now
+
+        let smoothing = 1 - exp(-elapsed / keysFilterSmoothingTimeConstant)
+        let next = activeKeysFilterOpenness
+            + (targetKeysFilterOpenness - activeKeysFilterOpenness) * smoothing
+        guard abs(next - activeKeysFilterOpenness) >= 0.001 else {
+            if abs(targetKeysFilterOpenness - activeKeysFilterOpenness) < 0.001 {
+                activeKeysFilterOpenness = targetKeysFilterOpenness
+            }
+            return
+        }
+
+        activeKeysFilterOpenness = next
+        playback?.setKeysFilterOpenness(next)
     }
 
     var drumPatternLabel: String {
@@ -369,6 +464,11 @@ final class LiveJamAudioController {
         projectionTask?.cancel()
         projectionTask = nil
         playback?.stop()
+        chestTraceInterpreter.reset()
+        activeKeysFilterOpenness = 0.5
+        targetKeysFilterOpenness = 0.5
+        lastKeysFilterUpdateAt = nil
+        playback?.setKeysFilterOpenness(0.5)
         activeSessionID = nil
         activeComposition = nil
         transportPosition = nil
@@ -412,6 +512,7 @@ final class LiveJamAudioController {
             while !Task.isCancelled {
                 guard let self, self.state == .playing else { return }
                 self.refreshTransport()
+                self.advanceKeysFilterSmoothing()
 
                 do {
                     try await Task.sleep(for: interval)
