@@ -153,6 +153,10 @@ Provide direct touch alternatives for the same musical actions, such as “Add m
 
 If expressions repeatedly invalidate breathing or pulse, use the phased interaction already specified in LIVE-JAM-INTERACTION.md: body-rhythm capture first, then expression play while the music continues. Do not pretend all signals are simultaneously valid.
 
+## 2026-12-15 preview decision — approved Facebook-style reference
+
+The product owner approved a prominent but bounded landscape camera-preview hero at the top of Live Jam. In sensing mode it is visible by default after explicit camera consent, can be hidden/shown by the user, and is never saved or recorded. Use SmartSpectra SDK 3.5.0's own imageOutput and runtime imageOutputEnabled setting; never create a second camera capture session. Preview output remains disabled during Camera Setup and when the user hides the preview, leaves Live Jam or the app backgrounds. Touch-only mode shows a truthful branded camera-off hero. This supersedes the earlier “small optional preview, off by default” proposal. See [LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md](LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md).
+
 ## 5. Should the user's face be visible?
 
 **Recommendation: do not make a large live selfie the main Live Jam canvas.** The user's attention should stay on the music they are making. A large face view would make the product feel like a camera scanner with music attached.

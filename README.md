@@ -1,5 +1,7 @@
 # Loop Lab
 
+- **Live Jam visual reference:** the approved Facebook-style top/lower-scroll composition and its functional state contract are in [LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md](skills/looplab/references/LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md).
+
 **Make music with your live rhythm, expressive play and simple touch controls.**
 
 - **Build 306 / latest accepted automated head (Dec 15):** exact app-source 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed CircleCI b3fd4739-0bde-4faa-9162-eb440ddf3498 with **475/475, zero failures** — Core 21/21; iPhone 13 187 unit + 40 UI; iPhone 13 mini 187 unit + 40 UI. Both Xcode runs ended TEST SUCCEEDED. Build 306 is the current public key-free unsigned ARM64 candidate: https://livepersona.app/downloads/LoopLab-iOS-Build306-unsigned.ipa; SHA-256 6af9c2744d5f6359b538befbf360ec916107b2a809d047972dec8753d2664fce. It includes the AppIcon, corrected connected-camera → Live Jam entry, and the real native Control Guide. Physical SmartSpectra/audio/product-feel acceptance remains open.
