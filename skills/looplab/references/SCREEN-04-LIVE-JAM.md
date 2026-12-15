@@ -36,6 +36,20 @@ Automated hierarchy gate — GREEN (2026-12-14): exact app-source head `875989d0
 
 Physical visual acceptance must still verify that the screen feels like a native instrument/game at first glance, the primary lanes dominate over explanatory text, selectors visually belong to the correct lane, and no selector is hidden behind the fixed transport footer. Use public key-free Release ARM64 Build 304 for touch-only/audio review: [IPA](https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa), SHA-256 `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`.
 
+### M05.4 — visible chest-trace causality (2026-12-15)
+
+The sensing-mode LIVE INPUTS surface now distinguishes the three implemented causes without becoming a vitals dashboard:
+
+- **Pulse → Drums** keeps the fresh BPM status.
+- **Breathing rate → Keys phrase** keeps the fresh breaths-per-minute status.
+- **Chest movement → Keys tone** is a full-width secondary signal status beneath the two primary chips at normal text sizes and joins the vertical stack at accessibility Dynamic Type sizes.
+
+The chest status never shows raw waveform amplitude or fabricated confidence. It says **Chest movement live** only for a finite, stable, SDK-validation-open sample no older than 1.5 seconds; otherwise it uses truthful connecting, reconnecting, positioning, finding or warm-up language. The musical lanes remain visually dominant, and the separate latest-move surface still names the actual accepted musical effect.
+
+Accessibility: each signal status is one VoiceOver element with a concise “value/status, affects target” label and a stable automation identifier. The signal statuses are informational, not buttons, so no fake hit target is introduced.
+
+Preflight inspected for this slice: AGENTS.md, skills/looplab/SKILL.md, UI-DESIGN-STANDARD.md, FACEBOOK-INSPIRED-VISUAL-DIRECTION.md, M06-SCREEN-BY-SCREEN-PLAN.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md, this Live Jam spec, current Live Jam source/tests, and Apple SwiftUI accessibility documentation. No web/Flutter visual component was copied.
+
 ### M05.2 — authored Keys phrase controls and breathing states (2026-12-14)
 
 - A second instrument-state control row now follows the Drums pattern controls: **Soft / Open / Lifted** for the Keys lane.

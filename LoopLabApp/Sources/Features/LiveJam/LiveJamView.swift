@@ -470,8 +470,14 @@ struct LiveJamView: View {
                         signalChip(
                             systemImage: "wind",
                             value: breathingChipValue,
-                            target: "Keys",
+                            target: "Keys phrase",
                             identifier: "liveJam.breathSignal"
+                        )
+                        signalChip(
+                            systemImage: "waveform.path.ecg",
+                            value: chestMovementChipValue,
+                            target: "Keys tone",
+                            identifier: "liveJam.chestSignal"
                         )
                     }
                 } else {
@@ -485,10 +491,16 @@ struct LiveJamView: View {
                         signalChip(
                             systemImage: "wind",
                             value: breathingChipValue,
-                            target: "Keys",
+                            target: "Keys phrase",
                             identifier: "liveJam.breathSignal"
                         )
                     }
+                    signalChip(
+                        systemImage: "waveform.path.ecg",
+                        value: chestMovementChipValue,
+                        target: "Keys tone",
+                        identifier: "liveJam.chestSignal"
+                    )
                 }
             }
         }
@@ -565,7 +577,8 @@ struct LiveJamView: View {
         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
         .padding(.horizontal, 12)
         .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(value). Affects \(target).")
         .accessibilityIdentifier(identifier)
     }
 
@@ -601,6 +614,23 @@ struct LiveJamView: View {
                 : "Finding breath"
         }
         return "\(Int(sample.value.rounded())) / min"
+    }
+
+    private var chestMovementChipValue: String {
+        guard sensingService.phase == .running else {
+            return sensingService.phase == .retrying ? "Reconnecting" : "Connecting"
+        }
+        guard sensingService.signalSnapshot.validation?.blocks(.chestBreathing) == false else {
+            return "Position camera"
+        }
+        guard let sample = sensingService.signalSnapshot.chestTrace,
+              sample.value.isFinite,
+              sample.isUsable(at: signalNow, maximumAge: 1.5) else {
+            return sensingService.shouldShowSlowSignalNotice(at: signalNow)
+                ? "Movement warming up"
+                : "Finding movement"
+        }
+        return "Chest movement live"
     }
 
     private var drumPatternControls: some View {
