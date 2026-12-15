@@ -2,6 +2,21 @@
 
 Status: **M05.1/M05.2 AUTHORED GAMEPLAY/AUDIO BASELINE GREEN; M05.3 SIGNAL DIAGNOSTICS IMPLEMENTED; M05.4 CHEST-TRACE MUSICAL CONTROL IMPLEMENTATION IN PROGRESS; PHYSICAL ACCEPTANCE OPEN.** Latest exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore **21/21**; iPhone 13 **184 app unit + 39 UI**; iPhone 13 mini **184 app unit + 39 UI** = **467/467, 0 failures**. Both Xcode runs ended `TEST SUCCEEDED`. The full suite includes Sound Kit contrast/selection/touch-target checks and the authored Drums/Keys, Live Jam and readiness regression. Genuine physical-iPhone listening and SmartSpectra signal proof remain mandatory before M05 acceptance.
 
+
+## 2026-12-15 — Physical Build 310 feedback: three-state selector model rejected
+
+Owner-device testing of Build 310 rejected the current musical result even though the automated gate is green. The audible problem is architectural: SmartSpectra mostly selects among a small pre-rendered vocabulary (three drum densities, three Keys arrangements and one continuous Keys filter). This can make separate real sessions feel like the same prepared song with superficial state changes. That is **not accepted** as the Loop Lab product destination.
+
+Corrective contract:
+- sensing-mode musical identity must be derived from accepted SmartSpectra history, not from a random JamSession UUID;
+- the body-derived profile must materially affect authored rhythm, bass phrasing, melody contour/register, accents and timbre while preserving musical coherence;
+- two materially different accepted signal histories must produce observably different musical-event sets under automated tests;
+- the same accepted signal history must remain deterministic/replayable;
+- the initial body fingerprint is a first corrective slice, not the end state: subsequent accepted live signals must continue to reshape the composition rather than only flip three labels;
+- Live Jam UI must reduce explanatory copy and prioritize signal values, visible musical movement and the actual generated result.
+
+Until this corrective path passes CircleCI **and** physical listening on iPhone, M05 remains open and Build 310 is not production acceptance.
+
 ## 2026-12-15 — Build 307 Live Jam gameplay rework
 
 Physical owner feedback rejected the prior Live Jam presentation as too sequencer/debug-like: the 1–16 step counter moved too quickly, the three lane visualizations read as the same animation, audible output was not trustworthy, and the body-signal-to-music relationship was not obvious enough.

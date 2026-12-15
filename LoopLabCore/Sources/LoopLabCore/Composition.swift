@@ -44,21 +44,59 @@ public struct JamCommandEvent: Equatable, Sendable {
     }
 }
 
+public struct BodyDrivenMusicalProfile: Equatable, Sendable {
+    /// Accepted and normalized SmartSpectra-derived controls. These values are
+    /// intentionally musical, not medical: they describe how the current body
+    /// session should shape the authored grammar.
+    public let pulseEnergy: Double
+    public let breathingEnergy: Double
+    public let chestPosition: Double
+    public let chestMotion: Double
+    public let fingerprintSeed: UInt64
+
+    public init(
+        pulseEnergy: Double,
+        breathingEnergy: Double,
+        chestPosition: Double,
+        chestMotion: Double,
+        fingerprintSeed: UInt64
+    ) {
+        self.pulseEnergy = Self.clamp(pulseEnergy)
+        self.breathingEnergy = Self.clamp(breathingEnergy)
+        self.chestPosition = Self.clamp(chestPosition)
+        self.chestMotion = Self.clamp(chestMotion)
+        self.fingerprintSeed = fingerprintSeed
+    }
+
+    private static func clamp(_ value: Double) -> Double {
+        guard value.isFinite else { return 0.5 }
+        return min(max(value, 0), 1)
+    }
+}
+
 public struct CompositionRequest: Equatable, Sendable {
     public let seed: UInt64
     public let bars: Int
     public let tempoBPM: Double
     public let influence: MusicalInfluence
     public let commands: [JamCommandEvent]
+    public let bodyProfile: BodyDrivenMusicalProfile?
 
-    public init(seed: UInt64, bars: Int = 8, tempoBPM: Double = 96,
-                influence: MusicalInfluence, commands: [JamCommandEvent] = []) {
+    public init(
+        seed: UInt64,
+        bars: Int = 8,
+        tempoBPM: Double = 96,
+        influence: MusicalInfluence,
+        commands: [JamCommandEvent] = [],
+        bodyProfile: BodyDrivenMusicalProfile? = nil
+    ) {
         precondition(tempoBPM.isFinite && tempoBPM > 0)
         self.seed = seed
         self.bars = max(bars, 1)
         self.tempoBPM = tempoBPM
         self.influence = influence
         self.commands = commands
+        self.bodyProfile = bodyProfile
     }
 }
 
@@ -100,20 +138,34 @@ public struct AfroGrooveComposer: Sendable {
     public func compose(_ request: CompositionRequest) -> Composition {
         let density = request.influence.grooveDensity ?? .steady
         let breath = request.influence.breathingExpression ?? 0.5
-        let patternVariant = Int(request.seed % 2)
+        let patternVariant = request.bodyProfile == nil
+            ? Int(request.seed % 2)
+            : Int(request.seed % 8)
         let commandsByBar = Dictionary(grouping: request.commands, by: \.bar)
         var events: [MusicalEvent] = []
         var automation: [MusicalAutomationEvent] = []
 
         for bar in 0..<request.bars {
             let commands = commandsByBar[bar, default: []].map(\.command)
-            events += percussionEvents(bar: bar, density: density, spark: commands.contains(.spark), variant: patternVariant)
-            events += bassEvents(bar: bar, density: density, variant: patternVariant)
+            events += percussionEvents(
+                bar: bar,
+                density: density,
+                spark: commands.contains(.spark),
+                variant: patternVariant,
+                bodyProfile: request.bodyProfile
+            )
+            events += bassEvents(
+                bar: bar,
+                density: density,
+                variant: patternVariant,
+                bodyProfile: request.bodyProfile
+            )
             events += keysEvents(
                 bar: bar,
                 lift: commands.contains(.lift),
                 variant: patternVariant,
-                breathingExpression: breath
+                breathingExpression: breath,
+                bodyProfile: request.bodyProfile
             )
             automation.append(.init(track: .keys, bar: bar, step: 0,
                                      parameter: .keysFilterOpenness, value: min(max(breath, 0), 1)))
@@ -134,10 +186,16 @@ public struct AfroGrooveComposer: Sendable {
                            events: events, automation: automation)
     }
 
-    private func percussionEvents(bar: Int, density: GrooveDensity, spark: Bool, variant: Int) -> [MusicalEvent] {
+    private func percussionEvents(
+        bar: Int,
+        density: GrooveDensity,
+        spark: Bool,
+        variant: Int,
+        bodyProfile: BodyDrivenMusicalProfile?
+    ) -> [MusicalEvent] {
         var result: [MusicalEvent] = []
         let phraseBar = bar % 4
-        let kickSteps: [Int]
+        var kickSteps: [Int]
         if variant == 0 {
             switch phraseBar {
             case 0: kickSteps = [0, 8]
@@ -151,6 +209,21 @@ public struct AfroGrooveComposer: Sendable {
             case 1: kickSteps = [0, 6, 10]
             case 2: kickSteps = [0, 8, 14]
             default: kickSteps = [0, 5, 8, 13]
+            }
+        }
+
+        if let bodyProfile {
+            // In sensing mode the accepted pulse changes the actual kick
+            // syncopation, not just the number of hats. Small physiological
+            // differences therefore create a different rhythmic identity.
+            let rotation = Int((bodyProfile.pulseEnergy * 3).rounded())
+            if rotation > 0 {
+                kickSteps = kickSteps.map { step in
+                    step == 0 ? 0 : (step + rotation) % Composition.stepsPerBar
+                }
+            }
+            if bodyProfile.chestMotion > 0.7, phraseBar == 3 {
+                kickSteps.append(15)
             }
         }
 
@@ -169,14 +242,21 @@ public struct AfroGrooveComposer: Sendable {
                 : [2, 3, 4, 6, 7, 10, 11, 12, 14, 15]
         }
 
-        for step in kickSteps {
-            result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 36, velocity: 105))
+        let bodyKickVelocity = bodyProfile.map { profile in
+            90 + Int((profile.pulseEnergy * 28).rounded())
+        } ?? 105
+        let bodyHatVelocity = bodyProfile.map { profile in
+            42 + Int((profile.chestMotion * 26).rounded())
+        } ?? 50
+
+        for step in Array(Set(kickSteps)).sorted() {
+            result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 36, velocity: bodyKickVelocity))
         }
         for step in clapSteps {
             result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 39, velocity: 88))
         }
         for step in hatSteps {
-            result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 42, velocity: 50))
+            result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 42, velocity: bodyHatVelocity))
         }
         if spark {
             for step in [12, 13, 14, 15] {
@@ -186,7 +266,12 @@ public struct AfroGrooveComposer: Sendable {
         return result
     }
 
-    private func bassEvents(bar: Int, density: GrooveDensity, variant: Int) -> [MusicalEvent] {
+    private func bassEvents(
+        bar: Int,
+        density: GrooveDensity,
+        variant: Int,
+        bodyProfile: BodyDrivenMusicalProfile?
+    ) -> [MusicalEvent] {
         // A-minor-centred prototype progression: Am7, Fmaj7, Cmaj7, G6.
         let roots = [45, 41, 48, 43]
         let root = roots[bar % roots.count]
@@ -207,8 +292,18 @@ public struct AfroGrooveComposer: Sendable {
         if variant == 1 && density != .sparse {
             steps.append(15)
         }
+        if let bodyProfile {
+            let shift = Int((bodyProfile.pulseEnergy * 2).rounded())
+            if shift > 0 {
+                steps = steps.map { step in step == 0 ? 0 : (step + shift) % Composition.stepsPerBar }
+            }
+            if bodyProfile.breathingEnergy > 0.68, phraseBar.isMultiple(of: 2) {
+                steps.append(12)
+            }
+        }
+        let bodyVelocity = bodyProfile.map { 70 + Int(($0.pulseEnergy * 24).rounded()) } ?? 82
         return Array(Set(steps)).sorted().map { step in
-            .init(track: .bass, bar: bar, step: step, midiNote: root, velocity: 82, durationSteps: 2)
+            .init(track: .bass, bar: bar, step: step, midiNote: root, velocity: bodyVelocity, durationSteps: 2)
         }
     }
 
@@ -216,15 +311,43 @@ public struct AfroGrooveComposer: Sendable {
         bar: Int,
         lift: Bool,
         variant: Int,
-        breathingExpression: Double
+        breathingExpression: Double,
+        bodyProfile: BodyDrivenMusicalProfile?
     ) -> [MusicalEvent] {
         // Notes stay inside the authored A-minor pentatonic vocabulary. Breath
         // selects one of three real arrangements instead of only changing gain:
         // Soft = fewer, longer notes; Open = the base four-note phrase;
         // Lifted = a denser six-note phrase with a higher contour.
-        let phraseA = variant == 0 ? [69, 74, 72, 76] : [72, 76, 74, 79]
-        let phraseB = variant == 0 ? [76, 72, 74, 69] : [79, 74, 76, 72]
-        let liftPhrase = [72, 74, 76, 79, 81, 79]
+        let phraseA: [Int]
+        let phraseB: [Int]
+        let liftPhrase: [Int]
+        if let bodyProfile {
+            let motifs: [[Int]] = [
+                [69, 72, 74, 76],
+                [69, 74, 76, 72],
+                [72, 76, 79, 74],
+                [74, 72, 69, 76],
+                [76, 74, 79, 72],
+                [72, 79, 76, 74],
+                [69, 76, 72, 79],
+                [74, 79, 72, 76]
+            ]
+            let breathOffset = Int((bodyProfile.breathingEnergy * 5).rounded())
+            let chestOffset = Int((bodyProfile.chestPosition * 3).rounded())
+            let motifIndex = (variant + breathOffset + chestOffset) % motifs.count
+            let responseIndex = (motifIndex + 3 + Int((bodyProfile.chestMotion * 2).rounded())) % motifs.count
+            let registerShift = bodyProfile.breathingEnergy > 0.72
+                ? 12
+                : (bodyProfile.breathingEnergy < 0.28 ? -12 : 0)
+            phraseA = motifs[motifIndex].map { $0 + registerShift }
+            phraseB = motifs[responseIndex].reversed().map { $0 + registerShift }
+            let liftRoot = phraseA[0]
+            liftPhrase = [liftRoot, phraseA[1], phraseA[2], phraseA[3], phraseA[3] + 5, phraseA[2]]
+        } else {
+            phraseA = variant == 0 ? [69, 74, 72, 76] : [72, 76, 74, 79]
+            phraseB = variant == 0 ? [76, 72, 74, 69] : [79, 74, 76, 72]
+            liftPhrase = [72, 74, 76, 79, 81, 79]
+        }
 
         if lift {
             return zip([0, 3, 6, 8, 11, 14], liftPhrase).map { step, note in
@@ -272,14 +395,21 @@ public struct AfroGrooveComposer: Sendable {
             duration = 2
         }
 
+        let shapedVelocity = bodyProfile.map { profile in
+            min(max(velocity + Int((profile.chestMotion - 0.5) * 24), 42), 104)
+        } ?? velocity
+        let shapedDuration = bodyProfile.map { profile in
+            profile.chestPosition > 0.7 ? max(duration - 1, 1) : duration
+        } ?? duration
+
         return zip(steps, notes).map { step, note in
             .init(
                 track: .keys,
                 bar: bar,
                 step: step,
-                midiNote: note,
-                velocity: velocity,
-                durationSteps: duration
+                midiNote: min(max(note, 0), 127),
+                velocity: shapedVelocity,
+                durationSteps: shapedDuration
             )
         }
     }

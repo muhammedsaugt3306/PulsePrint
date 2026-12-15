@@ -39,15 +39,26 @@ struct LiveJamView: View {
                 let profile = session.selectedProfile ?? .bounce
                 liveJamContent(selectedKit: selectedKit, profile: profile)
                     .task(id: sessionID) {
+                        let now = Date().timeIntervalSince1970
+                        let initialSnapshot = mode == .sensing
+                            ? sensingService.latestSnapshot()
+                            : nil
+                        let bodyProfile = initialSnapshot.map { snapshot in
+                            BodySessionMusicProfiler().makeProfile(
+                                snapshot: snapshot,
+                                history: sensingService.signalHistorySnapshot(),
+                                now: now
+                            )
+                        } ?? nil
+
                         await audioController.start(
                             sessionID: sessionID,
                             selectedKit: selectedKit,
-                            profile: profile
+                            profile: profile,
+                            bodyProfile: bodyProfile
                         )
-                        if mode == .sensing {
-                            let now = Date().timeIntervalSince1970
+                        if mode == .sensing, let snapshot = initialSnapshot {
                             signalNow = now
-                            let snapshot = sensingService.latestSnapshot()
                             let chestSamples = sensingService.chestTraceSamples(
                                 after: audioController.lastProcessedChestTraceTimestamp
                             )
@@ -465,40 +476,29 @@ struct LiveJamView: View {
         if mode == .sensing {
             VStack(alignment: .leading, spacing: 10) {
 #if DEBUG
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        sectionLabel("BODY → MUSIC", identifier: "liveJam.connectionHeading")
-                        Spacer(minLength: 8)
-                        Text("REAL CAMERA INPUT")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                        signalInspectorButton
+                HStack(alignment: .center, spacing: 10) {
+                    sectionLabel("BODY MIX", identifier: "liveJam.connectionHeading")
+                    if let bodyMixCode {
+                        Text(bodyMixCode)
+                            .font(.caption2.weight(.bold))
+                            .monospaced()
+                            .foregroundStyle(LoopLabTheme.interactiveBlue)
                     }
-                    VStack(alignment: .leading, spacing: 4) {
-                        sectionLabel("BODY → MUSIC", identifier: "liveJam.connectionHeading")
-                        HStack(spacing: 8) {
-                            Text("REAL CAMERA INPUT")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                            Spacer(minLength: 8)
-                            signalInspectorButton
-                        }
-                    }
+                    Spacer(minLength: 8)
+                    signalInspectorButton
                 }
 #else
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    sectionLabel("BODY → MUSIC", identifier: "liveJam.connectionHeading")
+                HStack(alignment: .center, spacing: 10) {
+                    sectionLabel("BODY MIX", identifier: "liveJam.connectionHeading")
+                    if let bodyMixCode {
+                        Text(bodyMixCode)
+                            .font(.caption2.weight(.bold))
+                            .monospaced()
+                            .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    }
                     Spacer(minLength: 8)
-                    Text("REAL CAMERA INPUT")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 }
 #endif
-
-                Text("Watch each accepted signal become a musical move.")
-                    .font(.footnote)
-                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
 
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(spacing: 10) {
@@ -517,6 +517,11 @@ struct LiveJamView: View {
                 }
             }
         }
+    }
+
+    private var bodyMixCode: String? {
+        guard let profile = audioController.bodyDrivenProfile else { return nil }
+        return String(format: "%04X", profile.fingerprintSeed & 0xFFFF)
     }
 
     private var pulsePerformanceCard: some View {
@@ -1372,43 +1377,40 @@ private struct LiveSignalControlCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 7) {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 6) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(LoopLabTheme.interactiveBlue)
                     .accessibilityHidden(true)
 
-                Text("\(signalName) → \(target.uppercased())")
+                Text(signalName)
                     .font(.caption2.weight(.bold))
-                    .tracking(0.6)
+                    .tracking(0.5)
                     .foregroundStyle(LoopLabTheme.interactiveBlue)
+
+                Spacer(minLength: 4)
+
+                Text(target.uppercased())
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(LoopLabTheme.secondaryText)
             }
 
             Text(value)
-                .font(.title3.weight(.bold))
+                .font(.headline.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(LoopLabTheme.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
             if let pendingState {
-                HStack(spacing: 6) {
-                    Image(systemName: "arrow.right.circle.fill")
-                        .accessibilityHidden(true)
-                    Text("Next bar: \(pendingState)")
-                        .font(.caption.weight(.bold))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(LoopLabTheme.interactiveBlue)
-            } else {
-                Text("\(target) now: \(currentState)")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(LoopLabTheme.secondaryText)
+                Text("→ \(pendingState)")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 116, alignment: .topLeading)
-        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
+        .padding(12)
         .background(
             isRecentBodyMove ? LoopLabTheme.brandTint : LoopLabTheme.secondarySurface,
             in: RoundedRectangle(cornerRadius: 16, style: .continuous)

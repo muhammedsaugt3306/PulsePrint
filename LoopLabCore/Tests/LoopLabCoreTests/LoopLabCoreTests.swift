@@ -163,6 +163,70 @@ final class LoopLabCoreTests: XCTestCase {
         XCTAssertEqual(composer.compose(.init(seed: 2, influence: .init(grooveDensity: .steady, breathingExpression: nil))), first)
     }
 
+    func testBodyDrivenProfileCreatesDistinctSessionCompositionFromSameBaseSeed() {
+        let composer = AfroGrooveComposer()
+        let calm = BodyDrivenMusicalProfile(
+            pulseEnergy: 0.18,
+            breathingEnergy: 0.22,
+            chestPosition: 0.28,
+            chestMotion: 0.2,
+            fingerprintSeed: 0x1111
+        )
+        let active = BodyDrivenMusicalProfile(
+            pulseEnergy: 0.82,
+            breathingEnergy: 0.78,
+            chestPosition: 0.74,
+            chestMotion: 0.86,
+            fingerprintSeed: 0xEEEE
+        )
+
+        let first = composer.compose(
+            .init(
+                seed: calm.fingerprintSeed,
+                influence: .init(grooveDensity: .steady, breathingExpression: 0.5),
+                bodyProfile: calm
+            )
+        )
+        let second = composer.compose(
+            .init(
+                seed: active.fingerprintSeed,
+                influence: .init(grooveDensity: .steady, breathingExpression: 0.5),
+                bodyProfile: active
+            )
+        )
+
+        XCTAssertNotEqual(
+            first.events.filter { $0.track == .percussion },
+            second.events.filter { $0.track == .percussion }
+        )
+        XCTAssertNotEqual(
+            first.events.filter { $0.track == .keys },
+            second.events.filter { $0.track == .keys }
+        )
+        XCTAssertNotEqual(
+            first.events.filter { $0.track == .bass },
+            second.events.filter { $0.track == .bass }
+        )
+    }
+
+    func testBodyDrivenCompositionRemainsDeterministicForSameAcceptedSignals() {
+        let composer = AfroGrooveComposer()
+        let profile = BodyDrivenMusicalProfile(
+            pulseEnergy: 0.63,
+            breathingEnergy: 0.41,
+            chestPosition: 0.67,
+            chestMotion: 0.52,
+            fingerprintSeed: 0xB0D1
+        )
+        let request = CompositionRequest(
+            seed: profile.fingerprintSeed,
+            influence: .init(grooveDensity: .steady, breathingExpression: 0.5),
+            bodyProfile: profile
+        )
+
+        XCTAssertEqual(composer.compose(request), composer.compose(request))
+    }
+
     func testBreathingExpressionSelectsDistinctAuthoredKeysArrangements() {
         let composer = AfroGrooveComposer()
         let soft = composer.compose(

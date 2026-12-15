@@ -35,6 +35,7 @@ final class LiveJamAudioController {
     private(set) var signalAffectedTrack: InstrumentTrack?
     private(set) var lastChangeSource: ChangeSource?
     private(set) var reactionSequence = 0
+    private(set) var bodyDrivenProfile: BodyDrivenMusicalProfile?
 
     @ObservationIgnored private var playback: (any LoopFullAudioPlayback)?
     @ObservationIgnored private let ownsPlayback: Bool
@@ -114,7 +115,8 @@ final class LiveJamAudioController {
     func start(
         sessionID: UUID,
         selectedKit: SoundKit,
-        profile: AfroGrooveProfile = .bounce
+        profile: AfroGrooveProfile = .bounce,
+        bodyProfile: BodyDrivenMusicalProfile? = nil
     ) async {
         if activeSessionID == sessionID, state == .playing || state == .preparing {
             return
@@ -134,12 +136,26 @@ final class LiveJamAudioController {
         state = .preparing
         lastFailureMessage = nil
 
+        // In sensing mode the composition identity comes from accepted body
+        // signals. The UUID seed remains only for touch-only sessions.
+        let compositionSeed = bodyProfile?.fingerprintSeed
+            ?? compositionSeed(for: sessionID)
+        let initialDensity = bodyProfile.map { profile -> GrooveDensity in
+            switch profile.pulseEnergy {
+            case ..<0.34: return .sparse
+            case ..<0.67: return .steady
+            default: return .driving
+            }
+        } ?? .steady
+        let initialBreathing = bodyProfile?.breathingEnergy ?? 0.5
         let composition = profile.makeComposition(
-            seed: compositionSeed(for: sessionID),
+            seed: compositionSeed,
             bars: totalBars,
-            density: .steady,
-            breathingExpression: 0.5
+            density: initialDensity,
+            breathingExpression: initialBreathing,
+            bodyProfile: bodyProfile
         )
+        bodyDrivenProfile = bodyProfile
         let percussionVariants = Dictionary(
             uniqueKeysWithValues: GrooveDensity.allCases.map { density in
                 (
@@ -178,15 +194,15 @@ final class LiveJamAudioController {
 
             mutedTracks.removeAll()
             soloedTrack = nil
-            activePulseDensity = .steady
-            activeKeysArrangement = .open
+            activePulseDensity = initialDensity
+            activeKeysArrangement = keysArrangement(for: initialBreathing)
             activeKeysFilterOpenness = 0.5
             targetKeysFilterOpenness = 0.5
             lastKeysFilterUpdateAt = nil
             chestTraceInterpreter.reset()
             chestTraceStatus = .warmingUp
-            audio.setPercussionDensity(.steady)
-            audio.setKeysArrangement(.open)
+            audio.setPercussionDensity(initialDensity)
+            audio.setKeysArrangement(keysArrangement(for: initialBreathing))
             audio.setKeysFilterOpenness(0.5)
             applyTrackGains(using: audio)
 
@@ -554,6 +570,7 @@ final class LiveJamAudioController {
         soloedTrack = nil
         activePulseDensity = nil
         activeKeysArrangement = nil
+        bodyDrivenProfile = nil
         lastChangeSource = nil
         reactionSequence = 0
         signalTrackGains.removeAll()
@@ -694,6 +711,14 @@ final class LiveJamAudioController {
         }
     }
 
+    private func keysArrangement(for breathingEnergy: Double) -> KeysArrangement {
+        switch breathingEnergy {
+        case ..<0.34: return .soft
+        case ..<0.67: return .open
+        default: return .lifted
+        }
+    }
+
     private func label(for density: GrooveDensity) -> String {
         switch density {
         case .sparse: return "Light"
@@ -722,7 +747,8 @@ final class LiveJamAudioController {
                 influence: MusicalInfluence(
                     grooveDensity: activePulseDensity ?? .steady,
                     breathingExpression: arrangement.breathingExpression
-                )
+                ),
+                bodyProfile: bodyDrivenProfile
             )
         )
 
@@ -762,8 +788,9 @@ final class LiveJamAudioController {
                 tempoBPM: base.tempoBPM,
                 influence: MusicalInfluence(
                     grooveDensity: density,
-                    breathingExpression: 0.5
-                )
+                    breathingExpression: activeKeysArrangement?.breathingExpression ?? 0.5
+                ),
+                bodyProfile: bodyDrivenProfile
             )
         )
 

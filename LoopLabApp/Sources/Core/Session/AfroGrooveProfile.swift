@@ -69,7 +69,8 @@ enum AfroGrooveProfile: String, CaseIterable, Equatable, Sendable, Identifiable 
         seed: UInt64,
         bars: Int,
         density: GrooveDensity? = nil,
-        breathingExpression: Double = 0.5
+        breathingExpression: Double = 0.5,
+        bodyProfile: BodyDrivenMusicalProfile? = nil
     ) -> Composition {
         let source = AfroGrooveComposer().compose(
             CompositionRequest(
@@ -79,7 +80,8 @@ enum AfroGrooveProfile: String, CaseIterable, Equatable, Sendable, Identifiable 
                 influence: MusicalInfluence(
                     grooveDensity: density ?? startingDensity,
                     breathingExpression: breathingExpression
-                )
+                ),
+                bodyProfile: bodyProfile
             )
         )
 

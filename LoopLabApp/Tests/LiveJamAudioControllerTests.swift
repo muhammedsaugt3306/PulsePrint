@@ -46,6 +46,53 @@ final class LiveJamAudioControllerTests: XCTestCase {
         )
     }
 
+    func testSensingBodyProfileOverridesSessionUUIDAndChangesThePreparedMusic() async throws {
+        let sessionID = UUID(uuidString: "A17E2B8C-3D41-4E67-9A12-6C5D4F3B2A10")!
+        let firstPlayback = FakeFullPlayback()
+        firstPlayback.position = position(bar: 0, beat: 0)
+        let firstController = LiveJamAudioController(playback: firstPlayback)
+        let firstProfile = BodyDrivenMusicalProfile(
+            pulseEnergy: 0.2,
+            breathingEnergy: 0.25,
+            chestPosition: 0.3,
+            chestMotion: 0.2,
+            fingerprintSeed: 0x1111
+        )
+
+        await firstController.start(
+            sessionID: sessionID,
+            selectedKit: .afroGroove,
+            bodyProfile: firstProfile
+        )
+
+        let secondPlayback = FakeFullPlayback()
+        secondPlayback.position = position(bar: 0, beat: 0)
+        let secondController = LiveJamAudioController(playback: secondPlayback)
+        let secondProfile = BodyDrivenMusicalProfile(
+            pulseEnergy: 0.85,
+            breathingEnergy: 0.8,
+            chestPosition: 0.8,
+            chestMotion: 0.9,
+            fingerprintSeed: 0xEEEE
+        )
+
+        await secondController.start(
+            sessionID: sessionID,
+            selectedKit: .afroGroove,
+            bodyProfile: secondProfile
+        )
+
+        let first = try XCTUnwrap(firstPlayback.preparedCompositions.first)
+        let second = try XCTUnwrap(secondPlayback.preparedCompositions.first)
+        XCTAssertNotEqual(first.events, second.events)
+        XCTAssertEqual(firstController.bodyDrivenProfile, firstProfile)
+        XCTAssertEqual(secondController.bodyDrivenProfile, secondProfile)
+        XCTAssertEqual(firstController.activePulseDensity, .sparse)
+        XCTAssertEqual(secondController.activePulseDensity, .driving)
+        XCTAssertEqual(firstController.activeKeysArrangement, .soft)
+        XCTAssertEqual(secondController.activeKeysArrangement, .lifted)
+    }
+
     func testSelectedAfroProfileChangesTempoAndTonalCentreWithoutDesynchronizingTracks() async throws {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 0, beat: 0)
