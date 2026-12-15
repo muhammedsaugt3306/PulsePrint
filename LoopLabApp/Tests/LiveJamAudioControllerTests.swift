@@ -325,6 +325,93 @@ final class LiveJamAudioControllerTests: XCTestCase {
     }
 
 
+    func testAcceptedSignalTrajectoryPreservesEarlierBarsInFinishedComposition() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0, step: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        let opening = try XCTUnwrap(controller.activeComposition)
+        let openingBarZero = opening.events.filter {
+            $0.track == .percussion && $0.bar == 0
+        }
+
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 55, timestamp: 100, confidence: 90, stable: true
+                )
+            ),
+            now: 100
+        )
+        playback.position = position(bar: 1, beat: 0, step: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        let afterSparse = try XCTUnwrap(controller.activeComposition)
+        XCTAssertEqual(
+            afterSparse.events.filter { $0.track == .percussion && $0.bar == 0 },
+            openingBarZero,
+            "A bar already performed must not be rewritten by a later Pulse decision."
+        )
+        let sparseBarOne = afterSparse.events.filter {
+            $0.track == .percussion && $0.bar == 1
+        }
+        XCTAssertEqual(controller.activePulseDensity, .sparse)
+
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                pulse: TimedSignalSample(
+                    value: 120, timestamp: 101, confidence: 90, stable: true
+                )
+            ),
+            now: 101
+        )
+        playback.position = position(bar: 2, beat: 0, step: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        let afterDriving = try XCTUnwrap(controller.activeComposition)
+        XCTAssertEqual(
+            afterDriving.events.filter { $0.track == .percussion && $0.bar == 0 },
+            openingBarZero
+        )
+        XCTAssertEqual(
+            afterDriving.events.filter { $0.track == .percussion && $0.bar == 1 },
+            sparseBarOne,
+            "The second Pulse decision must not erase the first accepted bar-level change."
+        )
+        XCTAssertEqual(controller.activePulseDensity, .driving)
+
+        let drivingVariant = try XCTUnwrap(playback.preparedPercussionVariants[.driving])
+        XCTAssertEqual(
+            afterDriving.events.filter { $0.track == .percussion && $0.bar == 2 },
+            drivingVariant.events.filter { $0.track == .percussion && $0.bar == 2 }
+        )
+    }
+
+    func testTouchEditPreservesEventsAlreadyHeardEarlierInTheCurrentBar() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 2, beat: 2, step: 9)
+        let controller = LiveJamAudioController(playback: playback)
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        let before = try XCTUnwrap(controller.activeComposition)
+        let alreadyHeard = before.events.filter {
+            $0.track == .keys && ($0.bar < 2 || ($0.bar == 2 && $0.step < 9))
+        }
+
+        controller.selectKeysArrangement(.lifted)
+        let after = try XCTUnwrap(controller.activeComposition)
+        XCTAssertEqual(
+            after.events.filter {
+                $0.track == .keys && ($0.bar < 2 || ($0.bar == 2 && $0.step < 9))
+            },
+            alreadyHeard
+        )
+    }
+
     func testNewestValidSignalCanCancelAPendingBarBoundaryMove() async {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 0, beat: 0)

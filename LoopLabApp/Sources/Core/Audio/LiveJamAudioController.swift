@@ -478,7 +478,9 @@ final class LiveJamAudioController {
         if let composition = activeComposition {
             activeComposition = keysVariantComposition(
                 from: composition,
-                arrangement: arrangement
+                arrangement: arrangement,
+                effectiveFromBar: transportPosition?.barIndex ?? 0,
+                effectiveFromStep: transportPosition?.stepIndex ?? 0
             )
         }
 
@@ -505,7 +507,9 @@ final class LiveJamAudioController {
         if let composition = activeComposition {
             activeComposition = percussionVariantComposition(
                 from: composition,
-                density: density
+                density: density,
+                effectiveFromBar: transportPosition?.barIndex ?? 0,
+                effectiveFromStep: transportPosition?.stepIndex ?? 0
             )
         }
 
@@ -682,7 +686,9 @@ final class LiveJamAudioController {
         if let composition = activeComposition {
             activeComposition = percussionVariantComposition(
                 from: composition,
-                density: density
+                density: density,
+                effectiveFromBar: transportPosition?.barIndex ?? 0,
+                effectiveFromStep: transportPosition?.stepIndex ?? 0
             )
         }
 
@@ -717,7 +723,9 @@ final class LiveJamAudioController {
         if let composition = activeComposition {
             activeComposition = keysVariantComposition(
                 from: composition,
-                arrangement: arrangement
+                arrangement: arrangement,
+                effectiveFromBar: transportPosition?.barIndex ?? 0,
+                effectiveFromStep: transportPosition?.stepIndex ?? 0
             )
         }
 
@@ -764,7 +772,9 @@ final class LiveJamAudioController {
 
     private func keysVariantComposition(
         from base: Composition,
-        arrangement: KeysArrangement
+        arrangement: KeysArrangement,
+        effectiveFromBar: Int = 0,
+        effectiveFromStep: Int = 0
     ) -> Composition {
         let authoredVariant = AfroGrooveComposer().compose(
             CompositionRequest(
@@ -779,18 +789,30 @@ final class LiveJamAudioController {
             )
         )
 
-        let preservedEvents = base.events.filter { $0.track != .keys }
-        let keysEvents = authoredVariant.events.filter { $0.track == .keys }
-        let events = (preservedEvents + keysEvents).sorted { lhs, rhs in
+        let boundary = compositionBoundary(
+            bars: base.bars,
+            bar: effectiveFromBar,
+            step: effectiveFromStep
+        )
+        let preservedEvents = base.events.filter { event in
+            event.track != .keys || !isAtOrAfter(event, boundary: boundary)
+        }
+        let keysEvents = authoredVariant.events.filter { event in
+            event.track == .keys && isAtOrAfter(event, boundary: boundary)
+        }
+        let events = (preservedEvents + keysEvents)
+            .sorted(by: MusicalEvent.canonicalOrder)
+
+        let preservedAutomation = base.automation.filter { event in
+            event.track != .keys || !isAtOrAfter(event, boundary: boundary)
+        }
+        let keysAutomation = authoredVariant.automation.filter { event in
+            event.track == .keys && isAtOrAfter(event, boundary: boundary)
+        }
+        let automation = (preservedAutomation + keysAutomation).sorted { lhs, rhs in
             if lhs.bar != rhs.bar { return lhs.bar < rhs.bar }
             if lhs.step != rhs.step { return lhs.step < rhs.step }
             return lhs.track.rawValue < rhs.track.rawValue
-        }
-        let preservedAutomation = base.automation.filter { $0.track != .keys }
-        let keysAutomation = authoredVariant.automation.filter { $0.track == .keys }
-        let automation = (preservedAutomation + keysAutomation).sorted { lhs, rhs in
-            if lhs.bar != rhs.bar { return lhs.bar < rhs.bar }
-            return lhs.step < rhs.step
         }
 
         return Composition(
@@ -806,7 +828,9 @@ final class LiveJamAudioController {
 
     private func percussionVariantComposition(
         from base: Composition,
-        density: GrooveDensity
+        density: GrooveDensity,
+        effectiveFromBar: Int = 0,
+        effectiveFromStep: Int = 0
     ) -> Composition {
         let authoredVariant = AfroGrooveComposer().compose(
             CompositionRequest(
@@ -821,15 +845,19 @@ final class LiveJamAudioController {
             )
         )
 
-        let preservedEvents = base.events.filter { $0.track != .percussion }
-        let percussionEvents = authoredVariant.events.filter {
-            $0.track == .percussion
+        let boundary = compositionBoundary(
+            bars: base.bars,
+            bar: effectiveFromBar,
+            step: effectiveFromStep
+        )
+        let preservedEvents = base.events.filter { event in
+            event.track != .percussion || !isAtOrAfter(event, boundary: boundary)
         }
-        let events = (preservedEvents + percussionEvents).sorted { lhs, rhs in
-            if lhs.bar != rhs.bar { return lhs.bar < rhs.bar }
-            if lhs.step != rhs.step { return lhs.step < rhs.step }
-            return lhs.track.rawValue < rhs.track.rawValue
+        let percussionEvents = authoredVariant.events.filter { event in
+            event.track == .percussion && isAtOrAfter(event, boundary: boundary)
         }
+        let events = (preservedEvents + percussionEvents)
+            .sorted(by: MusicalEvent.canonicalOrder)
 
         return Composition(
             seed: base.seed,
@@ -840,6 +868,36 @@ final class LiveJamAudioController {
             events: events,
             automation: base.automation
         )
+    }
+
+    private typealias CompositionBoundary = (bar: Int, step: Int)
+
+    private func compositionBoundary(
+        bars: Int,
+        bar: Int,
+        step: Int
+    ) -> CompositionBoundary {
+        let maximumBar = max(bars - 1, 0)
+        return (
+            bar: min(max(bar, 0), maximumBar),
+            step: min(max(step, 0), Composition.stepsPerBar - 1)
+        )
+    }
+
+    private func isAtOrAfter(
+        _ event: MusicalEvent,
+        boundary: CompositionBoundary
+    ) -> Bool {
+        event.bar > boundary.bar
+            || (event.bar == boundary.bar && event.step >= boundary.step)
+    }
+
+    private func isAtOrAfter(
+        _ event: MusicalAutomationEvent,
+        boundary: CompositionBoundary
+    ) -> Bool {
+        event.bar > boundary.bar
+            || (event.bar == boundary.bar && event.step >= boundary.step)
     }
 
     private func handleInterruption() {

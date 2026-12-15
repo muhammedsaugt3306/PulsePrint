@@ -1037,6 +1037,7 @@ final class HomeNavigationUITests: XCTestCase {
         bassMute.tap()
         XCTAssertEqual(bassMute.label, "Mute Bass")
 
+        let pauseButton = app.buttons["liveJam.pause"]
         XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
         assertMinimumHitTarget(pauseButton)
         pauseButton.tap()
