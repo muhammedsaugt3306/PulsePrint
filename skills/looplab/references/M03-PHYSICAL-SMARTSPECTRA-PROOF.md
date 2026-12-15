@@ -55,6 +55,23 @@ Rules:
 
 The provisioner was dry-run against the verified build-138 IPA with a dummy test value: archive integrity passed and the original executable ZIP metadata was preserved.
 
+## Build 306 — current physical proof candidate
+
+Use public key-free Build 306 as the source artifact for the next owner-device run:
+- app-source head: 9105ecde4cf37d77f741aba3b7064bc2d8a92959;
+- automated gate: b3fd4739-0bde-4faa-9162-eb440ddf3498 — **475/475, zero failures**;
+- IPA: https://livepersona.app/downloads/LoopLab-iOS-Build306-unsigned.ipa;
+- SHA-256: 6af9c2744d5f6359b538befbf360ec916107b2a809d047972dec8753d2664fce;
+- icon assets are compiled;
+- Camera Setup now exposes Start Live Jam once the real SmartSpectra session is running/capture-active, while signal validation continues inside Live Jam;
+- Live Jam visibly exposes real BPM → Drums, breathing/min → Keys, camera state, framing/warm-up guidance and the latest accepted musical move;
+- Control Guide is implemented and deliberately omits LIFT/SPARK until those inputs are physically accepted.
+
+For private API-key testing, run the local provisioner against Build 306, then re-sign/install the resulting local IPA. Never upload or share the credentialed derivative.
+
+Physical acceptance still requires observing the complete real chain on the iPhone: **camera → real SmartSpectra signal → fresh accepted pulse/breath → visible lane reaction → audible authored arrangement change → finished loop**.
+
+
 ## Pre-December-20 owner-device proof route
 
 The public Build 304 remains key/config-free. For the fastest physical sensing proof before the December 20 progress-post target, the owner may create a separate private API-key-provisioned copy using the existing tools/provision_smartspectra_ipa.py flow and re-sign it with the available Personal Team workflow.

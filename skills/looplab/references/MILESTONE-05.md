@@ -1,6 +1,19 @@
 # Milestone 05 — Live Jam signal-to-music integration
 
-Status: **AUTHORED GAMEPLAY/AUDIO AUTOMATED GATE GREEN; PHYSICAL ACCEPTANCE OPEN.** Latest exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore **21/21**; iPhone 13 **184 app unit + 39 UI**; iPhone 13 mini **184 app unit + 39 UI** = **467/467, 0 failures**. Both Xcode runs ended `TEST SUCCEEDED`. The full suite includes Sound Kit contrast/selection/touch-target checks and the authored Drums/Keys, Live Jam and readiness regression. Genuine physical-iPhone listening and SmartSpectra signal proof remain mandatory before M05 acceptance.
+
+## 2026-12-15 — Build 306 accepted automated candidate
+
+Exact app-source head 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed CircleCI run b3fd4739-0bde-4faa-9162-eb440ddf3498 with **475/475 tests, zero failures**: LoopLabCore **21/21**; iPhone 13 **187 app unit + 40 UI**; iPhone 13 mini **187 app unit + 40 UI**. Both Xcode device-class runs ended TEST SUCCEEDED.
+
+This head includes the branded AppIcon, the corrected Camera Setup → Live Jam entry gate, the native Control Guide, and hardened async export-test waits. There are no placeholder destinations left in LoopLabApp/Sources.
+
+Unsigned ARM64 Release **Build 306** was produced by package run 5120a413-c717-4cf5-94fd-aea0764da3be / job dc930882-076b-43c0-b8c8-9a125291d64e from the same exact app-source head. Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build306-unsigned.ipa. SHA-256: 6af9c2744d5f6359b538befbf360ec916107b2a809d047972dec8753d2664fce. Independent inspection confirms com.looplab.ios, version 0.1.0 (306), iOS 17+, ARM64, compiled AppIcon assets, empty reusable SmartSpectra API-key field, no Presage OAuth plist, and no signature. The public re-download matched the CI artifact byte-for-byte.
+
+Build 306 is the current public key-free device candidate. For the owner's private physical SmartSpectra proof only, provision a separate local copy with the hidden-key provisioner and re-sign it privately. Do not upload or share the credentialed derivative.
+
+Automated acceptance does **not** close physical sensing, listening, haptic, VoiceOver, visual, lifecycle or thermal gates.
+
+Status: **AUTHORED GAMEPLAY/AUDIO AUTOMATED GATE GREEN; PHYSICAL ACCEPTANCE OPEN.** Exact head 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed CircleCI run b3fd4739-0bde-4faa-9162-eb440ddf3498: LoopLabCore **21/21**; iPhone 13 **187 app unit + 40 UI**; iPhone 13 mini **187 app unit + 40 UI** = **475/475, zero failures**. Both Xcode runs ended TEST SUCCEEDED. Genuine physical-iPhone listening and SmartSpectra signal-to-music proof remain mandatory before M05 acceptance.
 
 ## Objective
 

@@ -5,6 +5,13 @@ Date: 2026-12-14.
 
 This packet closes the remaining M05 gap with one controlled iPhone test. Automated evidence is already green; this document is for physical listening and genuine SmartSpectra causality only.
 
+## 2026-12-15 superseding candidate — Build 306
+
+Build 306 supersedes Build 304 for the next owner-device physical pass. Exact app-source head 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed b3fd4739-0bde-4faa-9162-eb440ddf3498 with **475/475, zero failures**. Public key-free IPA: https://livepersona.app/downloads/LoopLab-iOS-Build306-unsigned.ipa, SHA-256 6af9c2744d5f6359b538befbf360ec916107b2a809d047972dec8753d2664fce.
+
+The physical acceptance rules below remain unchanged. For live sensing, create a **private local** credentialed derivative from Build 306; never publish that derivative. Automated state text or camera connection alone is not proof—the owner must see a fresh real value and hear/see the corresponding authored musical change.
+
+
 ## Exact source and package
 
 - Tested app-source commit: `875989d061dcec9eeb67513ac7e81df7c9ef2c11`.
