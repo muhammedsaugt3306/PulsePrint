@@ -112,6 +112,33 @@ final class LiveJamAudioController {
         Array(Set(patternEvents(for: track).map(\.step))).sorted()
     }
 
+    /// Current-bar events for one semantic sound voice (Kick, Clap, Hat, etc.).
+    /// Legacy saved events without a voice are projected through their original
+    /// track/MIDI mapping so older loops remain visible in the focused editor.
+    func patternEvents(for voice: InstrumentVoice) -> [MusicalEvent] {
+        guard let composition = activeComposition else { return [] }
+        let barIndex = min(
+            max(transportPosition?.barIndex ?? 0, 0),
+            max(composition.bars - 1, 0)
+        )
+
+        return composition.events
+            .filter { event in
+                guard event.track == voice.track, event.bar == barIndex else { return false }
+                let eventVoice = event.voice
+                    ?? InstrumentVoice.legacyVoice(for: event.midiNote, track: event.track)
+                return eventVoice == voice
+            }
+            .sorted { lhs, rhs in
+                if lhs.step != rhs.step { return lhs.step < rhs.step }
+                return lhs.midiNote < rhs.midiNote
+            }
+    }
+
+    func patternSteps(for voice: InstrumentVoice) -> [Int] {
+        Array(Set(patternEvents(for: voice).map(\.step))).sorted()
+    }
+
     func start(
         sessionID: UUID,
         selectedKit: SoundKit,

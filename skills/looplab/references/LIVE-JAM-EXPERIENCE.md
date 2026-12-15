@@ -55,13 +55,13 @@ The current configuration does **not** request blinking, talking, face landmarks
 
 ## 3. Locked first-kit instrument roles
 
-The first kit is **Afro Groove**. It has exactly three instrument roles in the first product slice:
+The first implemented kit is **Afro Groove**. The expanded palette scope now includes Afro Groove, Lo-Fi Room and Night Drive; each reuses exactly three top-level instrument roles:
 
 1. **Drums / percussion** — rhythm, movement and fills.
 2. **Bass** — harmonic weight and groove foundation.
 3. **Keys / melody** — sustained tone, motif and melodic variation.
 
-Guitar is not part of the first Afro Groove kit. Lo-Fi Room and Night Drive remain future palettes, not additional M02 choices.
+Guitar is not part of the first Afro Groove kit. Lo-Fi Room and Night Drive are now approved palette targets, but must remain unavailable in the app until their voices, patterns, renderer, previews and replay path are implemented.
 
 The three roles should be recognisable by a consistent symbol, a visible name and a short musical description. Never make an icon carry meaning by itself.
 
@@ -300,3 +300,7 @@ Live Jam now exposes the same authored vocabulary to the player and the sensor p
 - Mute/Solo remains authoritative, and missing/invalid signals never stop the touch-only groove.
 
 Automated evidence is green on iPhone 13 and iPhone 13 mini at exact head `eae121da5329063f204aa206737be9661900ea18` (CircleCI `775af0cc-7599-48e7-9186-91ee5a877b80`): Core 21/21; 171 app unit + 39 UI per device; 441/441 total. Physical listening, real SmartSpectra signal causality, VoiceOver spoken-order review and product-owner visual approval remain separate gates.
+
+## 2026-12-15 — Live Jam voice editor direction
+
+The product owner rejected the current screen's always-expanded vertical control stack. Keep the three synchronized top-level roles visible, but expose individual voices (Kick, Clap/Snare, Closed Hat, Open Hat and kit-specific percussion) inside one focused instrument editor at a time. Keep pattern/phrase controls attached to their own editor instead of permanently stacking them under the lanes. See [M05.5-INSTRUMENT-VOICES-AND-PALETTES.md](M05.5-INSTRUMENT-VOICES-AND-PALETTES.md).

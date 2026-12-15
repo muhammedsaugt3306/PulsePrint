@@ -135,7 +135,7 @@ SmartSpectra Swift SDK 3.5.0 exposes SmartSpectraSDK.imageOutput as its SDK-owne
 - Do not silently keep camera capture running after the user leaves the performance page.
 - Tab changes during an active jam require an explicit finish/leave decision.
 - Saved loops remain local; opening My Loops or Explore must never start camera sensing.
-- Explore may show only real available content. At this milestone Afro Groove is the only available kit; future kits must not be shown as selectable.
+- Explore may show only real available content. Afro Groove, Lo-Fi Room and Night Drive are approved palette targets, but a kit must not be shown as selectable until its complete voice, composition, audio, preview and replay paths are implemented and tested.
 
 ## 6. State matrix
 
@@ -203,3 +203,7 @@ Inspected for this reference:
 - Impeccable native iOS review: ios.md, typeset.md, layout.md, critique-rubric.md, audit.native.md, polish.md are required in the final screenshot/implementation review; the local Loop Lab native adaptation and quality gate were inspected. Use native SwiftUI, semantic styles, alignment/spacing discipline, real screenshots and Apple accessibility audits; do not use the web-only detector on SwiftUI.
 - Apple HIG: Tab Bars, Navigation, SwiftUI TabView and NavigationStack guidance.
 - Presage Swift API Reference and Headless Mode for SDK 3.5.0 preview behavior.
+
+## 2026-12-15 — instrument-voice progressive disclosure correction
+
+The owner reviewed the physical Live Jam screen and found the always-expanded lane selectors and stacked controls too dense. The main page keeps three compact synchronized lanes. Individual voices and detailed controls open in one focused instrument editor at a time. Drums exposes its actual Kick, Clap/Snare, Closed Hat and Open Hat event lanes plus any real kit-specific percussion. Pattern controls remain inside the Drums editor; phrase controls remain inside Keys. This correction is specified in [M05.5-INSTRUMENT-VOICES-AND-PALETTES.md](M05.5-INSTRUMENT-VOICES-AND-PALETTES.md) and supersedes the always-visible selector arrangement in this document.

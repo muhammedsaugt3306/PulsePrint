@@ -10,7 +10,7 @@ This is the durable master plan. Individual milestone documents contain detailed
 
 A native iPhone music-making game in which a coherent authored groove starts immediately and the user's live SmartSpectra signals, optional facial-expression commands and touch controls shape the music. The result is a replayable original loop with a cover card, local save, remix and share.
 
-First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
+Three approved palette targets: Afro Groove, Lo-Fi Room and Night Drive. Three top-level roles: percussion, bass and keys/melody. Only Afro Groove is implemented today; additional palettes remain unavailable until their complete audio paths pass acceptance.
 
 ## Milestone sequence
 
@@ -21,7 +21,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M02 | Native iOS foundation and app architecture | **Complete** — Build #130/#136: 112/112 automated executions green; architecture/state/accessibility shell verified. Placeholder visual approval deferred to M06 | M01 |
 | M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Automated reliability gate green; physical proof active** — latest exact head `875989d` passed **467/467** across Core + iPhone 13 + iPhone 13 mini; bounded retry/timeout/background ownership remains regression-verified. Public unsigned ARM64 Build 304 is key/config-free for touch-only checks; private OAuth/App Attest signing + real pulse/breathing/expression/reconnect proof remain | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | **Active** — real touch-only groove + transport + 3 lanes + Mute + Solo implemented; M04.6 Solo passed #297 at 240/240. Physical iPhone listening/lifecycle quality remains blocking | M01; isolated work may proceed alongside M03 |
-| M05 | Live Jam signal-to-music integration | **Corrective body-composition work active** — Build 310 automated gate was green, but owner physical listening rejected the shallow three-state selector result. Sensing-mode identity is being moved to accepted SmartSpectra-history-derived rhythm/melody/timbre; new CircleCI + physical listening acceptance pending | M03 + M04 |
+| M05 | Live Jam signal-to-music integration | **Corrective work active** — Build 310 physical listening rejected the shallow three-state selector result. Body-derived session composition is in progress; M05.5 has its first implementation slice for explicit instrument voices, a three-palette catalogue, voice-specific synthesis and a focused Live Jam editor. CircleCI + physical listening pending | M03 + M04 + M06 |
 | M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
 | M07 | Finished loop, local library, editing and sharing | **M07.0 through M07.6 accepted in automated CI** — save, replay, delete, deterministic remix, temporary WAV export and native sharing are green; physical listening/share-destination compatibility remains | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | **Active** — M08.1 production-feel gate and M08.2 OAuth/App Attest configuration path pass the 467/467 exact-head run; physical OAuth/App Attest, haptic/VoiceOver/visual, lifecycle, privacy and thermal gates remain | M02–M07 |
@@ -86,7 +86,7 @@ Contest-readiness planning is active because the Round Two deadline is **Dec 27,
 Detailed plan: [MILESTONE-10.md](MILESTONE-10.md). Winning strategy and demo/repo proof plan: [M10-WINNING-SUBMISSION-PLAN.md](M10-WINNING-SUBMISSION-PLAN.md).
 
 ### M11 — Future backlog
-Additional kits, richer instruments, advanced editing, cloud sync, accounts, social features and optional AI are deferred. They are not V1 commitments.
+Advanced editing beyond the focused voice editor, cloud sync, accounts, social features and optional AI remain deferred. The three approved local sound palettes are now tracked under M05.5 and are no longer an unspecified future-kit idea.
 
 Detailed plan: [MILESTONE-11-FUTURE.md](MILESTONE-11-FUTURE.md).
 

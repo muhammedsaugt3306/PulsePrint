@@ -1,19 +1,186 @@
 import Foundation
 
-public enum InstrumentTrack: String, Codable, Sendable, CaseIterable {
+public enum InstrumentTrack: String, Codable, Sendable, CaseIterable, Identifiable, Hashable {
     case percussion, bass, keys
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .percussion: return "Drums"
+        case .bass: return "Bass"
+        case .keys: return "Keys"
+        }
+    }
+}
+
+/// A semantic sound voice inside one of Loop Lab's three top-level tracks.
+/// Voice identity is separate from MIDI pitch so the same note can use a
+/// different sound source/envelope in another palette.
+public enum InstrumentVoice: String, Codable, Sendable, CaseIterable, Identifiable, Hashable {
+    // Drums / percussion
+    case kick
+    case clap
+    case snare
+    case closedHat
+    case openHat
+    case shaker
+    case congaLow
+    case congaHigh
+    case rim
+    case metallicAccent
+
+    // Bass
+    case bassFoundation
+    case bassSub
+    case bassSynth
+
+    // Keys / melody
+    case keysChord
+    case keysPad
+    case keysPluck
+    case keysLead
+
+    public var id: String { rawValue }
+
+    public var displayName: String {
+        switch self {
+        case .kick: return "Kick"
+        case .clap: return "Clap"
+        case .snare: return "Snare"
+        case .closedHat: return "Closed hat"
+        case .openHat: return "Open hat"
+        case .shaker: return "Shaker"
+        case .congaLow: return "Low conga"
+        case .congaHigh: return "High conga"
+        case .rim: return "Rim"
+        case .metallicAccent: return "Metallic accent"
+        case .bassFoundation: return "Bass foundation"
+        case .bassSub: return "Sub bass"
+        case .bassSynth: return "Synth bass"
+        case .keysChord: return "Chord bed"
+        case .keysPad: return "Pad"
+        case .keysPluck: return "Pluck"
+        case .keysLead: return "Lead melody"
+        }
+    }
+
+    public var track: InstrumentTrack {
+        switch self {
+        case .kick, .clap, .snare, .closedHat, .openHat, .shaker,
+             .congaLow, .congaHigh, .rim, .metallicAccent:
+            return .percussion
+        case .bassFoundation, .bassSub, .bassSynth:
+            return .bass
+        case .keysChord, .keysPad, .keysPluck, .keysLead:
+            return .keys
+        }
+    }
+
+    /// Backward compatibility for older compositions that stored only MIDI
+    /// note numbers. New authored events always provide an explicit voice.
+    public static func legacyVoice(
+        for midiNote: Int,
+        track: InstrumentTrack
+    ) -> InstrumentVoice? {
+        switch track {
+        case .percussion:
+            switch midiNote {
+            case 36: return .kick
+            case 39: return .clap
+            case 42: return .closedHat
+            case 46: return .openHat
+            default: return nil
+            }
+        case .bass:
+            return .bassFoundation
+        case .keys:
+            return .keysLead
+        }
+    }
+}
+
+public enum SoundPaletteID: String, Codable, Sendable, CaseIterable, Identifiable, Hashable {
+    case afroGroove
+    case loFiRoom
+    case nightDrive
+
+    public var id: String { rawValue }
+}
+
+public enum SoundPaletteAvailability: String, Codable, Sendable, Equatable {
+    case playable
+    case planned
+}
+
+/// Palette catalogue shared by Sound Kit, composition and audio rendering.
+/// Planned palettes are descriptive only and must not be offered for playback.
+public struct SoundPaletteDefinition: Equatable, Sendable, Identifiable {
+    public let id: SoundPaletteID
+    public let displayName: String
+    public let availability: SoundPaletteAvailability
+    public let percussionVoices: [InstrumentVoice]
+    public let bassVoices: [InstrumentVoice]
+    public let keysVoices: [InstrumentVoice]
+
+    public var isPlayable: Bool { availability == .playable }
+
+    public static let all: [SoundPaletteDefinition] = [
+        .init(
+            id: .afroGroove,
+            displayName: "Afro Groove",
+            availability: .playable,
+            percussionVoices: [.kick, .clap, .closedHat, .openHat, .shaker, .congaLow, .congaHigh],
+            bassVoices: [.bassFoundation],
+            keysVoices: [.keysLead]
+        ),
+        .init(
+            id: .loFiRoom,
+            displayName: "Lo-Fi Room",
+            availability: .planned,
+            percussionVoices: [.kick, .snare, .rim, .closedHat, .openHat, .shaker],
+            bassVoices: [.bassFoundation, .bassSub],
+            keysVoices: [.keysChord, .keysPad, .keysPluck, .keysLead]
+        ),
+        .init(
+            id: .nightDrive,
+            displayName: "Night Drive",
+            availability: .planned,
+            percussionVoices: [.kick, .snare, .closedHat, .openHat, .rim, .metallicAccent],
+            bassVoices: [.bassSub, .bassSynth],
+            keysVoices: [.keysPad, .keysPluck, .keysLead]
+        )
+    ]
+
+    public var allVoices: [InstrumentVoice] {
+        percussionVoices + bassVoices + keysVoices
+    }
+
+    public static func definition(for id: SoundPaletteID) -> SoundPaletteDefinition? {
+        all.first { $0.id == id }
+    }
 }
 
 public struct MusicalEvent: Equatable, Codable, Sendable {
     public let track: InstrumentTrack
+    public let voice: InstrumentVoice?
     public let bar: Int
     public let step: Int
     public let midiNote: Int
     public let velocity: Int
     public let durationSteps: Int
 
-    public init(track: InstrumentTrack, bar: Int, step: Int, midiNote: Int, velocity: Int, durationSteps: Int = 1) {
+    public init(
+        track: InstrumentTrack,
+        bar: Int,
+        step: Int,
+        midiNote: Int,
+        velocity: Int,
+        durationSteps: Int = 1,
+        voice: InstrumentVoice? = nil
+    ) {
         self.track = track
+        self.voice = voice
         self.bar = bar
         self.step = step
         self.midiNote = midiNote
@@ -250,17 +417,62 @@ public struct AfroGrooveComposer: Sendable {
         } ?? 50
 
         for step in Array(Set(kickSteps)).sorted() {
-            result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 36, velocity: bodyKickVelocity))
+            result.append(.init(
+                track: .percussion, bar: bar, step: step, midiNote: 36,
+                velocity: bodyKickVelocity, voice: .kick
+            ))
         }
         for step in clapSteps {
-            result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 39, velocity: 88))
+            result.append(.init(
+                track: .percussion, bar: bar, step: step, midiNote: 39,
+                velocity: 88, voice: .clap
+            ))
         }
         for step in hatSteps {
-            result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 42, velocity: bodyHatVelocity))
+            result.append(.init(
+                track: .percussion, bar: bar, step: step, midiNote: 42,
+                velocity: bodyHatVelocity, voice: .closedHat
+            ))
         }
+
+        // Afro Groove's shaker is an independent voice, not a timbre hidden
+        // inside the closed-hat event. It fills the offbeat space differently
+        // at each density while keeping the kick/clap grammar intact.
+        let shakerSteps: [Int]
+        switch density {
+        case .sparse:
+            shakerSteps = phraseBar.isMultiple(of: 2) ? [7, 15] : [3, 11]
+        case .steady:
+            shakerSteps = phraseBar.isMultiple(of: 2) ? [3, 7, 11, 15] : [1, 5, 9, 13]
+        case .driving:
+            shakerSteps = [1, 3, 5, 7, 9, 11, 13, 15]
+        }
+        for step in shakerSteps {
+            result.append(.init(
+                track: .percussion, bar: bar, step: step, midiNote: 70,
+                velocity: bodyProfile.map { 28 + Int($0.chestMotion * 18) } ?? 34,
+                voice: .shaker
+            ))
+        }
+
+        // A small hand-percussion response makes the four-bar phrase turn
+        // audible without turning every bar into a fill.
+        if phraseBar == 1 || phraseBar == 3 {
+            let isHigh = phraseBar == 3
+            result.append(.init(
+                track: .percussion, bar: bar, step: isHigh ? 14 : 6,
+                midiNote: isHigh ? 62 : 60,
+                velocity: isHigh ? 48 : 44,
+                voice: isHigh ? .congaHigh : .congaLow
+            ))
+        }
+
         if spark {
             for step in [12, 13, 14, 15] {
-                result.append(.init(track: .percussion, bar: bar, step: step, midiNote: 46, velocity: 76))
+                result.append(.init(
+                    track: .percussion, bar: bar, step: step, midiNote: 46,
+                    velocity: 76, voice: .openHat
+                ))
             }
         }
         return result
@@ -303,7 +515,10 @@ public struct AfroGrooveComposer: Sendable {
         }
         let bodyVelocity = bodyProfile.map { 70 + Int(($0.pulseEnergy * 24).rounded()) } ?? 82
         return Array(Set(steps)).sorted().map { step in
-            .init(track: .bass, bar: bar, step: step, midiNote: root, velocity: bodyVelocity, durationSteps: 2)
+            .init(
+                track: .bass, bar: bar, step: step, midiNote: root,
+                velocity: bodyVelocity, durationSteps: 2, voice: .bassFoundation
+            )
         }
     }
 
@@ -409,7 +624,8 @@ public struct AfroGrooveComposer: Sendable {
                 step: step,
                 midiNote: min(max(note, 0), 127),
                 velocity: shapedVelocity,
-                durationSteps: shapedDuration
+                durationSteps: shapedDuration,
+                voice: .keysLead
             )
         }
     }

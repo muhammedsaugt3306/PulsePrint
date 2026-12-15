@@ -1,8 +1,15 @@
 import Foundation
+import LoopLabCore
 import Observation
 
 enum SoundKit: String, Equatable, Sendable {
     case afroGroove = "Afro Groove"
+
+    var paletteID: SoundPaletteID {
+        switch self {
+        case .afroGroove: return .afroGroove
+        }
+    }
 }
 
 struct JamSession: Identifiable, Equatable, Sendable {

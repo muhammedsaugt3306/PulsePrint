@@ -227,6 +227,60 @@ final class LoopLabCoreTests: XCTestCase {
         XCTAssertEqual(composer.compose(request), composer.compose(request))
     }
 
+    func testAfroGrooveCompositionAssignsExplicitDrumAndInstrumentVoices() {
+        let composition = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: 41,
+                influence: .init(grooveDensity: .steady, breathingExpression: 0.5),
+                commands: [.init(command: .spark, bar: 3)]
+            )
+        )
+
+        let drumVoices = Set(
+            composition.events
+                .filter { $0.track == .percussion }
+                .compactMap(\.voice)
+        )
+        XCTAssertTrue(drumVoices.isSuperset(of: [.kick, .clap, .closedHat, .openHat, .shaker, .congaLow, .congaHigh]))
+        XCTAssertTrue(composition.events.filter { $0.track == .bass }.allSatisfy { $0.voice == .bassFoundation })
+        XCTAssertTrue(composition.events.filter { $0.track == .keys }.allSatisfy { $0.voice == .keysLead })
+        XCTAssertTrue(composition.events.allSatisfy { $0.voice?.track == $0.track })
+    }
+
+    func testLegacyMusicalEventJSONWithoutVoiceStillDecodes() throws {
+        let legacyJSON = #"{"track":"percussion","bar":0,"step":0,"midiNote":36,"velocity":100,"durationSteps":1}"#
+        let event = try JSONDecoder().decode(MusicalEvent.self, from: Data(legacyJSON.utf8))
+
+        XCTAssertEqual(event.track, .percussion)
+        XCTAssertNil(event.voice)
+        XCTAssertEqual(InstrumentVoice.legacyVoice(for: event.midiNote, track: event.track), .kick)
+    }
+
+    func testThreePaletteCatalogueKeepsUnimplementedKitsUnavailable() throws {
+        XCTAssertEqual(SoundPaletteDefinition.all.map(\.id), [.afroGroove, .loFiRoom, .nightDrive])
+        let afro = try XCTUnwrap(SoundPaletteDefinition.definition(for: .afroGroove))
+        let loFi = try XCTUnwrap(SoundPaletteDefinition.definition(for: .loFiRoom))
+        let night = try XCTUnwrap(SoundPaletteDefinition.definition(for: .nightDrive))
+
+        XCTAssertTrue(afro.isPlayable)
+        XCTAssertFalse(loFi.isPlayable)
+        XCTAssertFalse(night.isPlayable)
+        XCTAssertNotEqual(afro.percussionVoices, loFi.percussionVoices)
+        XCTAssertNotEqual(loFi.keysVoices, night.keysVoices)
+        for palette in SoundPaletteDefinition.all {
+            XCTAssertTrue(palette.percussionVoices.allSatisfy { $0.track == .percussion })
+            XCTAssertTrue(palette.bassVoices.allSatisfy { $0.track == .bass })
+            XCTAssertTrue(palette.keysVoices.allSatisfy { $0.track == .keys })
+        }
+    }
+
+    func testInstrumentVoiceIdentityMapsToOneTopLevelRole() {
+        XCTAssertEqual(InstrumentVoice.kick.track, .percussion)
+        XCTAssertEqual(InstrumentVoice.shaker.track, .percussion)
+        XCTAssertEqual(InstrumentVoice.bassSub.track, .bass)
+        XCTAssertEqual(InstrumentVoice.keysChord.track, .keys)
+    }
+
     func testBreathingExpressionSelectsDistinctAuthoredKeysArrangements() {
         let composer = AfroGrooveComposer()
         let soft = composer.compose(

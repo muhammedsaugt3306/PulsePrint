@@ -265,6 +265,34 @@ final class LocalLoopLibraryRepositoryTests: XCTestCase {
         }
     }
 
+    func testPersistedVoiceMustBelongToItsTopLevelTrack() async throws {
+        let directoryURL = makeTemporaryDirectoryURL()
+        defer { try? FileManager.default.removeItem(at: directoryURL) }
+        let repository = makeRepository(directoryURL: directoryURL)
+        let record = makeRecord()
+        try await repository.save(record)
+
+        try mutateLibraryJSON(at: directoryURL) { root in
+            var loops = try XCTUnwrap(root["loops"] as? [[String: Any]])
+            var composition = try XCTUnwrap(loops[0]["composition"] as? [String: Any])
+            var events = try XCTUnwrap(composition["events"] as? [[String: Any]])
+            let percussionIndex = try XCTUnwrap(
+                events.firstIndex { ($0["track"] as? String) == InstrumentTrack.percussion.rawValue }
+            )
+            events[percussionIndex]["voice"] = "bassFoundation"
+            composition["events"] = events
+            loops[0]["composition"] = composition
+            root["loops"] = loops
+        }
+
+        do {
+            _ = try await repository.loadSavedLoop(id: record.id)
+            XCTFail("A Bass voice must not be accepted on a Drums event.")
+        } catch let error as LocalLoopLibraryError {
+            XCTAssertEqual(error, .invalidComposition)
+        }
+    }
+
     func testPersistedV1PayloadContainsNoRawCameraOrPhysiologicalSeries() async throws {
         let directoryURL = makeTemporaryDirectoryURL()
         defer { try? FileManager.default.removeItem(at: directoryURL) }

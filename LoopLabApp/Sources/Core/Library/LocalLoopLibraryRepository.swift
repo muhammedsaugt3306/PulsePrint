@@ -218,6 +218,7 @@ private struct PersistedCompositionV1: Codable {
                       && event.velocity >= 0
                       && event.velocity <= 127
                       && event.durationSteps > 0
+                      && (event.voice == nil || event.voice?.track == event.track)
               }),
               automation.allSatisfy({ event in
                   event.bar >= 0

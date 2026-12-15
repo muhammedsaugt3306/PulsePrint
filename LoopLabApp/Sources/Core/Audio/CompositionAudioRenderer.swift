@@ -78,8 +78,9 @@ struct CompositionAudioRenderer: Sendable {
                 continue
             }
 
+            let voice = resolvedVoice(for: event)
             let requestedDuration = event.track == .percussion
-                ? percussionDuration(for: event.midiNote)
+                ? percussionDuration(for: voice)
                 : max(secondsPerStep * Double(max(event.durationSteps, 1)), 0.04)
             let durationSeconds = min(requestedDuration, secondsPerBar * 4)
             let eventFrames = max(1, Int((durationSeconds * sampleRate).rounded(.up)))
@@ -114,11 +115,27 @@ struct CompositionAudioRenderer: Sendable {
         )
     }
 
-    private func percussionDuration(for midiNote: Int) -> TimeInterval {
-        switch midiNote {
-        case 36: return 0.34
-        case 39: return 0.26
-        case 46: return 0.38
+    private func resolvedVoice(for event: MusicalEvent) -> InstrumentVoice {
+        if let voice = event.voice { return voice }
+        if let legacyVoice = InstrumentVoice.legacyVoice(for: event.midiNote, track: event.track) {
+            return legacyVoice
+        }
+        switch event.track {
+        case .percussion: return .rim
+        case .bass: return .bassFoundation
+        case .keys: return .keysLead
+        }
+    }
+
+    private func percussionDuration(for voice: InstrumentVoice) -> TimeInterval {
+        switch voice {
+        case .kick: return 0.34
+        case .clap, .snare: return 0.26
+        case .openHat: return 0.38
+        case .shaker: return 0.17
+        case .congaLow, .congaHigh: return 0.24
+        case .rim: return 0.12
+        case .metallicAccent: return 0.32
         default: return 0.11
         }
     }
@@ -156,36 +173,37 @@ struct CompositionAudioRenderer: Sendable {
         seed: UInt64,
         sampleIndex: Int
     ) -> Double {
+        let voice = resolvedVoice(for: event)
         switch event.track {
         case .percussion:
             return percussionSample(
-                midiNote: event.midiNote,
+                voice: voice,
                 time: time,
                 seed: seed,
                 sampleIndex: sampleIndex
             )
         case .bass:
-            return bassSample(midiNote: event.midiNote, time: time, duration: duration)
+            return bassSample(voice: voice, midiNote: event.midiNote, time: time, duration: duration)
         case .keys:
-            return keysSample(midiNote: event.midiNote, time: time, duration: duration)
+            return keysSample(voice: voice, midiNote: event.midiNote, time: time, duration: duration)
         }
     }
 
     private func percussionSample(
-        midiNote: Int,
+        voice: InstrumentVoice,
         time: Double,
         seed: UInt64,
         sampleIndex: Int
     ) -> Double {
-        switch midiNote {
-        case 36:
+        switch voice {
+        case .kick:
             let sweep = exp(-time * 27)
             let phase = 2 * Double.pi * (47 * time + (105.0 / 27.0) * (1 - sweep))
             let body = sin(phase) * exp(-time * 7.2)
             let click = sin(2 * Double.pi * 1_850 * time) * exp(-time * 72) * 0.13
             return (body * 0.78) + click
 
-        case 39:
+        case .clap:
             let delays = [0.0, 0.014, 0.029, 0.046]
             let burst = delays.reduce(0.0) { partial, delay in
                 guard time >= delay else { return partial }
@@ -197,8 +215,16 @@ struct CompositionAudioRenderer: Sendable {
             let body = sin(2 * Double.pi * 1_720 * time) * exp(-time * 22) * 0.08
             return brightNoise * burst * 0.24 + body
 
-        case 42, 46:
-            let isOpen = midiNote == 46
+        case .snare:
+            let envelope = exp(-time * 28)
+            let noise = noiseSample(seed: seed, index: sampleIndex)
+            let previous = noiseSample(seed: seed, index: max(sampleIndex - 1, 0))
+            let snap = noise - previous * 0.62
+            let body = sin(2 * Double.pi * 185 * time) * exp(-time * 19) * 0.2
+            return (snap * 0.26 + body) * envelope
+
+        case .closedHat, .openHat:
+            let isOpen = voice == .openHat
             let decay = isOpen ? 10.5 : 54.0
             let envelope = exp(-time * decay)
             let noise = noiseSample(seed: seed, index: sampleIndex)
@@ -208,34 +234,110 @@ struct CompositionAudioRenderer: Sendable {
                 + sin(2 * Double.pi * 10_370 * time) * 0.09
             return (noise * 0.38 + metallic) * envelope
 
+        case .shaker:
+            let noise = noiseSample(seed: seed, index: sampleIndex)
+            let previous = noiseSample(seed: seed, index: max(sampleIndex - 1, 0))
+            let highPassed = noise - previous * 0.88
+            let envelope = exp(-time * 24) * (0.72 + 0.28 * sin(2 * Double.pi * 17 * time))
+            return highPassed * envelope * 0.34
+
+        case .congaLow, .congaHigh:
+            let high = voice == .congaHigh
+            let baseFrequency = high ? 255.0 : 142.0
+            let pitchDrop = exp(-time * (high ? 18 : 13))
+            let frequency = baseFrequency + (high ? 110 : 75) * pitchDrop
+            let phase = 2 * Double.pi * frequency * time
+            let slap = noiseSample(seed: seed, index: sampleIndex) * exp(-time * 90) * 0.12
+            let body = sin(phase) * exp(-time * (high ? 15 : 11)) * (high ? 0.42 : 0.52)
+            return body + slap
+
+        case .rim:
+            let envelope = exp(-time * 68)
+            let tone = sin(2 * Double.pi * 1_480 * time) * 0.42
+            let click = noiseSample(seed: seed, index: sampleIndex) * exp(-time * 120) * 0.18
+            return tone * envelope + click
+
+        case .metallicAccent:
+            let envelope = exp(-time * 14)
+            let metallic =
+                sin(2 * Double.pi * 2_870 * time) * 0.25
+                + sin(2 * Double.pi * 4_330 * time) * 0.19
+                + sin(2 * Double.pi * 6_120 * time) * 0.12
+                + sin(2 * Double.pi * 8_410 * time) * 0.07
+            return metallic * envelope
+
         default:
             let envelope = exp(-time * 36)
             return sin(2 * Double.pi * 1_900 * time) * envelope * 0.24
         }
     }
 
-    private func bassSample(midiNote: Int, time: Double, duration: TimeInterval) -> Double {
+    private func bassSample(
+        voice: InstrumentVoice,
+        midiNote: Int,
+        time: Double,
+        duration: TimeInterval
+    ) -> Double {
         let frequency = midiFrequency(midiNote)
         let attack = min(time / 0.012, 1)
         let releaseDuration = min(max(duration * 0.25, 0.04), 0.09)
         let release = min(max((duration - time) / releaseDuration, 0), 1)
         let envelope = attack * exp(-time * 2.65) * release
         let fundamental = sin(2 * Double.pi * frequency * time)
-        let second = sin(2 * Double.pi * frequency * 2 * time) * 0.31
-        let third = sin(2 * Double.pi * frequency * 3 * time) * 0.11
-        return (fundamental + second + third) * envelope * 0.38
+        switch voice {
+        case .bassSub:
+            return fundamental * envelope * 0.46
+        case .bassSynth:
+            let second = sin(2 * Double.pi * frequency * 2 * time) * 0.42
+            let third = sin(2 * Double.pi * frequency * 3 * time) * 0.2
+            let fourth = sin(2 * Double.pi * frequency * 4 * time) * 0.08
+            return (fundamental + second + third + fourth) * envelope * 0.32
+        default:
+            let second = sin(2 * Double.pi * frequency * 2 * time) * 0.31
+            let third = sin(2 * Double.pi * frequency * 3 * time) * 0.11
+            return (fundamental + second + third) * envelope * 0.38
+        }
     }
 
-    private func keysSample(midiNote: Int, time: Double, duration: TimeInterval) -> Double {
+    private func keysSample(
+        voice: InstrumentVoice,
+        midiNote: Int,
+        time: Double,
+        duration: TimeInterval
+    ) -> Double {
         let frequency = midiFrequency(midiNote)
-        let attack = min(time / 0.014, 1)
-        let releaseDuration = min(max(duration * 0.2, 0.045), 0.12)
+        let attackTime: Double
+        let decayRate: Double
+        let overtoneLevel: Double
+        switch voice {
+        case .keysChord:
+            attackTime = 0.035
+            decayRate = 1.35
+            overtoneLevel = 0.28
+        case .keysPad:
+            attackTime = 0.16
+            decayRate = 0.72
+            overtoneLevel = 0.16
+        case .keysPluck:
+            attackTime = 0.006
+            decayRate = 4.4
+            overtoneLevel = 0.42
+        default:
+            attackTime = 0.014
+            decayRate = 2.0
+            overtoneLevel = 0.22
+        }
+        let attack = min(time / attackTime, 1)
+        let releaseDuration = min(max(duration * 0.2, 0.045), 0.16)
         let release = min(max((duration - time) / releaseDuration, 0), 1)
-        let envelope = attack * exp(-time * 2.0) * release
+        let envelope = attack * exp(-time * decayRate) * release
         let modulation = sin(2 * Double.pi * frequency * 2.01 * time) * exp(-time * 4.2) * 1.65
         let carrier = sin(2 * Double.pi * frequency * time + modulation)
-        let overtone = sin(2 * Double.pi * frequency * 2 * time + modulation * 0.35) * 0.22
-        return (carrier + overtone) * envelope * 0.27
+        let overtone = sin(2 * Double.pi * frequency * 2 * time + modulation * 0.35) * overtoneLevel
+        let detuned = voice == .keysPad
+            ? sin(2 * Double.pi * frequency * 1.003 * time + modulation * 0.2) * 0.12
+            : 0
+        return (carrier + overtone + detuned) * envelope * 0.27
     }
 
     private func midiFrequency(_ note: Int) -> Double {

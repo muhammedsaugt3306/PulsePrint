@@ -96,7 +96,8 @@ enum AfroGrooveProfile: String, CaseIterable, Equatable, Sendable, Identifiable 
                     ? event.midiNote
                     : min(max(event.midiNote + transposition, 0), 127),
                 velocity: event.velocity,
-                durationSteps: event.durationSteps
+                durationSteps: event.durationSteps,
+                voice: event.voice
             )
         }
 

@@ -207,3 +207,9 @@ A release candidate is not accepted until:
 - real signal effects are visible and audible without becoming a health dashboard;
 - background/recovery never creates duplicate audio or sensing owners;
 - physical iPhone review says the flow feels responsive and native, not merely that it passes automation.
+
+## 2026-12-15 — Owner correction: Live Jam density and voice hierarchy
+
+The owner tested the current screen and rejected the stacked arrangement: the top signal card, full Drums/Bass/Keys control rows and full-width Pattern/Phrase selectors compete vertically. This is a direct correction to the 2026-12-14 approved mockup, based on physical use. Keep the single native Live Jam navigation title (no duplicate in-scroll title), compact live-input strip, three compact synchronized role lanes and the Pause/Finish performance actions. Solo/Mute are icon-only with clear accessibility labels. Tapping a role opens one focused editor sheet at a time. Drums shows independent Kick, Clap/Snare, Closed Hat, Open Hat and actual kit-specific percussion lanes; Pattern controls live inside that editor. Keys phrase controls live inside the Keys editor. Bass only shows real voices and real controls. No inert or future voices are displayed.
+
+The owner also expanded the palette scope from Afro Groove only to three targets: Afro Groove, Lo-Fi Room and Night Drive. The latter two remain unavailable until fully implemented. This correction supersedes the always-visible selector placement and the older Afro-Groove-only Explore restriction above. Full specification and acceptance: `M05.5-INSTRUMENT-VOICES-AND-PALETTES.md`.

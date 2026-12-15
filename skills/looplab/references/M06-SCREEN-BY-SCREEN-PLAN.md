@@ -361,3 +361,7 @@ For each screen:
 - Preserve all three lanes and the real sample-time playhead when Solo is active; non-solo lanes may be subdued but not removed.
 - Defer a generic “focused lane” state until it unlocks real step editing or lane details.
 - Finish is still blocked on a real coordinator/session result transition, not on visual design.
+
+## 2026-12-15 — Live Jam owner feedback supersedes first layout pass
+
+The owner rejected the current physical screen because the signal card, all three track controls and Pattern/Phrase groups are stacked and visually compete. Keep three compact synchronized roles visible; open one focused role editor at a time. Drums exposes real per-voice lanes (Kick, Clap/Snare, Closed Hat, Open Hat and actual kit-specific percussion). Pattern/Phrase controls move into their owning editor. Keep the single navigation title, compact live-input strip and reachable Pause/Finish. See `M05.5-INSTRUMENT-VOICES-AND-PALETTES.md`.

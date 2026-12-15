@@ -84,7 +84,8 @@ public struct CompositionRemixer: Sendable {
                     bar: bar,
                     step: step,
                     midiNote: 42,
-                    velocity: 50
+                    velocity: 50,
+                    voice: .closedHat
                 )
             )
         }
@@ -117,7 +118,8 @@ public struct CompositionRemixer: Sendable {
                     step: step,
                     midiNote: authoredRoot.midiNote,
                     velocity: min(authoredRoot.velocity, 78),
-                    durationSteps: authoredRoot.durationSteps
+                    durationSteps: authoredRoot.durationSteps,
+                    voice: .bassFoundation
                 )
             )
         }

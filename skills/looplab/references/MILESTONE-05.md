@@ -128,6 +128,14 @@ The Keys base and alternate arrangement players each route through a matched EQ 
 
 Core and app-level tests cover normalization, scale/offset invariance, freshness, confidence, stability, missing validation, flat/insufficient data, neutral reset and bounded EQ control. CircleCI and physical-iPhone validation remain open. Full scope: [M05.4-CHEST-TRACE-MUSICAL-CONTROL.md](M05.4-CHEST-TRACE-MUSICAL-CONTROL.md).
 
+## M05.5 — instrument voices, three palettes and Live Jam hierarchy — 2026-12-15
+
+The product owner has expanded the palette scope to Afro Groove, Lo-Fi Room and Night Drive and asked for independent sound voices within the three top-level roles. The current implementation has one `SoundKit` (`.afroGroove`) and three starting feels (Chill/Bounce/Drive); these must not be misrepresented as three kits. The current renderer is fully procedural with no bundled audio assets.
+
+M05.5 adds explicit voice identity to composition events, per-palette sound definitions and authored grammars, a hybrid local sample + synthesis renderer, and a time-ordered signal-to-music event timeline that preserves each accepted change across the eight-bar session. The Live Jam screen will keep Drums/Bass/Keys visible but move per-voice lanes and detailed controls into one focused editor at a time. Full architecture and acceptance: [M05.5-INSTRUMENT-VOICES-AND-PALETTES.md](M05.5-INSTRUMENT-VOICES-AND-PALETTES.md).
+
+The first implementation slice is active on `codex/m05.5-instrument-voices-20261215`: explicit `InstrumentVoice` identity, backwards-compatible event decoding, the three-palette catalogue (Afro Groove playable; Lo-Fi Room/Night Drive planned), new Afro Groove shaker/conga voices, per-voice procedural timbres, controller voice projections and the focused Live Jam editor/compact input strip. New core/renderer/controller/UI tests are added. CircleCI and physical listening have not yet passed on this feature head. No additional kit should be shown as selectable until its real sound, composition, preview, export and replay paths are complete.
+
 ## Signal integrity and failure behaviour
 
 - Only fresh, ordered, stable samples that pass SDK validation and the configured confidence threshold can influence music.

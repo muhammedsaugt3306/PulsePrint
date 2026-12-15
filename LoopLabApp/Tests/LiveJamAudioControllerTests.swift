@@ -93,6 +93,33 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(secondController.activeKeysArrangement, .lifted)
     }
 
+    func testFocusedDrumVoicePatternsAreSeparatedFromTheCombinedDrumLane() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback)
+        await controller.start(
+            sessionID: UUID(),
+            selectedKit: .afroGroove
+        )
+
+        let kick = controller.patternEvents(for: .kick)
+        let clap = controller.patternEvents(for: .clap)
+        let closedHat = controller.patternEvents(for: .closedHat)
+        let shaker = controller.patternEvents(for: .shaker)
+        let combined = controller.patternEvents(for: .percussion)
+
+        XCTAssertFalse(kick.isEmpty)
+        XCTAssertFalse(clap.isEmpty)
+        XCTAssertFalse(closedHat.isEmpty)
+        XCTAssertFalse(shaker.isEmpty)
+        XCTAssertTrue(kick.allSatisfy { $0.voice == .kick })
+        XCTAssertTrue(clap.allSatisfy { $0.voice == .clap })
+        XCTAssertTrue(closedHat.allSatisfy { $0.voice == .closedHat })
+        XCTAssertTrue(shaker.allSatisfy { $0.voice == .shaker })
+        XCTAssertEqual(combined.count, kick.count + clap.count + closedHat.count + shaker.count)
+        XCTAssertEqual(controller.patternSteps(for: .kick), Array(Set(kick.map(\.step))).sorted())
+    }
+
     func testSelectedAfroProfileChangesTempoAndTonalCentreWithoutDesynchronizingTracks() async throws {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 0, beat: 0)

@@ -128,6 +128,7 @@ struct SignalInspectorView: View {
             .foregroundStyle(.secondary)
         }
         .listStyle(.insetGrouped)
+        .accessibilityIdentifier("signalInspector.list")
         .navigationTitle("Signal Inspector")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

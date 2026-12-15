@@ -27,6 +27,73 @@ final class CompositionAudioRendererTests: XCTestCase {
         XCTAssertEqual(first, second)
     }
 
+    func testDistinctDrumVoicesRenderDistinctDeterministicSounds() throws {
+        func render(_ voice: InstrumentVoice, note: Int) throws -> [Float] {
+            let composition = Composition(
+                seed: 7,
+                bars: 1,
+                tempoBPM: 96,
+                meterNumerator: 4,
+                meterDenominator: 4,
+                events: [
+                    MusicalEvent(
+                        track: .percussion,
+                        bar: 0,
+                        step: 0,
+                        midiNote: note,
+                        velocity: 100,
+                        voice: voice
+                    )
+                ],
+                automation: []
+            )
+            let audio = try renderer.render(composition, sampleRate: 8_000)
+            return try XCTUnwrap(audio.tracks.first { $0.track == .percussion }).samples
+        }
+
+        let kick = try render(.kick, note: 36)
+        let clap = try render(.clap, note: 39)
+        let shaker = try render(.shaker, note: 70)
+        let conga = try render(.congaLow, note: 60)
+
+        XCTAssertNotEqual(kick, clap)
+        XCTAssertNotEqual(clap, shaker)
+        XCTAssertNotEqual(shaker, conga)
+        XCTAssertGreaterThan(rootMeanSquare(kick), 0.001)
+        XCTAssertGreaterThan(rootMeanSquare(clap), 0.001)
+        XCTAssertGreaterThan(rootMeanSquare(shaker), 0.001)
+        XCTAssertGreaterThan(rootMeanSquare(conga), 0.001)
+    }
+
+    func testDistinctKeysVoicesRenderDifferentEnvelopes() throws {
+        func render(_ voice: InstrumentVoice) throws -> [Float] {
+            let composition = Composition(
+                seed: 11,
+                bars: 1,
+                tempoBPM: 96,
+                meterNumerator: 4,
+                meterDenominator: 4,
+                events: [
+                    MusicalEvent(
+                        track: .keys,
+                        bar: 0,
+                        step: 0,
+                        midiNote: 72,
+                        velocity: 90,
+                        durationSteps: 8,
+                        voice: voice
+                    )
+                ],
+                automation: []
+            )
+            let audio = try renderer.render(composition, sampleRate: 8_000)
+            return try XCTUnwrap(audio.tracks.first { $0.track == .keys }).samples
+        }
+
+        XCTAssertNotEqual(try render(.keysLead), try render(.keysPad))
+        XCTAssertNotEqual(try render(.keysPad), try render(.keysPluck))
+    }
+
     func testLoopDurationUsesTheCompositionBarCount() throws {
         let composition = makeComposition(bars: 4)
         let rendered = try renderer.render(composition, sampleRate: 8_000)
