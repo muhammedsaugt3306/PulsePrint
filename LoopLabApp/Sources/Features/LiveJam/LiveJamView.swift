@@ -1054,7 +1054,7 @@ private struct LiveJamTrackLane: View {
                     .foregroundStyle(
                         isSoloed ? LoopLabTheme.primaryText : LoopLabTheme.interactiveBlue
                     )
-                    .frame(minWidth: 60, minHeight: 44)
+                    .frame(minWidth: 60, minHeight: 48)
                     .background(
                         isSoloed ? LoopLabTheme.brandTint : Color.clear,
                         in: RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -1075,7 +1075,7 @@ private struct LiveJamTrackLane: View {
                     .font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    .frame(minWidth: 64, minHeight: 44)
+                    .frame(minWidth: 64, minHeight: 48)
                     .contentShape(Rectangle())
             }
             .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.96))
