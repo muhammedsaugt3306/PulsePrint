@@ -1310,12 +1310,14 @@ final class HomeNavigationUITests: XCTestCase {
             let metricHeader = app.descendants(matching: .any)
                 .matching(identifier: identifier)
                 .firstMatch
-            if !metricHeader.exists {
+            var scrollAttempts = 0
+            while !metricHeader.exists && scrollAttempts < 10 {
                 inspectorList.swipeUp()
+                scrollAttempts += 1
             }
             XCTAssertTrue(
                 metricHeader.waitForExistence(timeout: 3),
-                "Signal Inspector must account for every requested SDK channel: \(identifier)"
+                "Signal Inspector must account for every requested SDK channel after \(scrollAttempts) scrolls: \(identifier)"
             )
         }
         XCTAssertTrue(app.buttons["signalInspector.done"].exists)
