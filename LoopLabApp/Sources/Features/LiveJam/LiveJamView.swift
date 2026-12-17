@@ -748,6 +748,7 @@ struct LiveJamView: View {
             .font(.caption.weight(.semibold))
             .tracking(1.1)
             .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+            .background(AccessibleSemanticColors.background(for: colorScheme))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(identifier)
             .accessibilityAddTraits(.isHeader)
