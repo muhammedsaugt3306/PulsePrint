@@ -5,6 +5,7 @@ struct LiveJamSignalStrip: View {
     let pulseValue: String
     let breathValue: String
     let chestValue: String
+    let abdomenValue: String
 
     var body: some View {
         Group {
@@ -15,14 +16,22 @@ struct LiveJamSignalStrip: View {
                     signalCell(name: "Breath", value: breathValue, target: "KEYS PHRASE", symbol: "wind", id: "liveJam.breathSignal")
                     horizontalSeparator
                     signalCell(name: "Chest", value: chestValue, target: "KEYS TONE", symbol: "waveform.path", id: "liveJam.chestSignal")
+                    horizontalSeparator
+                    signalCell(name: "Abdomen", value: abdomenValue, target: "BASS", symbol: "waveform.path", id: "liveJam.abdomenSignal")
                 }
             } else {
-                HStack(spacing: 0) {
-                    signalCell(name: "Pulse", value: pulseValue, target: "DRUMS", symbol: "heart.fill", id: "liveJam.pulseSignal")
-                    verticalSeparator
-                    signalCell(name: "Breath", value: breathValue, target: "KEYS PHRASE", symbol: "wind", id: "liveJam.breathSignal")
-                    verticalSeparator
-                    signalCell(name: "Chest", value: chestValue, target: "KEYS TONE", symbol: "waveform.path", id: "liveJam.chestSignal")
+                VStack(spacing: 5) {
+                    HStack(spacing: 0) {
+                        signalCell(name: "Pulse", value: pulseValue, target: "DRUMS", symbol: "heart.fill", id: "liveJam.pulseSignal")
+                        verticalSeparator
+                        signalCell(name: "Breath", value: breathValue, target: "KEYS PHRASE", symbol: "wind", id: "liveJam.breathSignal")
+                    }
+                    horizontalSeparator
+                    HStack(spacing: 0) {
+                        signalCell(name: "Chest", value: chestValue, target: "KEYS TONE", symbol: "waveform.path", id: "liveJam.chestSignal")
+                        verticalSeparator
+                        signalCell(name: "Abdomen", value: abdomenValue, target: "BASS", symbol: "waveform.path", id: "liveJam.abdomenSignal")
+                    }
                 }
             }
         }
@@ -46,6 +55,16 @@ struct LiveJamSignalStrip: View {
             .fill(Color(uiColor: .separator))
             .frame(height: 1)
             .padding(.vertical, 5)
+    }
+
+    private func accessibleTargetName(_ target: String) -> String {
+        switch target {
+        case "DRUMS": return "Drums"
+        case "KEYS PHRASE": return "Keys phrase"
+        case "KEYS TONE": return "Keys tone"
+        case "BASS": return "Bass"
+        default: return target.capitalized
+        }
     }
 
     private func signalCell(
@@ -80,7 +99,7 @@ struct LiveJamSignalStrip: View {
         .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
         .padding(.horizontal, 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name). \(value). Signal target: \(target == "DRUMS" ? "Drums" : target == "KEYS PHRASE" ? "Keys phrase" : "Keys tone")")
+        .accessibilityLabel("\(name). \(value). Signal target: \(accessibleTargetName(target))")
         .accessibilityIdentifier(id)
     }
 }

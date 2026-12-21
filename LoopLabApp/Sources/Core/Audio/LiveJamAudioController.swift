@@ -10,6 +10,8 @@ final class LiveJamAudioController {
         case pulse
         case breath
         case chest
+        case abdomen
+        case expression
     }
 
     enum State: Equatable {
@@ -31,6 +33,9 @@ final class LiveJamAudioController {
     private(set) var activeKeysArrangement: KeysArrangement?
     private(set) var activeKeysFilterOpenness = 0.5
     private(set) var chestTraceStatus: BreathingTraceInterpretationStatus = .warmingUp
+    private(set) var abdomenTraceStatus: BreathingTraceInterpretationStatus = .warmingUp
+    private(set) var activeBassExpressionGain: Float = 1
+    private(set) var lastExpressionCommand: ExpressionCommand?
     private(set) var lastSignalEffectMessage: String?
     private(set) var signalAffectedTrack: InstrumentTrack?
     private(set) var lastChangeSource: ChangeSource?
@@ -44,9 +49,18 @@ final class LiveJamAudioController {
     @ObservationIgnored private var signalTrackGains: [InstrumentTrack: Float] = [:]
     @ObservationIgnored private var pendingPulseDensity: GrooveDensity?
     @ObservationIgnored private var pendingKeysArrangement: KeysArrangement?
+    @ObservationIgnored private var pulseDrivenDensity: GrooveDensity?
+    @ObservationIgnored private var breathDrivenArrangement: KeysArrangement?
+    @ObservationIgnored private var pendingExpressionCommand: ExpressionCommand?
+    @ObservationIgnored private var expressionOverrideBarsRemaining = 0
+    @ObservationIgnored private var expressionTrackGains: [InstrumentTrack: Float] = [:]
     @ObservationIgnored private var lastPulseTimestamp: TimeInterval = -.infinity
     @ObservationIgnored private var lastBreathTimestamp: TimeInterval = -.infinity
     @ObservationIgnored private var chestTraceInterpreter = BreathingTraceInterpreter()
+    @ObservationIgnored private var abdomenTraceInterpreter = BreathingTraceInterpreter()
+    @ObservationIgnored private var expressionCommandGate = ExpressionCommandGate(
+        configuration: .init(minimumConfidence: 75, cooldown: 1.5)
+    )
     @ObservationIgnored private var targetKeysFilterOpenness = 0.5
     @ObservationIgnored private var lastKeysFilterUpdateAt: TimeInterval?
 
@@ -86,6 +100,10 @@ final class LiveJamAudioController {
 
     var lastProcessedChestTraceTimestamp: TimeInterval? {
         chestTraceInterpreter.lastProcessedSampleTimestamp
+    }
+
+    var lastProcessedAbdomenTraceTimestamp: TimeInterval? {
+        abdomenTraceInterpreter.lastProcessedSampleTimestamp
     }
 
     var stepNumber: Int? {
@@ -222,12 +240,25 @@ final class LiveJamAudioController {
             mutedTracks.removeAll()
             soloedTrack = nil
             activePulseDensity = initialDensity
+            pulseDrivenDensity = initialDensity
             activeKeysArrangement = keysArrangement(for: initialBreathing)
+            breathDrivenArrangement = keysArrangement(for: initialBreathing)
             activeKeysFilterOpenness = 0.5
             targetKeysFilterOpenness = 0.5
             lastKeysFilterUpdateAt = nil
             chestTraceInterpreter.reset()
             chestTraceStatus = .warmingUp
+            abdomenTraceInterpreter.reset()
+            abdomenTraceStatus = .warmingUp
+            activeBassExpressionGain = 1
+            signalTrackGains[.bass] = nil
+            expressionTrackGains.removeAll()
+            expressionOverrideBarsRemaining = 0
+            pendingExpressionCommand = nil
+            lastExpressionCommand = nil
+            expressionCommandGate = ExpressionCommandGate(
+                configuration: .init(minimumConfidence: 75, cooldown: 1.5)
+            )
             audio.setPercussionDensity(initialDensity)
             audio.setKeysArrangement(keysArrangement(for: initialBreathing))
             audio.setKeysFilterOpenness(0.5)
@@ -299,6 +330,7 @@ final class LiveJamAudioController {
     func applySensingSnapshot(
         _ snapshot: SensingSignalSnapshot,
         chestTraceSamples: [TimedSignalSample<Double>] = [],
+        abdomenTraceSamples: [TimedSignalSample<Double>] = [],
         now: TimeInterval = Date().timeIntervalSince1970
     ) {
         guard state == .playing else { return }
@@ -323,9 +355,15 @@ final class LiveJamAudioController {
                         breathingExpression: nil
                     )
                 )
-                if let density = influence.grooveDensity,
-                   density != activePulseDensity {
-                    pendingPulseDensity = density
+                if let density = influence.grooveDensity {
+                    pulseDrivenDensity = density
+                    if expressionOverrideBarsRemaining == 0,
+                       pendingExpressionCommand == nil,
+                       density != activePulseDensity {
+                        pendingPulseDensity = density
+                    } else if density == activePulseDensity {
+                        pendingPulseDensity = nil
+                    }
                 } else {
                     pendingPulseDensity = nil
                 }
@@ -352,9 +390,15 @@ final class LiveJamAudioController {
                 default: arrangement = .lifted
                 }
 
-                pendingKeysArrangement = arrangement == activeKeysArrangement
-                    ? nil
-                    : arrangement
+                breathDrivenArrangement = arrangement
+                if expressionOverrideBarsRemaining == 0,
+                   pendingExpressionCommand == nil {
+                    pendingKeysArrangement = arrangement == activeKeysArrangement
+                        ? nil
+                        : arrangement
+                } else if arrangement == activeKeysArrangement {
+                    pendingKeysArrangement = nil
+                }
                 lastBreathTimestamp = breath.timestamp
             }
         } else {
@@ -366,6 +410,12 @@ final class LiveJamAudioController {
             samples: chestTraceSamples,
             now: now
         )
+        applyAbdomenTrace(
+            snapshot,
+            samples: abdomenTraceSamples,
+            now: now
+        )
+        consumeExpression(snapshot, now: now)
     }
 
     private func applyChestTrace(
@@ -405,6 +455,86 @@ final class LiveJamAudioController {
             break
         case .blocked, .stale, .invalidSignal:
             setKeysFilterOpenness(0.5, qualityReady: false)
+        }
+    }
+
+    private func applyAbdomenTrace(
+        _ snapshot: SensingSignalSnapshot,
+        samples: [TimedSignalSample<Double>],
+        now: TimeInterval
+    ) {
+        guard snapshot.validation?.blocks(.abdomenBreathing) == false,
+              snapshot.validation?.blocks(.breathingRate) == false else {
+            _ = abdomenTraceInterpreter.consume(
+                samples,
+                breathingRate: nil,
+                now: now
+            )
+            abdomenTraceStatus = abdomenTraceInterpreter.status
+            setBassExpressionGain(1, qualityReady: false)
+            return
+        }
+
+        let interpreted = abdomenTraceInterpreter.consume(
+            samples,
+            breathingRate: snapshot.breathingRate,
+            now: now
+        )
+        abdomenTraceStatus = abdomenTraceInterpreter.status
+
+        switch abdomenTraceStatus {
+        case .ready:
+            guard let interpreted else { return }
+            // The lower-abdominal waveform is unitless. Its own recent range is
+            // normalized and smoothed before it reaches this bounded gain map.
+            // Mute/Solo remains authoritative in applyTrackGains().
+            setBassExpressionGain(Float(0.72 + interpreted * 0.28), qualityReady: true)
+        case .warmingUp:
+            break
+        case .blocked, .stale, .invalidSignal:
+            setBassExpressionGain(1, qualityReady: false)
+        }
+    }
+
+    private func setBassExpressionGain(_ gain: Float, qualityReady: Bool) {
+        let bounded = min(max(gain, 0.72), 1)
+        let previous = activeBassExpressionGain
+        activeBassExpressionGain = qualityReady ? bounded : 1
+
+        if qualityReady {
+            signalTrackGains[.bass] = activeBassExpressionGain
+        } else {
+            signalTrackGains[.bass] = nil
+        }
+        applyTrackGains()
+
+        guard abs(previous - activeBassExpressionGain) >= 0.025 else { return }
+        if qualityReady, isTrackAudible(.bass) {
+            lastSignalEffectMessage = "Abdominal movement shaped the Bass expression."
+            signalAffectedTrack = .bass
+            lastChangeSource = .abdomen
+            reactionSequence += 1
+        } else if !qualityReady, previous < 0.999 {
+            lastSignalEffectMessage = "Abdominal signal paused; the Bass returned to neutral."
+            signalAffectedTrack = .bass
+            lastChangeSource = nil
+        }
+    }
+
+    private func consumeExpression(
+        _ snapshot: SensingSignalSnapshot,
+        now: TimeInterval
+    ) {
+        guard snapshot.validation?.blocks(.expressions) == false,
+              let observation = snapshot.expression,
+              observation.timestamp.isFinite,
+              observation.timestamp <= now,
+              now - observation.timestamp <= 2 else {
+            return
+        }
+
+        if let command = expressionCommandGate.consume(observation) {
+            pendingExpressionCommand = command
         }
     }
 
@@ -573,14 +703,28 @@ final class LiveJamAudioController {
     private func clearSensingInfluenceForLifecycleStop() {
         pendingPulseDensity = nil
         pendingKeysArrangement = nil
+        pendingExpressionCommand = nil
+        expressionOverrideBarsRemaining = 0
+        expressionTrackGains.removeAll()
+        pulseDrivenDensity = activePulseDensity
+        breathDrivenArrangement = activeKeysArrangement
         lastPulseTimestamp = -.infinity
         lastBreathTimestamp = -.infinity
         chestTraceInterpreter.reset()
         chestTraceStatus = .warmingUp
+        abdomenTraceInterpreter.reset()
+        abdomenTraceStatus = .warmingUp
+        activeBassExpressionGain = 1
+        signalTrackGains[.bass] = nil
+        expressionCommandGate = ExpressionCommandGate(
+            configuration: .init(minimumConfidence: 75, cooldown: 1.5)
+        )
+        lastExpressionCommand = nil
         activeKeysFilterOpenness = 0.5
         targetKeysFilterOpenness = 0.5
         lastKeysFilterUpdateAt = nil
         playback?.setKeysFilterOpenness(0.5)
+        applyTrackGains()
         lastSignalEffectMessage = nil
         signalAffectedTrack = nil
         lastChangeSource = nil
@@ -650,8 +794,20 @@ final class LiveJamAudioController {
         transportPosition = position
 
         if let previousBar, previousBar != position.barIndex {
-            applyPendingPulseDensity()
-            applyPendingKeysArrangement()
+            if expressionOverrideBarsRemaining > 0 {
+                expressionOverrideBarsRemaining -= 1
+                if expressionOverrideBarsRemaining == 0 {
+                    restoreAfterExpressionCommand()
+                }
+            }
+
+            if let command = pendingExpressionCommand {
+                pendingExpressionCommand = nil
+                applyExpressionCommand(command)
+            } else if expressionOverrideBarsRemaining == 0 {
+                applyPendingPulseDensity()
+                applyPendingKeysArrangement()
+            }
         }
     }
 
@@ -664,13 +820,106 @@ final class LiveJamAudioController {
         for track in InstrumentTrack.allCases {
             let isAudible = isTrackAudible(track)
             let signalGain = signalTrackGains[track] ?? 1
-            playback.setTrackGain(isAudible ? signalGain : 0, for: track)
+            let expressionGain = expressionTrackGains[track] ?? 1
+            let combinedGain = min(max(signalGain * expressionGain, 0), 1)
+            playback.setTrackGain(isAudible ? combinedGain : 0, for: track)
         }
     }
 
     private func isTrackAudible(_ track: InstrumentTrack) -> Bool {
         let passesSolo = soloedTrack == nil || soloedTrack == track
         return passesSolo && !mutedTracks.contains(track)
+    }
+
+    private func applyExpressionCommand(_ command: ExpressionCommand) {
+        expressionOverrideBarsRemaining = 1
+        lastExpressionCommand = command
+        expressionTrackGains.removeAll()
+
+        switch command {
+        case .lift:
+            // A one-bar melodic lift. If Keys are already Lifted, the relative
+            // mix change still makes the accepted expression event audible.
+            expressionTrackGains[.percussion] = 0.90
+            expressionTrackGains[.bass] = 0.92
+            if activeKeysArrangement != .lifted {
+                activeKeysArrangement = .lifted
+                playback?.setKeysArrangement(.lifted)
+                if let composition = activeComposition {
+                    activeComposition = keysVariantComposition(
+                        from: composition,
+                        arrangement: .lifted,
+                        effectiveFromBar: transportPosition?.barIndex ?? 0,
+                        effectiveFromStep: 0
+                    )
+                }
+            }
+            applyTrackGains()
+            if isTrackAudible(.keys) {
+                lastSignalEffectMessage = "Expression LIFT brought the Keys forward for this bar."
+                signalAffectedTrack = .keys
+                lastChangeSource = .expression
+                reactionSequence += 1
+            }
+
+        case .spark:
+            // SPARK is a short rhythmic event, not a new biometric state. Bring
+            // the authored Full drum voice forward for one bar, then restore
+            // the latest accepted pulse/breath state at the next boundary.
+            expressionTrackGains[.bass] = 0.86
+            expressionTrackGains[.keys] = 0.86
+            if activePulseDensity != .driving {
+                activePulseDensity = .driving
+                playback?.setPercussionDensity(.driving)
+                if let composition = activeComposition {
+                    activeComposition = percussionVariantComposition(
+                        from: composition,
+                        density: .driving,
+                        effectiveFromBar: transportPosition?.barIndex ?? 0,
+                        effectiveFromStep: 0
+                    )
+                }
+            }
+            applyTrackGains()
+            if isTrackAudible(.percussion) {
+                lastSignalEffectMessage = "Expression SPARK brought the Drums forward for this bar."
+                signalAffectedTrack = .percussion
+                lastChangeSource = .expression
+                reactionSequence += 1
+            }
+        }
+    }
+
+    private func restoreAfterExpressionCommand() {
+        expressionTrackGains.removeAll()
+
+        if let pulseDrivenDensity, pulseDrivenDensity != activePulseDensity {
+            activePulseDensity = pulseDrivenDensity
+            playback?.setPercussionDensity(pulseDrivenDensity)
+            if let composition = activeComposition {
+                activeComposition = percussionVariantComposition(
+                    from: composition,
+                    density: pulseDrivenDensity,
+                    effectiveFromBar: transportPosition?.barIndex ?? 0,
+                    effectiveFromStep: 0
+                )
+            }
+        }
+        if let breathDrivenArrangement, breathDrivenArrangement != activeKeysArrangement {
+            activeKeysArrangement = breathDrivenArrangement
+            playback?.setKeysArrangement(breathDrivenArrangement)
+            if let composition = activeComposition {
+                activeComposition = keysVariantComposition(
+                    from: composition,
+                    arrangement: breathDrivenArrangement,
+                    effectiveFromBar: transportPosition?.barIndex ?? 0,
+                    effectiveFromStep: 0
+                )
+            }
+        }
+        pendingPulseDensity = nil
+        pendingKeysArrangement = nil
+        applyTrackGains()
     }
 
     private func applyPendingPulseDensity() {

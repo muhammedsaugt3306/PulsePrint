@@ -50,6 +50,58 @@ final class BodySessionMusicProfilerTests: XCTestCase {
         XCTAssertNotEqual(first.breathingEnergy, second.breathingEnergy)
     }
 
+    func testAbdomenAndExpressionChangeBodyFingerprintWithoutRandomness() throws {
+        let profiler = BodySessionMusicProfiler()
+        let commonChest = [0.0, 0.2, 0.5, 0.8, 1.0, 0.8, 0.5, 0.2, 0.0, 0.2, 0.5, 0.8]
+
+        let first = try XCTUnwrap(
+            profiler.makeProfile(
+                snapshot: signalSnapshot(
+                    pulse: 72,
+                    breath: 12,
+                    expression: .init(
+                        timestamp: 99.8,
+                        stable: true,
+                        scores: [.init(kind: .happy, confidence: 88)]
+                    )
+                ),
+                history: historySnapshot(
+                    pulse: [70, 71, 72],
+                    breath: [11, 12, 12],
+                    chest: commonChest,
+                    abdomen: [0, 0.1, 0.2, 0.4, 0.7, 1, 0.7, 0.4, 0.2, 0, 0.1, 0.3],
+                    expression: [.init(kind: .happy, confidence: 88)]
+                ),
+                now: 100
+            )
+        )
+
+        let second = try XCTUnwrap(
+            profiler.makeProfile(
+                snapshot: signalSnapshot(
+                    pulse: 72,
+                    breath: 12,
+                    expression: .init(
+                        timestamp: 99.8,
+                        stable: true,
+                        scores: [.init(kind: .surprise, confidence: 91)]
+                    )
+                ),
+                history: historySnapshot(
+                    pulse: [70, 71, 72],
+                    breath: [11, 12, 12],
+                    chest: commonChest,
+                    abdomen: [0, 0.5, 1, 0.4, 0, 0.8, 1, 0.2, 0, 0.9, 1, 0.1],
+                    expression: [.init(kind: .surprise, confidence: 91)]
+                ),
+                now: 100
+            )
+        )
+
+        XCTAssertNotEqual(first.fingerprintSeed, second.fingerprintSeed)
+        XCTAssertNotEqual(first.abdomenMotion, second.abdomenMotion)
+    }
+
     func testNoAcceptedBodySignalDoesNotInventAProfile() {
         let history = SensingSignalHistorySnapshot(
             pulseRate: [],
@@ -70,13 +122,17 @@ final class BodySessionMusicProfilerTests: XCTestCase {
         XCTAssertNil(BodySessionMusicProfiler().makeProfile(snapshot: snapshot, history: history, now: 100))
     }
 
-    private func signalSnapshot(pulse: Double, breath: Double) -> SensingSignalSnapshot {
+    private func signalSnapshot(
+        pulse: Double,
+        breath: Double,
+        expression: ExpressionObservation? = nil
+    ) -> SensingSignalSnapshot {
         SensingSignalSnapshot(
             pulseRate: TimedSignalSample(value: pulse, timestamp: 99.5, confidence: 90, stable: true),
             breathingRate: TimedSignalSample(value: breath, timestamp: 99.5, confidence: 90, stable: true),
             chestTrace: nil,
             abdomenTrace: nil,
-            expression: nil,
+            expression: expression,
             validation: SensingValidationSnapshot(code: .ok, hint: "")
         )
     }
@@ -84,14 +140,27 @@ final class BodySessionMusicProfilerTests: XCTestCase {
     private func historySnapshot(
         pulse: [Double],
         breath: [Double],
-        chest: [Double]
+        chest: [Double],
+        abdomen: [Double] = [],
+        expression: [ExpressionScore] = []
     ) -> SensingSignalHistorySnapshot {
-        SensingSignalHistorySnapshot(
+        let expressionHistory: [SensingSampleRecord<[ExpressionScore]>] = expression.isEmpty
+            ? []
+            : [
+                SensingSampleRecord(
+                    value: expression,
+                    timestamp: 99.8,
+                    receivedAt: 99.8,
+                    confidence: expression.max(by: { $0.confidence < $1.confidence })?.confidence,
+                    stable: true
+                )
+            ]
+        return SensingSignalHistorySnapshot(
             pulseRate: records(pulse, confidence: 90),
             breathingRate: records(breath, confidence: 90),
             chestTrace: records(chest, confidence: nil),
-            abdomenTrace: [],
-            expression: []
+            abdomenTrace: records(abdomen, confidence: nil),
+            expression: expressionHistory
         )
     }
 

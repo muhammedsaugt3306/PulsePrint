@@ -106,7 +106,7 @@ struct SignalInspectorView: View {
                     diagnostics.diagnostics(for: .abdomenBreathing)?.latestValue,
                     suffix: ""
                 ),
-                audioRoute: "Not connected to audio yet",
+                audioRoute: "Quality-gated abdominal trace → Bass expression",
                 records: history.abdomenTrace
             )
 
@@ -203,7 +203,7 @@ struct SignalInspectorView: View {
         Section {
             if let diagnostic = diagnostics.diagnostics(for: .expressions) {
                 commonMetricRows(diagnostic)
-                LabeledContent("Current music wiring", value: "Expression gate not connected to live audio yet")
+                LabeledContent("Current music wiring", value: "Stable Happy → LIFT · Stable Surprise → SPARK")
                 LabeledContent(
                     "Top SDK class",
                     value: diagnostic.latestExpressionKind?.rawValue.capitalized ?? "No class"

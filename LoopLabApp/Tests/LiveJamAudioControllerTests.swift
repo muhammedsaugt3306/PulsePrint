@@ -1369,9 +1369,137 @@ final class LiveJamAudioControllerTests: XCTestCase {
         )
     }
 
+    func testStableAbdominalTraceShapesBassWithoutOverridingMuteSolo() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            startsProjectionAutomatically: false
+        )
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        let rate = TimedSignalSample(
+            value: 12.0,
+            timestamp: 100,
+            confidence: 90,
+            stable: true
+        )
+        let samples = (0...300).map { index -> TimedSignalSample<Double> in
+            let timestamp = 90 + Double(index) / 30
+            let value = sin(2 * Double.pi * (timestamp - 90) / 5 + .pi / 2)
+            return TimedSignalSample(value: value, timestamp: timestamp, stable: true)
+        }
+
+        controller.applySensingSnapshot(
+            sensingSnapshot(breath: rate),
+            abdomenTraceSamples: samples,
+            now: 100
+        )
+
+        XCTAssertEqual(controller.abdomenTraceStatus, .ready)
+        XCTAssertLessThan(controller.activeBassExpressionGain, 1)
+        XCTAssertGreaterThanOrEqual(controller.activeBassExpressionGain, 0.72)
+        XCTAssertEqual(
+            playback.trackGains[.bass] ?? -1,
+            controller.activeBassExpressionGain,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(controller.lastChangeSource, .abdomen)
+        XCTAssertEqual(controller.signalAffectedTrack, .bass)
+
+        controller.toggleMute(.bass)
+        XCTAssertEqual(playback.trackGains[.bass], 0)
+        controller.toggleMute(.bass)
+        XCTAssertEqual(
+            playback.trackGains[.bass] ?? -1,
+            controller.activeBassExpressionGain,
+            accuracy: 0.001
+        )
+    }
+
+    func testStableExpressionLiftRunsForOneBarThenRestoresSignalState() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        let observation = ExpressionObservation(
+            timestamp: 100,
+            stable: true,
+            scores: [
+                .init(kind: .happy, confidence: 92),
+                .init(kind: .neutral, confidence: 8)
+            ]
+        )
+        controller.applySensingSnapshot(
+            sensingSnapshot(expression: observation),
+            now: 100
+        )
+
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.lastExpressionCommand, .lift)
+        XCTAssertEqual(controller.activeKeysArrangement, .lifted)
+        XCTAssertEqual(controller.lastChangeSource, .expression)
+        XCTAssertEqual(controller.signalAffectedTrack, .keys)
+        XCTAssertEqual(playback.trackGains[.percussion], 0.90)
+        XCTAssertEqual(playback.trackGains[.bass], 0.92)
+
+        playback.position = position(bar: 2, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.activeKeysArrangement, .open)
+        XCTAssertEqual(playback.trackGains[.percussion], 1)
+        XCTAssertEqual(playback.trackGains[.bass], 1)
+        XCTAssertEqual(controller.lastChangeSource, .expression)
+    }
+
+    func testStableExpressionSparkBringsDrumsForwardForOneBar() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(
+            playback: playback,
+            projectionInterval: .milliseconds(10)
+        )
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+
+        controller.applySensingSnapshot(
+            sensingSnapshot(
+                expression: ExpressionObservation(
+                    timestamp: 100,
+                    stable: true,
+                    scores: [.init(kind: .surprise, confidence: 93)]
+                )
+            ),
+            now: 100
+        )
+
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.lastExpressionCommand, .spark)
+        XCTAssertEqual(controller.activePulseDensity, .driving)
+        XCTAssertEqual(controller.lastChangeSource, .expression)
+        XCTAssertEqual(controller.signalAffectedTrack, .percussion)
+        XCTAssertEqual(playback.trackGains[.keys], 0.86)
+        XCTAssertEqual(playback.trackGains[.bass], 0.86)
+
+        playback.position = position(bar: 2, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+
+        XCTAssertEqual(controller.activePulseDensity, .steady)
+        XCTAssertEqual(playback.trackGains[.keys], 1)
+        XCTAssertEqual(playback.trackGains[.bass], 1)
+    }
+
     private func sensingSnapshot(
         pulse: TimedSignalSample<Double>? = nil,
         breath: TimedSignalSample<Double>? = nil,
+        expression: ExpressionObservation? = nil,
         validation: SensingValidationCode = .ok
     ) -> SensingSignalSnapshot {
         SensingSignalSnapshot(
@@ -1379,7 +1507,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
             breathingRate: breath,
             chestTrace: nil,
             abdomenTrace: nil,
-            expression: nil,
+            expression: expression,
             validation: SensingValidationSnapshot(
                 code: validation,
                 hint: ""

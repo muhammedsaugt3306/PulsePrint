@@ -129,6 +129,19 @@ struct SensingSnapshotAccumulator {
         }
     }
 
+    func abdomenTraceSamples(after timestamp: TimeInterval?) -> [TimedSignalSample<Double>] {
+        abdomenHistory.records.compactMap { record in
+            if let timestamp, record.timestamp <= timestamp {
+                return nil
+            }
+            return TimedSignalSample(
+                value: record.value,
+                timestamp: record.timestamp,
+                stable: record.stable
+            )
+        }
+    }
+
     func diagnosticsSnapshot(
         at now: TimeInterval,
         sessionStartedAt: TimeInterval?,

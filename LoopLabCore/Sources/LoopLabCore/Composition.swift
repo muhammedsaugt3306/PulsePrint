@@ -232,6 +232,8 @@ public struct BodyDrivenMusicalProfile: Equatable, Sendable {
     public let breathingEnergy: Double
     public let chestPosition: Double
     public let chestMotion: Double
+    public let abdomenPosition: Double
+    public let abdomenMotion: Double
     public let fingerprintSeed: UInt64
 
     public init(
@@ -239,12 +241,16 @@ public struct BodyDrivenMusicalProfile: Equatable, Sendable {
         breathingEnergy: Double,
         chestPosition: Double,
         chestMotion: Double,
-        fingerprintSeed: UInt64
+        fingerprintSeed: UInt64,
+        abdomenPosition: Double = 0.5,
+        abdomenMotion: Double = 0
     ) {
         self.pulseEnergy = Self.clamp(pulseEnergy)
         self.breathingEnergy = Self.clamp(breathingEnergy)
         self.chestPosition = Self.clamp(chestPosition)
         self.chestMotion = Self.clamp(chestMotion)
+        self.abdomenPosition = Self.clamp(abdomenPosition)
+        self.abdomenMotion = Self.clamp(abdomenMotion)
         self.fingerprintSeed = fingerprintSeed
     }
 
@@ -521,12 +527,24 @@ public struct AfroGrooveComposer: Sendable {
             if bodyProfile.breathingEnergy > 0.68, phraseBar.isMultiple(of: 2) {
                 steps.append(12)
             }
+            // Lower-abdominal movement shapes the low-end without inventing a
+            // medical meaning for the waveform. Higher accepted motion adds
+            // one authored syncopation; position changes note length.
+            if bodyProfile.abdomenMotion > 0.66, phraseBar == 1 || phraseBar == 3 {
+                steps.append(14)
+            }
         }
-        let bodyVelocity = bodyProfile.map { 70 + Int(($0.pulseEnergy * 24).rounded()) } ?? 82
+        let bodyVelocity = bodyProfile.map {
+            min(max(64 + Int(($0.pulseEnergy * 18).rounded())
+                + Int(($0.abdomenMotion * 18).rounded()), 58), 104)
+        } ?? 82
+        let bodyDuration = bodyProfile.map {
+            $0.abdomenPosition > 0.66 ? 3 : ($0.abdomenPosition < 0.28 ? 1 : 2)
+        } ?? 2
         return Array(Set(steps)).sorted().map { step in
             .init(
                 track: .bass, bar: bar, step: step, midiNote: root,
-                velocity: bodyVelocity, durationSteps: 2, voice: .bassFoundation
+                velocity: bodyVelocity, durationSteps: bodyDuration, voice: .bassFoundation
             )
         }
     }

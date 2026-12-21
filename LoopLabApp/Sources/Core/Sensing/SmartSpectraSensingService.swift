@@ -472,6 +472,12 @@ final class SmartSpectraSensingService {
         snapshotAccumulator.chestTraceSamples(after: timestamp)
     }
 
+    /// Incremental abdominal samples for the low-end musical interpreter.
+    /// Like the chest stream, this stays out of SwiftUI observation.
+    func abdomenTraceSamples(after timestamp: TimeInterval?) -> [TimedSignalSample<Double>] {
+        snapshotAccumulator.abdomenTraceSamples(after: timestamp)
+    }
+
     private func observeSDKState(for sessionID: UUID) {
         // SmartSpectraSDK is @Observable. Outside a SwiftUI View, observation is
         // one-shot, so re-arm it after every change as Presage documents.

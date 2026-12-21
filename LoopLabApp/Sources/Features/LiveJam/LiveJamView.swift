@@ -75,9 +75,13 @@ struct LiveJamView: View {
                             let chestSamples = sensingService.chestTraceSamples(
                                 after: audioController.lastProcessedChestTraceTimestamp
                             )
+                            let abdomenSamples = sensingService.abdomenTraceSamples(
+                                after: audioController.lastProcessedAbdomenTraceTimestamp
+                            )
                             audioController.applySensingSnapshot(
                                 snapshot,
                                 chestTraceSamples: chestSamples,
+                                abdomenTraceSamples: abdomenSamples,
                                 now: resolvedNow
                             )
                         }
@@ -122,9 +126,13 @@ struct LiveJamView: View {
                 let chestSamples = sensingService.chestTraceSamples(
                     after: audioController.lastProcessedChestTraceTimestamp
                 )
+                let abdomenSamples = sensingService.abdomenTraceSamples(
+                    after: audioController.lastProcessedAbdomenTraceTimestamp
+                )
                 audioController.applySensingSnapshot(
                     snapshot,
                     chestTraceSamples: chestSamples,
+                    abdomenTraceSamples: abdomenSamples,
                     now: now
                 )
                 do {
@@ -142,9 +150,13 @@ struct LiveJamView: View {
             let chestSamples = sensingService.chestTraceSamples(
                 after: audioController.lastProcessedChestTraceTimestamp
             )
+            let abdomenSamples = sensingService.abdomenTraceSamples(
+                after: audioController.lastProcessedAbdomenTraceTimestamp
+            )
             audioController.applySensingSnapshot(
                 snapshot,
                 chestTraceSamples: chestSamples,
+                abdomenTraceSamples: abdomenSamples,
                 now: now
             )
         }
@@ -356,9 +368,12 @@ struct LiveJamView: View {
                     isSilencedBySolo: audioController.soloedTrack != nil
                         && !audioController.isTrackSoloed(.percussion),
                     isSignalInfluenced: mode == .sensing
-                        && audioController.lastChangeSource == .pulse
+                        && (audioController.lastChangeSource == .pulse
+                            || audioController.lastChangeSource == .expression)
                         && audioController.signalAffectedTrack == .percussion,
-                    reactionToken: audioController.lastChangeSource == .pulse
+                    reactionToken: (audioController.lastChangeSource == .pulse
+                        || audioController.lastChangeSource == .expression)
+                        && audioController.signalAffectedTrack == .percussion
                         ? audioController.reactionSequence
                         : 0,
                     onToggleSolo: {
@@ -388,8 +403,12 @@ struct LiveJamView: View {
                     isSoloed: audioController.isTrackSoloed(.bass),
                     isSilencedBySolo: audioController.soloedTrack != nil
                         && !audioController.isTrackSoloed(.bass),
-                    isSignalInfluenced: false,
-                    reactionToken: 0,
+                    isSignalInfluenced: mode == .sensing
+                        && audioController.lastChangeSource == .abdomen
+                        && audioController.signalAffectedTrack == .bass,
+                    reactionToken: audioController.lastChangeSource == .abdomen
+                        ? audioController.reactionSequence
+                        : 0,
                     onToggleSolo: {
                         selectionFeedbackToken += 1
                         audioController.toggleSolo(.bass)
@@ -421,10 +440,13 @@ struct LiveJamView: View {
                         && !audioController.isTrackSoloed(.keys),
                     isSignalInfluenced: mode == .sensing
                         && (audioController.lastChangeSource == .breath
-                            || audioController.lastChangeSource == .chest)
+                            || audioController.lastChangeSource == .chest
+                            || audioController.lastChangeSource == .expression)
                         && audioController.signalAffectedTrack == .keys,
                     reactionToken: (audioController.lastChangeSource == .breath
-                        || audioController.lastChangeSource == .chest)
+                        || audioController.lastChangeSource == .chest
+                        || audioController.lastChangeSource == .expression)
+                        && audioController.signalAffectedTrack == .keys
                         ? audioController.reactionSequence
                         : 0,
                     onToggleSolo: {
@@ -468,7 +490,8 @@ struct LiveJamView: View {
                 LiveJamSignalStrip(
                     pulseValue: pulseChipValue,
                     breathValue: breathingChipValue,
-                    chestValue: chestMovementChipValue
+                    chestValue: chestMovementChipValue,
+                    abdomenValue: abdomenMovementChipValue
                 )
             }
         }
@@ -601,6 +624,36 @@ struct LiveJamView: View {
         }
     }
 
+    private var abdomenMovementChipValue: String {
+        if let fallback = sensingConnectionFallback {
+            return fallback
+        }
+        guard sensingService.signalSnapshot.validation?.blocks(.abdomenBreathing) == false else {
+            return "Position camera"
+        }
+        guard sensingService.signalSnapshot.validation?.blocks(.breathingRate) == false else {
+            return "Breath needed"
+        }
+        switch audioController.abdomenTraceStatus {
+        case .ready:
+            guard let timestamp = audioController.lastProcessedAbdomenTraceTimestamp,
+                  timestamp.isFinite,
+                  signalNow >= timestamp,
+                  signalNow - timestamp <= 1.5 else {
+                return "Finding movement"
+            }
+            return "Abdomen movement live"
+        case .warmingUp:
+            return "Movement warming up"
+        case .blocked:
+            return "Breath needed"
+        case .stale:
+            return "Finding movement"
+        case .invalidSignal:
+            return "Movement unavailable"
+        }
+    }
+
     @ViewBuilder
     private var latestMove: some View {
         if let message = audioController.lastSignalEffectMessage {
@@ -632,7 +685,8 @@ struct LiveJamView: View {
     private var latestMoveSystemImage: String {
         switch audioController.lastChangeSource {
         case .touch: return "hand.tap.fill"
-        case .chest: return "waveform.path.ecg"
+        case .chest, .abdomen: return "waveform.path.ecg"
+        case .expression: return "sparkles"
         case .pulse, .breath, nil: return "bolt.heart.fill"
         }
     }
@@ -642,6 +696,8 @@ struct LiveJamView: View {
         case .pulse: return "PULSE → DRUMS"
         case .breath: return "BREATH → KEYS"
         case .chest: return "CHEST → KEYS TONE"
+        case .abdomen: return "ABDOMEN → BASS"
+        case .expression: return "EXPRESSION → MUSIC"
         case .touch: return "TOUCH MOVE"
         case nil: return "MUSIC MOVE"
         }
