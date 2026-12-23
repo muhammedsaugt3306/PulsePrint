@@ -78,12 +78,14 @@ struct LiveJamSignalStrip: View {
             HStack(spacing: 5) {
                 Image(systemName: symbol)
                     .font(.caption.weight(.semibold))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
                     .accessibilityHidden(true)
                 Text(name.uppercased())
                     .font(.caption2.weight(.bold))
-                    .lineLimit(1)
+                    .foregroundStyle(LoopLabTheme.primaryText)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(LoopLabTheme.interactiveBlue)
 
             Text(value)
                 .font(.subheadline.weight(.semibold))
@@ -94,10 +96,12 @@ struct LiveJamSignalStrip: View {
             Text(target)
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(LoopLabTheme.secondaryText)
-                .lineLimit(1)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
         .padding(.horizontal, 4)
+        .background(LoopLabTheme.secondarySurface)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name). \(value). Signal target: \(accessibleTargetName(target))")
         .accessibilityIdentifier(id)

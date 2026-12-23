@@ -468,21 +468,11 @@ struct LiveJamView: View {
         if mode == .sensing {
             VStack(alignment: .leading, spacing: 7) {
 #if DEBUG
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 4) {
-                        sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        HStack {
-                            Spacer(minLength: 0)
-                            signalInspectorButton
-                        }
-                    }
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
-                        Spacer(minLength: 8)
-                        signalInspectorButton
-                    }
+                HStack(alignment: .center, spacing: 8) {
+                    sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
+                        .layoutPriority(1)
+                    Spacer(minLength: 8)
+                    signalInspectorButton
                 }
 #else
                 sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
@@ -802,7 +792,7 @@ struct LiveJamView: View {
     private func sectionLabel(_ text: String, identifier: String) -> some View {
         Text(text)
             .font(.caption.weight(.semibold))
-            .tracking(1.1)
+            .tracking(dynamicTypeSize.isAccessibilitySize ? 0 : 1.1)
             .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
             .background(AccessibleSemanticColors.background(for: colorScheme))
             .fixedSize(horizontal: false, vertical: true)
