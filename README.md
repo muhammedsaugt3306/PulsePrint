@@ -14,7 +14,15 @@ The music is composed locally from authored musical patterns and original/licens
 
 ## Current status
 
-- **Build 307 / Live Jam gameplay candidate (Dec 15):** exact app-source ba23750fb9c49f83eac16df9a6f78c2064cad849 passed 5b7dbccd-7092-45bd-a389-1bca26c6ff03 with **475/475, zero failures**. Live Jam is now signal-first (BODY → MUSIC; Pulse → Drums; Breath → Keys), uses Beat 1–4 as the headline clock, distinct real-event lane visuals, truthful next-bar/apply feedback, and physical audio-start validation. Public key-free IPA: https://livepersona.app/downloads/LoopLab-iOS-Build307-unsigned.ipa; SHA-256 6e2ec563b88b9a17774be48f6d2112adfee55d37fedd784b3f3b843872c0b622. Physical iPhone gameplay/audio/SmartSpectra acceptance remains open.
+- **M05.6 / latest verified automated CI head (Dec 23–25, 2026):** commit `8de8fde548ab8cb29cad75a430382b15d677c664` on `codex/m05.6-abdomen-expression-20261221` passed **CircleCI Pipeline #520** (workflow `aeb61e41-c23e-4ebc-8fdd-5f8c49986031`):
+  - `looplab-core` (job **284**): **SUCCESS**
+  - `looplab-ios` (job **285**): **534/534 passed, 0 failures, 0 skipped, 0 build errors** — iPhone 13 **267/267** + iPhone 13 mini **267/267** (Xcode 27.1 / iOS 27.0)
+  - All five requested SmartSpectra channels now have a live authored musical path: **Pulse → Drums**, **Breathing rate → Keys phrase**, **Chest trace → Keys tone/filter**, **Abdominal trace → Bass expression/velocity/duration/syncopation**, and **stable Happy/Surprise expressions → temporary one-bar `LIFT`/`SPARK` events**.
+  - Public product/status page: https://kurtstechservices.xyz/loop/ (`/loop/api/health` — static/status surface only; no secret broker, no camera frames, no biometric history persisted).
+  - Draft DEV submission (do **not** publish until physical iPhone proof + demo video are ready): [DEV-SUBMISSION-DRAFT.md](docs/submission/DEV-SUBMISSION-DRAFT.md).
+  - **Still open before Dec 27, 2026, 11:59 PM PST (Dec 28, 2026, 8:59 AM WAT):** exact-head M05.6 Release ARM64 IPA (`looplab-device-package`), VPS `/loop/api/health` update, `main` branch sync, private Presage OAuth/App Attest physical signing, physical-iPhone five-channel + two-session differentiation proof, 60–90 s demo video, and final DEV submission.
+
+- **Build 307 / Live Jam gameplay candidate (Dec 15):** exact app-source ba23750fb9c49f83eac16df9a6f78c2064cad849 passed 5b7dbccd-7092-45bd-a389-1bca26c6ff03 with **475/475, zero failures**. Live Jam is now signal-first (BODY → MUSIC; Pulse → Drums; Breath → Keys), uses Beat 1–4 as the headline clock, distinct real-event lane visuals, truthful next-bar/apply feedback, and physical audio-start validation. Public key-free IPA: https://livepersona.app/downloads/LoopLab-iOS-Build307-unsigned.ipa; SHA-256 6e2ec563b88b9a17774be48f6d2112adfee55d37fedd784b3f3b843872c0b622. Historical baseline only; superseded by M05.6.
 
 **Canonical memory snapshot — 2026-12-14**
 
@@ -30,7 +38,7 @@ The music is composed locally from authored musical patterns and original/licens
 - **Centralized SmartSpectra access requirement (Dec 14):** end users must never enter a Presage API key. Preferred production path is the documented Presage OAuth registration; a custom Loop Lab broker is blocked until Presage confirms a supported short-lived token exchange. Never return the master key to the app. Home remains authentication-free; authentication starts only after explicit camera-sensing intent. A private API-key-provisioned IPA may be used only for the owner's pre-Dec-20 physical proof and must never be shared or uploaded. See skills/looplab/references/SMARTSPECTRA-AUTH-ARCHITECTURE.md.
 - **M08.2 OAuth/App Attest configuration path is green in automated CI; physical authentication remains open:** the runtime resolves Presage OAuth from a private local `PresageService-Info.plist`, gives OAuth precedence, fails closed on invalid configuration, and checks authentication before requesting camera permission. The app target declares the App Attest environment; public CircleCI/Bitrise packages reject both reusable API keys and the private OAuth plist. Exact head `875989d` passed the 467/467 two-device run above. Presage registration for Bundle ID `com.looplab.ios` plus the Apple Team ID, private plist, local signing and physical OAuth/App Attest proof remain outstanding. Build 304 is deliberately key/config-free and cannot prove live sensing.
 
-Active implementation branch: codex/m05-gameplay-audio-ux-20261214.
+Active implementation branch: `codex/m05.6-abdomen-expression-20261221`.
 
 **Memory rule:** implementation may remain on the active feature branch, but main must carry the latest verified project-memory snapshot after every accepted milestone or material gate change. Historical build notes are evidence only; they must never override this current-status block.
 
@@ -41,11 +49,13 @@ The repository may still be named PulsePrint until the owner renames it. The pro
 The challenge-defining path is intentionally reviewable from a small set of files:
 
 1. **Consent and camera permission:** [CameraPermissionService.swift](LoopLabApp/Sources/Core/Sensing/CameraPermissionService.swift) and [ReadinessPlaceholderView.swift](LoopLabApp/Sources/App/ReadinessPlaceholderView.swift).
-2. **SmartSpectra configuration and SDK-to-domain translation:** [SmartSpectraSensingService.swift](LoopLabApp/Sources/Core/Sensing/SmartSpectraSensingService.swift). This is where telemetry/image output are disabled and pulse/breathing/expression metrics enter the app-owned signal snapshot.
+2. **SmartSpectra configuration and SDK-to-domain translation:** [SmartSpectraSensingService.swift](LoopLabApp/Sources/Core/Sensing/SmartSpectraSensingService.swift). Telemetry (`enableTelemetry = false`) and image output (`imageOutputEnabled = false`) are disabled before every start; all five requested metrics (pulse rate, breathing rate, chest trace, abdomen trace, expressions) enter app-owned transient snapshots.
 3. **Production lifecycle and secret boundary:** [AppCoordinator.swift](LoopLabApp/Sources/App/AppCoordinator.swift) and [SmartSpectraRuntimeConfiguration.swift](LoopLabApp/Sources/Core/Sensing/SmartSpectraRuntimeConfiguration.swift).
-4. **Validated signal → audible music:** [LiveJamAudioController.swift](LoopLabApp/Sources/Core/Audio/LiveJamAudioController.swift). Invalid/stale/unstable data makes no musical change; user Mute/Solo remains authoritative.
-5. **Visible proof during the jam:** [LiveJamView.swift](LoopLabApp/Sources/Features/LiveJam/LiveJamView.swift). LIVE INPUTS shows fresh validated values or honest “Finding…” states and only shows an applied-effect message after audio changes.
-6. **Consent, storage, sharing and deletion disclosure:** [CONSENT-DATA-HANDLING.md](CONSENT-DATA-HANDLING.md).
+4. **Deterministic body-driven session fingerprint:** [BodySessionMusicProfiler.swift](LoopLabApp/Sources/Core/Audio/BodySessionMusicProfiler.swift).
+5. **Validated signal → audible music (all 5 channels):** [LiveJamAudioController.swift](LoopLabApp/Sources/Core/Audio/LiveJamAudioController.swift). Invalid/stale/unstable data makes no musical change; user Mute/Solo remains authoritative.
+6. **Visible proof during the jam:** [LiveJamView.swift](LoopLabApp/Sources/Features/LiveJam/LiveJamView.swift) and [LiveJamSignalStrip.swift](LoopLabApp/Sources/Features/LiveJam/LiveJamSignalStrip.swift). LIVE INPUTS displays pulse/breath/chest/abdomen targets with honest “Finding…” states and event-based `LIFT`/`SPARK` feedback only after audio changes.
+7. **Consent, storage, sharing and deletion disclosure:** [CONSENT-DATA-HANDLING.md](CONSENT-DATA-HANDLING.md).
+8. **Contest submission draft (unpublished pending physical proof + video):** [DEV-SUBMISSION-DRAFT.md](docs/submission/DEV-SUBMISSION-DRAFT.md).
 
 Synthetic fixtures are automated-test inputs only and are not accepted as demo evidence. The final submission must show this same causal path on a physical iPhone with a real consented SmartSpectra session.
 

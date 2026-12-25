@@ -1,17 +1,39 @@
 # Loop Lab — project status
 
-As of: 2026-12-15.
+As of: 2026-12-25.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).
 Product name: **Loop Lab**.
 
+## 2026-12-25 — M05.6 GREEN on CircleCI Pipeline #520 (authoritative checkpoint)
+
+- **Branch:** `codex/m05.6-abdomen-expression-20261221`
+- **Verified exact app-source head:** `8de8fde548ab8cb29cad75a430382b15d677c664`
+- **CircleCI Pipeline #520** (workflow `aeb61e41-c23e-4ebc-8fdd-5f8c49986031`):
+  - `looplab-core` (job **284**): **SUCCESS**
+  - `looplab-ios` (job **285**): **SUCCESS — 534/534 passed, 0 failures, 0 skipped, 0 build errors**
+    - iPhone 13 (`LoopLab-standard-iphone13.xcresult`): **267/267** (`succeeded`)
+    - iPhone 13 mini (`LoopLab-compact-iphone13-mini.xcresult`): **267/267** (`succeeded`)
+- **What M05.6 fixed and verified in CI:**
+  - All five requested SmartSpectra channels now connect to authored musical paths (Pulse → Drums, Breathing rate → Keys phrase, Chest trace → Keys tone/filter, Abdomen trace → Bass expression/velocity/duration/syncopation, stable Happy/Surprise → temporary one-bar `LIFT`/`SPARK` events).
+  - Deterministic body-derived session fingerprint incorporates accepted pulse, breath, chest, abdomen and expression inputs without wall-clock randomness or creating a body session from expression alone.
+  - Resolved the Live Jam AX3 contrast/wrapping regression carried over from M05.5 (`d7e1f98`): restored single-row `HStack` for `LIVE INPUTS` + DEBUG Signal Inspector, removed AX3 decorative tracking, changed non-interactive signal cell headings from `interactiveBlue` (`4.32:1` light mode) to `primaryText` (`18.82:1` light / `17.01:1` dark), added explicit `secondarySurface` cell backgrounds, and added `liveJam.abdomenSignal` UI assertions.
+  - Visually inspected both `LiveJam-accessibility-xxxl` screenshots from job **285** on iPhone 13 and iPhone 13 mini.
+- **Public web surface:** `https://kurtstechservices.xyz/loop/` (`/loop/api/health` returned HTTP `200`, static/status only; still reports `76f6bf68` / `core-green-ios-pending` until updated on the VPS).
+- **Still open before Round Two deadline (Dec 27, 2026, 11:59 PM PST / Dec 28, 8:59 AM WAT):**
+  1. Build exact-head M05.6 Release ARM64 IPA (`looplab-device-package`).
+  2. Update `/srv/looplab` health/download page on `kurtstechservices.xyz`.
+  3. Reconcile docs-only conflicts and merge M05.6 into `main` so judges see the current five-signal code.
+  4. Sign and install privately with Presage OAuth/App Attest (`PresageService-Info.plist` local only; never committed).
+  5. Complete physical-iPhone five-channel + two-session differentiation proof, camera-loss/recovery/Mute/Solo tests, audio listening and VoiceOver.
+  6. Record 60–90 s physical-iPhone demo video and publish the single DEV submission from `docs/submission/DEV-SUBMISSION-DRAFT.md`.
 
 ## 2026-12-15 — Build 307 Live Jam gameplay foundation integrated
 
-The M05.4 chest-trace branch now includes the later Build 307 signal-first Live Jam surface, authored Drums/Bass/Keys visualizations, truthful body-to-music move feedback, output-route/volume startup checks, transport-advancement verification, the branded AppIcon, and the native Control Guide. This is an integration checkpoint, not physical acceptance: genuine SmartSpectra capture, smooth audible chest-to-Keys response, and lifecycle/thermal listening checks remain open. The current M05.4 branch and exact CI evidence below take precedence over older dated build snapshots.
+The M05.4 chest-trace branch now includes the later Build 307 signal-first Live Jam surface, authored Drums/Bass/Keys visualizations, truthful body-to-music move feedback, output-route/volume startup checks, transport-advancement verification, the branded AppIcon, and the native Control Guide. Historical integration checkpoint; superseded by M05.6 (`8de8fde`).
 
-## Canonical current state — contest deadline active; M07.6 accepted; M03/M05 and physical OAuth proof remain submission blockers (2026-12-14)
+## Historical snapshot — 2026-12-14 (superseded by M05.6 above)
 
-**This section is the authoritative resume point. All dated build sections below it are historical evidence snapshots and must not be interpreted as the current milestone.**
+**Older dated build sections below are historical evidence snapshots and must not be interpreted as the current milestone.**
 
 - **M00 + M01 complete.**
 - **M02 complete at engineering-foundation scope.** Build #130/#136 closed the automated foundation. Do not resume M02 as active.

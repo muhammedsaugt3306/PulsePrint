@@ -1,6 +1,6 @@
 # Loop Lab — complete milestone roadmap
 
-Last updated: 2026-12-15.
+Last updated: 2026-12-25.
 Product: **Loop Lab**.
 Repository currently named: muhammedsaugt3306/PulsePrint (the user plans to rename it manually).
 
@@ -21,7 +21,7 @@ Three approved palette targets: Afro Groove, Lo-Fi Room and Night Drive. Three t
 | M02 | Native iOS foundation and app architecture | **Complete** — Build #130/#136: 112/112 automated executions green; architecture/state/accessibility shell verified. Placeholder visual approval deferred to M06 | M01 |
 | M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Automated reliability gate green; physical proof active** — latest exact head `875989d` passed **467/467** across Core + iPhone 13 + iPhone 13 mini; bounded retry/timeout/background ownership remains regression-verified. Public unsigned ARM64 Build 304 is key/config-free for touch-only checks; private OAuth/App Attest signing + real pulse/breathing/expression/reconnect proof remain | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | **Active** — real touch-only groove + transport + 3 lanes + Mute + Solo implemented; M04.6 Solo passed #297 at 240/240. Physical iPhone listening/lifecycle quality remains blocking | M01; isolated work may proceed alongside M03 |
-| M05 | Live Jam signal-to-music integration | **Corrective work active** — Build 310 physical listening rejected the shallow three-state selector result. Body-derived session composition is in progress; M05.5 has its first implementation slice for explicit instrument voices, a three-palette catalogue, voice-specific synthesis and a focused Live Jam editor. CircleCI + physical listening pending | M03 + M04 + M06 |
+| M05 | Live Jam signal-to-music integration | **M05.6 automated CI GREEN (`8de8fde`, Pipeline #520: Core #284 + iOS #285 = 534/534, 0 failures); physical acceptance OPEN** — all five SmartSpectra channels (Pulse → Drums, Breath → Keys phrase, Chest → Keys tone, Abdomen → Bass, stable expressions → temporary `LIFT`/`SPARK`) and body-derived fingerprints are implemented; physical listening, differentiation & lifecycle proof remain | M03 + M04 + M06 |
 | M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
 | M07 | Finished loop, local library, editing and sharing | **M07.0 through M07.6 accepted in automated CI** — save, replay, delete, deterministic remix, temporary WAV export and native sharing are green; physical listening/share-destination compatibility remains | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | **Active** — M08.1 production-feel gate and M08.2 OAuth/App Attest configuration path pass the 467/467 exact-head run; physical OAuth/App Attest, haptic/VoiceOver/visual, lifecycle, privacy and thermal gates remain | M02–M07 |

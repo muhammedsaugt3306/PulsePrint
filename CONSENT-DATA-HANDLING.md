@@ -19,47 +19,61 @@ Relevant source:
 
 ## What the camera data is used for
 
-The current SmartSpectra configuration requests the signal groups needed for the Loop Lab interaction: pulse/cardio, breathing and expressions.
+The SmartSpectra configuration requests five signal groups: pulse rate, breathing rate, upper-chest breathing trace, abdominal breathing trace and facial-expression score distributions.
 
-Loop Lab uses validated live estimates as bounded game controls. The current first causal mapping uses fresh stable pulse to influence Drums energy on a musical bar boundary and fresh stable breathing rate to influence Keys energy. Invalid, stale or unstable samples do not trigger a musical change.
+Loop Lab uses validated live estimates as bounded game controls:
+
+- **Pulse rate** → authored Drums pattern density (`Light` / `Steady` / `Full`) on bar boundaries.
+- **Breathing rate** → authored Keys phrase (`Soft` / `Open` / `Lifted`) on bar boundaries.
+- **Upper-chest breathing trace** → smoothed, unitless Keys filter/tone modulation.
+- **Abdominal breathing trace** → bounded Bass expression, velocity, duration and selected syncopation.
+- **Stable facial-expression classifications** → temporary one-bar `LIFT` (from stable Happy classification) and `SPARK` (from stable Surprise classification) musical commands, returning to the live Pulse/Breath state afterward.
+
+Invalid, stale or unstable samples do not trigger a musical change. User Mute/Solo always takes precedence over sensing modulation.
 
 Relevant source:
 - [SmartSpectra adapter](LoopLabApp/Sources/Core/Sensing/SmartSpectraSensingService.swift)
+- [Body-to-session profiler](LoopLabApp/Sources/Core/Audio/BodySessionMusicProfiler.swift)
 - [Signal-to-audio owner](LoopLabApp/Sources/Core/Audio/LiveJamAudioController.swift)
-- [Live Jam proof UI](LoopLabApp/Sources/Features/LiveJam/LiveJamView.swift)
+- [Live Jam UI](LoopLabApp/Sources/Features/LiveJam/LiveJamView.swift)
+- [Live Jam signal strip](LoopLabApp/Sources/Features/LiveJam/LiveJamSignalStrip.swift)
 
 ## Raw camera video
 
 Loop Lab does **not** record or persist raw camera video or image frames.
 
-The SmartSpectra session is configured with image output disabled. Presage documents that its SDK processes camera images/video on the end user's device and does not send raw images/video or derived face data to Presage.
+In [SmartSpectraSensingService.swift](LoopLabApp/Sources/Core/Sensing/SmartSpectraSensingService.swift), `sdk.config.imageOutputEnabled` is explicitly set to `false` before every session start. Presage documents that its SDK processes camera images/video on the end user's device and does not send raw images/video or derived face data to Presage.
 
-Loop Lab does not make a broader claim that the SDK has zero network traffic: SmartSpectra authentication/service traffic may still occur as required by the SDK.
+Loop Lab does not make a broader claim that the SDK has zero network traffic: SmartSpectra authentication/service traffic (such as Presage OAuth / App Attest or SDK-required service calls) still uses external Presage infrastructure.
 
 ## SmartSpectra telemetry
 
-Loop Lab explicitly sets SmartSpectra session telemetry to **disabled** before a sensing session starts.
+Loop Lab explicitly sets `sdk.config.enableTelemetry = false` before a sensing session starts.
 
 Relevant source:
 - [SmartSpectra configuration](LoopLabApp/Sources/Core/Sensing/SmartSpectraSensingService.swift)
 
 ## Live signal retention
 
-Pulse, breathing and expression estimates are transient gameplay inputs.
+Pulse, breathing, chest/abdomen traces and expression estimates are transient gameplay inputs:
 
-- They are held in app memory only while needed for the active sensing session.
-- The app-owned live signal snapshot is reset when the sensing session ends.
-- Loop Lab does not write these live signal values into the saved-loop record.
-- Finished-loop state contains the selected kit, authored musical composition, session mode and timestamps—not the user's pulse, breathing or expression estimates.
+- They are held in bounded, app-owned in-memory buffers only while needed for the active sensing session.
+- Pending biometric changes, modulation state, expression gate state and live signal snapshots are cleared when the sensing session ends or the app backgrounds.
+- Loop Lab does **not** write raw pulse, breathing, waveform trace or expression estimates into `FinishedJamSnapshot` or `SavedLoopRecord`.
+- A sensing session may derive a deterministic non-reversible musical `seed` (`Composition.seed`) from accepted session inputs via `BodySessionMusicProfiler` so a generated arrangement can be replayed identically without storing the underlying biometric values.
+- Finished-loop and saved-loop records store the selected kit, authored `Composition` (notes/timing/derived seed), session mode/title and timestamps—not raw biometric history.
 
 Relevant source:
 - [Live sensing snapshot owner](LoopLabApp/Sources/Core/Sensing/SmartSpectraSensingService.swift)
+- [Body-to-session profiler](LoopLabApp/Sources/Core/Audio/BodySessionMusicProfiler.swift)
 - [Finished jam model](LoopLabApp/Sources/Core/Session/FinishedJamSnapshot.swift)
 - [Saved loop model](LoopLabApp/Sources/Core/Library/SavedLoopRecord.swift)
 
-## Saved loops
+## Saved loops and public web surface
 
-Saved loops are local-first records containing the musical result and basic loop metadata. Loop Lab V1 does not use a Loop Lab-owned backend for saved loops.
+Saved loops are local-first records containing the musical result and basic loop metadata. Loop Lab V1 does **not** use a Loop Lab-owned backend for saved loops, camera frames or biometric history, and does **not** run a custom SmartSpectra master-key broker.
+
+The public product page at `https://kurtstechservices.xyz/loop/` (health endpoint `/loop/api/health`) serves static product info and status only (`secret_broker: false`, `camera_frames_received: false`, `biometric_history_persisted: false`).
 
 Users can delete individual saved loops or clear the local library from the app.
 
@@ -77,14 +91,18 @@ Relevant source:
 - [WAV export service](LoopLabApp/Sources/Core/Audio/CompositionAudioExportService.swift)
 - [Export/share state owner](LoopLabApp/Sources/Features/SavedLoop/SavedLoopExportViewModel.swift)
 
+## External AI services and analytics
+
+Loop Lab V1 does **not** use external AI music-generation APIs, LLM Insights, third-party analytics or advertising.
+
 ## Health and emotion claims
 
 Loop Lab does not diagnose, treat or make medical decisions. It does not claim to detect stress, determine a user's true emotional state, or interpret camera-derived values as a health verdict.
 
-Expression classifications, if enabled as game commands, are treated as optional interaction inputs rather than proof of an actual emotion.
+Stable facial-expression classifications (`Happy` → `LIFT`, `Surprise` → `SPARK`) are treated strictly as optional gameplay command inputs, never as proof of a person's actual emotion, personality or mental state.
 
 ## Challenge verification boundary
 
 Automated fixtures are test inputs only. They must never be presented as live Presage evidence.
 
-Submission/demo evidence must show a physical iPhone running a real, consented SmartSpectra session and a visible/audible causal path from a fresh live signal to the resulting musical change.
+Submission/demo evidence must show a physical iPhone running a real, consented SmartSpectra session and a visible/audible causal path from fresh live signals to the resulting musical changes.
