@@ -296,6 +296,7 @@ workflows:
                 - codex/m05.4-chest-trace-20261215
                 - codex/m05.5-instrument-voices-20261215
                 - codex/m05.6-abdomen-expression-20261221
+                - codex/production-refinement-20261226
                 - codex/m03-central-auth-20261214
       - looplab-ios:
           filters:
@@ -308,6 +309,7 @@ workflows:
                 - codex/m05.4-chest-trace-20261215
                 - codex/m05.5-instrument-voices-20261215
                 - codex/m05.6-abdomen-expression-20261221
+                - codex/production-refinement-20261226
                 - codex/m03-central-auth-20261214
 
 
@@ -325,4 +327,5 @@ workflows:
                 - codex/m05.4-chest-trace-20261215
                 - codex/m05.5-instrument-voices-20261215
                 - codex/m05.6-abdomen-expression-20261221
+                - codex/production-refinement-20261226
                 - codex/m03-central-auth-20261214
