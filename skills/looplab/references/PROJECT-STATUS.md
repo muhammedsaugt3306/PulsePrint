@@ -6,6 +6,8 @@ Product name: **Loop Lab**.
 
 ## 2026-12-26 — owner feedback and pending refinement candidates
 
+Cumulative release candidate: [draft PR #3](https://github.com/muhammedsaugt3306/PulsePrint/pull/3) at `f99d6c9f6d1887e9dcca701835d5b7374402999c`, [CircleCI #526](https://app.circleci.com/workflow/4eeb0486-5aa8-4c82-9fbd-10144ea44baa). It preserves the selected starting feel on restart, applies a fresh snapshot after audio preparation, excludes blocked rate histories from the starting profile, and distinguishes a connected camera from useful live inputs. Draft PR has a clean merge tree with main's documentation. Final iOS and physical tests remain open.
+
 Judge-facing README and [release handoff](../../../docs/submission/RELEASE-HANDOFF.md) organize the public submission without deleting engineering history. Both candidate Core jobs are green; iOS and physical proof remain outstanding.
 
 **Owner feedback, Dec 26 — release acceptance reopened.** Build 311 is installed privately; repeated-sounding music, missing Bass phrase controls, and excessive/repetitive UI text and unsafe action placement are owner-reported defects. Automated success is not a substitute for physical audio/UI acceptance.
