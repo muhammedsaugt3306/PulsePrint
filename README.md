@@ -63,6 +63,6 @@ Read the [full consent and data handling disclosure](CONSENT-DATA-HANDLING.md). 
 
 ## Demo
 
-Physical-iPhone demo video pending. A genuine live sensing session is required to demonstrate the signal-to-music interaction.
+Physical-iPhone demo video pending. The demonstration will show accepted live SmartSpectra measurements, audible musical responses and two sessions using the same sound kit with different arrangements. Synthetic test inputs are not live-camera evidence.
 
 Created for the [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09), in the **Best Game or Interactive Experience** category.
