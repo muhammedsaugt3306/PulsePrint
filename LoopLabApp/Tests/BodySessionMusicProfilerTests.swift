@@ -140,13 +140,31 @@ final class BodySessionMusicProfilerTests: XCTestCase {
             abdomenTrace: nil, expression: nil,
             validation: SensingValidationSnapshot(code: .chestNotVisible, hint: "")
         )
-        let history = historySnapshot(pulse: [95, 100], breath: [25, 28], chest: [])
-        let profile = try XCTUnwrap(BodySessionMusicProfiler().makeProfile(
+        // The median of 95 and 100 is 97.5, exactly the neutral normalized
+        // midpoint. Use an unambiguous non-neutral accepted pulse instead.
+        let history = historySnapshot(pulse: [110, 120], breath: [25, 28], chest: [])
+        let profiler = BodySessionMusicProfiler()
+        let profile = try XCTUnwrap(profiler.makeProfile(
             snapshot: snapshot, history: history, now: 100
         ))
-        XCTAssertNotEqual(profile.pulseEnergy, 0.5)
+        XCTAssertEqual(profile.pulseEnergy, 2.0 / 3.0, accuracy: 0.000001)
         XCTAssertEqual(profile.breathingEnergy, 0.5)
         XCTAssertEqual(profile.chestMotion, 0)
+
+        let changedBlockedBreath = try XCTUnwrap(profiler.makeProfile(
+            snapshot: snapshot,
+            history: historySnapshot(pulse: [110, 120], breath: [6, 7], chest: []),
+            now: 100
+        ))
+        XCTAssertEqual(profile, changedBlockedBreath)
+
+        let changedAcceptedPulse = try XCTUnwrap(profiler.makeProfile(
+            snapshot: snapshot,
+            history: historySnapshot(pulse: [65, 75], breath: [25, 28], chest: []),
+            now: 100
+        ))
+        XCTAssertEqual(changedAcceptedPulse.pulseEnergy, 25.0 / 105.0, accuracy: 0.000001)
+        XCTAssertNotEqual(profile.fingerprintSeed, changedAcceptedPulse.fingerprintSeed)
     }
 
     private func signalSnapshot(
