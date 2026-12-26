@@ -3,13 +3,13 @@ version: 2.1
 parameters:
   run_validation:
     type: boolean
-    default: true
+    default: false
   device_package:
     type: boolean
-    default: false
+    default: true
   device_build_number:
     type: integer
-    default: 0
+    default: 312
 
 jobs:
   looplab-core:
@@ -330,6 +330,7 @@ workflows:
           filters:
             branches:
               only:
+                - release/looplab-build312
                 - main
                 - codex/m03-device-bootstrap-smartspectra-20261211
                 - codex/m05-gameplay-audio-ux-20261214
