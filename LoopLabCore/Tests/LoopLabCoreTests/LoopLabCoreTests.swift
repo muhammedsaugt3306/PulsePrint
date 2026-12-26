@@ -390,6 +390,49 @@ final class LoopLabCoreTests: XCTestCase {
         XCTAssertEqual(open.events.filter { $0.track != .keys }, lifted.events.filter { $0.track != .keys })
     }
 
+    func testBassArrangementsProduceDistinctChordSafePhrasesAndLeaveOtherTracksIntact() {
+        let composer = AfroGrooveComposer()
+        let roots = [45, 41, 48, 43]
+        let variants = BassArrangement.allCases.map { arrangement in
+            composer.compose(.init(seed: 42,
+                influence: .init(grooveDensity: .steady, breathingExpression: 0.5),
+                bassArrangement: arrangement))
+        }
+        for variant in variants {
+            XCTAssertEqual(variant.events.filter { $0.track != .bass },
+                           variants[0].events.filter { $0.track != .bass })
+            XCTAssertTrue(variant.events.filter { $0.track == .bass }.allSatisfy { event in
+                let root = roots[event.bar % roots.count]
+                return [root, root + 7, root + 12].contains(event.midiNote)
+            })
+            XCTAssertEqual(variant.tempoBPM, 96)
+            XCTAssertEqual(variant.bars, 8)
+        }
+        let distinct = variants.map { $0.events.filter { $0.track == .bass } }
+        XCTAssertNotEqual(distinct[0], distinct[1])
+        XCTAssertNotEqual(distinct[1], distinct[2])
+        XCTAssertNotEqual(distinct[0], distinct[2])
+        XCTAssertTrue(distinct[0].allSatisfy { $0.durationSteps >= 4 })
+        XCTAssertTrue(distinct[2].allSatisfy { $0.durationSteps == 1 })
+    }
+
+    func testPulseDensityChangesEachPrimaryDrumVoiceAndPreservesBackbeat() {
+        let composer = AfroGrooveComposer()
+        let light = composer.compose(.init(seed: 1, influence: .init(grooveDensity: .sparse, breathingExpression: 0.5)))
+        let full = composer.compose(.init(seed: 1, influence: .init(grooveDensity: .driving, breathingExpression: 0.5)))
+        for voice in [InstrumentVoice.kick, .clap, .closedHat, .openHat] {
+            XCTAssertNotEqual(light.events.filter { $0.voice == voice }, full.events.filter { $0.voice == voice })
+        }
+        for bar in 0..<full.bars {
+            let events = full.events.filter { $0.bar == bar }
+            let clap = Set(events.filter { $0.voice == .clap }.map(\.step))
+            XCTAssertTrue(clap.isSuperset(of: [4, 12]))
+            let open = Set(events.filter { $0.voice == .openHat }.map(\.step))
+            let closed = Set(events.filter { $0.voice == .closedHat }.map(\.step))
+            XCTAssertTrue(open.isDisjoint(with: closed))
+        }
+    }
+
     func testPulseDensityChangesPercussionButNotMusicalMeter() {
         let composer = AfroGrooveComposer()
         let sparse = composer.compose(.init(seed: 1, influence: .init(grooveDensity: .sparse, breathingExpression: nil)))

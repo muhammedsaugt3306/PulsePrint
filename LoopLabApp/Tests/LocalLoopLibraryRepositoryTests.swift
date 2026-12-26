@@ -39,6 +39,26 @@ final class LocalLoopLibraryRepositoryTests: XCTestCase {
         XCTAssertEqual(recent, [record.summary])
     }
 
+    func testLegacyGenericTitlesResolveOnReadWithoutChangingAudioOrDisk() async throws {
+        let directoryURL = makeTemporaryDirectoryURL()
+        defer { try? FileManager.default.removeItem(at: directoryURL) }
+        let repository = makeRepository(directoryURL: directoryURL)
+        let record = makeRecord(title: "Afro Groove Loop")
+        try await repository.save(record)
+        let file = directoryURL.appendingPathComponent("library-v1.json")
+        let before = try Data(contentsOf: file)
+        let loaded = try await repository.loadSavedLoop(id: record.id)
+        XCTAssertEqual(loaded?.title, SavedLoopRecord.generatedTitle(for: record.id))
+        XCTAssertEqual(loaded?.composition, record.composition)
+        XCTAssertEqual(loaded?.createdAt, record.createdAt)
+        XCTAssertEqual(try Data(contentsOf: file), before)
+        let id1 = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+        let id2 = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
+        XCTAssertNotEqual(SavedLoopRecord.generatedTitle(for: id1), SavedLoopRecord.generatedTitle(for: id2))
+        let name = SavedLoopRecord.generatedTitle(for: id1)
+        XCTAssertEqual(SavedLoopRecord.generatedTitle(for: id1, avoiding: [name]), "\(name) 2")
+    }
+
     func testSavingSameIDReplacesRecordWithoutDuplicatingLibraryRow() async throws {
         let directoryURL = makeTemporaryDirectoryURL()
         defer { try? FileManager.default.removeItem(at: directoryURL) }

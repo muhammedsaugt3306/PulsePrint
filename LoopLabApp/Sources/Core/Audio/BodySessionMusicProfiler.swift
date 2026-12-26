@@ -13,31 +13,37 @@ struct BodySessionMusicProfiler: Sendable {
     ) -> BodyDrivenMusicalProfile? {
         guard now.isFinite else { return nil }
 
-        let pulse = acceptedMedian(
-            history.pulseRate,
-            now: now,
-            maximumAge: 8,
-            minimumConfidence: 40,
-            range: 45...150
-        ) ?? usableCurrent(
-            snapshot.pulseRate,
-            blocked: snapshot.validation?.blocks(.pulseRate) != false,
-            now: now,
-            range: 45...150
-        )
+        // Previously fresh history cannot bypass the current SDK validation.
+        // A chest visibility warning permits pulse but blocks breathing data.
+        let pulse: Double? = snapshot.validation?.blocks(.pulseRate) == false
+            ? (acceptedMedian(
+                history.pulseRate,
+                now: now,
+                maximumAge: 8,
+                minimumConfidence: 40,
+                range: 45...150
+            ) ?? usableCurrent(
+                snapshot.pulseRate,
+                blocked: false,
+                now: now,
+                range: 45...150
+            ))
+            : nil
 
-        let breath = acceptedMedian(
-            history.breathingRate,
-            now: now,
-            maximumAge: 12,
-            minimumConfidence: 40,
-            range: 6...30
-        ) ?? usableCurrent(
-            snapshot.breathingRate,
-            blocked: snapshot.validation?.blocks(.breathingRate) != false,
-            now: now,
-            range: 6...30
-        )
+        let breath: Double? = snapshot.validation?.blocks(.breathingRate) == false
+            ? (acceptedMedian(
+                history.breathingRate,
+                now: now,
+                maximumAge: 12,
+                minimumConfidence: 40,
+                range: 6...30
+            ) ?? usableCurrent(
+                snapshot.breathingRate,
+                blocked: false,
+                now: now,
+                range: 6...30
+            ))
+            : nil
 
         let chest = traceShape(
             history.chestTrace,

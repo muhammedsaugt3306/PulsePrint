@@ -174,7 +174,9 @@ private struct PersistedLoopV1: Codable {
 
         return SavedLoopRecord(
             id: id,
-            title: title,
+            title: title == "\(selectedKit.rawValue) Loop"
+                ? SavedLoopRecord.generatedTitle(for: id)
+                : title,
             selectedKit: selectedKit,
             composition: try composition.domainComposition(),
             createdAt: createdAt,

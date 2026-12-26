@@ -8,7 +8,7 @@ final class HomeNavigationUITests: XCTestCase {
         let app = XCUIApplication()
         launchFresh(app)
 
-        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["home.newJam"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Your first loop will live here."].waitForExistence(timeout: 5))
         captureScreenshot(of: app, named: "Home-empty-library")
 
@@ -98,7 +98,7 @@ final class HomeNavigationUITests: XCTestCase {
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["home.loop.\(fixtureLoopID)"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Make a new loop"].exists)
+        XCTAssertTrue(app.buttons["home.newJam"].exists)
 
         app.buttons["home.loop.\(fixtureLoopID)"].tap()
         XCTAssertTrue(app.buttons["yourLoop.play"].waitForExistence(timeout: 5))
@@ -403,35 +403,38 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
-    func testHomeClearLibraryRequiresConfirmationAndRemovesSavedLoops() {
+    func testLibraryClearLivesInSettingsAndRequiresConfirmation() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "populated")
-
         let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
         XCTAssertTrue(loopRow.waitForExistence(timeout: 10))
-
-        let options = app.buttons["home.libraryOptions"]
-        XCTAssertTrue(options.waitForExistence(timeout: 5))
-        XCTAssertEqual(options.label, "Library options")
-        assertMinimumHitTarget(options)
-
-        options.tap()
-        let destructive = app.buttons["Delete all loops"]
-        XCTAssertTrue(destructive.waitForExistence(timeout: 5))
-        XCTAssertTrue(
-            loopRow.exists,
-            "Presenting confirmation must not mutate the library before the destructive action runs."
-        )
-        captureScreenshot(of: app, named: "Home-clear-library-confirmation")
-        destructive.tap()
-
-        XCTAssertTrue(
-            app.staticTexts["Your first loop will live here."]
-                .waitForExistence(timeout: 8)
-        )
-        XCTAssertFalse(app.buttons["home.loop.\(fixtureLoopID)"].exists)
         XCTAssertFalse(app.buttons["home.libraryOptions"].exists)
-        captureScreenshot(of: app, named: "Home-library-cleared")
+        app.buttons["home.settings"].tap()
+        let clear = app.buttons["settings.deleteAllLoops"]
+        if !clear.isHittable { app.swipeUp() }
+        XCTAssertTrue(clear.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(clear)
+        clear.tap()
+        let confirmation = app.alerts["Delete all loops?"]
+        let destructive = confirmation.buttons["Delete all loops"]
+        XCTAssertTrue(destructive.waitForExistence(timeout: 5))
+        let cancel = confirmation.buttons["Cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        cancel.tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(loopRow.waitForExistence(timeout: 5))
+        app.buttons["home.settings"].tap()
+        if !clear.isHittable { app.swipeUp() }
+        clear.tap()
+        XCTAssertTrue(destructive.waitForExistence(timeout: 5))
+        captureScreenshot(of: app, named: "Settings-clear-library-confirmation")
+        destructive.tap()
+        let deadline = Date().addingTimeInterval(8)
+        while clear.isEnabled && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.1)) }
+        XCTAssertFalse(clear.isEnabled)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts["Your first loop will live here."].waitForExistence(timeout: 8))
+        XCTAssertFalse(loopRow.exists)
     }
 
     @MainActor
@@ -667,7 +670,7 @@ final class HomeNavigationUITests: XCTestCase {
         captureScreenshot(of: app, named: "SoundKit-restored")
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["home.newJam"].waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -1008,6 +1011,27 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(waitForAccessibilityValue("Selected", on: patternToChange, timeout: 3))
         app.buttons["liveJam.editor.done"].tap()
 
+        let bassEditor = app.buttons["liveJam.editor.bass"]
+        XCTAssertTrue(bassEditor.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(bassEditor)
+        bassEditor.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["liveJam.voice.bassFoundation"].waitForExistence(timeout: 5))
+        let grooveBass = app.buttons["liveJam.bassPhrase.groove"]
+        let runBass = app.buttons["liveJam.bassPhrase.run"]
+        let holdBass = app.buttons["liveJam.bassPhrase.hold"]
+        XCTAssertTrue(grooveBass.waitForExistence(timeout: 5))
+        if !runBass.isHittable { app.scrollViews["liveJam.editor.scroll"].swipeUp() }
+        for phrase in [holdBass, grooveBass, runBass] {
+            XCTAssertTrue(phrase.exists)
+            assertMinimumHitTarget(phrase)
+        }
+        runBass.tap()
+        XCTAssertTrue(waitForAccessibilityValue("Selected", on: runBass, timeout: 3))
+        captureScreenshot(of: app, named: "LiveJam-Bass-phrase")
+        holdBass.tap()
+        XCTAssertTrue(waitForAccessibilityValue("Selected", on: holdBass, timeout: 3))
+        app.buttons["liveJam.editor.done"].tap()
+
         let keysEditor = app.buttons["liveJam.editor.keys"]
         XCTAssertTrue(keysEditor.waitForExistence(timeout: 5))
         keysEditor.tap()
@@ -1110,15 +1134,15 @@ final class HomeNavigationUITests: XCTestCase {
         captureScreenshot(of: app, named: "JamResult-saved")
         done.tap()
 
-        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["home.newJam"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.navigationBars["Your Loop"].exists)
         XCTAssertFalse(app.buttons["liveJam.pause"].exists)
 
         let savedLoop = app.buttons
             .matching(
                 NSPredicate(
-                    format: "label BEGINSWITH %@",
-                    "Afro Groove Loop, Afro Groove, 0:20"
+                    format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
+                    "home.loop.", ", Afro Groove, 0:20"
                 )
             )
             .firstMatch
@@ -1604,7 +1628,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Raw camera video is not saved"].exists)
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["home.newJam"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["home.newJam"].exists)
 
         let guideButton = app.buttons["home.controlGuide"]
@@ -1617,11 +1641,12 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["controlGuide.heading"].label, "Shape the loop two ways")
         XCTAssertTrue(app.descendants(matching: .any)["controlGuide.pulseLesson"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["controlGuide.breathLesson"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["controlGuide.abdomenLesson"].exists)
         XCTAssertTrue(app.staticTexts["Touch is always available"].exists)
         XCTAssertFalse(app.staticTexts["LIFT"].exists)
         XCTAssertFalse(app.staticTexts["SPARK"].exists)
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.staticTexts["Make a new loop"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["home.newJam"].waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -1653,6 +1678,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(scroll.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["controlGuide.pulseLesson"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["controlGuide.breathLesson"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["controlGuide.abdomenLesson"].exists)
 
         let cameraNote = app.descendants(matching: .any)["controlGuide.cameraNote"]
         for _ in 0..<4 where !cameraNote.exists {
@@ -1676,9 +1702,9 @@ final class HomeNavigationUITests: XCTestCase {
         )
 
         let window = app.windows.firstMatch
-        let heading = app.staticTexts["Make a new loop"]
+        let heading = app.buttons["home.newJam"]
         XCTAssertTrue(heading.waitForExistence(timeout: 5))
-        XCTAssertGreaterThan(heading.frame.height, CGFloat(44), "AX3 should visibly enlarge the large-title heading.")
+        assertMinimumHitTarget(heading)
         XCTAssertGreaterThanOrEqual(heading.frame.minX, window.frame.minX)
         XCTAssertLessThanOrEqual(heading.frame.maxX, window.frame.maxX)
 
@@ -1695,7 +1721,7 @@ final class HomeNavigationUITests: XCTestCase {
 
         let loopRow = app.buttons["home.loop.\(fixtureLoopID)"]
         XCTAssertTrue(loopRow.waitForExistence(timeout: 10))
-        app.scrollViews.firstMatch.swipeUp()
+        if !loopRow.isHittable { app.scrollViews.firstMatch.swipeUp() }
         XCTAssertTrue(loopRow.isHittable)
         assertMinimumHitTarget(loopRow)
 
