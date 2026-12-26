@@ -33,8 +33,8 @@ py -3 provision_smartspectra_ipa.py LoopLab-iOS-Build311-unsigned.ipa
 
 The preferred public production route is app-specific Presage OAuth/App Attest, not a server returning a master API key. Register Bundle ID and exact Apple Team ID with Presage, enable sandbox for private testing, and retrieve the local `PresageService-Info.plist`. Place it at `LoopLabApp/PresageService-Info.plist` when building. The runtime validates the OAuth configuration, gives it precedence and fails closed if invalid. The plist is ignored by Git and prohibited in public IPA builds. App Attest requires physical device verification.
 
-A centralized secret broker has not been deployed: the public website is informational only. See [authentication architecture](../skills/looplab/references/SMARTSPECTRA-AUTH-ARCHITECTURE.md) and [privacy disclosure](../CONSENT-DATA-HANDLING.md).
+The public website does not serve a reusable API key. See the [privacy disclosure](../CONSENT-DATA-HANDLING.md).
 
-## Evidence
+## Verify the live experience
 
-Automated evidence and exact source/package identity are in [project status](../skills/looplab/references/PROJECT-STATUS.md). Build 311 is a verified historical baseline with known owner-reported music/UI limitations; the pending audio and UI branches are not advertised as installed or approved.
+The unsigned package is Build 311. Simulator tests validate the software but cannot prove a live camera-to-music interaction. A genuine, consented physical-iPhone session is required for that demonstration. Only features in the demonstrated build should be evaluated as released features.
