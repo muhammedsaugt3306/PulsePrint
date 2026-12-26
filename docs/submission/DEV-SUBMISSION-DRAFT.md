@@ -28,7 +28,7 @@ The demo must show explicit camera consent, valid live SmartSpectra measurements
 - [Public source repository](https://github.com/muhammedsaugt3306/PulsePrint) — the repository retains the original PulsePrint name, but the app is Loop Lab.
 - [Validated application source commit](https://github.com/muhammedsaugt3306/PulsePrint/tree/8de8fde548ab8cb29cad75a430382b15d677c664).
 - [Public product page](https://kurtstechservices.xyz/loop/).
-- [Build 308 unsigned iPhone IPA](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build308-unsigned.ipa) and [release manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build308-manifest.txt). iOS 17+, ARM64; requires signing to install. Neither a reusable Presage key nor the private OAuth configuration is embedded.
+- [Build 311 unsigned iPhone IPA](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-unsigned.ipa) and [release manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-manifest.txt). iOS 17+, ARM64; requires signing to install. Neither a reusable Presage key nor the private OAuth configuration is embedded.
 - [Setup and judge verification guide](https://github.com/muhammedsaugt3306/PulsePrint/blob/main/README.md).
 
 **Local setup (macOS):** Use a compatible Xcode installation and XcodeGen; the verified CI toolchain is Xcode 27.1. Clone the public repository and run:
@@ -43,7 +43,7 @@ open LoopLab.xcodeproj
 
 Select a signing team and physical iPhone for live sensing. The touch-only path requires no login. For a private development test, set your own valid Presage credential in the Xcode scheme as `LOOPLAB_SMARTSPECTRA_API_KEY`. The intended production authentication path uses the app-specific Presage OAuth/App Attest configuration; follow the README and keep credentials local. Do not publish a credentialed IPA.
 
-**Verification:** CircleCI Pipeline #520 passed Core and 534/534 iOS simulator test executions across iPhone 13 and iPhone 13 mini. The unchanged app/Core source was packaged as Build 308 in [CircleCI job #286](https://app.circleci.com/workflow/df27f6d6-a215-4343-976d-d33fbe1f484d/job/63693bf4-ab41-4390-a1fb-1dcd74e45859). Its public copy was re-downloaded and matched the CI manifest SHA-256. Automated simulator tests are distinct from physical-device sensing proof.
+**Verification:** CircleCI Pipeline #520 passed Core and 534/534 iOS simulator test executions across iPhone 13 and iPhone 13 mini. The unchanged app/Core source was packaged as Build 311 in [CircleCI job #287](https://app.circleci.com/workflow/bc597dec-a539-4cb5-b3e3-c6a7354ec043/job/979b9468-ee8e-48c7-b0ce-1ac60b70b2d8). Its public copy was re-downloaded and matched the CI manifest SHA-256. Automated simulator tests are distinct from physical-device sensing proof.
 
 ## How It Responds to Human Signals
 
@@ -85,10 +85,10 @@ Built for Round Two with AI coding assistance. The musical grammar and app behav
 
 - [x] Public source and setup instructions on main.
 - [x] Core and dual-simulator iOS green (Pipeline #520).
-- [x] Build 308 Release ARM64 package passed CircleCI and public SHA-256 verification.
+- [x] Build 311 Release ARM64 package passed CircleCI and public SHA-256 verification.
 - [x] VPS product/download/status route verified.
 - [x] Consent/data-handling disclosure and judge code links.
-- [ ] Sign and privately provision Build 308 on a physical iPhone. No credentialed public IPA.
+- [ ] Sign and privately provision Build 311 on a physical iPhone. No credentialed public IPA.
 - [ ] Verify actual live signal-to-audio causality; compare two recordings if possible. Test camera loss, stale signals, foreground/background and Mute/Solo.
 - [ ] Record and upload 60–90 seconds of real-device demo evidence; replace the video placeholder.
 - [ ] Review this draft against demonstrated behavior, then publish the single official DEV entry before **December 27, 2026, 11:59 PM PST (December 28, 8:59 AM WAT)**.

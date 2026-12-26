@@ -25,7 +25,7 @@ Three approved palette targets: Afro Groove, Lo-Fi Room and Night Drive. Three t
 | M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
 | M07 | Finished loop, local library, editing and sharing | **M07.0 through M07.6 accepted in automated CI** — save, replay, delete, deterministic remix, temporary WAV export and native sharing are green; physical listening/share-destination compatibility remains | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | **Active** — M08.1 production-feel gate and M08.2 OAuth/App Attest configuration path pass the 467/467 exact-head run; physical OAuth/App Attest, haptic/VoiceOver/visual, lifecycle, privacy and thermal gates remain | M02–M07 |
-| M09 | Beta validation, sound quality and release candidate | **Verified unsigned Build 308 package delivered; physical validation remains open** | M07 + M08 |
+| M09 | Beta validation, sound quality and release candidate | **Verified unsigned Build 311 package delivered; physical validation remains open** | M07 + M08 |
 | M10 | Presage challenge submission and public handoff | **Contest-readiness planning active** — deadline Dec 27, 2026 11:59 PM PST; real-signal proof, consent/data handling, public repo/demo and category positioning are release blockers | M03 + M05 + contest-path M08/M09 gates |
 | M11 | Post-V1 expansion backlog | Deferred, not approved for V1 | M10 or separate reprioritisation |
 
@@ -81,7 +81,7 @@ Validate with at least five independent users, review at least ten loops, test t
 Detailed plan: [MILESTONE-09.md](MILESTONE-09.md).
 
 ### M10 — Challenge submission
-Build 308 is publicly verified, main is synchronized and the official-format DEV draft is prepared. Physical live-signal proof, a demo video and final submission approval remain mandatory. Contest-readiness planning is active because the Round Two deadline is **Dec 27, 2026 at 11:59 PM PST**. Primary positioning is Best Game or Interactive Experience; the same entry may also enter Best Accessibility or Wellbeing Use without turning the product into a medical app. Public source/setup, a real-signal demo, consent/data disclosure, licences, secret scan and DEV submission are mandatory. Judges must be able to trace camera → SmartSpectra → accepted signal → musical change from the repo and demo.
+Build 311 is publicly verified, main is synchronized and the official-format DEV draft is prepared. Physical live-signal proof, a demo video and final submission approval remain mandatory. Contest-readiness planning is active because the Round Two deadline is **Dec 27, 2026 at 11:59 PM PST**. Primary positioning is Best Game or Interactive Experience; the same entry may also enter Best Accessibility or Wellbeing Use without turning the product into a medical app. Public source/setup, a real-signal demo, consent/data disclosure, licences, secret scan and DEV submission are mandatory. Judges must be able to trace camera → SmartSpectra → accepted signal → musical change from the repo and demo.
 
 Detailed plan: [MILESTONE-10.md](MILESTONE-10.md). Winning strategy and demo/repo proof plan: [M10-WINNING-SUBMISSION-PLAN.md](M10-WINNING-SUBMISSION-PLAN.md).
 

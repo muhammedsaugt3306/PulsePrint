@@ -4,11 +4,13 @@ As of: 2026-12-26.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).
 Product name: **Loop Lab**.
 
-## 2026-12-26 — Build 308 packaged and publicly verified
+## 2026-12-26 — Build 311 packaged and publicly verified
+
+- Version-number correction: historical Build 310 (Dec 15) was from `862374f7ed9abda04637213031afdab236ed4d61`, an ancestor of the current green app source. The earlier Dec 26 package numbered 308 used the newer source but had a non-monotonic version number; Build 311 supersedes that package without changing any app/Core source.
 
 - Main synchronized at `35fd1c6444b8bafb0f4af72389fb6e6c6523311e` with both historical branches preserved; app/Core source matches `8de8fde` exactly.
-- CircleCI packaging [job #286](https://app.circleci.com/workflow/df27f6d6-a215-4343-976d-d33fbe1f484d/job/63693bf4-ab41-4390-a1fb-1dcd74e45859) passed on the packaging-only commit `c8526f2b9d8497ae4990fbf70645111b1b12fce4`. The release branch differs from the current source/documentation snapshot only in `.circleci/config.yml`; no app/Core changes.
-- Build 308: unsigned Release ARM64, bundle `com.looplab.ios`, version 0.1.0 (308), minimum iOS 17.0, 32,921,016 bytes. [IPA](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build308-unsigned.ipa) · [manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build308-manifest.txt). SHA-256 `2bbe4980957dc089ce5199d0f37f617c7e3b512fb34713f2d498c7a48ff729c2`. Archive and metadata verified; public re-download matches manifest, no embedded API key or private OAuth plist.
+- CircleCI packaging [job #287](https://app.circleci.com/workflow/bc597dec-a539-4cb5-b3e3-c6a7354ec043/job/979b9468-ee8e-48c7-b0ce-1ac60b70b2d8) passed on the packaging-only commit `9b6491d7ebe4e78f75fb73cf5e57b9e660461112`. The release branch differs from the current source/documentation snapshot only in `.circleci/config.yml`; no app/Core changes.
+- Build 311: unsigned Release ARM64, bundle `com.looplab.ios`, version 0.1.0 (311), minimum iOS 17.0, 32,921,016 bytes. [IPA](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-unsigned.ipa) · [manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-manifest.txt). SHA-256 `e85dc35302cb2d53e1d252804e509438db2735019d313674afd184353679b64f`. Archive and metadata verified; public re-download matches manifest, no embedded API key or private OAuth plist.
 - New VPS Termalin connector reachable; CircleCI GitHub statuses and public artifact API reachable. The authenticated CircleCI CLI is not installed/configured on the inspected VPS. No change to LivePersona/Telviq.
 - Physical iPhone verification remains mandatory; specifically verify queued expression events when capture becomes invalid/stale and temporary overrides during backgrounding. No app code change since CI green.
 - [DEV draft](../../../docs/submission/DEV-SUBMISSION-DRAFT.md) now follows the official entry sections. Do not publish without demo and owner review. Deadline Dec 27 at 11:59 PM PST / Dec 28 at 8:59 AM WAT.
@@ -29,7 +31,7 @@ Product name: **Loop Lab**.
   - Visually inspected both `LiveJam-accessibility-xxxl` screenshots from job **285** on iPhone 13 and iPhone 13 mini.
 - **Public web surface:** `https://kurtstechservices.xyz/loop/` (`/loop/api/health` returned HTTP `200`, static/status only; still reports `76f6bf68` / `core-green-ios-pending` until updated on the VPS).
 - **Still open before Round Two deadline (Dec 27, 2026, 11:59 PM PST / Dec 28, 8:59 AM WAT):**
-  1–3. Build 308, VPS update, and main synchronization completed Dec 26.
+  1–3. Build 311, VPS update, and main synchronization completed Dec 26.
   4. Sign and install privately with Presage OAuth/App Attest (`PresageService-Info.plist` local only; never committed).
   5. Complete physical-iPhone five-channel + two-session differentiation proof, camera-loss/recovery/Mute/Solo tests, audio listening and VoiceOver.
   6. Record 60–90 s physical-iPhone demo video and publish the single DEV submission from `docs/submission/DEV-SUBMISSION-DRAFT.md`.
