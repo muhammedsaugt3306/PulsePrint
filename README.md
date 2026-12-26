@@ -40,7 +40,7 @@ Built with Swift, SwiftUI, Apple AVFAudio and Presage SmartSpectra.
 
 Requires iOS 17 or later. Live camera sensing requires a physical iPhone and valid Presage developer credentials. Touch-only play needs no Presage credentials.
 
-[Download unsigned iPhone build](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-unsigned.ipa) · [Build from source and signing instructions](docs/JUDGE-GUIDE.md)
+[Download Loop Lab — latest verified iPhone build](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS.ipa) · [Build from source and signing instructions](docs/JUDGE-GUIDE.md)
 
 To build on macOS with Xcode and XcodeGen:
 
@@ -53,7 +53,7 @@ xcodegen generate --spec project.yml
 open LoopLab.xcodeproj
 ```
 
-The downloadable build must be signed before installation and contains no Presage key. Follow the setup guide to enable sensing privately.
+The permanent download link points to the latest verified unsigned build. Check the [release manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-manifest.txt) for its build number and checksum. The downloadable build must be signed before installation and contains no Presage key. Follow the setup guide to enable sensing privately.
 
 ## Consent and data handling
 
