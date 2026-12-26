@@ -54,12 +54,21 @@ struct ReadinessView: View {
         }
 
         if readinessStore.state.canContinue {
-            return sensingService.signalSnapshot.validation?.code == .ok
+            return sensingService.signalSnapshot.validation?.code == .ok && hasAcceptedMeasurement
                 ? .ready
                 : .position
         }
 
         return .choose
+    }
+
+    private var hasAcceptedMeasurement: Bool {
+        let now = Date().timeIntervalSince1970
+        let snapshot = sensingService.signalSnapshot
+        return (snapshot.validation?.blocks(.pulseRate) == false
+                && snapshot.pulseRate?.isUsable(at: now, maximumAge: 3, minimumConfidence: 40) == true)
+            || (snapshot.validation?.blocks(.breathingRate) == false
+                && snapshot.breathingRate?.isUsable(at: now, maximumAge: 3, minimumConfidence: 40) == true)
     }
 
     private var canEnterSensingJam: Bool {
@@ -105,7 +114,7 @@ struct ReadinessView: View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 18) {
                         stageHeader
                             .id("readiness.introduction")
                         stageContent
@@ -136,13 +145,8 @@ struct ReadinessView: View {
 
     private var stageHeader: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label(stageStepText, systemImage: stageSystemImage)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(LoopLabTheme.interactiveBlue)
-                .fixedSize(horizontal: false, vertical: true)
-
             Text(stageTitle)
-                .font(.title2.weight(.semibold))
+                .font(.largeTitle.weight(.bold))
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("readiness.introductionHeading")
@@ -232,99 +236,100 @@ struct ReadinessView: View {
     }
 
     private var connectingSensing: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ProgressView()
-                .controlSize(.large)
-                .tint(LoopLabTheme.interactiveBlue)
-
-            Text(
-                sensingService.phase == .retrying
-                    ? "Reconnecting camera…"
-                    : "Connecting camera…"
-            )
-            .font(.headline)
-            .fixedSize(horizontal: false, vertical: true)
-
-            Text(
-                "Attempt \(max(sensingService.connectionAttempt, 1)) of \(sensingService.maximumConnectionAttempts)"
-            )
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("readiness.connectionAttempt")
-
-            Text("If sensing cannot connect, you can keep playing without the camera.")
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                ProgressView()
+                    .tint(LoopLabTheme.interactiveBlue)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(sensingService.phase == .retrying ? "Reconnecting camera" : "Connecting camera")
+                        .font(.headline)
+                    Text("Attempt \(max(sensingService.connectionAttempt, 1)) of \(sensingService.maximumConnectionAttempts)")
+                        .font(.subheadline)
+                        .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                        .accessibilityIdentifier("readiness.connectionAttempt")
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 16))
+            Text("You can play without the camera if needed.")
                 .font(.subheadline)
                 .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var positioning: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            signalGuideRow(
-                systemImage: "person.crop.rectangle",
-                title: "Face + upper chest",
-                outcome: "Keep both comfortably in frame"
+        VStack(alignment: .leading, spacing: 12) {
+            ConsentedCameraPreview(service: sensingService, height: 205)
+            measurementReadiness
+            Label(
+                sensingService.signalSnapshot.validation.map { validationGuidanceText(for: $0.code) }
+                    ?? "Keep your face and upper chest in view.",
+                systemImage: "viewfinder"
             )
-            signalGuideRow(
-                systemImage: "iphone",
-                title: "Keep still",
-                outcome: "Rest the phone if you can"
-            )
-            signalGuideRow(
-                systemImage: "sun.max.fill",
-                title: "Even light",
-                outcome: "Avoid a bright window behind you"
-            )
-
-            if let validation = sensingService.signalSnapshot.validation,
-               validation.code != .ok {
-                Label(
-                    validationGuidanceText(for: validation.code),
-                    systemImage: "viewfinder"
-                )
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("readiness.validationGuidance")
-            }
-
-            Label("Camera connected", systemImage: "checkmark.circle.fill")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(LoopLabTheme.interactiveBlue)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("readiness.sensingReady")
-
-            Text("You can enter Live Jam now. Unstable signals stay ignored until framing is valid.")
+            .font(.subheadline.weight(.semibold))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("readiness.validationGuidance")
+            Text("Waiting for accepted signals. You can start with the local groove while they settle.")
                 .font(.footnote)
                 .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("readiness.signalWarmupNotice")
+            Text("Camera connected")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .accessibilityIdentifier("readiness.sensingReady")
         }
     }
 
     private var readyState: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if !readinessStore.state.usesUITestFixture {
+                ConsentedCameraPreview(service: sensingService, height: 205)
+                measurementReadiness
+            }
             Label("Ready to jam", systemImage: "checkmark.circle.fill")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
+                .font(.headline)
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
                 .accessibilityIdentifier("readiness.sensingReady")
-
-            Text("Your camera is framed. Live signals can now shape the music.")
-                .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-
             if readinessStore.state.usesUITestFixture {
                 Text("UI TEST FIXTURE — no camera or SmartSpectra session is running.")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("readiness.fixtureNotice")
             }
         }
+    }
+
+    private var measurementReadiness: some View {
+        let snapshot = sensingService.signalSnapshot
+        let now = Date().timeIntervalSince1970
+        let pulse = snapshot.pulseRate.flatMap { sample -> String? in
+            guard snapshot.validation?.blocks(.pulseRate) == false,
+                  sample.value.isFinite, sample.isUsable(at: now, maximumAge: 3, minimumConfidence: 40) else { return nil }
+            return "\(Int(sample.value.rounded())) BPM"
+        }
+        let breathing = snapshot.breathingRate.flatMap { sample -> String? in
+            guard snapshot.validation?.blocks(.breathingRate) == false,
+                  sample.value.isFinite, sample.isUsable(at: now, maximumAge: 3, minimumConfidence: 40) else { return nil }
+            return "\(Int(sample.value.rounded())) / min"
+        }
+        return HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 3) {
+                Label("Pulse", systemImage: "heart.fill").font(.caption)
+                Text(pulse ?? "Measuring").font(.headline.monospacedDigit())
+            }
+            Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 3) {
+                Label("Breathing", systemImage: "wind").font(.caption)
+                Text(breathing ?? "Measuring").font(.headline.monospacedDigit())
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+        .padding(12)
+        .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityIdentifier("readiness.measurements")
     }
 
     @ViewBuilder
@@ -497,11 +502,11 @@ struct ReadinessView: View {
         case .connecting:
             return sensingService.phase == .retrying
                 ? "The service failed temporarily, so Loop Lab is retrying automatically."
-                : "Loop Lab will stop waiting if the service cannot connect."
+                : "Connecting your private live session."
         case .position:
-            return "Camera connected. Position yourself while live signals warm up."
+            return "Face the camera in even light."
         case .ready:
-            return "Everything is set for live play."
+            return "A live measurement is ready to shape the groove."
         case .recovery:
             return "Fix sensing or keep playing without it."
         }
@@ -639,5 +644,46 @@ private struct ReadinessPrimaryButtonStyle: ButtonStyle {
                     : LoopLabTheme.actionBlue,
                 in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
+    }
+}
+
+
+// Uses the same explicitly consented SmartSpectra session; frames stay in memory.
+struct ConsentedCameraPreview: View {
+    let service: SmartSpectraSensingService
+    let height: CGFloat
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack {
+                Color.black.opacity(0.86)
+                if let frame = service.livePreviewImage {
+                    Image(uiImage: frame)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                } else {
+                    VStack(spacing: 8) {
+                        Image(systemName: "person.crop.rectangle")
+                            .font(.system(size: 32, weight: .light))
+                        Text(service.phase == .running ? "Waiting for camera frame" : "Camera inactive")
+                            .font(.caption.weight(.medium))
+                    }
+                    .foregroundStyle(.white)
+                }
+                if service.phase == .running {
+                    RoundedRectangle(cornerRadius: 20)
+                        .strokeBorder(.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
+                        .frame(width: geometry.size.width * 0.57, height: geometry.size.height * 0.78)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .clipped()
+        }
+        .frame(height: height)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .accessibilityLabel("Live camera framing preview")
+        .accessibilityIdentifier("sensing.cameraPreview")
     }
 }

@@ -9,9 +9,6 @@ struct AppRootView: View {
                 viewModel: coordinator.homeViewModel,
                 onNewJam: coordinator.beginNewJam,
                 onOpenLoop: coordinator.openSavedLoop,
-                onDeleteAllLoops: {
-                    await coordinator.deleteAllSavedLoops()
-                },
                 onOpenSettings: coordinator.openSettings,
                 onOpenControlGuide: coordinator.openControlGuide
             )
@@ -112,7 +109,10 @@ struct AppRootView: View {
                 case .controlGuide:
                     ControlGuideView()
                 case .settings:
-                    SettingsPrivacyView()
+                    SettingsPrivacyView(
+                        hasSavedLoops: !coordinator.homeViewModel.loops.isEmpty,
+                        onDeleteAllLoops: { await coordinator.deleteAllSavedLoops() }
+                    )
                 }
             }
         }

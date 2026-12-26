@@ -40,51 +40,7 @@ struct LiveJamView: View {
                 let profile = session.selectedProfile ?? .bounce
                 liveJamContent(selectedKit: selectedKit, profile: profile)
                     .task(id: sessionID) {
-                        var resolvedNow = Date().timeIntervalSince1970
-                        var initialSnapshot: SensingSignalSnapshot?
-                        var bodyProfile: BodyDrivenMusicalProfile?
-
-                        if mode == .sensing {
-                            let profiler = BodySessionMusicProfiler()
-                            for attempt in 0..<7 {
-                                resolvedNow = Date().timeIntervalSince1970
-                                let snapshot = sensingService.latestSnapshot()
-                                initialSnapshot = snapshot
-                                bodyProfile = profiler.makeProfile(
-                                    snapshot: snapshot,
-                                    history: sensingService.signalHistorySnapshot(),
-                                    now: resolvedNow
-                                )
-                                if bodyProfile != nil || attempt == 6 { break }
-                                do {
-                                    try await Task.sleep(for: .milliseconds(250))
-                                } catch {
-                                    return
-                                }
-                            }
-                        }
-
-                        await audioController.start(
-                            sessionID: sessionID,
-                            selectedKit: selectedKit,
-                            profile: profile,
-                            bodyProfile: bodyProfile
-                        )
-                        if mode == .sensing, let snapshot = initialSnapshot {
-                            signalNow = resolvedNow
-                            let chestSamples = sensingService.chestTraceSamples(
-                                after: audioController.lastProcessedChestTraceTimestamp
-                            )
-                            let abdomenSamples = sensingService.abdomenTraceSamples(
-                                after: audioController.lastProcessedAbdomenTraceTimestamp
-                            )
-                            audioController.applySensingSnapshot(
-                                snapshot,
-                                chestTraceSamples: chestSamples,
-                                abdomenTraceSamples: abdomenSamples,
-                                now: resolvedNow
-                            )
-                        }
+                        await startSelectedJam(selectedKit: selectedKit, profile: profile)
                     }
             } else {
                 unavailableContent
@@ -123,6 +79,9 @@ struct LiveJamView: View {
                 let now = Date().timeIntervalSince1970
                 signalNow = now
                 let snapshot = sensingService.latestSnapshot()
+                audioController.updateAdaptiveProfile(BodySessionMusicProfiler().makeProfile(
+                    snapshot: snapshot, history: sensingService.signalHistorySnapshot(), now: now
+                ).flatMap { hasFreshMusicalInput ? $0 : nil }, now: now)
                 let chestSamples = sensingService.chestTraceSamples(
                     after: audioController.lastProcessedChestTraceTimestamp
                 )
@@ -184,6 +143,52 @@ struct LiveJamView: View {
         }
     }
 
+    // The same start path serves first entry and an explicit restart. The
+    // prepared audio bank can take time; never apply the pre-render snapshot
+    // with its old clock to a newly playing session.
+    private func startSelectedJam(
+        selectedKit: SoundKit, profile: AfroGrooveProfile, waitForProfile: Bool = true
+    ) async {
+        var bodyProfile: BodyDrivenMusicalProfile?
+        if mode == .sensing {
+            let profiler = BodySessionMusicProfiler()
+            for attempt in 0..<7 {
+                let now = Date().timeIntervalSince1970
+                bodyProfile = profiler.makeProfile(
+                    snapshot: sensingService.latestSnapshot(),
+                    history: sensingService.signalHistorySnapshot(),
+                    now: now
+                )
+                if bodyProfile != nil || attempt == 6 || !waitForProfile { break }
+                do {
+                    try await Task.sleep(for: .milliseconds(250))
+                } catch {
+                    return
+                }
+            }
+        }
+        guard !Task.isCancelled else { return }
+        await audioController.start(
+            sessionID: sessionID, selectedKit: selectedKit,
+            profile: profile, bodyProfile: bodyProfile, adaptiveSensing: mode == .sensing && sensingService.isCaptureActive
+        )
+        guard mode == .sensing, !Task.isCancelled,
+              audioController.activeSessionID == sessionID,
+              audioController.state == .playing else { return }
+        let now = Date().timeIntervalSince1970
+        signalNow = now
+        audioController.applySensingSnapshot(
+            sensingService.latestSnapshot(),
+            chestTraceSamples: sensingService.chestTraceSamples(
+                after: audioController.lastProcessedChestTraceTimestamp
+            ),
+            abdomenTraceSamples: sensingService.abdomenTraceSamples(
+                after: audioController.lastProcessedAbdomenTraceTimestamp
+            ),
+            now: now
+        )
+    }
+
     private func liveJamContent(
         selectedKit: SoundKit,
         profile: AfroGrooveProfile
@@ -194,8 +199,8 @@ struct LiveJamView: View {
                     introduction
                     sessionSummary(selectedKit, profile: profile)
                     performanceSignalStage
-                    instrumentStage(profile: profile)
                     latestMove
+                    instrumentStage
                     compactRecovery
                 }
                 .frame(maxWidth: 560, alignment: .leading)
@@ -333,7 +338,7 @@ struct LiveJamView: View {
     }
 
     @ViewBuilder
-    private func instrumentStage(profile: AfroGrooveProfile) -> some View {
+    private var instrumentStage: some View {
         if audioController.activeComposition != nil {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
@@ -391,8 +396,10 @@ struct LiveJamView: View {
                     track: .bass,
                     title: "Bass",
                     systemImage: "waveform",
-                    variationLabel: profile.keyName,
-                    pendingVariationLabel: nil,
+                    variationLabel: audioController.bassPhraseLabel,
+                    pendingVariationLabel: mode == .sensing
+                        ? audioController.pendingBassPhraseLabel
+                        : nil,
                     controlSourceLabel: nil,
                     events: audioController.patternEvents(for: .bass),
                     currentStep: audioController.transportPosition?.stepIndex,
@@ -477,6 +484,12 @@ struct LiveJamView: View {
 #else
                 sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
 #endif
+                ConsentedCameraPreview(service: sensingService, height: 148)
+                Text(audioController.isSignalDrivenBar ? "Signal-shaped bar" : (hasFreshMusicalInput ? "Signals ready · shaping next bar" : "Local groove · waiting for valid signals"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(hasFreshMusicalInput ? LoopLabTheme.interactiveBlue
+                                     : AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .accessibilityIdentifier("liveJam.sensingMode")
                 LiveJamSignalStrip(
                     pulseValue: pulseChipValue,
                     breathValue: breathingChipValue,
@@ -602,7 +615,7 @@ struct LiveJamView: View {
                   signalNow - timestamp <= 1.5 else {
                 return "Finding movement"
             }
-            return "Chest movement live"
+            return "Live"
         case .warmingUp:
             return "Movement warming up"
         case .blocked:
@@ -632,7 +645,7 @@ struct LiveJamView: View {
                   signalNow - timestamp <= 1.5 else {
                 return "Finding movement"
             }
-            return "Abdomen movement live"
+            return "Live"
         case .warmingUp:
             return "Movement warming up"
         case .blocked:
@@ -747,13 +760,33 @@ struct LiveJamView: View {
         }
 
         switch sensingService.phase {
-        case .running: return "Live"
+        case .running:
+            return hasFreshMusicalInput ? "Live" : "Finding signals"
         case .starting: return "Connecting 1/\(sensingService.maximumConnectionAttempts)"
         case .retrying: return "Retrying \(sensingService.connectionAttempt)/\(sensingService.maximumConnectionAttempts)"
         case .stopping: return "Stopping"
         case .failed: return "Needs attention"
         case .configured: return "Not connected"
         }
+    }
+
+    private var hasFreshMusicalInput: Bool {
+        let snapshot = sensingService.signalSnapshot
+        let pulseLive = snapshot.validation?.blocks(.pulseRate) == false
+            && snapshot.pulseRate?.isUsable(at: signalNow, maximumAge: 3, minimumConfidence: 40) == true
+        let breathLive = snapshot.validation?.blocks(.breathingRate) == false
+            && snapshot.breathingRate?.isUsable(at: signalNow, maximumAge: 3, minimumConfidence: 40) == true
+        let chestLive = snapshot.validation?.blocks(.chestBreathing) == false
+            && audioController.chestTraceStatus == .ready
+            && audioController.lastProcessedChestTraceTimestamp.map {
+                signalNow >= $0 && signalNow - $0 <= 1.5
+            } == true
+        let abdomenLive = snapshot.validation?.blocks(.abdomenBreathing) == false
+            && audioController.abdomenTraceStatus == .ready
+            && audioController.lastProcessedAbdomenTraceTimestamp.map {
+                signalNow >= $0 && signalNow - $0 <= 1.5
+            } == true
+        return pulseLive || breathLive || chestLive || abdomenLive
     }
 
     private var validationGuidanceText: String {
@@ -828,9 +861,10 @@ struct LiveJamView: View {
                         guard let session = activeSession,
                               let kit = session.selectedKit else { return }
                         Task {
-                            await audioController.start(
-                                sessionID: sessionID,
-                                selectedKit: kit
+                            await startSelectedJam(
+                                selectedKit: kit,
+                                profile: session.selectedProfile ?? .bounce,
+                                waitForProfile: false
                             )
                         }
                     }
@@ -893,7 +927,6 @@ struct LiveJamView: View {
 private struct LiveJamTrackLane: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var reactionScale: CGFloat = 1
 
     let track: InstrumentTrack
     let title: String
@@ -1012,7 +1045,6 @@ private struct LiveJamTrackLane: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.98))
-        .scaleEffect(reactionScale)
         .accessibilityLabel("Open \(title) instrument controls")
         .accessibilityHint("Shows the individual sound voices and pattern controls.")
         .accessibilityIdentifier("liveJam.editor.\(track.rawValue)")
@@ -1084,18 +1116,7 @@ private struct LiveJamTrackLane: View {
                 .accessibilityIdentifier("liveJam.track.\(track.rawValue)")
         }
         .padding(.vertical, 3)
-        .onChange(of: reactionToken) { oldValue, newValue in
-            guard newValue != oldValue, newValue > 0, !reduceMotion else { return }
-            withAnimation(.spring(response: 0.18, dampingFraction: 0.62)) {
-                reactionScale = 1.045
-            }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(180))
-                withAnimation(.easeOut(duration: 0.14)) {
-                    reactionScale = 1
-                }
-            }
-        }
+
     }
 
     private var rhythmRail: some View {
@@ -1105,7 +1126,7 @@ private struct LiveJamTrackLane: View {
                     ForEach(0..<4, id: \.self) { localStep in
                         let step = beat * 4 + localStep
                         let event = events.first(where: { $0.step == step })
-                        let isPlayhead = currentStep == step
+                        let isPlayhead = state == .playing && currentStep == step && event != nil && !isMuted && !isSilencedBySolo
                         eventCell(event: event, isPlayhead: isPlayhead)
                     }
                 }

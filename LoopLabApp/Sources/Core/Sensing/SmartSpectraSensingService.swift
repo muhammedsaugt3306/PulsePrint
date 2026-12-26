@@ -2,11 +2,12 @@ import Foundation
 import LoopLabCore
 import Observation
 import SmartSpectra
+import UIKit
 
 /// The single Loop Lab owner for SmartSpectra lifecycle and SDK-to-domain translation.
 ///
 /// Production UI may start this service only after explicit camera consent. Raw camera
-/// frames are never persisted by Loop Lab, preview output is disabled, and SDK telemetry
+/// frames are never persisted by Loop Lab, the preview is visible only in a consented session, and SDK telemetry
 /// remains disabled before every session start.
 @MainActor
 @Observable
@@ -38,9 +39,9 @@ final class SmartSpectraSensingService {
         validation: nil
     )
 
-    let configurationSummary = SensingConfigurationSummary(
+    var configurationSummary: SensingConfigurationSummary { SensingConfigurationSummary(
         telemetryEnabled: false,
-        imageOutputEnabled: false,
+        imageOutputEnabled: phase == .running && activeCaptureSessionID != nil,
         requestedMetrics: [
             .chestBreathing,
             .abdomenBreathing,
@@ -48,7 +49,13 @@ final class SmartSpectraSensingService {
             .pulseRate,
             .expressions,
         ]
-    )
+    ) }
+
+    /// Read directly from the existing SDK capture; never start another camera.
+    var livePreviewImage: UIImage? {
+        guard phase == .running, activeCaptureSessionID != nil else { return nil }
+        return sdk.imageOutput
+    }
 
     init(
         sdk: SmartSpectraSDK = .shared,
@@ -274,6 +281,7 @@ final class SmartSpectraSensingService {
                     try await self.sdk.reset()
                     guard self.activeCaptureSessionID == sessionID else { return }
 
+                    self.sdk.config.imageOutputEnabled = true
                     try self.sdk.useCamera(.front)
                     self.observeSDKState(for: sessionID)
                     try await self.sdk.start()
@@ -383,6 +391,7 @@ final class SmartSpectraSensingService {
             return
         }
 
+        sdk.config.imageOutputEnabled = false
         phase = .stopping
         let stopped = await recoverSDKToIdleWithinDeadline()
 
@@ -563,6 +572,7 @@ final class SmartSpectraSensingService {
 
     private func endCaptureSession(_ sessionID: UUID) {
         guard activeCaptureSessionID == sessionID else { return }
+        sdk.config.imageOutputEnabled = false
         snapshotAccumulator.endSession(sessionID)
         activeCaptureSessionID = nil
         runningSince = nil

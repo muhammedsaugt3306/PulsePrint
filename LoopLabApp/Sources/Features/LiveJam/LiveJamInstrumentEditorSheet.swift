@@ -4,6 +4,7 @@ import LoopLabCore
 struct LiveJamInstrumentEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Bindable var audioController: LiveJamAudioController
     let track: InstrumentTrack
     let paletteID: SoundPaletteID
@@ -41,6 +42,8 @@ struct LiveJamInstrumentEditorSheet: View {
                         drumPatternSelector
                     } else if track == .keys {
                         keysPhraseSelector
+                    } else if track == .bass {
+                        bassPhraseSelector
                     }
                 }
                 .padding(.horizontal, 22)
@@ -82,7 +85,7 @@ struct LiveJamInstrumentEditorSheet: View {
                 .font(.headline)
                 .foregroundStyle(LoopLabTheme.primaryText)
 
-            HStack(spacing: 8) {
+            arrangementOptions {
                 patternButton(.sparse, title: "Light", identifier: "sparse")
                 patternButton(.steady, title: "Steady", identifier: "steady")
                 patternButton(.driving, title: "Full", identifier: "driving")
@@ -125,13 +128,59 @@ struct LiveJamInstrumentEditorSheet: View {
                 .font(.headline)
                 .foregroundStyle(LoopLabTheme.primaryText)
 
-            HStack(spacing: 8) {
+            arrangementOptions {
                 phraseButton(.soft, title: "Soft", identifier: "soft")
                 phraseButton(.open, title: "Open", identifier: "open")
                 phraseButton(.lifted, title: "Lifted", identifier: "lifted")
             }
         }
         .padding(.top, 4)
+    }
+
+    private var bassPhraseSelector: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Phrase")
+                .font(.headline)
+                .foregroundStyle(LoopLabTheme.primaryText)
+            arrangementOptions {
+                ForEach(BassArrangement.allCases, id: \.self) { arrangement in
+                    bassPhraseButton(arrangement)
+                }
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    private func bassPhraseButton(_ arrangement: BassArrangement) -> some View {
+        let selected = audioController.activeBassArrangement == arrangement
+        return Button {
+            audioController.selectBassArrangement(arrangement)
+        } label: {
+            Text(arrangement.title)
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 48)
+        }
+        .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.97))
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
+        .foregroundStyle(selected ? Color.white : LoopLabTheme.interactiveBlue)
+        .background(
+            selected ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint,
+            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+        )
+        .disabled(audioController.state != .playing && audioController.state != .paused)
+        .accessibilityLabel("\(arrangement.title) Bass phrase")
+        .accessibilityValue(selected ? "Selected" : "Not selected")
+        .accessibilityIdentifier("liveJam.bassPhrase.\(arrangement.rawValue)")
+    }
+
+    @ViewBuilder
+    private func arrangementOptions<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 8, content: content)
+        } else {
+            HStack(spacing: 8, content: content)
+        }
     }
 
     private func phraseButton(

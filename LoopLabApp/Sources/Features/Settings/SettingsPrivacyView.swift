@@ -1,6 +1,11 @@
 import SwiftUI
 
 struct SettingsPrivacyView: View {
+    let hasSavedLoops: Bool
+    let onDeleteAllLoops: () async -> Bool
+    @State private var isConfirmingDelete = false
+    @State private var isDeleting = false
+    @State private var deletionError = false
     @AppStorage(AppAppearance.storageKey)
     private var appearanceRawValue = AppAppearance.light.rawValue
     @AppStorage(LoopLabInteractionPreferences.hapticsEnabledKey)
@@ -37,10 +42,42 @@ struct SettingsPrivacyView: View {
             }
 
             Section {
+                Button("Delete all saved loops", role: .destructive) {
+                    deletionError = false
+                    isConfirmingDelete = true
+                }
+                .disabled(!hasSavedLoops || isDeleting)
+                .frame(minHeight: 44, alignment: .leading)
+                .accessibilityIdentifier("settings.deleteAllLoops")
+                if isDeleting {
+                    ProgressView("Deleting loops")
+                }
+                if deletionError {
+                    Text("Couldn’t delete your loops. Try again.")
+                        .foregroundStyle(.primary)
+                }
+            } header: {
+                Text("Library")
+            }
+
+            Section {
                 Text("Presage authentication and service traffic may still occur while sensing is active.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+        }
+        .alert("Delete all loops?", isPresented: $isConfirmingDelete) {
+            Button("Delete all loops", role: .destructive) {
+                guard !isDeleting else { return }
+                isDeleting = true
+                Task {
+                    deletionError = !(await onDeleteAllLoops())
+                    isDeleting = false
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This permanently removes every saved loop from this device.")
         }
         .navigationTitle("Settings & Privacy")
         .navigationBarTitleDisplayMode(.inline)
