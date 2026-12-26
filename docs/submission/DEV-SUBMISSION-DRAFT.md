@@ -29,6 +29,7 @@ The demo must show explicit camera consent, valid live SmartSpectra measurements
 - [Validated application source commit](https://github.com/muhammedsaugt3306/PulsePrint/tree/8de8fde548ab8cb29cad75a430382b15d677c664).
 - [Public product page](https://kurtstechservices.xyz/loop/).
 - [Build 311 unsigned iPhone IPA](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-unsigned.ipa) and [release manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-manifest.txt). iOS 17+, ARM64; requires signing to install. Neither a reusable Presage key nor the private OAuth configuration is embedded.
+- [Local provisioning helper](https://kurtstechservices.xyz/loop/downloads/provision_smartspectra_ipa.py) — for a private, owner-signed or judge-signed test using the tester's own credential. Never share the provisioned copy.
 - [Setup and judge verification guide](https://github.com/muhammedsaugt3306/PulsePrint/blob/main/README.md).
 
 **Local setup (macOS):** Use a compatible Xcode installation and XcodeGen; the verified CI toolchain is Xcode 27.1. Clone the public repository and run:
@@ -88,7 +89,7 @@ Built for Round Two with AI coding assistance. The musical grammar and app behav
 - [x] Build 311 Release ARM64 package passed CircleCI and public SHA-256 verification.
 - [x] VPS product/download/status route verified.
 - [x] Consent/data-handling disclosure and judge code links.
-- [ ] Sign and privately provision Build 311 on a physical iPhone. No credentialed public IPA.
+- [x] Owner confirms Build 311 is installed on an iPhone. No credentialed public IPA. Installation is not evidence of live signal-to-music causality.
 - [ ] Verify actual live signal-to-audio causality; compare two recordings if possible. Test camera loss, stale signals, foreground/background and Mute/Solo.
 - [ ] Record and upload 60–90 seconds of real-device demo evidence; replace the video placeholder.
 - [ ] Review this draft against demonstrated behavior, then publish the single official DEV entry before **December 27, 2026, 11:59 PM PST (December 28, 8:59 AM WAT)**.
