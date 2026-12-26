@@ -30,7 +30,7 @@ The demo must show explicit camera consent, valid live SmartSpectra measurements
 - [Public product page](https://kurtstechservices.xyz/loop/).
 - [Build 311 unsigned iPhone IPA](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-unsigned.ipa) and [release manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-manifest.txt). iOS 17+, ARM64; requires signing to install. Neither a reusable Presage key nor the private OAuth configuration is embedded.
 - [Local provisioning helper](https://kurtstechservices.xyz/loop/downloads/provision_smartspectra_ipa.py) — for a private, owner-signed or judge-signed test using the tester's own credential. Never share the provisioned copy.
-- [Setup and judge verification guide](https://github.com/muhammedsaugt3306/PulsePrint/blob/main/README.md).
+- [Setup and judge verification guide](https://github.com/muhammedsaugt3306/PulsePrint/blob/main/docs/JUDGE-GUIDE.md).
 
 **Local setup (macOS):** Use a compatible Xcode installation and XcodeGen; the verified CI toolchain is Xcode 27.1. Clone the public repository and run:
 
@@ -83,6 +83,8 @@ Built for Round Two with AI coding assistance. The musical grammar and app behav
 ---
 
 ## Owner-only checklist — remove before copying to DEV
+
+Use [release handoff](RELEASE-HANDOFF.md). Update source, package and verification links only when the demonstrated build and CI evidence match. The pending refinement candidates must not be described as Build 311 features.
 
 - [x] Public source and setup instructions on main.
 - [x] Core and dual-simulator iOS green (Pipeline #520).
