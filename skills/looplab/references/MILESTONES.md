@@ -14,6 +14,12 @@ Three approved palette targets: Afro Groove, Lo-Fi Room and Night Drive. Three t
 
 ## Milestone sequence
 
+**Owner feedback, Dec 26 — release acceptance reopened.** Build 311 is installed privately; repeated-sounding music, missing Bass phrase controls, and excessive/repetitive UI text and unsafe action placement are owner-reported defects. Automated success is not a substitute for physical audio/UI acceptance.
+- Library refinement: [48f08e9](https://github.com/muhammedsaugt3306/PulsePrint/commit/48f08e966fd4f05a20f944f6dd6a8d54807cacfa), CircleCI [#524](https://app.circleci.com/workflow/9e661518-7645-4808-8b49-fd0040cad7b6) running. Prior #523 passed Core and 267/268 standard iPhone tests; explicit native Cancel alert correction is under validation; compact regression remains required.
+- Audio/guide refinement: [2e60379](https://github.com/muhammedsaugt3306/PulsePrint/commit/2e60379fe8ccba06e66ead3a0968db85801f8c2f), CircleCI [#525](https://app.circleci.com/workflow/ad29f5e6-1656-4ec0-883c-6d8fca9c922d) running. Candidate adds genuine Hold/Groove/Run Bass variants, quality-gated bar-boundary abdomen control and direct touch, corrected canonical player buffers, shared-key variants, differentiated percussion, starting intensity, stale-expression and background handling, and a condensed Control Guide. Requires full CI plus physical listening.
+- Still open: late-valid body fingerprint adoption, two genuinely different real-device sessions, saved-loop detail/replay/export/delete hierarchy, New Jam and camera-readiness polish, additional sound palettes (not exposed as fake options), and final demo. See the [owner refinement contract](https://github.com/muhammedsaugt3306/PulsePrint/blob/2e60379fe8ccba06e66ead3a0968db85801f8c2f/skills/looplab/references/PRODUCTION-REFINEMENT-20261226.md). Do not merge or publish a new IPA on the strength of source edits alone. Build 311 remains the public key-free baseline, not an accepted demo.
+
+
 | Milestone | Name | Status | Depends on |
 |---|---|---|---|
 | M00 | Product direction and interaction decisions | Complete at decision level | — |
