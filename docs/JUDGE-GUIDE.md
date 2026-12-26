@@ -12,11 +12,11 @@ Loop Lab can be reviewed and built from the public repository. An Apple-signed d
 
 ## Option B — use the unsigned device package
 
-- [Build 311 IPA](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-unsigned.ipa), [manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-manifest.txt), [Python provisioning helper](https://github.com/muhammedsaugt3306/PulsePrint/blob/main/tools/provision_smartspectra_ipa.py).
+- [Latest verified IPA](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS.ipa), [manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-manifest.txt), [Python provisioning helper](https://github.com/muhammedsaugt3306/PulsePrint/blob/main/tools/provision_smartspectra_ipa.py).
 - Download the raw Python script and IPA into the same local folder. On Windows, open a terminal in that folder and run:
 
 ```powershell
-py -3 provision_smartspectra_ipa.py LoopLab-iOS-Build311-unsigned.ipa
+py -3 provision_smartspectra_ipa.py LoopLab-iOS.ipa
 ```
 
 - On macOS, use `python3` instead of `py -3`. Enter your own Presage key when prompted (input is hidden). The script creates a separate `-SmartSpectra-local.ipa`. Use your own legitimate iOS signing method to install that local copy. Never upload it, since a reusable development key is inside it. The original unsigned package remains credential-free.
@@ -37,4 +37,4 @@ The public website does not serve a reusable API key. See the [privacy disclosur
 
 ## Verify the live experience
 
-The unsigned package is Build 311. Simulator tests validate the software but cannot prove a live camera-to-music interaction. A genuine, consented physical-iPhone session is required for that demonstration. Only features in the demonstrated build should be evaluated as released features.
+The permanent download URL serves the latest promoted unsigned package; its build number and SHA-256 are in the manifest. Simulator tests validate the software but cannot prove a live camera-to-music interaction. A genuine, consented physical-iPhone session is required for that demonstration. Only features in the demonstrated build should be evaluated as released features.
