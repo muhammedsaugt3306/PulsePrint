@@ -28,7 +28,7 @@ The demo must show explicit camera consent, valid live SmartSpectra measurements
 - [Public source repository](https://github.com/muhammedsaugt3306/PulsePrint).
 - [Validated application source commit](https://github.com/muhammedsaugt3306/PulsePrint/tree/8de8fde548ab8cb29cad75a430382b15d677c664).
 - [Public product page](https://kurtstechservices.xyz/loop/).
-- [Build 311 unsigned iPhone IPA](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-unsigned.ipa) and [release manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-Build311-manifest.txt). iOS 17+, ARM64; requires signing to install. Neither a reusable Presage key nor the private OAuth configuration is embedded.
+- [Loop Lab — latest verified unsigned iPhone IPA](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS.ipa) and [release manifest](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS-manifest.txt). iOS 17+, ARM64; requires signing to install. Neither a reusable Presage key nor the private OAuth configuration is embedded.
 - [Local provisioning helper](https://kurtstechservices.xyz/loop/downloads/provision_smartspectra_ipa.py) — for a private, owner-signed or judge-signed test using the tester's own credential. Never share the provisioned copy.
 - [Setup and judge verification guide](https://github.com/muhammedsaugt3306/PulsePrint/blob/main/docs/JUDGE-GUIDE.md).
 
@@ -44,7 +44,7 @@ open LoopLab.xcodeproj
 
 Select a signing team and physical iPhone for live sensing. The touch-only path requires no login. For a private development test, set your own valid Presage credential in the Xcode scheme as `LOOPLAB_SMARTSPECTRA_API_KEY`. The intended production authentication path uses the app-specific Presage OAuth/App Attest configuration; follow the judge setup guide and keep credentials local. Do not publish a credentialed IPA.
 
-**Verification:** The downloadable Build 311 passed Core tests and 534 iOS simulator test executions. Automated tests are distinct from the required physical-device sensing demonstration.
+**Verification:** The release manifest identifies the exact promoted package, checksum and validated source. Automated tests are distinct from the required physical-device sensing demonstration. Confirm the manifest matches the demonstrated build before publishing.
 
 ## How It Responds to Human Signals
 
