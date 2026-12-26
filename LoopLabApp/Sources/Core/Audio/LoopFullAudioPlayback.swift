@@ -22,7 +22,8 @@ protocol LoopFullAudioPlayback: AnyObject {
     func prepareLiveJam(
         _ composition: Composition,
         percussionVariants: [GrooveDensity: Composition],
-        keysVariants: [KeysArrangement: Composition]
+        keysVariants: [KeysArrangement: Composition],
+        bassVariants: [BassArrangement: Composition]
     ) async throws
     func play() async throws
     func pause()
@@ -32,6 +33,7 @@ protocol LoopFullAudioPlayback: AnyObject {
     func setTrackGain(_ gain: Float, for track: InstrumentTrack)
     func setPercussionDensity(_ density: GrooveDensity)
     func setKeysArrangement(_ arrangement: KeysArrangement)
+    func setBassArrangement(_ arrangement: BassArrangement)
     func setKeysFilterOpenness(_ openness: Double)
     func shutdown()
 }
@@ -40,12 +42,14 @@ extension LoopFullAudioPlayback {
     func prepareLiveJam(
         _ composition: Composition,
         percussionVariants: [GrooveDensity: Composition],
-        keysVariants: [KeysArrangement: Composition]
+        keysVariants: [KeysArrangement: Composition],
+        bassVariants: [BassArrangement: Composition]
     ) async throws {
         try await prepare(composition)
     }
 
     func setPercussionDensity(_ density: GrooveDensity) {}
     func setKeysArrangement(_ arrangement: KeysArrangement) {}
+    func setBassArrangement(_ arrangement: BassArrangement) {}
     func setKeysFilterOpenness(_ openness: Double) {}
 }

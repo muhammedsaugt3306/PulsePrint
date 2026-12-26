@@ -121,7 +121,8 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
                 .soft: softKeys,
                 .open: base,
                 .lifted: liftedKeys,
-            ]
+            ],
+            bassVariants: [:]
         )
 
         XCTAssertTrue(owner.hasCreatedEngine)
@@ -132,6 +133,42 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
         owner.shutdown()
         XCTAssertFalse(owner.hasCreatedEngine)
     }
+
+#if DEBUG
+    func testLiveJamCanonicalBuffersMatchTheSelectedVariantsNotStartupComposition() async throws {
+        let engine = LoopAudioEngine()
+        let composer = AfroGrooveComposer()
+        func composition(density: GrooveDensity, keys: KeysArrangement, bass: BassArrangement) -> Composition {
+            composer.compose(.init(seed: 7, bars: 1,
+                influence: .init(grooveDensity: density, breathingExpression: keys.breathingExpression),
+                bassArrangement: bass))
+        }
+        let startup = composition(density: .driving, keys: .lifted, bass: .run)
+        let drumVariants = Dictionary(uniqueKeysWithValues: GrooveDensity.allCases.map {
+            ($0, composition(density: $0, keys: .lifted, bass: .run))
+        })
+        let keysVariants = Dictionary(uniqueKeysWithValues: KeysArrangement.allCases.map {
+            ($0, composition(density: .driving, keys: $0, bass: .run))
+        })
+        let bassVariants = Dictionary(uniqueKeysWithValues: BassArrangement.allCases.map {
+            ($0, composition(density: .driving, keys: .lifted, bass: $0))
+        })
+        try await engine.prepareLiveJam(startup, percussionVariants: drumVariants,
+                                        keysVariants: keysVariants, bassVariants: bassVariants)
+        let renderer = CompositionAudioRenderer()
+        let steady = try renderer.render(XCTUnwrap(drumVariants[.steady]), tracks: [.percussion])
+        XCTAssertEqual(engine.preparedTrackSamples(for: .percussion), steady.tracks.first?.samples)
+        let open = try renderer.render(XCTUnwrap(keysVariants[.open]), tracks: [.keys])
+        XCTAssertEqual(engine.preparedTrackSamples(for: .keys), open.tracks.first?.samples)
+        let groove = try renderer.render(XCTUnwrap(bassVariants[.groove]), tracks: [.bass])
+        XCTAssertEqual(engine.preparedTrackSamples(for: .bass), groove.tracks.first?.samples)
+        engine.setBassArrangement(.run)
+        let run = try renderer.render(XCTUnwrap(bassVariants[.run]), tracks: [.bass])
+        XCTAssertEqual(engine.preparedTrackSamples(for: .bass), run.tracks.first?.samples)
+        XCTAssertNotEqual(groove.tracks.first?.samples, run.tracks.first?.samples)
+        engine.shutdown()
+    }
+#endif
 
     func testResumeFailsUnlessPreparedPlaybackIsActuallyPaused() async throws {
         let owner = LoopAudioEngineOwner()

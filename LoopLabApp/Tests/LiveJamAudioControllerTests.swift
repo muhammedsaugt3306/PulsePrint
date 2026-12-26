@@ -141,13 +141,36 @@ final class LiveJamAudioControllerTests: XCTestCase {
         let expected = AfroGrooveProfile.drive.makeComposition(
             seed: composition.seed ^ 0xD21FE,
             bars: 8,
-            density: .steady,
+            density: .driving,
             breathingExpression: 0.5
         )
+        XCTAssertEqual(controller.activePulseDensity, .driving)
         XCTAssertEqual(
             composition.events.filter { $0.track == .bass }.first?.midiNote,
             expected.events.filter { $0.track == .bass }.first?.midiNote
         )
+    }
+
+    func testPreparedKeysVariantsStayInSelectedKeyAndRetainResolvedSeed() async throws {
+        for profile in AfroGrooveProfile.allCases {
+            let playback = FakeFullPlayback()
+            playback.position = position(bar: 0, beat: 0)
+            let controller = LiveJamAudioController(playback: playback, startsProjectionAutomatically: false)
+            await controller.start(sessionID: UUID(), selectedKit: .afroGroove, profile: profile)
+            let base = try XCTUnwrap(playback.preparedCompositions.first)
+            XCTAssertEqual(controller.activePulseDensity, profile.startingDensity)
+            for arrangement in KeysArrangement.allCases {
+                let actual = try XCTUnwrap(playback.preparedKeysVariants[arrangement])
+                let expected = profile.makeResolvedComposition(
+                    seed: base.seed, bars: base.bars, density: profile.startingDensity,
+                    breathingExpression: arrangement.breathingExpression, bodyProfile: nil
+                )
+                XCTAssertEqual(actual.events.filter { $0.track == .keys },
+                               expected.events.filter { $0.track == .keys })
+                XCTAssertEqual(actual.seed, base.seed)
+            }
+            controller.stop()
+        }
     }
 
     func testTouchPatternControlSwitchesAudibleAuthoredDrumsImmediately() async throws {
@@ -1369,6 +1392,60 @@ final class LiveJamAudioControllerTests: XCTestCase {
         )
     }
 
+    func testTouchBassPhraseUsesPreparedAudioAndPreservesOtherTracks() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback, startsProjectionAutomatically: false)
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        let original = try XCTUnwrap(controller.activeComposition)
+        XCTAssertEqual(controller.activeBassArrangement, .groove)
+        XCTAssertEqual(Set(playback.preparedBassVariants.keys), Set(BassArrangement.allCases))
+        controller.selectBassArrangement(.hold)
+        let hold = try XCTUnwrap(controller.activeComposition)
+        XCTAssertEqual(controller.activeBassArrangement, .hold)
+        XCTAssertEqual(playback.bassArrangementChanges, [.groove, .hold])
+        XCTAssertEqual(hold.events.filter { $0.track != .bass }, original.events.filter { $0.track != .bass })
+        XCTAssertEqual(hold.events.filter { $0.track == .bass },
+                       playback.preparedBassVariants[.hold]?.events.filter { $0.track == .bass })
+        controller.selectBassArrangement(.run)
+        XCTAssertEqual(controller.activeBassArrangement, .run)
+        XCTAssertEqual(controller.lastChangeSource, .touch)
+        XCTAssertEqual(controller.bassPhraseLabel, "Run")
+        XCTAssertNotEqual(controller.activeComposition?.events.filter { $0.track == .bass },
+                          hold.events.filter { $0.track == .bass })
+    }
+
+    func testFreshAbdominalTraceQueuesRealBassPhraseAtNextBar() async throws {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback, projectionInterval: .milliseconds(10))
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        let first = try XCTUnwrap(controller.activeComposition)
+        let rate = TimedSignalSample(value: 12.0, timestamp: 100, confidence: 90, stable: true)
+        let samples = (0...300).map { index -> TimedSignalSample<Double> in
+            let time = 90 + Double(index) / 30
+            return .init(value: cos(2 * Double.pi * (time - 90) / 5), timestamp: time, stable: true)
+        }
+        controller.applySensingSnapshot(sensingSnapshot(breath: rate), abdomenTraceSamples: samples, now: 100)
+        let next = (1...30).map { index -> TimedSignalSample<Double> in
+            .init(value: 1.0, timestamp: 100 + Double(index) / 30, stable: true)
+        }
+        let newRate = TimedSignalSample(value: 12.0, timestamp: 101, confidence: 90, stable: true)
+        controller.applySensingSnapshot(sensingSnapshot(breath: newRate), abdomenTraceSamples: next, now: 101)
+        XCTAssertEqual(controller.pendingBassArrangement, .run)
+        XCTAssertEqual(controller.activeBassArrangement, .groove)
+        playback.position = position(bar: 1, beat: 0)
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(controller.activeBassArrangement, .run)
+        XCTAssertEqual(playback.bassArrangementChanges, [.groove, .run])
+        let heard = try XCTUnwrap(controller.activeComposition)
+        XCTAssertEqual(heard.events.filter { $0.track == .bass && $0.bar == 0 },
+                       first.events.filter { $0.track == .bass && $0.bar == 0 })
+        XCTAssertNotEqual(heard.events.filter { $0.track == .bass && $0.bar == 1 },
+                          first.events.filter { $0.track == .bass && $0.bar == 1 })
+        controller.stop()
+    }
+
     func testStableAbdominalTraceShapesBassWithoutOverridingMuteSolo() async {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 0, beat: 0)
@@ -1456,6 +1533,37 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(playback.trackGains[.percussion], 1)
         XCTAssertEqual(playback.trackGains[.bass], 1)
         XCTAssertEqual(controller.lastChangeSource, .expression)
+    }
+
+    func testStaleQueuedExpressionIsNotPlayedAfterInvalidSnapshot() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback, projectionInterval: .milliseconds(10))
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        let observation = ExpressionObservation(timestamp: 100, stable: true,
+            scores: [.init(kind: .surprise, confidence: 93)])
+        controller.applySensingSnapshot(sensingSnapshot(expression: observation), now: 100)
+        controller.applySensingSnapshot(sensingSnapshot(expression: observation), now: 103)
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+        XCTAssertNil(controller.lastExpressionCommand)
+        XCTAssertEqual(controller.activePulseDensity, .steady)
+    }
+
+    func testBackgroundRestoresBaselineAfterTemporaryExpressionOverride() async {
+        let playback = FakeFullPlayback()
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback, projectionInterval: .milliseconds(10))
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove)
+        controller.applySensingSnapshot(sensingSnapshot(expression: ExpressionObservation(timestamp: 100,
+            stable: true, scores: [.init(kind: .surprise, confidence: 93)])), now: 100)
+        playback.position = position(bar: 1, beat: 0)
+        try? await Task.sleep(for: .milliseconds(35))
+        XCTAssertEqual(controller.activePulseDensity, .driving)
+        controller.suspendForBackground()
+        XCTAssertEqual(controller.activePulseDensity, .steady)
+        XCTAssertNil(controller.lastExpressionCommand)
+        XCTAssertEqual(controller.state, .paused)
     }
 
     func testStableExpressionSparkBringsDrumsForwardForOneBar() async {
@@ -1547,6 +1655,8 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
     var preparedCompositions: [Composition] = []
     var preparedPercussionVariants: [GrooveDensity: Composition] = [:]
     var preparedKeysVariants: [KeysArrangement: Composition] = [:]
+    var preparedBassVariants: [BassArrangement: Composition] = [:]
+    var bassArrangementChanges: [BassArrangement] = []
     var percussionDensityChanges: [GrooveDensity] = []
     var keysArrangementChanges: [KeysArrangement] = []
     var keysFilterOpennessChanges: [Double] = []
@@ -1575,10 +1685,12 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
     func prepareLiveJam(
         _ composition: Composition,
         percussionVariants: [GrooveDensity: Composition],
-        keysVariants: [KeysArrangement: Composition]
+        keysVariants: [KeysArrangement: Composition],
+        bassVariants: [BassArrangement: Composition]
     ) async throws {
         preparedPercussionVariants = percussionVariants
         preparedKeysVariants = keysVariants
+        preparedBassVariants = bassVariants
         try await prepare(composition)
     }
 
@@ -1618,6 +1730,10 @@ private final class FakeFullPlayback: LoopFullAudioPlayback {
 
     func setKeysArrangement(_ arrangement: KeysArrangement) {
         keysArrangementChanges.append(arrangement)
+    }
+
+    func setBassArrangement(_ arrangement: BassArrangement) {
+        bassArrangementChanges.append(arrangement)
     }
 
     func setKeysFilterOpenness(_ openness: Double) {

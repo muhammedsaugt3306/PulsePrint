@@ -31,6 +31,9 @@ final class LiveJamAudioController {
     private(set) var soloedTrack: InstrumentTrack?
     private(set) var activePulseDensity: GrooveDensity?
     private(set) var activeKeysArrangement: KeysArrangement?
+    private(set) var activeBassArrangement: BassArrangement?
+    private(set) var pendingBassArrangement: BassArrangement?
+    @ObservationIgnored private var lastAbdomenPhraseBand: BassArrangement?
     private(set) var activeKeysFilterOpenness = 0.5
     private(set) var chestTraceStatus: BreathingTraceInterpretationStatus = .warmingUp
     private(set) var abdomenTraceStatus: BreathingTraceInterpretationStatus = .warmingUp
@@ -42,6 +45,7 @@ final class LiveJamAudioController {
     private(set) var reactionSequence = 0
     private(set) var bodyDrivenProfile: BodyDrivenMusicalProfile?
 
+    @ObservationIgnored private var startingProfile: AfroGrooveProfile = .bounce
     @ObservationIgnored private var playback: (any LoopFullAudioPlayback)?
     @ObservationIgnored private let ownsPlayback: Bool
     @ObservationIgnored private var projectionTask: Task<Void, Never>?
@@ -191,14 +195,18 @@ final class LiveJamAudioController {
             case ..<0.67: return .steady
             default: return .driving
             }
-        } ?? .steady
+        } ?? profile.startingDensity
+        startingProfile = profile
         let initialBreathing = bodyProfile?.breathingEnergy ?? 0.5
+        let initialKeys = keysArrangement(for: initialBreathing)
+        let initialBass = bassArrangement(for: bodyProfile?.abdomenPosition ?? 0.5, previous: nil)
         let composition = profile.makeComposition(
             seed: compositionSeed,
             bars: totalBars,
             density: initialDensity,
-            breathingExpression: initialBreathing,
-            bodyProfile: bodyProfile
+            breathingExpression: initialKeys.breathingExpression,
+            bodyProfile: bodyProfile,
+            bassArrangement: initialBass
         )
         bodyDrivenProfile = bodyProfile
         let percussionVariants = Dictionary(
@@ -223,6 +231,11 @@ final class LiveJamAudioController {
                 )
             }
         )
+        let bassVariants = Dictionary(
+            uniqueKeysWithValues: BassArrangement.allCases.map { arrangement in
+                (arrangement, bassVariantComposition(from: composition, arrangement: arrangement))
+            }
+        )
         activeComposition = composition
 
         do {
@@ -233,7 +246,8 @@ final class LiveJamAudioController {
             try await audio.prepareLiveJam(
                 composition,
                 percussionVariants: percussionVariants,
-                keysVariants: keysVariants
+                keysVariants: keysVariants,
+                bassVariants: bassVariants
             )
             guard generation == requestID else { return }
 
@@ -241,8 +255,11 @@ final class LiveJamAudioController {
             soloedTrack = nil
             activePulseDensity = initialDensity
             pulseDrivenDensity = initialDensity
-            activeKeysArrangement = keysArrangement(for: initialBreathing)
-            breathDrivenArrangement = keysArrangement(for: initialBreathing)
+            activeKeysArrangement = initialKeys
+            breathDrivenArrangement = initialKeys
+            activeBassArrangement = initialBass
+            pendingBassArrangement = nil
+            lastAbdomenPhraseBand = bodyProfile == nil ? nil : initialBass
             activeKeysFilterOpenness = 0.5
             targetKeysFilterOpenness = 0.5
             lastKeysFilterUpdateAt = nil
@@ -260,7 +277,8 @@ final class LiveJamAudioController {
                 configuration: .init(minimumConfidence: 75, cooldown: 1.5)
             )
             audio.setPercussionDensity(initialDensity)
-            audio.setKeysArrangement(keysArrangement(for: initialBreathing))
+            audio.setKeysArrangement(initialKeys)
+            audio.setBassArrangement(initialBass)
             audio.setKeysFilterOpenness(0.5)
             applyTrackGains(using: audio)
 
@@ -471,6 +489,8 @@ final class LiveJamAudioController {
                 now: now
             )
             abdomenTraceStatus = abdomenTraceInterpreter.status
+            pendingBassArrangement = nil
+            lastAbdomenPhraseBand = nil
             setBassExpressionGain(1, qualityReady: false)
             return
         }
@@ -489,9 +509,20 @@ final class LiveJamAudioController {
             // normalized and smoothed before it reaches this bounded gain map.
             // Mute/Solo remains authoritative in applyTrackGains().
             setBassExpressionGain(Float(0.72 + interpreted * 0.28), qualityReady: true)
+            // A smoothed, normalized waveform chooses a real Bass phrase.
+            // Hysteresis prevents noisy crossings and touch remains selected
+            // until the accepted waveform actually changes band.
+            let arrangement = bassArrangement(for: interpreted, previous: lastAbdomenPhraseBand)
+            if arrangement != lastAbdomenPhraseBand {
+                lastAbdomenPhraseBand = arrangement
+                pendingBassArrangement = arrangement == activeBassArrangement ? nil : arrangement
+            }
         case .warmingUp:
-            break
+            pendingBassArrangement = nil
+            lastAbdomenPhraseBand = nil
         case .blocked, .stale, .invalidSignal:
+            pendingBassArrangement = nil
+            lastAbdomenPhraseBand = nil
             setBassExpressionGain(1, qualityReady: false)
         }
     }
@@ -530,6 +561,7 @@ final class LiveJamAudioController {
               observation.timestamp.isFinite,
               observation.timestamp <= now,
               now - observation.timestamp <= 2 else {
+            pendingExpressionCommand = nil
             return
         }
 
@@ -595,6 +627,42 @@ final class LiveJamAudioController {
 
     var pendingKeysEnergyLabel: String? {
         pendingKeysArrangement.map { label(for: $0) }
+    }
+
+    var bassPhraseLabel: String {
+        (activeBassArrangement ?? .groove).title
+    }
+
+    var pendingBassPhraseLabel: String? {
+        pendingBassArrangement?.title
+    }
+
+    func selectBassArrangement(_ arrangement: BassArrangement) {
+        guard state == .playing || state == .paused,
+              arrangement != activeBassArrangement else { return }
+        pendingBassArrangement = nil
+        applyBassArrangement(arrangement, source: .touch)
+    }
+
+    private func applyBassArrangement(_ arrangement: BassArrangement, source: ChangeSource) {
+        guard arrangement != activeBassArrangement else { return }
+        activeBassArrangement = arrangement
+        playback?.setBassArrangement(arrangement)
+        if let composition = activeComposition {
+            activeComposition = bassVariantComposition(
+                from: composition, arrangement: arrangement,
+                effectiveFromBar: transportPosition?.barIndex ?? 0,
+                effectiveFromStep: transportPosition?.stepIndex ?? 0
+            )
+        }
+        if isTrackAudible(.bass) {
+            lastSignalEffectMessage = source == .touch
+                ? "You selected the \(arrangement.title) Bass phrase."
+                : "Abdominal movement changed Bass to \(arrangement.title)."
+            signalAffectedTrack = .bass
+            lastChangeSource = source
+            reactionSequence += 1
+        }
     }
 
     func selectKeysArrangement(_ arrangement: KeysArrangement) {
@@ -682,6 +750,11 @@ final class LiveJamAudioController {
     }
 
     func suspendForBackground() {
+        // Restore the last accepted arrangement while the player nodes still
+        // exist; never switch buffers after stop() has released the transport.
+        if expressionOverrideBarsRemaining > 0, state == .playing || state == .paused {
+            restoreAfterExpressionCommand()
+        }
         clearSensingInfluenceForLifecycleStop()
 
         switch state {
@@ -703,6 +776,8 @@ final class LiveJamAudioController {
     private func clearSensingInfluenceForLifecycleStop() {
         pendingPulseDensity = nil
         pendingKeysArrangement = nil
+        pendingBassArrangement = nil
+        lastAbdomenPhraseBand = nil
         pendingExpressionCommand = nil
         expressionOverrideBarsRemaining = 0
         expressionTrackGains.removeAll()
@@ -745,6 +820,7 @@ final class LiveJamAudioController {
         soloedTrack = nil
         activePulseDensity = nil
         activeKeysArrangement = nil
+        activeBassArrangement = nil
         bodyDrivenProfile = nil
         lastChangeSource = nil
         reactionSequence = 0
@@ -794,6 +870,10 @@ final class LiveJamAudioController {
         transportPosition = position
 
         if let previousBar, previousBar != position.barIndex {
+            if let arrangement = pendingBassArrangement {
+                pendingBassArrangement = nil
+                applyBassArrangement(arrangement, source: .abdomen)
+            }
             if expressionOverrideBarsRemaining > 0 {
                 expressionOverrideBarsRemaining -= 1
                 if expressionOverrideBarsRemaining == 0 {
@@ -995,6 +1075,17 @@ final class LiveJamAudioController {
         }
     }
 
+    private func bassArrangement(for position: Double, previous: BassArrangement?) -> BassArrangement {
+        switch previous {
+        case .some(.hold) where position < 0.40: return .hold
+        case .some(.run) where position > 0.60: return .run
+        default: break
+        }
+        if position < 0.30 { return .hold }
+        if position > 0.70 { return .run }
+        return .groove
+    }
+
     private func keysArrangement(for breathingEnergy: Double) -> KeysArrangement {
         switch breathingEnergy {
         case ..<0.34: return .soft
@@ -1025,17 +1116,12 @@ final class LiveJamAudioController {
         effectiveFromBar: Int = 0,
         effectiveFromStep: Int = 0
     ) -> Composition {
-        let authoredVariant = AfroGrooveComposer().compose(
-            CompositionRequest(
-                seed: base.seed,
-                bars: base.bars,
-                tempoBPM: base.tempoBPM,
-                influence: MusicalInfluence(
-                    grooveDensity: activePulseDensity ?? .steady,
-                    breathingExpression: arrangement.breathingExpression
-                ),
-                bodyProfile: bodyDrivenProfile
-            )
+        let authoredVariant = startingProfile.makeResolvedComposition(
+            seed: base.seed,
+            bars: base.bars,
+            density: activePulseDensity ?? startingProfile.startingDensity,
+            breathingExpression: arrangement.breathingExpression,
+            bodyProfile: bodyDrivenProfile
         )
 
         let boundary = compositionBoundary(
@@ -1081,17 +1167,12 @@ final class LiveJamAudioController {
         effectiveFromBar: Int = 0,
         effectiveFromStep: Int = 0
     ) -> Composition {
-        let authoredVariant = AfroGrooveComposer().compose(
-            CompositionRequest(
-                seed: base.seed,
-                bars: base.bars,
-                tempoBPM: base.tempoBPM,
-                influence: MusicalInfluence(
-                    grooveDensity: density,
-                    breathingExpression: activeKeysArrangement?.breathingExpression ?? 0.5
-                ),
-                bodyProfile: bodyDrivenProfile
-            )
+        let authoredVariant = startingProfile.makeResolvedComposition(
+            seed: base.seed,
+            bars: base.bars,
+            density: density,
+            breathingExpression: activeKeysArrangement?.breathingExpression ?? 0.5,
+            bodyProfile: bodyDrivenProfile
         )
 
         let boundary = compositionBoundary(
@@ -1116,6 +1197,34 @@ final class LiveJamAudioController {
             meterDenominator: base.meterDenominator,
             events: events,
             automation: base.automation
+        )
+    }
+
+    private func bassVariantComposition(
+        from base: Composition,
+        arrangement: BassArrangement,
+        effectiveFromBar: Int = 0,
+        effectiveFromStep: Int = 0
+    ) -> Composition {
+        let authored = startingProfile.makeResolvedComposition(
+            seed: base.seed,
+            bars: base.bars,
+            density: .steady,
+            breathingExpression: 0.5,
+            bodyProfile: bodyDrivenProfile,
+            bassArrangement: arrangement
+        )
+        let boundary = compositionBoundary(
+            bars: base.bars, bar: effectiveFromBar, step: effectiveFromStep
+        )
+        let events = (
+            base.events.filter { $0.track != .bass || !isAtOrAfter($0, boundary: boundary) }
+            + authored.events.filter { $0.track == .bass && isAtOrAfter($0, boundary: boundary) }
+        ).sorted(by: MusicalEvent.canonicalOrder)
+        return Composition(
+            seed: base.seed, bars: base.bars, tempoBPM: base.tempoBPM,
+            meterNumerator: base.meterNumerator, meterDenominator: base.meterDenominator,
+            events: events, automation: base.automation
         )
     }
 

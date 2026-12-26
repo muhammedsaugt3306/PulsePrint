@@ -5,6 +5,25 @@ import LoopLabCore
 final class CompositionAudioRendererTests: XCTestCase {
     private let renderer = CompositionAudioRenderer()
 
+    func testSelectiveBassRenderMatchesTheMixAndPhrasesDifferInPCM() throws {
+        let renderer = CompositionAudioRenderer()
+        let composer = AfroGrooveComposer()
+        var pcm: [[Float]] = []
+        for arrangement in BassArrangement.allCases {
+            let composition = composer.compose(.init(seed: 7, bars: 2,
+                influence: .init(grooveDensity: .steady, breathingExpression: 0.5),
+                bassArrangement: arrangement))
+            let mix = try renderer.render(composition, sampleRate: 8_000)
+            let selected = try renderer.render(composition, sampleRate: 8_000, tracks: [.bass])
+            XCTAssertEqual(selected.tracks.count, 1)
+            let samples = try XCTUnwrap(selected.tracks.first?.samples)
+            XCTAssertEqual(samples, mix.tracks.first { $0.track == .bass }?.samples)
+            pcm.append(samples)
+        }
+        XCTAssertNotEqual(pcm[0], pcm[1])
+        XCTAssertNotEqual(pcm[1], pcm[2])
+    }
+
     func testEightBarCompositionRendersTwentySecondsAcrossAllThreeTracks() throws {
         let composition = makeComposition()
         let rendered = try renderer.render(composition)

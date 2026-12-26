@@ -32,11 +32,14 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     private var percussionVariantBuffers: [GrooveDensity: AVAudioPCMBuffer] = [:]
     private var keysVariantPlayers: [KeysArrangement: AVAudioPlayerNode] = [:]
     private var keysVariantBuffers: [KeysArrangement: AVAudioPCMBuffer] = [:]
+    private var bassVariantPlayers: [BassArrangement: AVAudioPlayerNode] = [:]
+    private var bassVariantBuffers: [BassArrangement: AVAudioPCMBuffer] = [:]
     private var trackGains: [InstrumentTrack: Float] = Dictionary(
         uniqueKeysWithValues: InstrumentTrack.allCases.map { ($0, 1) }
     )
     private var activePercussionDensity: GrooveDensity = .steady
     private var activeKeysArrangement: KeysArrangement = .open
+    private var activeBassArrangement: BassArrangement = .groove
     private var notificationObservers: [NSObjectProtocol] = []
     private var preparationID = UUID()
     private var previewPlaybackID = UUID()
@@ -94,6 +97,13 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             keysVariantPlayers[arrangement] = player
         }
 
+        for arrangement in [BassArrangement.hold, .run] {
+            let player = AVAudioPlayerNode()
+            engine.attach(player)
+            engine.connect(player, to: engine.mainMixerNode, format: format)
+            bassVariantPlayers[arrangement] = player
+        }
+
         installAudioSessionObservers()
     }
 
@@ -111,11 +121,13 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         buffers.removeAll()
         percussionVariantBuffers.removeAll()
         keysVariantBuffers.removeAll()
+        bassVariantBuffers.removeAll()
         trackGains = Dictionary(
             uniqueKeysWithValues: InstrumentTrack.allCases.map { ($0, 1) }
         )
         activePercussionDensity = .steady
         activeKeysArrangement = .open
+        activeBassArrangement = .groove
         configureKeysEqualizer(openness: 0.5)
         activePreviewTrack = nil
         state = .preparing
@@ -186,7 +198,8 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     func prepareLiveJam(
         _ composition: Composition,
         percussionVariants: [GrooveDensity: Composition],
-        keysVariants: [KeysArrangement: Composition]
+        keysVariants: [KeysArrangement: Composition],
+        bassVariants: [BassArrangement: Composition]
     ) async throws {
         try await prepare(composition)
         let currentPreparationID = preparationID
@@ -200,78 +213,77 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             channels: 1
         )!
 
-        var preparedVariants: [GrooveDensity: AVAudioPCMBuffer] = [:]
-        for density in [GrooveDensity.sparse, .driving] {
-            guard let variantComposition = percussionVariants[density] else {
-                continue
-            }
-
-            let rendered = try await Task.detached(priority: .userInitiated) {
-                try CompositionAudioRenderer().render(variantComposition)
-            }.value
-
-            guard !Task.isCancelled,
-                  preparationID == currentPreparationID else {
-                throw CancellationError()
-            }
-            guard rendered.frameCount == Int(transportConfiguration.frameCount),
-                  abs(rendered.sampleRate - transportConfiguration.sampleRate) < 0.5,
-                  let percussion = rendered.tracks.first(where: { $0.track == .percussion }),
-                  let buffer = AVAudioPCMBuffer(
-                    pcmFormat: format,
-                    frameCapacity: AVAudioFrameCount(rendered.frameCount)
-                  ),
-                  let channel = buffer.floatChannelData?.pointee else {
-                throw PlaybackError.bufferAllocationFailed
-            }
-
-            buffer.frameLength = AVAudioFrameCount(rendered.frameCount)
-            percussion.samples.withUnsafeBufferPointer { samples in
-                guard let baseAddress = samples.baseAddress else { return }
-                channel.update(from: baseAddress, count: rendered.frameCount)
-            }
-            preparedVariants[density] = buffer
+        // The base player is the canonical Steady/Open/Groove slot, not
+        // whichever variant the body selected on startup. Build every slot
+        // explicitly and publish only after the entire generation is ready.
+        var baseBuffers = buffers
+        var preparedPercussion: [GrooveDensity: AVAudioPCMBuffer] = [:]
+        var preparedKeys: [KeysArrangement: AVAudioPCMBuffer] = [:]
+        var preparedBass: [BassArrangement: AVAudioPCMBuffer] = [:]
+        for density in GrooveDensity.allCases {
+            guard let variant = percussionVariants[density] else { continue }
+            let buffer = try await renderVariantBuffer(variant, track: .percussion,
+                format: format, preparation: currentPreparationID)
+            if density == .steady { baseBuffers[.percussion] = buffer }
+            else { preparedPercussion[density] = buffer }
+        }
+        for arrangement in KeysArrangement.allCases {
+            guard let variant = keysVariants[arrangement] else { continue }
+            let buffer = try await renderVariantBuffer(variant, track: .keys,
+                format: format, preparation: currentPreparationID)
+            if arrangement == .open { baseBuffers[.keys] = buffer }
+            else { preparedKeys[arrangement] = buffer }
+        }
+        for arrangement in BassArrangement.allCases {
+            guard let variant = bassVariants[arrangement] else { continue }
+            let buffer = try await renderVariantBuffer(variant, track: .bass,
+                format: format, preparation: currentPreparationID)
+            if arrangement == .groove { baseBuffers[.bass] = buffer }
+            else { preparedBass[arrangement] = buffer }
         }
 
-        var preparedKeysVariants: [KeysArrangement: AVAudioPCMBuffer] = [:]
-        for arrangement in [KeysArrangement.soft, .lifted] {
-            guard let variantComposition = keysVariants[arrangement] else { continue }
-
-            let rendered = try await Task.detached(priority: .userInitiated) {
-                try CompositionAudioRenderer().render(variantComposition)
-            }.value
-
-            guard !Task.isCancelled,
-                  preparationID == currentPreparationID else {
-                throw CancellationError()
-            }
-            guard rendered.frameCount == Int(transportConfiguration.frameCount),
-                  abs(rendered.sampleRate - transportConfiguration.sampleRate) < 0.5,
-                  let keys = rendered.tracks.first(where: { $0.track == .keys }),
-                  let buffer = AVAudioPCMBuffer(
-                    pcmFormat: format,
-                    frameCapacity: AVAudioFrameCount(rendered.frameCount)
-                  ),
-                  let channel = buffer.floatChannelData?.pointee else {
-                throw PlaybackError.bufferAllocationFailed
-            }
-
-            buffer.frameLength = AVAudioFrameCount(rendered.frameCount)
-            keys.samples.withUnsafeBufferPointer { samples in
-                guard let baseAddress = samples.baseAddress else { return }
-                channel.update(from: baseAddress, count: rendered.frameCount)
-            }
-            preparedKeysVariants[arrangement] = buffer
-        }
-
-        guard preparationID == currentPreparationID else {
+        guard !Task.isCancelled, preparationID == currentPreparationID else {
             throw CancellationError()
         }
-        percussionVariantBuffers = preparedVariants
-        keysVariantBuffers = preparedKeysVariants
+        buffers = baseBuffers
+        percussionVariantBuffers = preparedPercussion
+        keysVariantBuffers = preparedKeys
+        bassVariantBuffers = preparedBass
         activePercussionDensity = .steady
         activeKeysArrangement = .open
+        activeBassArrangement = .groove
         applyTrackVolumes()
+    }
+
+    private func renderVariantBuffer(
+        _ composition: Composition,
+        track: InstrumentTrack,
+        format: AVAudioFormat,
+        preparation: UUID
+    ) async throws -> AVAudioPCMBuffer {
+        let rendered = try await Task.detached(priority: .userInitiated) {
+            try CompositionAudioRenderer().render(composition, tracks: [track])
+        }.value
+
+        guard !Task.isCancelled, preparationID == preparation,
+              let transportConfiguration else { throw CancellationError() }
+        guard rendered.frameCount == Int(transportConfiguration.frameCount),
+              abs(rendered.sampleRate - transportConfiguration.sampleRate) < 0.5,
+              let audio = rendered.tracks.first(where: { $0.track == track }),
+              let buffer = AVAudioPCMBuffer(
+                pcmFormat: format,
+                frameCapacity: AVAudioFrameCount(rendered.frameCount)
+              ),
+              let channel = buffer.floatChannelData?.pointee else {
+            throw PlaybackError.bufferAllocationFailed
+        }
+
+        buffer.frameLength = AVAudioFrameCount(rendered.frameCount)
+        audio.samples.withUnsafeBufferPointer { samples in
+            guard let baseAddress = samples.baseAddress else { return }
+            channel.update(from: baseAddress, count: rendered.frameCount)
+        }
+        return buffer
     }
 
     func play() async throws {
@@ -351,6 +363,15 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             ) { _ in }
         }
 
+        for (arrangement, player) in bassVariantPlayers {
+            guard let buffer = bassVariantBuffers[arrangement] else { continue }
+            player.stop()
+            player.scheduleBuffer(
+                buffer, at: startTime, options: .loops,
+                completionCallbackType: .dataConsumed
+            ) { _ in }
+        }
+
         applyTrackVolumes()
         for track in InstrumentTrack.allCases {
             playerNodes[track]?.play(at: startTime)
@@ -361,6 +382,11 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         }
         for (arrangement, player) in keysVariantPlayers
             where keysVariantBuffers[arrangement] != nil {
+            player.play(at: startTime)
+        }
+
+        for (arrangement, player) in bassVariantPlayers
+            where bassVariantBuffers[arrangement] != nil {
             player.play(at: startTime)
         }
 
@@ -459,6 +485,10 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             where keysVariantBuffers[arrangement] != nil {
             player.play()
         }
+        for (arrangement, player) in bassVariantPlayers
+            where bassVariantBuffers[arrangement] != nil {
+            player.play()
+        }
         state = .playing
         pausedTransportPosition = nil
     }
@@ -488,6 +518,11 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
 
     func setKeysArrangement(_ arrangement: KeysArrangement) {
         activeKeysArrangement = arrangement
+        applyTrackVolumes()
+    }
+
+    func setBassArrangement(_ arrangement: BassArrangement) {
+        activeBassArrangement = arrangement
         applyTrackVolumes()
     }
 
@@ -542,12 +577,14 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         Array(playerNodes.values)
             + Array(percussionVariantPlayers.values)
             + Array(keysVariantPlayers.values)
+            + Array(bassVariantPlayers.values)
     }
 
     private func applyTrackVolumes() {
-        for track in InstrumentTrack.allCases
-            where track != .percussion && track != .keys {
-            playerNodes[track]?.volume = trackGains[track] ?? 1
+        let bassGain = trackGains[.bass] ?? 1
+        playerNodes[.bass]?.volume = activeBassArrangement == .groove ? bassGain : 0
+        for (arrangement, player) in bassVariantPlayers {
+            player.volume = activeBassArrangement == arrangement ? bassGain : 0
         }
 
         let percussionGain = trackGains[.percussion] ?? 1
@@ -563,6 +600,24 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
             player.volume = activeKeysArrangement == arrangement ? keysGain : 0
         }
     }
+
+#if DEBUG
+    /// Inspection only: the PCM stored in the slot selected by the mixer.
+    /// Production playback does not copy sample arrays.
+    func preparedTrackSamples(for track: InstrumentTrack) -> [Float]? {
+        let buffer: AVAudioPCMBuffer?
+        switch track {
+        case .percussion:
+            buffer = activePercussionDensity == .steady ? buffers[track] : percussionVariantBuffers[activePercussionDensity]
+        case .keys:
+            buffer = activeKeysArrangement == .open ? buffers[track] : keysVariantBuffers[activeKeysArrangement]
+        case .bass:
+            buffer = activeBassArrangement == .groove ? buffers[track] : bassVariantBuffers[activeBassArrangement]
+        }
+        guard let buffer, let samples = buffer.floatChannelData?.pointee else { return nil }
+        return Array(UnsafeBufferPointer(start: samples, count: Int(buffer.frameLength)))
+    }
+#endif
 
     private func finishPreview(playbackID: UUID) {
         guard previewPlaybackID == playbackID, activePreviewTrack != nil else { return }

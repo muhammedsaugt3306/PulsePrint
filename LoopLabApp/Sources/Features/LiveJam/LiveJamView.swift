@@ -194,7 +194,7 @@ struct LiveJamView: View {
                     introduction
                     sessionSummary(selectedKit, profile: profile)
                     performanceSignalStage
-                    instrumentStage(profile: profile)
+                    instrumentStage
                     latestMove
                     compactRecovery
                 }
@@ -333,7 +333,7 @@ struct LiveJamView: View {
     }
 
     @ViewBuilder
-    private func instrumentStage(profile: AfroGrooveProfile) -> some View {
+    private var instrumentStage: some View {
         if audioController.activeComposition != nil {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
@@ -391,8 +391,10 @@ struct LiveJamView: View {
                     track: .bass,
                     title: "Bass",
                     systemImage: "waveform",
-                    variationLabel: profile.keyName,
-                    pendingVariationLabel: nil,
+                    variationLabel: audioController.bassPhraseLabel,
+                    pendingVariationLabel: mode == .sensing
+                        ? audioController.pendingBassPhraseLabel
+                        : nil,
                     controlSourceLabel: nil,
                     events: audioController.patternEvents(for: .bass),
                     currentStep: audioController.transportPosition?.stepIndex,

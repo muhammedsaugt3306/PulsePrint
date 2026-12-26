@@ -1011,6 +1011,27 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(waitForAccessibilityValue("Selected", on: patternToChange, timeout: 3))
         app.buttons["liveJam.editor.done"].tap()
 
+        let bassEditor = app.buttons["liveJam.editor.bass"]
+        XCTAssertTrue(bassEditor.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(bassEditor)
+        bassEditor.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["liveJam.voice.bassFoundation"].waitForExistence(timeout: 5))
+        let grooveBass = app.buttons["liveJam.bassPhrase.groove"]
+        let runBass = app.buttons["liveJam.bassPhrase.run"]
+        let holdBass = app.buttons["liveJam.bassPhrase.hold"]
+        XCTAssertTrue(grooveBass.waitForExistence(timeout: 5))
+        if !runBass.isHittable { app.scrollViews["liveJam.editor.scroll"].swipeUp() }
+        for phrase in [holdBass, grooveBass, runBass] {
+            XCTAssertTrue(phrase.exists)
+            assertMinimumHitTarget(phrase)
+        }
+        runBass.tap()
+        XCTAssertTrue(waitForAccessibilityValue("Selected", on: runBass, timeout: 3))
+        captureScreenshot(of: app, named: "LiveJam-Bass-phrase")
+        holdBass.tap()
+        XCTAssertTrue(waitForAccessibilityValue("Selected", on: holdBass, timeout: 3))
+        app.buttons["liveJam.editor.done"].tap()
+
         let keysEditor = app.buttons["liveJam.editor.keys"]
         XCTAssertTrue(keysEditor.waitForExistence(timeout: 5))
         keysEditor.tap()
@@ -1620,6 +1641,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["controlGuide.heading"].label, "Shape the loop two ways")
         XCTAssertTrue(app.descendants(matching: .any)["controlGuide.pulseLesson"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["controlGuide.breathLesson"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["controlGuide.abdomenLesson"].exists)
         XCTAssertTrue(app.staticTexts["Touch is always available"].exists)
         XCTAssertFalse(app.staticTexts["LIFT"].exists)
         XCTAssertFalse(app.staticTexts["SPARK"].exists)
@@ -1656,6 +1678,7 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(scroll.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["controlGuide.pulseLesson"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["controlGuide.breathLesson"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["controlGuide.abdomenLesson"].exists)
 
         let cameraNote = app.descendants(matching: .any)["controlGuide.cameraNote"]
         for _ in 0..<4 where !cameraNote.exists {
