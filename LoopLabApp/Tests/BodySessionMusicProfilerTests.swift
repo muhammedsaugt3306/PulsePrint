@@ -122,6 +122,33 @@ final class BodySessionMusicProfilerTests: XCTestCase {
         XCTAssertNil(BodySessionMusicProfiler().makeProfile(snapshot: snapshot, history: history, now: 100))
     }
 
+    func testBlockedCurrentValidationCannotCreateProfileFromRecentRateHistory() {
+        let snapshot = SensingSignalSnapshot(
+            pulseRate: nil, breathingRate: nil, chestTrace: nil,
+            abdomenTrace: nil, expression: nil,
+            validation: SensingValidationSnapshot(code: .noFaceFound, hint: "")
+        )
+        let history = historySnapshot(pulse: [70, 72], breath: [12, 13], chest: [])
+        XCTAssertNil(BodySessionMusicProfiler().makeProfile(
+            snapshot: snapshot, history: history, now: 100
+        ))
+    }
+
+    func testMissingChestPreservesPulseButExcludesBreathingHistory() throws {
+        let snapshot = SensingSignalSnapshot(
+            pulseRate: nil, breathingRate: nil, chestTrace: nil,
+            abdomenTrace: nil, expression: nil,
+            validation: SensingValidationSnapshot(code: .chestNotVisible, hint: "")
+        )
+        let history = historySnapshot(pulse: [95, 100], breath: [25, 28], chest: [])
+        let profile = try XCTUnwrap(BodySessionMusicProfiler().makeProfile(
+            snapshot: snapshot, history: history, now: 100
+        ))
+        XCTAssertNotEqual(profile.pulseEnergy, 0.5)
+        XCTAssertEqual(profile.breathingEnergy, 0.5)
+        XCTAssertEqual(profile.chestMotion, 0)
+    }
+
     private func signalSnapshot(
         pulse: Double,
         breath: Double,

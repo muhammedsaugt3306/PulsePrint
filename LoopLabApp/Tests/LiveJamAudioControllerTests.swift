@@ -56,7 +56,8 @@ final class LiveJamAudioControllerTests: XCTestCase {
             breathingEnergy: 0.25,
             chestPosition: 0.3,
             chestMotion: 0.2,
-            fingerprintSeed: 0x1111
+            fingerprintSeed: 0x1111,
+            abdomenPosition: 0.2, abdomenMotion: 0.2
         )
 
         await firstController.start(
@@ -73,7 +74,8 @@ final class LiveJamAudioControllerTests: XCTestCase {
             breathingEnergy: 0.8,
             chestPosition: 0.8,
             chestMotion: 0.9,
-            fingerprintSeed: 0xEEEE
+            fingerprintSeed: 0xEEEE,
+            abdomenPosition: 0.85, abdomenMotion: 0.9
         )
 
         await secondController.start(
@@ -91,6 +93,12 @@ final class LiveJamAudioControllerTests: XCTestCase {
         XCTAssertEqual(secondController.activePulseDensity, .driving)
         XCTAssertEqual(firstController.activeKeysArrangement, .soft)
         XCTAssertEqual(secondController.activeKeysArrangement, .lifted)
+        XCTAssertEqual(firstController.activeBassArrangement, .hold)
+        XCTAssertEqual(secondController.activeBassArrangement, .run)
+        for track in InstrumentTrack.allCases {
+            XCTAssertNotEqual(first.events.filter { $0.track == track },
+                              second.events.filter { $0.track == track })
+        }
     }
 
     func testFocusedDrumVoicePatternsAreSeparatedFromTheCombinedDrumLane() async throws {
