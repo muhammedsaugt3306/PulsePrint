@@ -97,6 +97,7 @@ jobs:
           name: Run full iPhone 13 and iPhone 13 mini regression
           no_output_timeout: 30m
           command: |
+            set +e
             set -uo pipefail
             mkdir -p artifacts
 
@@ -119,6 +120,11 @@ jobs:
                 ARCHS=arm64 \
                 ONLY_ACTIVE_ARCH=YES \
                 CODE_SIGNING_ALLOWED=NO
+              local result_status=$?
+              if [ -d "$result_path" ]; then
+                xcrun xcresulttool get test-results summary --path "$result_path" --format json > "artifacts/$result_name-summary.json" 2>/dev/null || true
+              fi
+              return "$result_status"
             }
 
             run_device_tests \

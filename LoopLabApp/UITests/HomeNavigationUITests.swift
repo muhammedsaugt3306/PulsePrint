@@ -415,9 +415,12 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(clear.waitForExistence(timeout: 5))
         assertMinimumHitTarget(clear)
         clear.tap()
-        let destructive = app.buttons["Delete all loops"]
+        let confirmation = app.alerts["Delete all loops?"]
+        let destructive = confirmation.buttons["Delete all loops"]
         XCTAssertTrue(destructive.waitForExistence(timeout: 5))
-        app.buttons["Cancel"].tap()
+        let cancel = confirmation.buttons["Cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        cancel.tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(loopRow.waitForExistence(timeout: 5))
         app.buttons["home.settings"].tap()

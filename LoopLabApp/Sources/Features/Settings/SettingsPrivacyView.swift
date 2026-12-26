@@ -66,7 +66,7 @@ struct SettingsPrivacyView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .confirmationDialog("Delete all loops?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+        .alert("Delete all loops?", isPresented: $isConfirmingDelete) {
             Button("Delete all loops", role: .destructive) {
                 guard !isDeleting else { return }
                 isDeleting = true
