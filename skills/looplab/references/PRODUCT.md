@@ -41,8 +41,8 @@ The app must make it obvious which input caused a change. Use short labels, a sm
 - UI: SwiftUI.
 - Audio: AVFAudio / AVAudioEngine.
 - Sensor: Presage SmartSpectra Swift SDK.
-- First sound palette: Afro Groove.
-- Instrument roles: drums/percussion, bass, keys/melody.
+- Three sound palettes are now in the expanded product scope: Afro Groove, Lo-Fi Room and Night Drive. Afro Groove is the first implementation; the other two must not appear as selectable until their complete audio paths pass acceptance.
+- All palettes reuse three top-level instrument roles: drums/percussion, bass, keys/melody. Each palette has distinct voice banks, authored patterns, harmony, timbres and mix defaults.
 - V1 output: an 8-bar loop prototype, initially about 20 seconds at a provisional 96 BPM, plus cover card and composition metadata.
 - V1 storage: local only; no user accounts, cloud gallery or backend.
 
@@ -61,10 +61,10 @@ The app must make it obvious which input caused a change. Use short labels, a sm
 ### Afro Groove — first kit/prototype
 Original hand-percussion-inspired kit, bass and plucked/keyboard melody. This is a starting palette, not an ethnic stereotype or a claim that all Afro music shares one sound. Use original recordings/synthesis and musical review.
 
-### Lo-Fi Room — later palette
+### Lo-Fi Room — second palette in the expanded scope
 Soft drums, mellow keys and warm bass.
 
-### Night Drive — later palette
+### Night Drive — third palette in the expanded scope
 Electronic percussion, synth bass and glassy melodic layers.
 
 Each palette reuses the same three instrument roles but has distinct authored sound assets, patterns, voicings and mix settings.
@@ -110,3 +110,7 @@ Avoid:
 - “Health score”
 - “Scan your body”
 - “AI magic”
+
+## 2026-12-15 — Three-palette and instrument-voice expansion
+
+The product owner requested that Loop Lab's music engine support the three defined sound worlds (Afro Groove, Lo-Fi Room and Night Drive) with different instrument options, and rejected the current always-expanded Live Jam control stack. This supersedes the earlier assumption that Lo-Fi Room and Night Drive are only post-V1 future palettes. The current app still implements only Afro Groove; Chill/Bounce/Drive remain starting feels within that kit. See [M05.5-INSTRUMENT-VOICES-AND-PALETTES.md](M05.5-INSTRUMENT-VOICES-AND-PALETTES.md) for the voice architecture, hybrid audio-source strategy, SmartSpectra mapping, progressive-disclosure UI and acceptance gate.

@@ -1,5 +1,14 @@
 # Screen 04 — Live Jam
 
+
+## 2026-12-15 product-owner-approved Facebook-style Live Jam reference
+
+The product owner approved a specific blue-and-white Live Jam mockup and requested implementation in its exact arrangement. The two phone panels represent the **top and lower scroll positions of one Live Jam page**. The page now uses a persistent Loop Lab brand header and four real top-level destinations (Live Jam, Create, My Loops, Explore), a prominent bounded camera-preview hero, tempo/bar row, Pulse/Breath cards, latest musical move, three instrument lanes, lower Live Changes/Instrument Mix/Quick Jam Controls/Your Body Your Music sections, and a fixed Restart/Pause/Finish dock.
+
+This supersedes the earlier no-tab-row working constraint for these four actual product destinations. It does not authorise social-feed features or copied Facebook assets/trade dress. Each destination must be real; Explore is limited to available Afro Groove content and the Control Guide until more kits exist. An active jam cannot be silently discarded or keep sensing invisibly when the user changes tabs.
+
+The camera preview is visible by default in sensing-mode Live Jam after explicit consent, with a user-controlled hide/show option. Use only SmartSpectra 3.5.0's SDK-owned imageOutput; do not start a second camera session, save frames or show a fake preview. Touch-only mode shows an honest camera-off hero. The complete screen/state/acceptance contract is in [LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md](LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md).
+
 ### M08 production-feel slice — tactile Live Jam controls (2026-12-14)
 
 Status: **Automated acceptance GREEN; physical acceptance pending.** Latest app-source head `875989d` passed 467/467 on Core + iPhone 13 + iPhone 13 mini. Physical iPhone haptic feel, VoiceOver and product-owner visual review remain open.
@@ -35,6 +44,20 @@ The performance screen must read as one native musical surface rather than a ver
 Automated hierarchy gate — GREEN (2026-12-14): exact app-source head `875989d061dcec9eeb67513ac7e81df7c9ef2c11`, CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`, Core 21/21 + 184 unit/39 UI on each simulator = **467/467, zero failures**. The tests assert Drums selector follows Drums and remains above Bass, Keys selector follows Keys and remains above fixed transport, and touch-only mode has no sensing/setup heading.
 
 Physical visual acceptance must still verify that the screen feels like a native instrument/game at first glance, the primary lanes dominate over explanatory text, selectors visually belong to the correct lane, and no selector is hidden behind the fixed transport footer. Use public key-free Release ARM64 Build 304 for touch-only/audio review: [IPA](https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa), SHA-256 `6bbf0dc7245b1167c82cc79c1796b6fcacfddf6a9859e5ebc94a8b28d0ba6e6b`.
+
+### M05.4 — visible chest-trace causality (2026-12-15)
+
+The sensing-mode LIVE INPUTS surface now distinguishes the three implemented causes without becoming a vitals dashboard:
+
+- **Pulse → Drums** keeps the fresh BPM status.
+- **Breathing rate → Keys phrase** keeps the fresh breaths-per-minute status.
+- **Chest movement → Keys tone** is a full-width secondary signal status beneath the two primary chips at normal text sizes and joins the vertical stack at accessibility Dynamic Type sizes.
+
+The chest status never shows raw waveform amplitude or fabricated confidence. It says **Chest movement live** only after the trace interpreter has passed its warm-up, stability and dynamic-range gates and its last processed sample is no older than 1.5 seconds. It reports not-connected, connecting, reconnecting, stopping, unavailable, positioning, breath-needed, warm-up, stale/finding or invalid-signal states truthfully. The musical lanes remain visually dominant, and the separate latest-move surface still names the actual accepted musical effect.
+
+Accessibility: each signal status is one VoiceOver element with a concise “value/status, affects target” label and a stable automation identifier. The signal statuses are informational, not buttons, so no fake hit target is introduced.
+
+Preflight inspected for this slice: AGENTS.md, skills/looplab/SKILL.md, UI-DESIGN-STANDARD.md, FACEBOOK-INSPIRED-VISUAL-DIRECTION.md, M06-SCREEN-BY-SCREEN-PLAN.md, IMPECCABLE-NATIVE-IOS-REFERENCE.md, SCREEN-ARCHITECTURE.md, TWXSTARS-ENGINEERING-REFERENCE.md, TWXSTARS-UIUX-RULES.md, UI-UX-QUALITY-GATE.md, this Live Jam spec, current Live Jam source/tests, and Apple SwiftUI accessibility documentation. No web/Flutter visual component was copied.
 
 ### M05.2 — authored Keys phrase controls and breathing states (2026-12-14)
 

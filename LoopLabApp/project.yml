@@ -7,25 +7,55 @@ options:
 packages:
   LoopLabCore:
     path: ../LoopLabCore
+  SmartSpectra:
+    url: https://github.com/Presage-Security/SmartSpectra-Swift/
+    exactVersion: 3.5.0
 targets:
   LoopLab:
     type: application
     platform: iOS
     sources:
       - path: Sources
+      - path: Resources
     dependencies:
       - package: LoopLabCore
+      - package: SmartSpectra
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.looplab.ios
         PRODUCT_NAME: LoopLab
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "6.0"
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "Loop Lab"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_NSCameraUsageDescription: "Loop Lab uses the front camera during a jam to estimate pulse, breathing, and expression signals that can shape the music. Loop Lab does not record raw camera video."
+        LOOPLAB_SMARTSPECTRA_API_KEY: ""
+        INFOPLIST_KEY_LoopLabSmartSpectraAPIKey: "$(LOOPLAB_SMARTSPECTRA_API_KEY)"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_ENTITLEMENTS: LoopLabApp.entitlements
+        APP_ATTEST_ENVIRONMENT: development
+    postCompileScripts:
+      - name: Bundle Presage OAuth configuration when provided
+        script: |
+          set -eu
+          source_plist="$SRCROOT/PresageService-Info.plist"
+          resources_dir="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          if [ -f "$source_plist" ]; then
+            mkdir -p "$resources_dir"
+            /usr/bin/install -m 0644 "$source_plist" "$resources_dir/PresageService-Info.plist"
+            echo "Bundled local Presage OAuth configuration."
+          else
+            if [ -d "$resources_dir" ]; then
+              rm -f "$resources_dir/PresageService-Info.plist"
+            fi
+            echo "No local PresageService-Info.plist; API-key development fallback only."
+          fi
+        showEnvVars: false
   LoopLabAppTests:
     type: bundle.unit-test
     platform: iOS
@@ -45,6 +75,7 @@ targets:
       - path: UITests
     dependencies:
       - target: LoopLab
+      - package: LoopLabCore
     settings:
       base:
         SWIFT_VERSION: "6.0"

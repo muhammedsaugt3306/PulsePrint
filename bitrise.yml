@@ -257,9 +257,15 @@ workflows:
                 archs="$(lipo -archs "$executable")"
 
                 smart_spectra_credential_state="not-embedded"
+                oauth_configuration_state="not-embedded"
+                app_attest_environment="development"
                 packaged_key="$(/usr/libexec/PlistBuddy -c 'Print :LoopLabSmartSpectraAPIKey' "$app_path/Info.plist" 2>/dev/null || true)"
                 if [ -n "$packaged_key" ]; then
                   echo "Refusing to package a CI artifact containing a reusable SmartSpectra API key." >&2
+                  exit 1
+                fi
+                if [ -e "$app_path/PresageService-Info.plist" ]; then
+                  echo "Refusing to package local Presage OAuth configuration in a public CI artifact." >&2
                   exit 1
                 fi
 
@@ -305,6 +311,8 @@ workflows:
                 configuration=Release
                 signing=unsigned-requires-resign-before-install
                 smartspectra_credential=$smart_spectra_credential_state
+                presage_oauth_configuration=$oauth_configuration_state
+                app_attest_environment=$app_attest_environment
                 EOF
 
                 delivery="$BITRISE_DEPLOY_DIR/LoopLab-M03-DeviceBootstrap-unsigned-IPA.zip"
@@ -322,6 +330,8 @@ workflows:
                 echo "Configuration: Release"
                 echo "Architectures: $archs"
                 echo "SmartSpectra credential: $smart_spectra_credential_state"
+                echo "Presage OAuth configuration: $oauth_configuration_state"
+                echo "App Attest environment: $app_attest_environment"
                 echo "IPA SHA-256: $sha256"
                 echo "Delivery wrapper: $delivery"
                 ls -lh "$ipa" "$delivery"

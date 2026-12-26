@@ -1,0 +1,203 @@
+import XCTest
+import LoopLabCore
+@testable import LoopLab
+
+final class CompositionAudioRendererTests: XCTestCase {
+    private let renderer = CompositionAudioRenderer()
+
+    func testEightBarCompositionRendersTwentySecondsAcrossAllThreeTracks() throws {
+        let composition = makeComposition()
+        let rendered = try renderer.render(composition)
+
+        XCTAssertEqual(rendered.frameCount, 882_000)
+        XCTAssertEqual(rendered.duration, 20, accuracy: 1.0 / 44_100.0)
+        XCTAssertEqual(rendered.tracks.map(\.track), [.percussion, .bass, .keys])
+
+        for track in rendered.tracks {
+            XCTAssertEqual(track.samples.count, rendered.frameCount)
+            XCTAssertGreaterThan(rootMeanSquare(track.samples), 0.001, "\(track.track) should render audible energy.")
+        }
+    }
+
+    func testSameCompositionProducesBitIdenticalTrackSamples() throws {
+        let composition = makeComposition(seed: 7)
+        let first = try renderer.render(composition)
+        let second = try renderer.render(composition)
+
+        XCTAssertEqual(first, second)
+    }
+
+    func testDistinctDrumVoicesRenderDistinctDeterministicSounds() throws {
+        func render(_ voice: InstrumentVoice, note: Int) throws -> [Float] {
+            let composition = Composition(
+                seed: 7,
+                bars: 1,
+                tempoBPM: 96,
+                meterNumerator: 4,
+                meterDenominator: 4,
+                events: [
+                    MusicalEvent(
+                        track: .percussion,
+                        bar: 0,
+                        step: 0,
+                        midiNote: note,
+                        velocity: 100,
+                        voice: voice
+                    )
+                ],
+                automation: []
+            )
+            let audio = try renderer.render(composition, sampleRate: 8_000)
+            return try XCTUnwrap(audio.tracks.first { $0.track == .percussion }).samples
+        }
+
+        let kick = try render(.kick, note: 36)
+        let clap = try render(.clap, note: 39)
+        let shaker = try render(.shaker, note: 70)
+        let conga = try render(.congaLow, note: 60)
+
+        XCTAssertNotEqual(kick, clap)
+        XCTAssertNotEqual(clap, shaker)
+        XCTAssertNotEqual(shaker, conga)
+        XCTAssertGreaterThan(rootMeanSquare(kick), 0.001)
+        XCTAssertGreaterThan(rootMeanSquare(clap), 0.001)
+        XCTAssertGreaterThan(rootMeanSquare(shaker), 0.001)
+        XCTAssertGreaterThan(rootMeanSquare(conga), 0.001)
+    }
+
+    func testDistinctKeysVoicesRenderDifferentEnvelopes() throws {
+        func render(_ voice: InstrumentVoice) throws -> [Float] {
+            let composition = Composition(
+                seed: 11,
+                bars: 1,
+                tempoBPM: 96,
+                meterNumerator: 4,
+                meterDenominator: 4,
+                events: [
+                    MusicalEvent(
+                        track: .keys,
+                        bar: 0,
+                        step: 0,
+                        midiNote: 72,
+                        velocity: 90,
+                        durationSteps: 8,
+                        voice: voice
+                    )
+                ],
+                automation: []
+            )
+            let audio = try renderer.render(composition, sampleRate: 8_000)
+            return try XCTUnwrap(audio.tracks.first { $0.track == .keys }).samples
+        }
+
+        XCTAssertNotEqual(try render(.keysLead), try render(.keysPad))
+        XCTAssertNotEqual(try render(.keysPad), try render(.keysPluck))
+    }
+
+    func testLoFiAndNightDriveRenderAsDistinctAudibleLocalMixes() throws {
+        let request = CompositionRequest(
+            seed: 0x5150,
+            bars: 2,
+            tempoBPM: 96,
+            influence: .init(grooveDensity: .steady, breathingExpression: 0.62),
+            bodyProfile: .init(
+                pulseEnergy: 0.62,
+                breathingEnergy: 0.62,
+                chestPosition: 0.58,
+                chestMotion: 0.46,
+                fingerprintSeed: 0x5150
+            )
+        )
+        let loFi = try renderer.render(LoFiRoomComposer().compose(request), sampleRate: 8_000)
+        let night = try renderer.render(NightDriveComposer().compose(request), sampleRate: 8_000)
+
+        XCTAssertEqual(loFi.tracks.map(\.track), [.percussion, .bass, .keys])
+        XCTAssertEqual(night.tracks.map(\.track), [.percussion, .bass, .keys])
+        XCTAssertNotEqual(loFi, night)
+
+        for rendered in [loFi, night] {
+            for track in rendered.tracks {
+                XCTAssertGreaterThan(
+                    rootMeanSquare(track.samples),
+                    0.001,
+                    "\(track.track) should contain audible energy for every hidden palette candidate."
+                )
+                XCTAssertTrue(track.samples.allSatisfy(\.isFinite))
+            }
+        }
+
+        XCTAssertNotEqual(
+            try XCTUnwrap(loFi.tracks.first { $0.track == .percussion }).samples,
+            try XCTUnwrap(night.tracks.first { $0.track == .percussion }).samples
+        )
+        XCTAssertNotEqual(
+            try XCTUnwrap(loFi.tracks.first { $0.track == .bass }).samples,
+            try XCTUnwrap(night.tracks.first { $0.track == .bass }).samples
+        )
+        XCTAssertNotEqual(
+            try XCTUnwrap(loFi.tracks.first { $0.track == .keys }).samples,
+            try XCTUnwrap(night.tracks.first { $0.track == .keys }).samples
+        )
+    }
+
+    func testLoopDurationUsesTheCompositionBarCount() throws {
+        let composition = makeComposition(bars: 4)
+        let rendered = try renderer.render(composition, sampleRate: 8_000)
+
+        XCTAssertEqual(rendered.frameCount, 80_000)
+        XCTAssertEqual(rendered.duration, 10, accuracy: 1.0 / 8_000.0)
+    }
+
+    func testFinalBarBassNoteTailWrapsIntoTheNextLoopStart() throws {
+        let rendered = try renderer.render(makeComposition(seed: 1))
+        let bass = try XCTUnwrap(rendered.tracks.first { $0.track == .bass })
+
+        XCTAssertGreaterThan(abs(bass.samples[0]), 0.001)
+    }
+
+    func testRenderedSamplesAreFiniteAndRemainBounded() throws {
+        let rendered = try renderer.render(makeComposition(seed: 99))
+
+        for track in rendered.tracks {
+            XCTAssertTrue(track.samples.allSatisfy(\.isFinite))
+            XCTAssertLessThanOrEqual(track.samples.map { abs($0) }.max() ?? 0, 1)
+        }
+    }
+
+    func testRendererRejectsUnsupportedSampleRate() {
+        for unsupportedRate in [1_000.0, 96_000.0] {
+            XCTAssertThrowsError(try renderer.render(makeComposition(), sampleRate: unsupportedRate)) { error in
+                XCTAssertEqual(error as? CompositionAudioRenderError, .invalidSampleRate)
+            }
+        }
+    }
+
+    func testRendererRejectsExcessiveLoopDurationBeforeAllocatingBuffers() {
+        let composition = makeComposition(bars: 100)
+
+        XCTAssertThrowsError(try renderer.render(composition)) { error in
+            XCTAssertEqual(error as? CompositionAudioRenderError, .invalidDuration)
+        }
+    }
+
+    private func makeComposition(seed: UInt64 = 42, bars: Int = 8) -> Composition {
+        AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: seed,
+                bars: bars,
+                tempoBPM: 96,
+                influence: MusicalInfluence(
+                    grooveDensity: .steady,
+                    breathingExpression: 0.5
+                )
+            )
+        )
+    }
+
+    private func rootMeanSquare(_ samples: [Float]) -> Double {
+        let meanSquare = samples.reduce(0.0) { partial, sample in
+            partial + Double(sample * sample)
+        } / Double(max(samples.count, 1))
+        return sqrt(meanSquare)
+    }
+}

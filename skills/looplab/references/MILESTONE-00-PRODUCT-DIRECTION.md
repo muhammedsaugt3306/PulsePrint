@@ -65,3 +65,7 @@ No full professional DAW, backend/admin dashboard, accounts, cloud library, publ
 - [x] Design quality and TWXstars reference rules documented.
 
 Detailed product definition: PRODUCT.md. Full roadmap: MILESTONES.md.
+
+## 2026-12-15 superseding product-owner decision
+
+The 2026-12-10 decision above is retained as historical scope. On 2026-12-15 the product owner expanded the sound-palette target to Afro Groove, Lo-Fi Room and Night Drive and requested independent sound voices in each palette. The old sentence that Lo-Fi Room and Night Drive are outside V1 is superseded by M05.5. Only Afro Groove is currently implemented and playable; the other two must remain unavailable until their full audio/composition/preview/replay paths pass. See `M05.5-INSTRUMENT-VOICES-AND-PALETTES.md`.

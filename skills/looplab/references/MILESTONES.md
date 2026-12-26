@@ -1,6 +1,6 @@
 # Loop Lab — complete milestone roadmap
 
-Last updated: 2026-12-14.
+Last updated: 2026-12-25.
 Product: **Loop Lab**.
 Repository currently named: muhammedsaugt3306/PulsePrint (the user plans to rename it manually).
 
@@ -10,7 +10,7 @@ This is the durable master plan. Individual milestone documents contain detailed
 
 A native iPhone music-making game in which a coherent authored groove starts immediately and the user's live SmartSpectra signals, optional facial-expression commands and touch controls shape the music. The result is a replayable original loop with a cover card, local save, remix and share.
 
-First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
+Three approved palette targets: Afro Groove, Lo-Fi Room and Night Drive. Three top-level roles: percussion, bass and keys/melody. Only Afro Groove is implemented today; additional palettes remain unavailable until their complete audio paths pass acceptance.
 
 ## Milestone sequence
 
@@ -21,7 +21,7 @@ First palette: Afro Groove. First tracks: percussion, bass and keys/melody.
 | M02 | Native iOS foundation and app architecture | **Complete** — Build #130/#136: 112/112 automated executions green; architecture/state/accessibility shell verified. Placeholder visual approval deferred to M06 | M01 |
 | M03 | Device bootstrap + SmartSpectra live integration and signal proof | **Automated reliability gate green; physical proof active** — latest exact head `875989d` passed **467/467** across Core + iPhone 13 + iPhone 13 mini; bounded retry/timeout/background ownership remains regression-verified. Public unsigned ARM64 Build 304 is key/config-free for touch-only checks; private OAuth/App Attest signing + real pulse/breathing/expression/reconnect proof remain | M02; physical iPhone |
 | M04 | Local audio engine and first sound kit | **Active** — real touch-only groove + transport + 3 lanes + Mute + Solo implemented; M04.6 Solo passed #297 at 240/240. Physical iPhone listening/lifecycle quality remains blocking | M01; isolated work may proceed alongside M03 |
-| M05 | Live Jam signal-to-music integration | **467/467 automated gate green on exact head `875989d`** — authored Drums/Keys states, bar-safe signal mapping, touch fallback, Mute/Solo authority and truthful sensing UI; real-iPhone SmartSpectra/audio proof remains open. Build 304 is published for touch-only physical checks | M03 + M04 |
+| M05 | Live Jam signal-to-music integration | **M05.6 automated CI GREEN (`8de8fde`, Pipeline #520: Core #284 + iOS #285 = 534/534, 0 failures); physical acceptance OPEN** — all five SmartSpectra channels (Pulse → Drums, Breath → Keys phrase, Chest → Keys tone, Abdomen → Bass, stable expressions → temporary `LIFT`/`SPARK`) and body-derived fingerprints are implemented; physical listening, differentiation & lifecycle proof remain | M03 + M04 + M06 |
 | M06 | Product UI/UX design and native SwiftUI screens | **Main-flow convergence accepted** — exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators; physical-device visual/VoiceOver review remains | M02; interaction contracts informed by M03–M05 |
 | M07 | Finished loop, local library, editing and sharing | **M07.0 through M07.6 accepted in automated CI** — save, replay, delete, deterministic remix, temporary WAV export and native sharing are green; physical listening/share-destination compatibility remains | M04 + accepted M06 main-flow gate for bridge; M05 before full signal-result semantics |
 | M08 | Reliability, privacy, accessibility and performance hardening | **Active** — M08.1 production-feel gate and M08.2 OAuth/App Attest configuration path pass the 467/467 exact-head run; physical OAuth/App Attest, haptic/VoiceOver/visual, lifecycle, privacy and thermal gates remain | M02–M07 |
@@ -55,9 +55,9 @@ Render the authored composition through AVAudioEngine, create original/licensed 
 Detailed plan: [MILESTONE-04.md](MILESTONE-04.md).
 
 ### M05 — Live Jam integration
-**Authored gameplay/audio automated gate is GREEN; physical acceptance remains open.** Exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: Core 21/21 + 184 app unit/39 UI on each of iPhone 13 and iPhone 13 mini = **467/467, 0 failures**. Fresh stable pulse selects authored Light/Steady/Full Drums at a bar boundary; fresh stable breathing selects authored Soft/Open/Lifted Keys phrases at a bar boundary; touch can select the same states; Mute/Solo remains authoritative. Physical SmartSpectra listening/signal proof, speaker/headphone transition checks and loop-seam/thermal review remain mandatory. Unsigned Release ARM64 **Build 304** is publicly verified at [https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa) (SHA-256 `739118f9a4087096e4c92fd70bce4ef444ffdc3e18b431884fd62c2f80984b1e`); credential and OAuth plist are not embedded, so it is for touch-only physical audio review, not live sensing proof.
+**M05.1 and M05.2 authored gameplay/audio automated gate is GREEN; M05.3 signal-intelligence work is in progress; physical acceptance remains open.** Exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: Core 21/21 + 184 app unit/39 UI on each of iPhone 13 and iPhone 13 mini = **467/467, 0 failures**. Fresh stable pulse selects authored Light/Steady/Full Drums at a bar boundary; fresh stable breathing selects authored Soft/Open/Lifted Keys phrases at a bar boundary; touch can select the same states; Mute/Solo remains authoritative. Physical SmartSpectra listening/signal proof, speaker/headphone transition checks and loop-seam/thermal review remain mandatory. Unsigned Release ARM64 **Build 304** is publicly verified at [https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa) (SHA-256 `739118f9a4087096e4c92fd70bce4ef444ffdc3e18b431884fd62c2f80984b1e`); credential and OAuth plist are not embedded, so it is for touch-only physical audio review, not live sensing proof.
 
-Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). User-facing interaction contract: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
+Detailed plan: [MILESTONE-05.md](MILESTONE-05.md). Signal diagnostics slice: [M05.3-SIGNAL-INTELLIGENCE.md](M05.3-SIGNAL-INTELLIGENCE.md). SmartSpectra channel inventory and mapping proposal: [SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md](SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md). User-facing interaction contract: [LIVE-JAM-EXPERIENCE.md](LIVE-JAM-EXPERIENCE.md).
 
 ### M06 — UI/UX and SwiftUI screens
 **Main-flow convergence accepted in automated CI.** Exact commit 3524227 passed Build #302 at 240/240 across Core + standard/compact simulators. Physical-device visual approval and actual VoiceOver remain open. Before every screen task, the mandatory TWXstars UI/UX preflight remains required.
@@ -86,7 +86,7 @@ Contest-readiness planning is active because the Round Two deadline is **Dec 27,
 Detailed plan: [MILESTONE-10.md](MILESTONE-10.md). Winning strategy and demo/repo proof plan: [M10-WINNING-SUBMISSION-PLAN.md](M10-WINNING-SUBMISSION-PLAN.md).
 
 ### M11 — Future backlog
-Additional kits, richer instruments, advanced editing, cloud sync, accounts, social features and optional AI are deferred. They are not V1 commitments.
+Advanced editing beyond the focused voice editor, cloud sync, accounts, social features and optional AI remain deferred. The three approved local sound palettes are now tracked under M05.5 and are no longer an unspecified future-kit idea.
 
 Detailed plan: [MILESTONE-11-FUTURE.md](MILESTONE-11-FUTURE.md).
 

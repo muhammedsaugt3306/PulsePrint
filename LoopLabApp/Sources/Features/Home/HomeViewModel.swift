@@ -26,6 +26,10 @@ final class HomeViewModel {
         await load()
     }
 
+    func refresh() async {
+        await load()
+    }
+
     private func load() async {
         loadGeneration += 1
         let requestGeneration = loadGeneration

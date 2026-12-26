@@ -1,12 +1,30 @@
 import SwiftUI
+import UIKit
 
 struct ReadinessView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var showsPrivacyDetails = false
+
     @Bindable var sessionStore: JamSessionStore
     @Bindable var readinessStore: ReadinessStore
+    @Bindable var sensingService: SmartSpectraSensingService
 
     let sessionID: UUID
+    let onEnableSensing: () async -> Bool
+    let onRefreshCameraAuthorization: () -> Void
+    let onStopSensing: () async -> Void
     let onContinue: () -> Void
+    let onContinueWithoutSensing: () -> Void
+
+    private enum Stage {
+        case choose
+        case connecting
+        case position
+        case ready
+        case recovery
+    }
 
     private var activeSession: JamSession? {
         guard let session = sessionStore.currentSession, session.id == sessionID else {
@@ -15,36 +33,89 @@ struct ReadinessView: View {
         return session
     }
 
+    private var stage: Stage {
+        if readinessStore.state.usesUITestFixture {
+            return readinessStore.state.canContinue ? .ready : .choose
+        }
+
+        if readinessStore.state.isStarting {
+            return .connecting
+        }
+
+        switch readinessStore.state.cameraAccess {
+        case .denied, .restricted:
+            return .recovery
+        default:
+            break
+        }
+
+        if case .failed = readinessStore.state.sensing {
+            return .recovery
+        }
+
+        if readinessStore.state.canContinue {
+            return sensingService.signalSnapshot.validation?.code == .ok
+                ? .ready
+                : .position
+        }
+
+        return .choose
+    }
+
+    private var canEnterSensingJam: Bool {
+        ReadinessEntryPolicy.canEnterSensingJam(
+            state: readinessStore.state,
+            sensingPhase: sensingService.phase,
+            isCaptureActive: sensingService.isCaptureActive
+        )
+    }
+
     var body: some View {
         Group {
             if let session = activeSession, let selectedKit = session.selectedKit {
-                readinessContent(selectedKit: selectedKit)
+                readinessContent(
+                    selectedKit: selectedKit,
+                    profile: session.selectedProfile ?? .bounce
+                )
             } else {
                 unavailableContent
             }
         }
-        .navigationTitle("Camera Consent & Positioning")
+        .navigationTitle("Camera Setup")
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                onRefreshCameraAuthorization()
+            } else if !readinessStore.state.usesUITestFixture,
+                      sensingService.phase != .configured {
+                Task {
+                    await onStopSensing()
+                }
+            }
+        }
+        .sheet(isPresented: $showsPrivacyDetails) {
+            privacyDetails
+        }
     }
 
-    private func readinessContent(selectedKit: SoundKit) -> some View {
+    private func readinessContent(
+        selectedKit: SoundKit,
+        profile: AfroGrooveProfile
+    ) -> some View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 30) {
-                        introduction
+                    VStack(alignment: .leading, spacing: 24) {
+                        stageHeader
                             .id("readiness.introduction")
-                        selectedKitSection(selectedKit)
-                        cameraExplanation
-                        positioningGuidance
-                        currentStatus
+                        stageContent
+                        selectedJam(selectedKit: selectedKit, profile: profile)
                     }
                     .frame(maxWidth: 560, alignment: .leading)
                     .padding(.horizontal, 24)
-                    .padding(.top, 20)
+                    .padding(.top, 18)
                     .padding(.bottom, 24)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
-                    .background(AccessibleSemanticColors.background(for: colorScheme))
                 }
                 .id(sessionID)
                 .task {
@@ -57,190 +128,487 @@ struct ReadinessView: View {
                 .accessibilityIdentifier("readiness.scroll")
             }
 
-            continueFooter
+            actionFooter
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AccessibleSemanticColors.background(for: colorScheme))
     }
 
-    private var introduction: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Before camera sensing starts")
-                .font(.largeTitle.weight(.semibold))
-                .tracking(-0.5)
+    private var stageHeader: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(stageStepText, systemImage: stageSystemImage)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
                 .fixedSize(horizontal: false, vertical: true)
+
+            Text(stageTitle)
+                .font(.title2.weight(.semibold))
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                .background(AccessibleSemanticColors.background(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("readiness.introductionHeading")
                 .accessibilityAddTraits(.isHeader)
 
-            Text("Understand what the camera is for, then position yourself for a stable jam.")
+            Text(stageSubtitle)
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
-                .background(AccessibleSemanticColors.background(for: colorScheme))
                 .accessibilityIdentifier("readiness.introductionExplanation")
         }
     }
 
-    private func selectedKitSection(_ selectedKit: SoundKit) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            sectionLabel("SELECTED KIT")
-
-            Text(selectedKit.rawValue)
-                .font(.headline)
-                .accessibilityIdentifier("readiness.selectedKit")
+    @ViewBuilder
+    private var stageContent: some View {
+        switch stage {
+        case .choose:
+            chooseSensing
+        case .connecting:
+            connectingSensing
+        case .position:
+            positioning
+        case .ready:
+            readyState
+        case .recovery:
+            recoveryState
         }
     }
 
-    private var cameraExplanation: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            sectionLabel("WHY THE CAMERA")
+    private var chooseSensing: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            signalGuideRow(
+                systemImage: "heart.fill",
+                title: "Pulse",
+                outcome: "Changes the drum pattern"
+            )
+            signalGuideRow(
+                systemImage: "wind",
+                title: "Breath",
+                outcome: "Shapes the keys"
+            )
 
-            Text("Loop Lab will use the front camera during a jam so body movement can shape the music.")
-                .font(.body)
+            Button {
+                Task { _ = await onEnableSensing() }
+            } label: {
+                Label("Enable camera sensing", systemImage: "camera.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 50)
+            }
+            .buttonStyle(ReadinessPrimaryButtonStyle())
+            .disabled(readinessStore.state.isStarting)
+            .accessibilityIdentifier("readiness.enableSensing")
+            .accessibilityHint("Requests camera permission if needed, then starts live sensing for this jam.")
+
+            Button {
+                showsPrivacyDetails = true
+            } label: {
+                Label("How camera data is used", systemImage: "lock.shield")
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(LoopLabTheme.interactiveBlue)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .accessibilityIdentifier("readiness.privacyDetails")
+
+            HStack(spacing: 8) {
+                Image(systemName: "camera.slash.fill")
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .accessibilityHidden(true)
+                Text("Camera off")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("readiness.cameraNotStarted")
+            }
+
+            Text("Sensing starts only after you tap Enable.")
+                .font(.footnote)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.integrationPending")
+        }
+    }
 
-            Text("Camera access has not started.")
-                .font(.body.weight(.medium))
-                .accessibilityIdentifier("readiness.cameraNotStarted")
+    private var connectingSensing: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ProgressView()
+                .controlSize(.large)
+                .tint(LoopLabTheme.interactiveBlue)
 
-            Text("This M02 build does not request iOS camera permission and does not start a camera session.")
-                .font(.body)
+            Text(
+                sensingService.phase == .retrying
+                    ? "Reconnecting camera…"
+                    : "Connecting camera…"
+            )
+            .font(.headline)
+            .fixedSize(horizontal: false, vertical: true)
+
+            Text(
+                "Attempt \(max(sensingService.connectionAttempt, 1)) of \(sensingService.maximumConnectionAttempts)"
+            )
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("readiness.connectionAttempt")
+
+            Text("If sensing cannot connect, you can keep playing without the camera.")
+                .font(.subheadline)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var positioning: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            signalGuideRow(
+                systemImage: "person.crop.rectangle",
+                title: "Face + upper chest",
+                outcome: "Keep both comfortably in frame"
+            )
+            signalGuideRow(
+                systemImage: "iphone",
+                title: "Keep still",
+                outcome: "Rest the phone if you can"
+            )
+            signalGuideRow(
+                systemImage: "sun.max.fill",
+                title: "Even light",
+                outcome: "Avoid a bright window behind you"
+            )
+
+            if let validation = sensingService.signalSnapshot.validation,
+               validation.code != .ok {
+                Label(
+                    validationGuidanceText(for: validation.code),
+                    systemImage: "viewfinder"
+                )
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.validationGuidance")
+            }
+
+            Label("Camera connected", systemImage: "checkmark.circle.fill")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.sensingReady")
+
+            Text("You can enter Live Jam now. Unstable signals stay ignored until framing is valid.")
+                .font(.footnote)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.signalWarmupNotice")
         }
     }
 
-    private var positioningGuidance: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            sectionLabel("POSITION FOR SENSING")
-                .padding(.bottom, 8)
+    private var readyState: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Ready to jam", systemImage: "checkmark.circle.fill")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.sensingReady")
 
-            guidanceRow(
-                title: "Face and upper chest in frame",
-                detail: "Leave enough space for natural movement."
-            )
-            Divider()
-            guidanceRow(
-                title: "Keep the phone steady",
-                detail: "Use a stable surface or a secure grip."
-            )
-            Divider()
-            guidanceRow(
-                title: "Use even light when possible",
-                detail: "Avoid strong backlight or a very dark room."
-            )
-        }
-    }
-
-    private var currentStatus: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            sectionLabel("CURRENT STATUS")
-                .padding(.bottom, 8)
-
-            statusRow(
-                title: "Camera access",
-                value: readinessStore.state.cameraAccess == .authorizedUITestFixture
-                    ? "Test fixture"
-                    : "Not started"
-            )
-            Divider()
-            statusRow(
-                title: "Sensing readiness",
-                value: readinessStore.state.sensing == .readyUITestFixture
-                    ? "Test fixture"
-                    : "Not connected"
-            )
+            Text("Your camera is framed. Live signals can now shape the music.")
+                .font(.body)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
 
             if readinessStore.state.usesUITestFixture {
-                Text("UI TEST FIXTURE — readiness is injected only for navigation testing. No camera or SmartSpectra session is running.")
+                Text("UI TEST FIXTURE — no camera or SmartSpectra session is running.")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 16)
                     .accessibilityIdentifier("readiness.fixtureNotice")
-            } else {
-                Text("Camera sensing is not connected in this build. Continue stays unavailable until real permission and SmartSpectra readiness are implemented.")
-                    .font(.footnote)
-                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 16)
-                    .accessibilityIdentifier("readiness.integrationPending")
             }
         }
     }
 
-    private func guidanceRow(title: String, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(title)
-                .font(.headline)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text(detail)
-                .font(.body)
+    @ViewBuilder
+    private var recoveryState: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label(recoveryTitle, systemImage: "exclamationmark.triangle.fill")
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 15)
-    }
 
-    private func statusRow(title: String, value: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text(title)
+            Text(recoveryMessage)
                 .font(.body)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.sensingFailure")
 
-            Spacer(minLength: 8)
+            if readinessStore.state.cameraAccess == .denied {
+                Button {
+                    guard let settingsURL = URL(string: UIApplication.openSettingsURLString) else {
+                        return
+                    }
+                    openURL(settingsURL)
+                } label: {
+                    Label("Open Camera Settings", systemImage: "gear")
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 50)
+                }
+                .buttonStyle(.bordered)
+                .tint(LoopLabTheme.interactiveBlue)
+                .accessibilityIdentifier("readiness.openCameraSettings")
+            } else if readinessStore.state.cameraAccess != .restricted {
+                Button {
+                    Task { _ = await onEnableSensing() }
+                } label: {
+                    Label("Try camera again", systemImage: "arrow.clockwise")
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 50)
+                }
+                .buttonStyle(.bordered)
+                .tint(LoopLabTheme.interactiveBlue)
+                .accessibilityIdentifier("readiness.enableSensing")
+            }
+        }
+    }
 
-            Text(value)
-                .font(.body.weight(.semibold))
-                .multilineTextAlignment(.trailing)
+    private func selectedJam(
+        selectedKit: SoundKit,
+        profile: AfroGrooveProfile
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("\(selectedKit.rawValue) · \(profile.title)")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("readiness.selectedKit")
+
+            Text(profile.subtitle)
+                .font(.caption)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 14)
+        .padding(.top, 4)
     }
 
-    private func sectionLabel(_ text: String) -> some View {
-        Text(text)
-            .font(.caption.weight(.semibold))
-            .tracking(1.1)
-            .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
-            .background(AccessibleSemanticColors.background(for: colorScheme))
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-    }
+    private func signalGuideRow(
+        systemImage: String,
+        title: String,
+        outcome: String
+    ) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .frame(width: 28)
+                .accessibilityHidden(true)
 
-    private var continueFooter: some View {
-        VStack(spacing: 0) {
-            Divider()
-
-            Button(action: onContinue) {
-                Text("Continue")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
                     .font(.headline)
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(outcome)
+                    .font(.subheadline)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var actionFooter: some View {
+        VStack(spacing: 8) {
+            if canEnterSensingJam {
+                Button(action: onContinue) {
+                    Label("Start Live Jam", systemImage: "play.fill")
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 50)
+                }
+                .buttonStyle(ReadinessPrimaryButtonStyle())
+                .accessibilityIdentifier("readiness.continue")
+                .accessibilityHint("Starts Live Jam with camera sensing active.")
+            }
+
+            Button(action: onContinueWithoutSensing) {
+                Label("Play without camera", systemImage: "hand.tap.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 48)
             }
-            .buttonStyle(
-                ReadinessContinueButtonStyle(
-                    isEnabled: readinessStore.state.canContinue
-                )
-            )
-            .disabled(!readinessStore.state.canContinue)
-            .accessibilityIdentifier("readiness.continue")
-            .accessibilityHint(
-                readinessStore.state.canContinue
-                    ? "Continues to the Live Jam shell."
-                    : "Camera permission and sensing readiness are not connected in this build."
-            )
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
-            .frame(maxWidth: 608)
-            .frame(maxWidth: .infinity)
+            .buttonStyle(.bordered)
+            .tint(LoopLabTheme.interactiveBlue)
+            .accessibilityIdentifier("readiness.touchOnly")
+            .accessibilityHint("Starts the local groove without camera sensing.")
         }
+        .padding(.horizontal, 24)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .frame(maxWidth: 608)
+        .frame(maxWidth: .infinity)
         .background(AccessibleSemanticColors.background(for: colorScheme))
+    }
+
+    private var stageStepText: String {
+        switch stage {
+        case .choose: return "Step 1 of 3"
+        case .connecting: return "Connecting"
+        case .position: return "Step 2 of 3"
+        case .ready: return "Step 3 of 3"
+        case .recovery: return "Camera setup"
+        }
+    }
+
+    private var stageSystemImage: String {
+        switch stage {
+        case .choose, .connecting, .recovery: return "camera.fill"
+        case .position: return "viewfinder"
+        case .ready: return "music.note"
+        }
+    }
+
+    private var stageTitle: String {
+        switch stage {
+        case .choose:
+            return "Play with your rhythm"
+        case .connecting:
+            return sensingService.phase == .retrying
+                ? "Retrying camera connection"
+                : "Starting camera"
+        case .position:
+            return "Position yourself"
+        case .ready:
+            return "Camera ready"
+        case .recovery:
+            return "Camera needs attention"
+        }
+    }
+
+    private var stageSubtitle: String {
+        switch stage {
+        case .choose:
+            return "Use live pulse and breathing to change the jam."
+        case .connecting:
+            return sensingService.phase == .retrying
+                ? "The service failed temporarily, so Loop Lab is retrying automatically."
+                : "Loop Lab will stop waiting if the service cannot connect."
+        case .position:
+            return "Camera connected. Position yourself while live signals warm up."
+        case .ready:
+            return "Everything is set for live play."
+        case .recovery:
+            return "Fix sensing or keep playing without it."
+        }
+    }
+
+    private var recoveryTitle: String {
+        switch readinessStore.state.cameraAccess {
+        case .denied: return "Camera access is off"
+        case .restricted: return "Camera unavailable"
+        default: return "Sensing didn’t start"
+        }
+    }
+
+    private var recoveryMessage: String {
+        if readinessStore.state.cameraAccess == .denied {
+            return "Allow camera access in Settings, then come back to continue."
+        }
+        if readinessStore.state.cameraAccess == .restricted {
+            return "This device can’t use camera sensing right now."
+        }
+
+        guard case .failed(let code) = readinessStore.state.sensing else {
+            return "Try again, or continue without camera."
+        }
+
+        switch code {
+        case .missingCredential:
+            return "This build is not configured for SmartSpectra sensing."
+        case .authenticationFailed:
+            return "SmartSpectra could not authenticate."
+        case .configurationFailed:
+            return "SmartSpectra OAuth setup needs attention. Check the Presage app registration and configuration file."
+        case .creditExhausted:
+            return "SmartSpectra sensing is temporarily unavailable."
+        case .startupTimedOut:
+            return "Sensing took too long to connect after several attempts. Retry when your connection is stable, or keep playing without camera."
+        case .networkError, .serverError:
+            return "Sensing could not connect after automatic retries. Check your connection and retry."
+        case .inputUnavailable:
+            return "The front camera is unavailable."
+        default:
+            return "Camera sensing could not start cleanly."
+        }
+    }
+
+    private func validationGuidanceText(
+        for code: SensingValidationCode
+    ) -> String {
+        switch code {
+        case .ok:
+            return "Framing looks good."
+        case .noFaceFound:
+            return "Move your face into view."
+        case .multipleFacesFound:
+            return "Keep one person in frame."
+        case .faceNotCentered, .faceTooHigh, .faceTooLow:
+            return "Center your face."
+        case .faceSizeOutOfRange, .faceTooClose, .faceTooFar:
+            return "Adjust your distance."
+        case .tooDark:
+            return "Move to brighter, even light."
+        case .tooBright:
+            return "Reduce harsh light."
+        case .chestNotVisible:
+            return "Include your upper chest."
+        case .cameraTuning:
+            return "Hold steady while the camera tunes."
+        case .frameRateTooLow, .excessiveMotion:
+            return "Keep the phone and your body steadier."
+        case .faceNotForward:
+            return "Face the camera directly."
+        case .unknown:
+            return "Hold steady with your face and upper chest in frame."
+        }
+    }
+
+    private var privacyDetails: some View {
+        NavigationStack {
+            List {
+                Label(
+                    "Camera starts only after you choose Enable.",
+                    systemImage: "camera.fill"
+                )
+                Label(
+                    "Loop Lab does not save raw camera video.",
+                    systemImage: "video.slash.fill"
+                )
+                Label(
+                    "SmartSpectra session telemetry is disabled.",
+                    systemImage: "lock.shield.fill"
+                )
+                Label(
+                    "Presage authentication and service traffic may still occur.",
+                    systemImage: "network"
+                )
+            }
+            .navigationTitle("Camera & Privacy")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        showsPrivacyDetails = false
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 
     private var unavailableContent: some View {
@@ -251,7 +619,7 @@ struct ReadinessView: View {
 
             Text("Return to Home and start a new jam.")
                 .font(.body)
-                .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
 
             Spacer(minLength: 0)
         }
@@ -261,29 +629,15 @@ struct ReadinessView: View {
     }
 }
 
-private struct ReadinessContinueButtonStyle: ButtonStyle {
-    @Environment(\.colorScheme) private var colorScheme
-    let isEnabled: Bool
-
+private struct ReadinessPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        let labelColor = AccessibleSemanticColors.label(for: colorScheme)
-        let backgroundColor = AccessibleSemanticColors.background(for: colorScheme)
-
-        return configuration.label
-            .foregroundStyle(
-                isEnabled ? backgroundColor : labelColor
-            )
+        configuration.label
+            .foregroundStyle(Color.white)
             .background(
-                isEnabled ? labelColor : labelColor.opacity(0.08)
+                configuration.isPressed
+                    ? LoopLabTheme.pressedBlue
+                    : LoopLabTheme.actionBlue,
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
-            .overlay {
-                Rectangle()
-                    .strokeBorder(
-                        labelColor.opacity(isEnabled ? 1.0 : 0.46),
-                        lineWidth: 1
-                    )
-                    .allowsHitTesting(false)
-            }
-            .opacity(configuration.isPressed ? 0.78 : 1.0)
     }
 }

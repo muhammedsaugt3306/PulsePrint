@@ -48,3 +48,7 @@ The result is audible, understandable and useful outside the app. The user does 
 - No Loop Lab-owned backend for V1.
 
 See LIVE-JAM-INTERACTION.md and MUSIC-ENGINE.md for implementation rules.
+
+## 2026-12-15 superseding product-owner decision
+
+The 2026-12-10 palette scope above is historical. The product owner has now requested all three planned sound worlds (Afro Groove, Lo-Fi Room and Night Drive) with different voice options and authored musical grammars. Only Afro Groove is currently playable. The current Live Jam must show three compact role lanes and open one focused voice editor at a time, rather than stacking all selectors and details. See `M05.5-INSTRUMENT-VOICES-AND-PALETTES.md`.

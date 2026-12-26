@@ -1,6 +1,19 @@
 # Milestone 06 — Product UI/UX design and native SwiftUI screens
 
-Status: **Home prototype implemented. Build #221 passed the standard iPhone 13 suite and the compact iPhone 13 mini Home/Sound Kit/Readiness/Live Jam/Your Loop accessibility checks; the compact workflow ended on a testmanagerd SIGTERM_TIMEOUT while testLibraryFailureShowsRetryAndRecovers was starting. Exact-head retry Build #222 was aborted after its Xcode test worker produced no log output for over an hour; it yielded no test result. Build #254 is the selected full regression for the M04.1 changes, but Bitrise has placed it on hold before a worker starts; no compile/test result exists yet. Physical-device screenshot approval and actual VoiceOver review remain open. Full screen rollout stays staged behind M03–M07 functional owners.**
+
+## 2026-12-15 — Build 306 accepted automated candidate
+
+Exact app-source head 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed CircleCI run b3fd4739-0bde-4faa-9162-eb440ddf3498 with **475/475 tests, zero failures**: LoopLabCore **21/21**; iPhone 13 **187 app unit + 40 UI**; iPhone 13 mini **187 app unit + 40 UI**. Both Xcode device-class runs ended TEST SUCCEEDED.
+
+This head includes the branded AppIcon, the corrected Camera Setup → Live Jam entry gate, the native Control Guide, and hardened async export-test waits. There are no placeholder destinations left in LoopLabApp/Sources.
+
+Unsigned ARM64 Release **Build 306** was produced by package run 5120a413-c717-4cf5-94fd-aea0764da3be / job dc930882-076b-43c0-b8c8-9a125291d64e from the same exact app-source head. Public IPA: https://livepersona.app/downloads/LoopLab-iOS-Build306-unsigned.ipa. SHA-256: 6af9c2744d5f6359b538befbf360ec916107b2a809d047972dec8753d2664fce. Independent inspection confirms com.looplab.ios, version 0.1.0 (306), iOS 17+, ARM64, compiled AppIcon assets, empty reusable SmartSpectra API-key field, no Presage OAuth plist, and no signature. The public re-download matched the CI artifact byte-for-byte.
+
+Build 306 is the current public key-free device candidate. For the owner's private physical SmartSpectra proof only, provision a separate local copy with the hidden-key provisioner and re-sign it privately. Do not upload or share the credentialed derivative.
+
+Automated acceptance does **not** close physical sensing, listening, haptic, VoiceOver, visual, lifecycle or thermal gates.
+
+Status: **MAIN-FLOW UI IMPLEMENTED; AUTOMATED GATE GREEN; PHYSICAL VISUAL/VOICEOVER REVIEW OPEN.** Exact app-source head 9105ecde4cf37d77f741aba3b7064bc2d8a92959 passed the 475/475 two-device CircleCI gate. Home, Sound Kit, Camera Setup, Live Jam, Your Loop, Remix, Settings & Privacy and the native Control Guide are implemented; there are no placeholder destinations in the app source. Physical-device screenshot approval, actual VoiceOver speech/focus review and product-owner feel remain open.
 
 ## Objective
 Deliver a distinctive, carefully crafted native iOS experience that feels like a real musical instrument, not a generic AI-generated interface.
@@ -47,6 +60,12 @@ Do not begin screen code until this review is done. Record the applicable TWXsta
 
 ## Explicit exclusions
 No gratuitous neon gradients, repeated glass cards, floating orbs/particles, fake waveforms, decorative signal charts, generic dashboard patterns, excessive rounded cards, oversized marketing text or meaningless badges. Do not copy TWXstars styling; transfer its engineering and UX discipline.
+
+## 2026-12-14 — Control Guide implementation
+
+The last placeholder destination is replaced by a native Control Guide. It teaches only release-owned inputs: Pulse → Drums, Breathing → Keys and direct touch alternatives. LIFT/SPARK are intentionally omitted because their core command logic is not yet physically accepted/enabled for this release. The guide starts no camera, audio or Presage authentication and contains no simulated detector.
+
+Automated coverage now verifies real Home → Control Guide navigation, no provider-auth/camera side effects, AX3/dark layout reachability and absence of premature LIFT/SPARK teaching. Physical visual/VoiceOver approval remains open.
 
 ## Acceptance criteria
 - [ ] Every planned screen has a written goal, wireframe, states, navigation and acceptance test.

@@ -1,12 +1,39 @@
 # Loop Lab — project status
 
-As of: 2026-12-14.
+As of: 2026-12-25.
 Repository currently named: muhammedsaugt3306/PulsePrint (user plans to rename it manually).
 Product name: **Loop Lab**.
 
-## Canonical current state — contest deadline active; M07.6 accepted; M03/M05 and physical OAuth proof remain submission blockers (2026-12-14)
+## 2026-12-25 — M05.6 GREEN on CircleCI Pipeline #520 (authoritative checkpoint)
 
-**This section is the authoritative resume point. All dated build sections below it are historical evidence snapshots and must not be interpreted as the current milestone.**
+- **Branch:** `codex/m05.6-abdomen-expression-20261221`
+- **Verified exact app-source head:** `8de8fde548ab8cb29cad75a430382b15d677c664`
+- **CircleCI Pipeline #520** (workflow `aeb61e41-c23e-4ebc-8fdd-5f8c49986031`):
+  - `looplab-core` (job **284**): **SUCCESS**
+  - `looplab-ios` (job **285**): **SUCCESS — 534/534 passed, 0 failures, 0 skipped, 0 build errors**
+    - iPhone 13 (`LoopLab-standard-iphone13.xcresult`): **267/267** (`succeeded`)
+    - iPhone 13 mini (`LoopLab-compact-iphone13-mini.xcresult`): **267/267** (`succeeded`)
+- **What M05.6 fixed and verified in CI:**
+  - All five requested SmartSpectra channels now connect to authored musical paths (Pulse → Drums, Breathing rate → Keys phrase, Chest trace → Keys tone/filter, Abdomen trace → Bass expression/velocity/duration/syncopation, stable Happy/Surprise → temporary one-bar `LIFT`/`SPARK` events).
+  - Deterministic body-derived session fingerprint incorporates accepted pulse, breath, chest, abdomen and expression inputs without wall-clock randomness or creating a body session from expression alone.
+  - Resolved the Live Jam AX3 contrast/wrapping regression carried over from M05.5 (`d7e1f98`): restored single-row `HStack` for `LIVE INPUTS` + DEBUG Signal Inspector, removed AX3 decorative tracking, changed non-interactive signal cell headings from `interactiveBlue` (`4.32:1` light mode) to `primaryText` (`18.82:1` light / `17.01:1` dark), added explicit `secondarySurface` cell backgrounds, and added `liveJam.abdomenSignal` UI assertions.
+  - Visually inspected both `LiveJam-accessibility-xxxl` screenshots from job **285** on iPhone 13 and iPhone 13 mini.
+- **Public web surface:** `https://kurtstechservices.xyz/loop/` (`/loop/api/health` returned HTTP `200`, static/status only; still reports `76f6bf68` / `core-green-ios-pending` until updated on the VPS).
+- **Still open before Round Two deadline (Dec 27, 2026, 11:59 PM PST / Dec 28, 8:59 AM WAT):**
+  1. Build exact-head M05.6 Release ARM64 IPA (`looplab-device-package`).
+  2. Update `/srv/looplab` health/download page on `kurtstechservices.xyz`.
+  3. Reconcile docs-only conflicts and merge M05.6 into `main` so judges see the current five-signal code.
+  4. Sign and install privately with Presage OAuth/App Attest (`PresageService-Info.plist` local only; never committed).
+  5. Complete physical-iPhone five-channel + two-session differentiation proof, camera-loss/recovery/Mute/Solo tests, audio listening and VoiceOver.
+  6. Record 60–90 s physical-iPhone demo video and publish the single DEV submission from `docs/submission/DEV-SUBMISSION-DRAFT.md`.
+
+## 2026-12-15 — Build 307 Live Jam gameplay foundation integrated
+
+The M05.4 chest-trace branch now includes the later Build 307 signal-first Live Jam surface, authored Drums/Bass/Keys visualizations, truthful body-to-music move feedback, output-route/volume startup checks, transport-advancement verification, the branded AppIcon, and the native Control Guide. Historical integration checkpoint; superseded by M05.6 (`8de8fde`).
+
+## Historical snapshot — 2026-12-14 (superseded by M05.6 above)
+
+**Older dated build sections below are historical evidence snapshots and must not be interpreted as the current milestone.**
 
 - **M00 + M01 complete.**
 - **M02 complete at engineering-foundation scope.** Build #130/#136 closed the automated foundation. Do not resume M02 as active.
@@ -14,6 +41,7 @@ Product name: **Loop Lab**.
 - **Fresh exact-head public physical package verified.** CircleCI device-package run `a994722d-edcf-42a2-a7d3-82015d25f3b4` / job `9f20f57d-46e0-4478-ba69-75d40a24fcb6` produced unsigned Release ARM64 **Build 304** from `875989d061dcec9eeb67513ac7e81df7c9ef2c11`. Bundle `com.looplab.ios`, minimum iOS 17.0, version 0.1.0 (304), SHA-256 `739118f9a4087096e4c92fd70bce4ef444ffdc3e18b431884fd62c2f80984b1e`. Public copy https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa was downloaded back and matched byte-for-byte. Manifest confirms `smartspectra_credential=not-embedded` and `presage_oauth_configuration=not-embedded`. This package is for touch-only/audio review; private OAuth/App Attest signing and genuine physical signal proof remain outstanding.
 - **M04 active.** M04.2 audition #269, M04.3 transport #274, M04.4 real touch-only groove #290, Live Jam stage #292, M04.5 Mute #294 and **M04.6 Solo #297** are accepted automated checkpoints. Build #297 = LoopLabCore 14/14 + standard 89 unit/24 UI + compact 89 unit/24 UI = **240/240, 0 failures**. Physical listening/lifecycle quality is still open.
 - **M05 authored gameplay/audio gate is green in automated CI; physical acceptance remains open:** exact head `875989d061dcec9eeb67513ac7e81df7c9ef2c11` passed CircleCI run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore **21/21**; iPhone 13 **184 app unit + 39 UI**; iPhone 13 mini **184 app unit + 39 UI** = **467/467, 0 failures**. This full regression includes Sound Kit light/dark contrast, selection continuity, instrument previews, Dynamic Type/touch targets, Live Jam/Readiness/Your Loop accessibility and authored Drums/Keys gameplay. Physical SmartSpectra causality, audio listening, speaker/headphone transitions, loop seams, thermal/battery and spoken VoiceOver remain open. Public unsigned Release ARM64 **Build 304** is verified at [https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa](https://livepersona.app/downloads/LoopLab-iOS-Build304-unsigned.ipa) (SHA-256 `739118f9a4087096e4c92fd70bce4ef444ffdc3e18b431884fd62c2f80984b1e`); the manifest confirms neither a reusable SmartSpectra key nor the OAuth plist is embedded, so use it for re-signed touch-only/audio checks, not live-sensing proof.
+- **M05.3 signal intelligence is in progress on branch codex/m05-signal-intelligence-20261215.** The implementation candidate adds bounded in-memory histories for all five requested SmartSpectra channels, separates SDK sample cadence from app delivery cadence, reports per-channel freshness/confidence/stability/validation, preserves pulse when only chest visibility is invalid, coalesces high-frequency sensor publication to SwiftUI, and adds a Debug-only Signal Inspector. Automated tests have been added, but this slice is **not accepted yet**: exact-branch CircleCI and physical-iPhone cadence/quality verification are pending. See [M05.3-SIGNAL-INTELLIGENCE.md](M05.3-SIGNAL-INTELLIGENCE.md).
 - **M06 main-flow convergence accepted in automated CI.** Exact commit 3524227099facdf67bfea94b707a6a839d34086c passed Build #302: Core 14/14, standard 89 app unit + 24 UI, compact 89 app unit + 24 UI = **240/240, 0 failures**. Builds #300/#301 were CI-infrastructure supersessions only. Physical-device visual review and actual VoiceOver remain open.
 - **M07.0 transient Finish → Your Loop is accepted in automated CI.** Product implementation commit a5162cae2b93db925fcb8c1b5ad596ad19449314 is contained unchanged in tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a. Finish is the in-content 44 pt action; toolbar variants from Builds #305–#308 remain rejected. CircleCI passed the exact iPhone 13 + iPhone 13 mini Apple-audit path, including Finish/result UI and AX3 light/dark checks.
 - **M07.1 versioned local persistence infrastructure is accepted in automated CI.** Storage commit 810b9e0c6ca003e713b85baf5a285fd7f998d7a8 is contained unchanged in tested head 45ad6fc93fe86cb24aada208435a202f008e1e3a. Its 10 LocalLoopLibraryRepository tests are part of the 105/105 app-unit suite on both simulators. The earlier Swift 6.2.4 Linux 10/10 + warnings-as-errors evidence remains supplemental.
@@ -27,7 +55,7 @@ Product name: **Loop Lab**.
 - **CircleCI fallback is GREEN.** Latest exact app-source head is `875989d061dcec9eeb67513ac7e81df7c9ef2c11` / run `3806f3b6-3306-433d-b3fa-49f50ad14e75`: LoopLabCore 21/21 + iPhone 13 184 unit/39 UI + iPhone 13 mini 184 unit/39 UI = **467/467, 0 failures**. Both Xcode runs ended `TEST SUCCEEDED`; standard and compact `.xcresult` bundles were uploaded. The exact simulators ran on Xcode 27.1 against iOS 27.0; keep one macOS validation run per candidate and continue cancelling duplicate-project runs.
 - **Contest-readiness priority:** official Round Two deadline is **Dec 27, 2026 at 11:59 PM PST**. Judges verify SmartSpectra use from the public repo and demo video and score underlying technology, UX/usability and originality/creativity. Primary category is Best Game or Interactive Experience; the entry should also select Best Accessibility or Wellbeing Use only through non-medical mindful/creative play. Detailed strategy: M10-WINNING-SUBMISSION-PLAN.md.
 - **M05 authored arrangement slice is green in automated CI and remains submission-blocking on physical proof.** Latest tested app-source head `875989d` verifies fresh stable pulse→bar-quantized authored Drums patterns and breathing→bar-quantized authored Keys phrases, touch selection of the same states, stale/invalid rejection, truthful LIVE INPUTS, Mute/Solo authority and the accepted Live Jam performance-surface hierarchy. Real-iPhone SmartSpectra listening/signal proof remains mandatory; no submission-ready claim is allowed yet.
-- Active implementation branch: `codex/m05-gameplay-audio-ux-20261214`.
+- Active M05 signal-intelligence validation branch: codex/m05-signal-intelligence-20261215; prior accepted gameplay/audio baseline remains on codex/m05-gameplay-audio-ux-20261214.
 - Main-memory synchronization rule: after each accepted milestone or material gate change, refresh README + PROJECT-STATUS + MILESTONES (and relevant milestone references) on main even when production code remains on a feature branch.
 
 ## CircleCI M07.2 Save + persistent Home library — GREEN (2026-12-12)

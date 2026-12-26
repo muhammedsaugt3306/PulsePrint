@@ -1,5 +1,14 @@
 # M08 — Production feel and control placement map
 
+
+## 2026-12-15 product-owner-approved Facebook-style Live Jam reference
+
+The product owner approved a specific blue-and-white Live Jam mockup and requested implementation in its exact arrangement. The two phone panels represent the **top and lower scroll positions of one Live Jam page**. The page now uses a persistent Loop Lab brand header and four real top-level destinations (Live Jam, Create, My Loops, Explore), a prominent bounded camera-preview hero, tempo/bar row, Pulse/Breath cards, latest musical move, three instrument lanes, lower Live Changes/Instrument Mix/Quick Jam Controls/Your Body Your Music sections, and a fixed Restart/Pause/Finish dock.
+
+This supersedes the earlier no-tab-row working constraint for these four actual product destinations. It does not authorise social-feed features or copied Facebook assets/trade dress. Each destination must be real; Explore is limited to available Afro Groove content and the Control Guide until more kits exist. An active jam cannot be silently discarded or keep sensing invisibly when the user changes tabs.
+
+The camera preview is visible by default in sensing-mode Live Jam after explicit consent, with a user-controlled hide/show option. Use only SmartSpectra 3.5.0's SDK-owned imageOutput; do not start a second camera session, save frames or show a fake preview. Touch-only mode shows an honest camera-off hero. The complete screen/state/acceptance contract is in [LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md](LIVE-JAM-FACEBOOK-REFERENCE-SPEC.md).
+
 Status: **Active production-hardening contract.**
 Date: 2026-12-14.
 
@@ -198,3 +207,9 @@ A release candidate is not accepted until:
 - real signal effects are visible and audible without becoming a health dashboard;
 - background/recovery never creates duplicate audio or sensing owners;
 - physical iPhone review says the flow feels responsive and native, not merely that it passes automation.
+
+## 2026-12-15 — Owner correction: Live Jam density and voice hierarchy
+
+The owner tested the current screen and rejected the stacked arrangement: the top signal card, full Drums/Bass/Keys control rows and full-width Pattern/Phrase selectors compete vertically. This is a direct correction to the 2026-12-14 approved mockup, based on physical use. Keep the single native Live Jam navigation title (no duplicate in-scroll title), compact live-input strip, three compact synchronized role lanes and the Pause/Finish performance actions. Solo/Mute are icon-only with clear accessibility labels. Tapping a role opens one focused editor sheet at a time. Drums shows independent Kick, Clap/Snare, Closed Hat, Open Hat and actual kit-specific percussion lanes; Pattern controls live inside that editor. Keys phrase controls live inside the Keys editor. Bass only shows real voices and real controls. No inert or future voices are displayed.
+
+The owner also expanded the palette scope from Afro Groove only to three targets: Afro Groove, Lo-Fi Room and Night Drive. The latter two remain unavailable until fully implemented. This correction supersedes the always-visible selector placement and the older Afro-Groove-only Explore restriction above. Full specification and acceptance: `M05.5-INSTRUMENT-VOICES-AND-PALETTES.md`.

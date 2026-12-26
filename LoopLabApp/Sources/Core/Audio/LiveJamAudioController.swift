@@ -1,0 +1,1167 @@
+import Foundation
+import LoopLabCore
+import Observation
+
+@MainActor
+@Observable
+final class LiveJamAudioController {
+    enum ChangeSource: Equatable {
+        case touch
+        case pulse
+        case breath
+        case chest
+        case abdomen
+        case expression
+    }
+
+    enum State: Equatable {
+        case idle
+        case preparing
+        case playing
+        case paused
+        case interrupted
+        case failed
+    }
+
+    private(set) var state: State = .idle
+    private(set) var transportPosition: LoopTransportPosition?
+    private(set) var activeComposition: Composition?
+    private(set) var lastFailureMessage: String?
+    private(set) var mutedTracks: Set<InstrumentTrack> = []
+    private(set) var soloedTrack: InstrumentTrack?
+    private(set) var activePulseDensity: GrooveDensity?
+    private(set) var activeKeysArrangement: KeysArrangement?
+    private(set) var activeKeysFilterOpenness = 0.5
+    private(set) var chestTraceStatus: BreathingTraceInterpretationStatus = .warmingUp
+    private(set) var abdomenTraceStatus: BreathingTraceInterpretationStatus = .warmingUp
+    private(set) var activeBassExpressionGain: Float = 1
+    private(set) var lastExpressionCommand: ExpressionCommand?
+    private(set) var lastSignalEffectMessage: String?
+    private(set) var signalAffectedTrack: InstrumentTrack?
+    private(set) var lastChangeSource: ChangeSource?
+    private(set) var reactionSequence = 0
+    private(set) var bodyDrivenProfile: BodyDrivenMusicalProfile?
+
+    @ObservationIgnored private var playback: (any LoopFullAudioPlayback)?
+    @ObservationIgnored private let ownsPlayback: Bool
+    @ObservationIgnored private var projectionTask: Task<Void, Never>?
+    @ObservationIgnored private var generation = UUID()
+    @ObservationIgnored private var signalTrackGains: [InstrumentTrack: Float] = [:]
+    @ObservationIgnored private var pendingPulseDensity: GrooveDensity?
+    @ObservationIgnored private var pendingKeysArrangement: KeysArrangement?
+    @ObservationIgnored private var pulseDrivenDensity: GrooveDensity?
+    @ObservationIgnored private var breathDrivenArrangement: KeysArrangement?
+    @ObservationIgnored private var pendingExpressionCommand: ExpressionCommand?
+    @ObservationIgnored private var expressionOverrideBarsRemaining = 0
+    @ObservationIgnored private var expressionTrackGains: [InstrumentTrack: Float] = [:]
+    @ObservationIgnored private var lastPulseTimestamp: TimeInterval = -.infinity
+    @ObservationIgnored private var lastBreathTimestamp: TimeInterval = -.infinity
+    @ObservationIgnored private var chestTraceInterpreter = BreathingTraceInterpreter()
+    @ObservationIgnored private var abdomenTraceInterpreter = BreathingTraceInterpreter()
+    @ObservationIgnored private var expressionCommandGate = ExpressionCommandGate(
+        configuration: .init(minimumConfidence: 75, cooldown: 1.5)
+    )
+    @ObservationIgnored private var targetKeysFilterOpenness = 0.5
+    @ObservationIgnored private var lastKeysFilterUpdateAt: TimeInterval?
+
+    private let projectionInterval: Duration
+    private let startsProjectionAutomatically: Bool
+    private let keysFilterSmoothingTimeConstant: TimeInterval = 0.25
+    private let signalMapper = SignalToMusicMapper(
+        configuration: SignalMappingConfiguration(
+            lowerPulseBPM: 55,
+            upperPulseBPM: 120,
+            maximumSampleAge: 3,
+            minimumPulseConfidence: 40,
+            minimumBreathingConfidence: 40
+        )
+    )
+    private(set) var activeSessionID: UUID?
+    let totalBars = 8
+
+    init(
+        playback: (any LoopFullAudioPlayback)? = nil,
+        projectionInterval: Duration = .milliseconds(100),
+        startsProjectionAutomatically: Bool = true
+    ) {
+        self.playback = playback
+        ownsPlayback = playback == nil
+        self.projectionInterval = projectionInterval
+        self.startsProjectionAutomatically = startsProjectionAutomatically
+    }
+
+    var barNumber: Int? {
+        transportPosition.map { $0.barIndex + 1 }
+    }
+
+    var beatNumber: Int? {
+        transportPosition.map { $0.beatIndex + 1 }
+    }
+
+    var lastProcessedChestTraceTimestamp: TimeInterval? {
+        chestTraceInterpreter.lastProcessedSampleTimestamp
+    }
+
+    var lastProcessedAbdomenTraceTimestamp: TimeInterval? {
+        abdomenTraceInterpreter.lastProcessedSampleTimestamp
+    }
+
+    var stepNumber: Int? {
+        transportPosition.map { $0.stepIndex + 1 }
+    }
+
+    func patternEvents(for track: InstrumentTrack) -> [MusicalEvent] {
+        guard let composition = activeComposition else { return [] }
+
+        let barIndex = min(
+            max(transportPosition?.barIndex ?? 0, 0),
+            max(composition.bars - 1, 0)
+        )
+
+        return composition.events
+            .filter { $0.track == track && $0.bar == barIndex }
+            .sorted { lhs, rhs in
+                if lhs.step != rhs.step { return lhs.step < rhs.step }
+                return lhs.midiNote < rhs.midiNote
+            }
+    }
+
+    func patternSteps(for track: InstrumentTrack) -> [Int] {
+        Array(Set(patternEvents(for: track).map(\.step))).sorted()
+    }
+
+    /// Current-bar events for one semantic sound voice (Kick, Clap, Hat, etc.).
+    /// Legacy saved events without a voice are projected through their original
+    /// track/MIDI mapping so older loops remain visible in the focused editor.
+    func patternEvents(for voice: InstrumentVoice) -> [MusicalEvent] {
+        guard let composition = activeComposition else { return [] }
+        let barIndex = min(
+            max(transportPosition?.barIndex ?? 0, 0),
+            max(composition.bars - 1, 0)
+        )
+
+        return composition.events
+            .filter { event in
+                guard event.track == voice.track, event.bar == barIndex else { return false }
+                let eventVoice = event.voice
+                    ?? InstrumentVoice.legacyVoice(for: event.midiNote, track: event.track)
+                return eventVoice == voice
+            }
+            .sorted { lhs, rhs in
+                if lhs.step != rhs.step { return lhs.step < rhs.step }
+                return lhs.midiNote < rhs.midiNote
+            }
+    }
+
+    func patternSteps(for voice: InstrumentVoice) -> [Int] {
+        Array(Set(patternEvents(for: voice).map(\.step))).sorted()
+    }
+
+    func start(
+        sessionID: UUID,
+        selectedKit: SoundKit,
+        profile: AfroGrooveProfile = .bounce,
+        bodyProfile: BodyDrivenMusicalProfile? = nil
+    ) async {
+        if activeSessionID == sessionID, state == .playing || state == .preparing {
+            return
+        }
+
+        stop()
+
+        guard selectedKit == .afroGroove else {
+            state = .failed
+            lastFailureMessage = "This sound kit is not available for playback."
+            return
+        }
+
+        let requestID = UUID()
+        generation = requestID
+        activeSessionID = sessionID
+        state = .preparing
+        lastFailureMessage = nil
+
+        // In sensing mode the composition identity comes from accepted body
+        // signals. The UUID seed remains only for touch-only sessions.
+        let compositionSeed = bodyProfile?.fingerprintSeed
+            ?? compositionSeed(for: sessionID)
+        let initialDensity = bodyProfile.map { profile -> GrooveDensity in
+            switch profile.pulseEnergy {
+            case ..<0.34: return .sparse
+            case ..<0.67: return .steady
+            default: return .driving
+            }
+        } ?? .steady
+        let initialBreathing = bodyProfile?.breathingEnergy ?? 0.5
+        let composition = profile.makeComposition(
+            seed: compositionSeed,
+            bars: totalBars,
+            density: initialDensity,
+            breathingExpression: initialBreathing,
+            bodyProfile: bodyProfile
+        )
+        bodyDrivenProfile = bodyProfile
+        let percussionVariants = Dictionary(
+            uniqueKeysWithValues: GrooveDensity.allCases.map { density in
+                (
+                    density,
+                    percussionVariantComposition(
+                        from: composition,
+                        density: density
+                    )
+                )
+            }
+        )
+        let keysVariants = Dictionary(
+            uniqueKeysWithValues: KeysArrangement.allCases.map { arrangement in
+                (
+                    arrangement,
+                    keysVariantComposition(
+                        from: composition,
+                        arrangement: arrangement
+                    )
+                )
+            }
+        )
+        activeComposition = composition
+
+        do {
+            let audio = playbackService
+            audio.onPlaybackInterrupted = { [weak self] in
+                self?.handleInterruption()
+            }
+            try await audio.prepareLiveJam(
+                composition,
+                percussionVariants: percussionVariants,
+                keysVariants: keysVariants
+            )
+            guard generation == requestID else { return }
+
+            mutedTracks.removeAll()
+            soloedTrack = nil
+            activePulseDensity = initialDensity
+            pulseDrivenDensity = initialDensity
+            activeKeysArrangement = keysArrangement(for: initialBreathing)
+            breathDrivenArrangement = keysArrangement(for: initialBreathing)
+            activeKeysFilterOpenness = 0.5
+            targetKeysFilterOpenness = 0.5
+            lastKeysFilterUpdateAt = nil
+            chestTraceInterpreter.reset()
+            chestTraceStatus = .warmingUp
+            abdomenTraceInterpreter.reset()
+            abdomenTraceStatus = .warmingUp
+            activeBassExpressionGain = 1
+            signalTrackGains[.bass] = nil
+            expressionTrackGains.removeAll()
+            expressionOverrideBarsRemaining = 0
+            pendingExpressionCommand = nil
+            lastExpressionCommand = nil
+            expressionCommandGate = ExpressionCommandGate(
+                configuration: .init(minimumConfidence: 75, cooldown: 1.5)
+            )
+            audio.setPercussionDensity(initialDensity)
+            audio.setKeysArrangement(keysArrangement(for: initialBreathing))
+            audio.setKeysFilterOpenness(0.5)
+            applyTrackGains(using: audio)
+
+            try await audio.play()
+            guard generation == requestID else {
+                audio.stop()
+                return
+            }
+
+            state = .playing
+            refreshTransport()
+            if startsProjectionAutomatically {
+                startProjection()
+            }
+        } catch is CancellationError {
+            guard generation == requestID else { return }
+            playback?.stop()
+            state = .idle
+        } catch let error as LoopAudioEngine.PlaybackError {
+            guard generation == requestID else { return }
+            playback?.stop()
+            state = .failed
+            switch error {
+            case .outputVolumeMuted:
+                lastFailureMessage = "Turn up your iPhone volume, then tap Restart groove."
+            case .noAudioOutput:
+                lastFailureMessage = "No audio output is available. Check your speaker or headphones, then restart the groove."
+            case .transportDidNotStart:
+                lastFailureMessage = "Audio did not start on this device. Tap Restart groove."
+            default:
+                lastFailureMessage = "The groove couldn't start. Try again."
+            }
+        } catch {
+            guard generation == requestID else { return }
+            playback?.stop()
+            state = .failed
+            lastFailureMessage = "The groove couldn't start. Try again."
+        }
+    }
+
+    func pause() {
+        guard state == .playing else { return }
+        refreshTransport()
+        projectionTask?.cancel()
+        projectionTask = nil
+        playback?.pause()
+        state = .paused
+    }
+
+    func resume() async {
+        guard state == .paused else { return }
+
+        do {
+            try await playback?.resume()
+            state = .playing
+            refreshTransport()
+            if startsProjectionAutomatically {
+                startProjection()
+            }
+        } catch {
+            playback?.stop()
+            state = .failed
+            lastFailureMessage = "The groove couldn't resume. Try again."
+        }
+    }
+
+    func applySensingSnapshot(
+        _ snapshot: SensingSignalSnapshot,
+        chestTraceSamples: [TimedSignalSample<Double>] = [],
+        abdomenTraceSamples: [TimedSignalSample<Double>] = [],
+        now: TimeInterval = Date().timeIntervalSince1970
+    ) {
+        guard state == .playing else { return }
+
+        // CHEST_NOT_VISIBLE blocks breathing measurements and waveforms, but it
+        // does not invalidate an otherwise usable face/pulse sample. Pending
+        // bar-boundary decisions are canceled as soon as the latest signal is
+        // blocked or no longer fresh enough to justify that decision.
+        if snapshot.validation?.blocks(.pulseRate) == false,
+           let pulse = snapshot.pulseRate,
+           pulse.value.isFinite,
+           pulse.isUsable(
+               at: now,
+               maximumAge: 3,
+               minimumConfidence: 40
+           ) {
+            if pulse.timestamp > lastPulseTimestamp {
+                let influence = signalMapper.map(
+                    LiveSignalFrame(
+                        now: now,
+                        pulseRate: pulse,
+                        breathingExpression: nil
+                    )
+                )
+                if let density = influence.grooveDensity {
+                    pulseDrivenDensity = density
+                    if expressionOverrideBarsRemaining == 0,
+                       pendingExpressionCommand == nil,
+                       density != activePulseDensity {
+                        pendingPulseDensity = density
+                    } else if density == activePulseDensity {
+                        pendingPulseDensity = nil
+                    }
+                } else {
+                    pendingPulseDensity = nil
+                }
+                lastPulseTimestamp = pulse.timestamp
+            }
+        } else {
+            pendingPulseDensity = nil
+        }
+
+        if snapshot.validation?.blocks(.breathingRate) == false,
+           let breath = snapshot.breathingRate,
+           breath.value.isFinite,
+           breath.isUsable(
+               at: now,
+               maximumAge: 3,
+               minimumConfidence: 40
+           ) {
+            if breath.timestamp > lastBreathTimestamp {
+                let normalized = min(max((breath.value - 6) / 18, 0), 1)
+                let arrangement: KeysArrangement
+                switch normalized {
+                case ..<0.34: arrangement = .soft
+                case ..<0.67: arrangement = .open
+                default: arrangement = .lifted
+                }
+
+                breathDrivenArrangement = arrangement
+                if expressionOverrideBarsRemaining == 0,
+                   pendingExpressionCommand == nil {
+                    pendingKeysArrangement = arrangement == activeKeysArrangement
+                        ? nil
+                        : arrangement
+                } else if arrangement == activeKeysArrangement {
+                    pendingKeysArrangement = nil
+                }
+                lastBreathTimestamp = breath.timestamp
+            }
+        } else {
+            pendingKeysArrangement = nil
+        }
+
+        applyChestTrace(
+            snapshot,
+            samples: chestTraceSamples,
+            now: now
+        )
+        applyAbdomenTrace(
+            snapshot,
+            samples: abdomenTraceSamples,
+            now: now
+        )
+        consumeExpression(snapshot, now: now)
+    }
+
+    private func applyChestTrace(
+        _ snapshot: SensingSignalSnapshot,
+        samples: [TimedSignalSample<Double>],
+        now: TimeInterval
+    ) {
+        guard snapshot.validation?.blocks(.chestBreathing) == false,
+              snapshot.validation?.blocks(.breathingRate) == false else {
+            // Consume/discard the current batch while validation is closed so
+            // samples collected during an invalid capture are never replayed
+            // into the music after the camera recovers.
+            _ = chestTraceInterpreter.consume(
+                samples,
+                breathingRate: nil,
+                now: now
+            )
+            chestTraceStatus = chestTraceInterpreter.status
+            setKeysFilterOpenness(0.5, qualityReady: false)
+            return
+        }
+
+        let interpreted = chestTraceInterpreter.consume(
+            samples,
+            breathingRate: snapshot.breathingRate,
+            now: now
+        )
+        chestTraceStatus = chestTraceInterpreter.status
+
+        switch chestTraceStatus {
+        case .ready:
+            guard let interpreted else { return }
+            // Keep the sensor movement musical and restrained. The raw
+            // unitless waveform never reaches AVAudioUnitEQ.
+            setKeysFilterOpenness(0.25 + interpreted * 0.5, qualityReady: true)
+        case .warmingUp:
+            break
+        case .blocked, .stale, .invalidSignal:
+            setKeysFilterOpenness(0.5, qualityReady: false)
+        }
+    }
+
+    private func applyAbdomenTrace(
+        _ snapshot: SensingSignalSnapshot,
+        samples: [TimedSignalSample<Double>],
+        now: TimeInterval
+    ) {
+        guard snapshot.validation?.blocks(.abdomenBreathing) == false,
+              snapshot.validation?.blocks(.breathingRate) == false else {
+            _ = abdomenTraceInterpreter.consume(
+                samples,
+                breathingRate: nil,
+                now: now
+            )
+            abdomenTraceStatus = abdomenTraceInterpreter.status
+            setBassExpressionGain(1, qualityReady: false)
+            return
+        }
+
+        let interpreted = abdomenTraceInterpreter.consume(
+            samples,
+            breathingRate: snapshot.breathingRate,
+            now: now
+        )
+        abdomenTraceStatus = abdomenTraceInterpreter.status
+
+        switch abdomenTraceStatus {
+        case .ready:
+            guard let interpreted else { return }
+            // The lower-abdominal waveform is unitless. Its own recent range is
+            // normalized and smoothed before it reaches this bounded gain map.
+            // Mute/Solo remains authoritative in applyTrackGains().
+            setBassExpressionGain(Float(0.72 + interpreted * 0.28), qualityReady: true)
+        case .warmingUp:
+            break
+        case .blocked, .stale, .invalidSignal:
+            setBassExpressionGain(1, qualityReady: false)
+        }
+    }
+
+    private func setBassExpressionGain(_ gain: Float, qualityReady: Bool) {
+        let bounded = min(max(gain, 0.72), 1)
+        let previous = activeBassExpressionGain
+        activeBassExpressionGain = qualityReady ? bounded : 1
+
+        if qualityReady {
+            signalTrackGains[.bass] = activeBassExpressionGain
+        } else {
+            signalTrackGains[.bass] = nil
+        }
+        applyTrackGains()
+
+        guard abs(previous - activeBassExpressionGain) >= 0.025 else { return }
+        if qualityReady, isTrackAudible(.bass) {
+            lastSignalEffectMessage = "Abdominal movement shaped the Bass expression."
+            signalAffectedTrack = .bass
+            lastChangeSource = .abdomen
+            reactionSequence += 1
+        } else if !qualityReady, previous < 0.999 {
+            lastSignalEffectMessage = "Abdominal signal paused; the Bass returned to neutral."
+            signalAffectedTrack = .bass
+            lastChangeSource = nil
+        }
+    }
+
+    private func consumeExpression(
+        _ snapshot: SensingSignalSnapshot,
+        now: TimeInterval
+    ) {
+        guard snapshot.validation?.blocks(.expressions) == false,
+              let observation = snapshot.expression,
+              observation.timestamp.isFinite,
+              observation.timestamp <= now,
+              now - observation.timestamp <= 2 else {
+            return
+        }
+
+        if let command = expressionCommandGate.consume(observation) {
+            pendingExpressionCommand = command
+        }
+    }
+
+    private func setKeysFilterOpenness(_ openness: Double, qualityReady: Bool) {
+        let bounded = min(max(openness, 0), 1)
+        guard abs(bounded - targetKeysFilterOpenness) >= 0.015 else { return }
+        targetKeysFilterOpenness = bounded
+
+        guard isTrackAudible(.keys) else { return }
+        signalAffectedTrack = .keys
+        if qualityReady {
+            lastSignalEffectMessage = "Chest movement shaped the Keys tone."
+            lastChangeSource = .chest
+            reactionSequence += 1
+        } else {
+            lastSignalEffectMessage = "Chest signal paused; the Keys tone returned to neutral."
+            lastChangeSource = nil
+        }
+    }
+
+    /// The existing 10 Hz transport projection also ramps the Keys filter.
+    /// Parameter changes stay on the control actor and never enter the render
+    /// callback, avoiding audible one-second zipper steps from sensor polling.
+    func advanceKeysFilterSmoothing(
+        at now: TimeInterval = Date().timeIntervalSince1970
+    ) {
+        guard now.isFinite else { return }
+        let elapsed = lastKeysFilterUpdateAt.map {
+            min(max(now - $0, 0), 0.5)
+        } ?? 0.1
+        lastKeysFilterUpdateAt = now
+
+        let smoothing = 1 - exp(-elapsed / keysFilterSmoothingTimeConstant)
+        let next = activeKeysFilterOpenness
+            + (targetKeysFilterOpenness - activeKeysFilterOpenness) * smoothing
+        guard abs(next - activeKeysFilterOpenness) >= 0.001 else {
+            if abs(targetKeysFilterOpenness - activeKeysFilterOpenness) < 0.001 {
+                activeKeysFilterOpenness = targetKeysFilterOpenness
+            }
+            return
+        }
+
+        activeKeysFilterOpenness = next
+        playback?.setKeysFilterOpenness(next)
+    }
+
+    var drumPatternLabel: String {
+        label(for: activePulseDensity ?? .steady)
+    }
+
+    var pendingDrumPatternLabel: String? {
+        pendingPulseDensity.map { label(for: $0) }
+    }
+
+    var keysEnergyLabel: String {
+        label(for: activeKeysArrangement ?? .open)
+    }
+
+    var pendingKeysEnergyLabel: String? {
+        pendingKeysArrangement.map { label(for: $0) }
+    }
+
+    func selectKeysArrangement(_ arrangement: KeysArrangement) {
+        guard state == .playing || state == .paused,
+              arrangement != activeKeysArrangement else { return }
+
+        pendingKeysArrangement = nil
+        activeKeysArrangement = arrangement
+        playback?.setKeysArrangement(arrangement)
+
+        if let composition = activeComposition {
+            activeComposition = keysVariantComposition(
+                from: composition,
+                arrangement: arrangement,
+                effectiveFromBar: transportPosition?.barIndex ?? 0,
+                effectiveFromStep: transportPosition?.stepIndex ?? 0
+            )
+        }
+
+        let message: String
+        switch arrangement {
+        case .soft: message = "You softened the Keys phrase."
+        case .open: message = "You opened the Keys phrase."
+        case .lifted: message = "You lifted the Keys phrase."
+        }
+        lastSignalEffectMessage = message
+        signalAffectedTrack = .keys
+        lastChangeSource = .touch
+        reactionSequence += 1
+    }
+
+    func selectDrumPattern(_ density: GrooveDensity) {
+        guard state == .playing || state == .paused,
+              density != activePulseDensity else { return }
+
+        pendingPulseDensity = nil
+        activePulseDensity = density
+        playback?.setPercussionDensity(density)
+
+        if let composition = activeComposition {
+            activeComposition = percussionVariantComposition(
+                from: composition,
+                density: density,
+                effectiveFromBar: transportPosition?.barIndex ?? 0,
+                effectiveFromStep: transportPosition?.stepIndex ?? 0
+            )
+        }
+
+        let message: String
+        switch density {
+        case .sparse: message = "You switched Drums to Light."
+        case .steady: message = "You switched Drums to Steady."
+        case .driving: message = "You switched Drums to Full."
+        }
+        lastSignalEffectMessage = message
+        signalAffectedTrack = .percussion
+        lastChangeSource = .touch
+        reactionSequence += 1
+    }
+
+    func isTrackMuted(_ track: InstrumentTrack) -> Bool {
+        mutedTracks.contains(track)
+    }
+
+    func toggleMute(_ track: InstrumentTrack) {
+        guard state == .playing || state == .paused else { return }
+
+        if mutedTracks.contains(track) {
+            mutedTracks.remove(track)
+        } else {
+            mutedTracks.insert(track)
+        }
+        applyTrackGains()
+    }
+
+    func isTrackSoloed(_ track: InstrumentTrack) -> Bool {
+        soloedTrack == track
+    }
+
+    func toggleSolo(_ track: InstrumentTrack) {
+        guard state == .playing || state == .paused else { return }
+
+        soloedTrack = soloedTrack == track ? nil : track
+        applyTrackGains()
+    }
+
+    func suspendForBackground() {
+        clearSensingInfluenceForLifecycleStop()
+
+        switch state {
+        case .playing:
+            pause()
+        case .preparing:
+            generation = UUID()
+            projectionTask?.cancel()
+            projectionTask = nil
+            playback?.stop()
+            transportPosition = nil
+            state = .interrupted
+            lastFailureMessage = "Playback stopped when Loop Lab left the foreground. Tap Restart groove."
+        case .idle, .paused, .interrupted, .failed:
+            break
+        }
+    }
+
+    private func clearSensingInfluenceForLifecycleStop() {
+        pendingPulseDensity = nil
+        pendingKeysArrangement = nil
+        pendingExpressionCommand = nil
+        expressionOverrideBarsRemaining = 0
+        expressionTrackGains.removeAll()
+        pulseDrivenDensity = activePulseDensity
+        breathDrivenArrangement = activeKeysArrangement
+        lastPulseTimestamp = -.infinity
+        lastBreathTimestamp = -.infinity
+        chestTraceInterpreter.reset()
+        chestTraceStatus = .warmingUp
+        abdomenTraceInterpreter.reset()
+        abdomenTraceStatus = .warmingUp
+        activeBassExpressionGain = 1
+        signalTrackGains[.bass] = nil
+        expressionCommandGate = ExpressionCommandGate(
+            configuration: .init(minimumConfidence: 75, cooldown: 1.5)
+        )
+        lastExpressionCommand = nil
+        activeKeysFilterOpenness = 0.5
+        targetKeysFilterOpenness = 0.5
+        lastKeysFilterUpdateAt = nil
+        playback?.setKeysFilterOpenness(0.5)
+        applyTrackGains()
+        lastSignalEffectMessage = nil
+        signalAffectedTrack = nil
+        lastChangeSource = nil
+        reactionSequence = 0
+    }
+
+    func stop() {
+        generation = UUID()
+        projectionTask?.cancel()
+        projectionTask = nil
+        playback?.stop()
+        clearSensingInfluenceForLifecycleStop()
+        activeSessionID = nil
+        activeComposition = nil
+        transportPosition = nil
+        lastFailureMessage = nil
+        mutedTracks.removeAll()
+        soloedTrack = nil
+        activePulseDensity = nil
+        activeKeysArrangement = nil
+        bodyDrivenProfile = nil
+        lastChangeSource = nil
+        reactionSequence = 0
+        signalTrackGains.removeAll()
+        state = .idle
+    }
+
+    func shutdown() {
+        stop()
+        if ownsPlayback {
+            playback?.shutdown()
+            playback = nil
+        }
+    }
+
+    private var playbackService: any LoopFullAudioPlayback {
+        if let playback {
+            return playback
+        }
+
+        let engine = LoopAudioEngine()
+        playback = engine
+        return engine
+    }
+
+    private func startProjection() {
+        projectionTask?.cancel()
+        let interval = projectionInterval
+        projectionTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self, self.state == .playing else { return }
+                self.refreshTransport()
+                self.advanceKeysFilterSmoothing()
+
+                do {
+                    try await Task.sleep(for: interval)
+                } catch {
+                    return
+                }
+            }
+        }
+    }
+
+    private func refreshTransport() {
+        guard let position = playback?.currentTransportPosition() else { return }
+        let previousBar = transportPosition?.barIndex
+        transportPosition = position
+
+        if let previousBar, previousBar != position.barIndex {
+            if expressionOverrideBarsRemaining > 0 {
+                expressionOverrideBarsRemaining -= 1
+                if expressionOverrideBarsRemaining == 0 {
+                    restoreAfterExpressionCommand()
+                }
+            }
+
+            if let command = pendingExpressionCommand {
+                pendingExpressionCommand = nil
+                applyExpressionCommand(command)
+            } else if expressionOverrideBarsRemaining == 0 {
+                applyPendingPulseDensity()
+                applyPendingKeysArrangement()
+            }
+        }
+    }
+
+    private func applyTrackGains() {
+        guard let playback else { return }
+        applyTrackGains(using: playback)
+    }
+
+    private func applyTrackGains(using playback: any LoopFullAudioPlayback) {
+        for track in InstrumentTrack.allCases {
+            let isAudible = isTrackAudible(track)
+            let signalGain = signalTrackGains[track] ?? 1
+            let expressionGain = expressionTrackGains[track] ?? 1
+            let combinedGain = min(max(signalGain * expressionGain, 0), 1)
+            playback.setTrackGain(isAudible ? combinedGain : 0, for: track)
+        }
+    }
+
+    private func isTrackAudible(_ track: InstrumentTrack) -> Bool {
+        let passesSolo = soloedTrack == nil || soloedTrack == track
+        return passesSolo && !mutedTracks.contains(track)
+    }
+
+    private func applyExpressionCommand(_ command: ExpressionCommand) {
+        expressionOverrideBarsRemaining = 1
+        lastExpressionCommand = command
+        expressionTrackGains.removeAll()
+
+        switch command {
+        case .lift:
+            // A one-bar melodic lift. If Keys are already Lifted, the relative
+            // mix change still makes the accepted expression event audible.
+            expressionTrackGains[.percussion] = 0.90
+            expressionTrackGains[.bass] = 0.92
+            if activeKeysArrangement != .lifted {
+                activeKeysArrangement = .lifted
+                playback?.setKeysArrangement(.lifted)
+                if let composition = activeComposition {
+                    activeComposition = keysVariantComposition(
+                        from: composition,
+                        arrangement: .lifted,
+                        effectiveFromBar: transportPosition?.barIndex ?? 0,
+                        effectiveFromStep: 0
+                    )
+                }
+            }
+            applyTrackGains()
+            if isTrackAudible(.keys) {
+                lastSignalEffectMessage = "Expression LIFT brought the Keys forward for this bar."
+                signalAffectedTrack = .keys
+                lastChangeSource = .expression
+                reactionSequence += 1
+            }
+
+        case .spark:
+            // SPARK is a short rhythmic event, not a new biometric state. Bring
+            // the authored Full drum voice forward for one bar, then restore
+            // the latest accepted pulse/breath state at the next boundary.
+            expressionTrackGains[.bass] = 0.86
+            expressionTrackGains[.keys] = 0.86
+            if activePulseDensity != .driving {
+                activePulseDensity = .driving
+                playback?.setPercussionDensity(.driving)
+                if let composition = activeComposition {
+                    activeComposition = percussionVariantComposition(
+                        from: composition,
+                        density: .driving,
+                        effectiveFromBar: transportPosition?.barIndex ?? 0,
+                        effectiveFromStep: 0
+                    )
+                }
+            }
+            applyTrackGains()
+            if isTrackAudible(.percussion) {
+                lastSignalEffectMessage = "Expression SPARK brought the Drums forward for this bar."
+                signalAffectedTrack = .percussion
+                lastChangeSource = .expression
+                reactionSequence += 1
+            }
+        }
+    }
+
+    private func restoreAfterExpressionCommand() {
+        expressionTrackGains.removeAll()
+
+        if let pulseDrivenDensity, pulseDrivenDensity != activePulseDensity {
+            activePulseDensity = pulseDrivenDensity
+            playback?.setPercussionDensity(pulseDrivenDensity)
+            if let composition = activeComposition {
+                activeComposition = percussionVariantComposition(
+                    from: composition,
+                    density: pulseDrivenDensity,
+                    effectiveFromBar: transportPosition?.barIndex ?? 0,
+                    effectiveFromStep: 0
+                )
+            }
+        }
+        if let breathDrivenArrangement, breathDrivenArrangement != activeKeysArrangement {
+            activeKeysArrangement = breathDrivenArrangement
+            playback?.setKeysArrangement(breathDrivenArrangement)
+            if let composition = activeComposition {
+                activeComposition = keysVariantComposition(
+                    from: composition,
+                    arrangement: breathDrivenArrangement,
+                    effectiveFromBar: transportPosition?.barIndex ?? 0,
+                    effectiveFromStep: 0
+                )
+            }
+        }
+        pendingPulseDensity = nil
+        pendingKeysArrangement = nil
+        applyTrackGains()
+    }
+
+    private func applyPendingPulseDensity() {
+        guard let density = pendingPulseDensity,
+              density != activePulseDensity else {
+            pendingPulseDensity = nil
+            return
+        }
+        pendingPulseDensity = nil
+        activePulseDensity = density
+        playback?.setPercussionDensity(density)
+
+        if let composition = activeComposition {
+            activeComposition = percussionVariantComposition(
+                from: composition,
+                density: density,
+                effectiveFromBar: transportPosition?.barIndex ?? 0,
+                effectiveFromStep: transportPosition?.stepIndex ?? 0
+            )
+        }
+
+        let message: String
+        switch density {
+        case .sparse:
+            message = "Pulse opened a lighter drum pattern."
+        case .steady:
+            message = "Pulse returned the steady drum pattern."
+        case .driving:
+            message = "Pulse added a fuller drum pattern."
+        }
+
+        if isTrackAudible(.percussion) {
+            lastSignalEffectMessage = message
+            signalAffectedTrack = .percussion
+            lastChangeSource = .pulse
+            reactionSequence += 1
+        }
+    }
+
+    private func applyPendingKeysArrangement() {
+        guard let arrangement = pendingKeysArrangement,
+              arrangement != activeKeysArrangement else {
+            pendingKeysArrangement = nil
+            return
+        }
+        pendingKeysArrangement = nil
+        activeKeysArrangement = arrangement
+        playback?.setKeysArrangement(arrangement)
+
+        if let composition = activeComposition {
+            activeComposition = keysVariantComposition(
+                from: composition,
+                arrangement: arrangement,
+                effectiveFromBar: transportPosition?.barIndex ?? 0,
+                effectiveFromStep: transportPosition?.stepIndex ?? 0
+            )
+        }
+
+        let message: String
+        switch arrangement {
+        case .soft:
+            message = "Breath softened the Keys phrase."
+        case .open:
+            message = "Breath opened the Keys phrase."
+        case .lifted:
+            message = "Breath lifted the Keys phrase."
+        }
+        if isTrackAudible(.keys) {
+            lastSignalEffectMessage = message
+            signalAffectedTrack = .keys
+            lastChangeSource = .breath
+            reactionSequence += 1
+        }
+    }
+
+    private func keysArrangement(for breathingEnergy: Double) -> KeysArrangement {
+        switch breathingEnergy {
+        case ..<0.34: return .soft
+        case ..<0.67: return .open
+        default: return .lifted
+        }
+    }
+
+    private func label(for density: GrooveDensity) -> String {
+        switch density {
+        case .sparse: return "Light"
+        case .steady: return "Steady"
+        case .driving: return "Full"
+        }
+    }
+
+    private func label(for arrangement: KeysArrangement) -> String {
+        switch arrangement {
+        case .soft: return "Soft"
+        case .open: return "Open"
+        case .lifted: return "Lifted"
+        }
+    }
+
+    private func keysVariantComposition(
+        from base: Composition,
+        arrangement: KeysArrangement,
+        effectiveFromBar: Int = 0,
+        effectiveFromStep: Int = 0
+    ) -> Composition {
+        let authoredVariant = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: base.seed,
+                bars: base.bars,
+                tempoBPM: base.tempoBPM,
+                influence: MusicalInfluence(
+                    grooveDensity: activePulseDensity ?? .steady,
+                    breathingExpression: arrangement.breathingExpression
+                ),
+                bodyProfile: bodyDrivenProfile
+            )
+        )
+
+        let boundary = compositionBoundary(
+            bars: base.bars,
+            bar: effectiveFromBar,
+            step: effectiveFromStep
+        )
+        let preservedEvents = base.events.filter { event in
+            event.track != .keys || !isAtOrAfter(event, boundary: boundary)
+        }
+        let keysEvents = authoredVariant.events.filter { event in
+            event.track == .keys && isAtOrAfter(event, boundary: boundary)
+        }
+        let events = (preservedEvents + keysEvents)
+            .sorted(by: MusicalEvent.canonicalOrder)
+
+        let preservedAutomation = base.automation.filter { event in
+            event.track != .keys || !isAtOrAfter(event, boundary: boundary)
+        }
+        let keysAutomation = authoredVariant.automation.filter { event in
+            event.track == .keys && isAtOrAfter(event, boundary: boundary)
+        }
+        let automation = (preservedAutomation + keysAutomation).sorted { lhs, rhs in
+            if lhs.bar != rhs.bar { return lhs.bar < rhs.bar }
+            if lhs.step != rhs.step { return lhs.step < rhs.step }
+            return lhs.track.rawValue < rhs.track.rawValue
+        }
+
+        return Composition(
+            seed: base.seed,
+            bars: base.bars,
+            tempoBPM: base.tempoBPM,
+            meterNumerator: base.meterNumerator,
+            meterDenominator: base.meterDenominator,
+            events: events,
+            automation: automation
+        )
+    }
+
+    private func percussionVariantComposition(
+        from base: Composition,
+        density: GrooveDensity,
+        effectiveFromBar: Int = 0,
+        effectiveFromStep: Int = 0
+    ) -> Composition {
+        let authoredVariant = AfroGrooveComposer().compose(
+            CompositionRequest(
+                seed: base.seed,
+                bars: base.bars,
+                tempoBPM: base.tempoBPM,
+                influence: MusicalInfluence(
+                    grooveDensity: density,
+                    breathingExpression: activeKeysArrangement?.breathingExpression ?? 0.5
+                ),
+                bodyProfile: bodyDrivenProfile
+            )
+        )
+
+        let boundary = compositionBoundary(
+            bars: base.bars,
+            bar: effectiveFromBar,
+            step: effectiveFromStep
+        )
+        let preservedEvents = base.events.filter { event in
+            event.track != .percussion || !isAtOrAfter(event, boundary: boundary)
+        }
+        let percussionEvents = authoredVariant.events.filter { event in
+            event.track == .percussion && isAtOrAfter(event, boundary: boundary)
+        }
+        let events = (preservedEvents + percussionEvents)
+            .sorted(by: MusicalEvent.canonicalOrder)
+
+        return Composition(
+            seed: base.seed,
+            bars: base.bars,
+            tempoBPM: base.tempoBPM,
+            meterNumerator: base.meterNumerator,
+            meterDenominator: base.meterDenominator,
+            events: events,
+            automation: base.automation
+        )
+    }
+
+    private typealias CompositionBoundary = (bar: Int, step: Int)
+
+    private func compositionBoundary(
+        bars: Int,
+        bar: Int,
+        step: Int
+    ) -> CompositionBoundary {
+        let maximumBar = max(bars - 1, 0)
+        return (
+            bar: min(max(bar, 0), maximumBar),
+            step: min(max(step, 0), Composition.stepsPerBar - 1)
+        )
+    }
+
+    private func isAtOrAfter(
+        _ event: MusicalEvent,
+        boundary: CompositionBoundary
+    ) -> Bool {
+        event.bar > boundary.bar
+            || (event.bar == boundary.bar && event.step >= boundary.step)
+    }
+
+    private func isAtOrAfter(
+        _ event: MusicalAutomationEvent,
+        boundary: CompositionBoundary
+    ) -> Bool {
+        event.bar > boundary.bar
+            || (event.bar == boundary.bar && event.step >= boundary.step)
+    }
+
+    private func handleInterruption() {
+        guard state == .playing || state == .preparing || state == .paused else { return }
+        generation = UUID()
+        projectionTask?.cancel()
+        projectionTask = nil
+        playback?.stop()
+        transportPosition = nil
+        state = .interrupted
+        lastFailureMessage = "Playback stopped after an audio interruption. Tap Restart groove."
+    }
+
+    private func compositionSeed(for sessionID: UUID) -> UInt64 {
+        let hex = sessionID.uuidString.replacingOccurrences(of: "-", with: "")
+        return UInt64(hex.prefix(16), radix: 16) ?? 0
+    }
+}

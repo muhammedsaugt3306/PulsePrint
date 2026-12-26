@@ -50,14 +50,14 @@ Facial expression classes are not proof of a person's actual emotion, personalit
 
 - Live Jam is the preferred experience: an authored base groove starts immediately; valid live signals introduce controlled changes while music continues.
 - The user selects a sound kit before camera capture.
-- First kit: Afro Groove.
-- Three instrument roles: drums/percussion, bass, keys/melody.
+- Three approved sound palettes: Afro Groove, Lo-Fi Room and Night Drive. Afro Groove is the only implemented kit today; do not show future palettes as selectable until their complete audio path is ready.
+- Three top-level instrument roles per palette: drums/percussion, bass, keys/melody; each palette has its own instrument voices, patterns, harmony, timbres and mix.
 - The first prototype uses a constrained 4/4 arrangement, a small set of authored patterns, scale-safe notes and changes quantized to musical boundaries.
 - A first test loop can be 8 bars at a provisional 96 BPM (about 20 seconds). This is a prototype setting, not a final musical identity.
 - Music generation is local. Use AVAudioEngine/AVAudioUnitSampler and original or properly licensed sound assets.
 - M04.1 uses offline-rendered PCM buffers with one AVAudioPlayerNode per instrument track; M04.2 adds deterministic one-bar, single-track auditions in Sound Kit through a coordinator-owned preview controller. AVAudioUnitSampler remains an option only if listening, latency and licence evidence justify it.
 - No external AI music-generation API is needed or planned for V1.
-- No Loop Lab-owned backend is needed for local creation, saved loops and native sharing.
+- No Loop Lab-owned backend is needed for local creation, saved loops and native sharing. The product owner now requires one centrally managed Presage service identity with no per-user API-key entry. Prefer the documented Presage OAuth path. A custom Loop Lab credential broker is blocked until Presage confirms an SDK-supported server-side token exchange; never return the master API key to clients. See references/SMARTSPECTRA-AUTH-ARCHITECTURE.md.
 - The user can learn optional expression commands: LIFT and SPARK, subject to physical-device reliability testing.
 - The final artifact is a playable, replayable loop plus a designed cover; local save, remix and share are core product goals.
 - Finish must be a real lifecycle transition: capture the actual active composition before stopping resources, route to an app-owned transient result, and never imply that result is saved until M07 persistence succeeds. See references/FINISH-RESULT-FLOW.md.
@@ -69,7 +69,7 @@ Read references/LIVE-JAM-INTERACTION.md before changing mappings.
 - Pulse rate: bounded influence on groove density/variation, never a direct one-heartbeat-one-beat mapping.
 - Pulse-derived arterial-pressure trace: optional rhythmic texture/accent modulation only if its stability and musical value are proven. It is not blood pressure.
 - Breathing rate: select one authored Keys phrase — Soft / Open / Lifted — after freshness, stability, confidence and SDK-validation gates; sensor changes land on the next bar.
-- Chest/abdominal breathing trace: a separate future option for slow filter/envelope modulation, only after physical-device validation; never map raw frame samples directly to audio.
+- Chest breathing trace: a quality-gated slow Keys filter/envelope control candidate; abdomen trace may influence a separate Bass envelope only after physical-device validation and proof that it is not redundant with chest. Never map raw frame samples directly to audio.
 - Stable HAPPY expression classification: experimental **LIFT** command, which introduces a pre-authored melodic variation.
 - Stable SURPRISE expression classification: experimental **SPARK** command, which triggers a pre-authored percussion fill.
 - Touch: kit selection, sound preview, add/remove sequencer step, melody pad, pattern selection, mute/solo and transport.
@@ -91,7 +91,7 @@ Expression commands must use the SDK's stable flag and confidence scores, app-le
 
 ## Music quality rules
 
-Read references/MUSIC-ENGINE.md.
+Read references/MUSIC-ENGINE.md and references/M05.5-INSTRUMENT-VOICES-AND-PALETTES.md.
 
 - No unconstrained random notes.
 - Use authored grooves, chord progressions, scales, phrase lengths and fills.
@@ -133,12 +133,14 @@ The UI must look hand-designed and production-ready, not AI-generated.
 - Keep audio scheduling independent from SwiftUI rendering and SDK callbacks.
 - Unit-test mappings and deterministic composition with synthetic fixtures. Synthetic data is test-only and never contest demo evidence.
 - Physical iPhone testing is required for camera and live Presage proof.
-- CI: Bitrise macOS Xcode stack for iOS builds and Simulator tests; keep LoopLabCore tests in the same workflow. Pin external dependencies and commit Package.resolved when external packages are added.
+- CI: CircleCI macOS Xcode 27.1 is the active M05 validation path for LoopLabCore plus standard/compact iPhone Simulator app/UI tests; Bitrise remains available for device-package builds and alternate validation. Pin external dependencies and commit Package.resolved when external packages are added. Pin external dependencies and commit Package.resolved when external packages are added.
 - No secrets, Presage keys, OAuth plist, signing material or personal data in Git.
 
 ## Backend and privacy boundary
 
-No Loop Lab-owned backend is planned for V1. Presage authentication/service traffic remains external and must be disclosed accurately. SDK telemetry is intended to be disabled before readiness/measurement; this does not disable authentication or all network traffic. Do not claim the app is fully offline or that no data leaves the phone without a complete audit.
+The product owner requires one centrally managed Presage service identity and no per-user API-key entry. Use the documented Presage OAuth flow as the preferred production path. Do not expose the permanent API key in the IPA or a backend response. A custom Loop Lab credential broker is not approved for implementation until Presage confirms a supported server-side token-exchange contract accepted by the pinned Swift SDK. Do not reverse-proxy undocumented SDK endpoints or stream raw camera frames through Loop Lab infrastructure as a workaround. See references/SMARTSPECTRA-AUTH-ARCHITECTURE.md.
+
+No backend is needed for local music creation, saved loops and native sharing. A future backend may provide admin configuration, feature flags or entitlement controls without receiving camera frames or persisting biometric histories. Presage authentication/service traffic remains external and must be disclosed accurately. SDK telemetry is intended to be disabled before readiness/measurement; this does not disable authentication or all network traffic. Home cold launch must not perform Presage authentication or start the camera; authentication remains on the explicit sensing-start path. Do not claim the app is fully offline or that no data leaves the phone without a complete audit.
 
 Do not add LLM Insights, external AI music generation, third-party analytics, advertising or cloud storage in V1.
 
@@ -175,11 +177,14 @@ The repository may still be named PulsePrint until the user manually renames it.
 - references/SCREEN-ARCHITECTURE.md
 - references/MILESTONE-00-PRODUCT-DIRECTION.md
 - references/MILESTONE-01.md through references/MILESTONE-10.md
+- references/M05.3-SIGNAL-INTELLIGENCE.md
+- references/SMARTSPECTRA-INPUT-INVENTORY-AND-MUSIC-MAPPING.md
 - references/MILESTONE-11-FUTURE.md
 - references/MILESTONES.md
 - references/TWXSTARS-UIUX-RULES.md
 - references/UI-UX-QUALITY-GATE.md
 - references/SMARTSPECTRA-IOS.md
+- references/SMARTSPECTRA-AUTH-ARCHITECTURE.md
 - references/CHALLENGE.md
 - references/TWXSTARS-ENGINEERING-REFERENCE.md
 - references/PROJECT-STATUS.md
@@ -300,3 +305,7 @@ A UI Paused state is valid only while the native engine is actually resumable. I
 - Muted authored steps remain visible but subdued; lane selection is a separate future interaction and must never implicitly mute.
 - New/restarted sessions reset all track gains to 1 and clear mutedTracks.
 - Build #293 is the public Release candidate for the Build #292-green stage and predates M04.5: https://livepersona.app/downloads/LoopLab-iOS-Build293-unsigned.ipa
+
+## 2026-12-15 — Instrument-voice and palette direction
+
+The product owner expanded the palette target to Afro Groove, Lo-Fi Room and Night Drive, and rejected the current always-expanded Live Jam control stack. Read `references/M05.5-INSTRUMENT-VOICES-AND-PALETTES.md` before changing composition events, audio rendering, kit definitions or Live Jam instrument controls. The engine must model role → voice → event → renderer, use a hybrid local sample/synthesis strategy with verified licences, and preserve the accepted SmartSpectra decision timeline across the full session. The UI keeps three compact roles visible and exposes one focused instrument editor at a time.
