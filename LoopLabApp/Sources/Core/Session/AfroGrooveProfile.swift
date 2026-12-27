@@ -70,18 +70,40 @@ enum AfroGrooveProfile: String, CaseIterable, Equatable, Sendable, Identifiable 
         bars: Int,
         density: GrooveDensity? = nil,
         breathingExpression: Double = 0.5,
-        bodyProfile: BodyDrivenMusicalProfile? = nil
+        bodyProfile: BodyDrivenMusicalProfile? = nil,
+        bassArrangement: BassArrangement? = nil
+    ) -> Composition {
+        makeResolvedComposition(
+            seed: seed ^ seedSalt,
+            bars: bars,
+            density: density ?? startingDensity,
+            breathingExpression: breathingExpression,
+            bodyProfile: bodyProfile,
+            bassArrangement: bassArrangement
+        )
+    }
+
+    /// A variant's stored seed is already salted. Do not re-salt it or drop
+    /// the selected key when preparing/merging a live replacement phrase.
+    func makeResolvedComposition(
+        seed: UInt64,
+        bars: Int,
+        density: GrooveDensity,
+        breathingExpression: Double,
+        bodyProfile: BodyDrivenMusicalProfile?,
+        bassArrangement: BassArrangement? = nil
     ) -> Composition {
         let source = AfroGrooveComposer().compose(
             CompositionRequest(
-                seed: seed ^ seedSalt,
+                seed: seed,
                 bars: bars,
                 tempoBPM: tempoBPM,
                 influence: MusicalInfluence(
-                    grooveDensity: density ?? startingDensity,
+                    grooveDensity: density,
                     breathingExpression: breathingExpression
                 ),
-                bodyProfile: bodyProfile
+                bodyProfile: bodyProfile,
+                bassArrangement: bassArrangement
             )
         )
 

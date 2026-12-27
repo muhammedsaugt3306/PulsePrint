@@ -42,7 +42,7 @@ Relevant source:
 
 Loop Lab does **not** record or persist raw camera video or image frames.
 
-In [SmartSpectraSensingService.swift](LoopLabApp/Sources/Core/Sensing/SmartSpectraSensingService.swift), `sdk.config.imageOutputEnabled` is explicitly set to `false` before every session start. Presage documents that its SDK processes camera images/video on the end user's device and does not send raw images/video or derived face data to Presage.
+In [SmartSpectraSensingService.swift](LoopLabApp/Sources/Core/Sensing/SmartSpectraSensingService.swift), `sdk.config.imageOutputEnabled` is off before consent, enabled only for the active consented camera session to display a live framing preview, and disabled when capture stops. Preview frames are not saved by Loop Lab. Presage documents that its SDK processes camera images/video on the end user's device and does not send raw images/video or derived face data to Presage.
 
 Loop Lab does not make a broader claim that the SDK has zero network traffic: SmartSpectra authentication/service traffic (such as Presage OAuth / App Attest or SDK-required service calls) still uses external Presage infrastructure.
 

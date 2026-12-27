@@ -3,19 +3,14 @@ import SwiftUI
 struct HomeView: View {
     @Bindable var viewModel: HomeViewModel
 
-    @State private var isShowingClearLibraryConfirmation = false
-    @State private var isClearingLibrary = false
-    @State private var clearLibraryError: String?
-
     let onNewJam: () -> Void
     let onOpenLoop: (UUID) -> Void
-    let onDeleteAllLoops: () async -> Bool
     let onOpenSettings: () -> Void
     let onOpenControlGuide: () -> Void
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 20) {
                 header
                 introduction
                 loopLibrary
@@ -33,27 +28,7 @@ struct HomeView: View {
         .task {
             await viewModel.loadIfNeeded()
         }
-        .confirmationDialog(
-            "Delete all loops?",
-            isPresented: $isShowingClearLibraryConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Delete all loops", role: .destructive) {
-                Task {
-                    guard !isClearingLibrary else { return }
-                    isClearingLibrary = true
-                    clearLibraryError = nil
-                    let deleted = await onDeleteAllLoops()
-                    if !deleted {
-                        clearLibraryError = "Your loops couldn’t be deleted. Try again."
-                    }
-                    isClearingLibrary = false
-                }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This removes every saved loop from this device. This can’t be undone.")
-        }
+
     }
 
     private var header: some View {
@@ -92,31 +67,18 @@ struct HomeView: View {
     }
 
     private var introduction: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Make a new loop")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(LoopLabTheme.primaryText)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-
-            Text("Start with a sound kit, then shape the groove as it plays.")
-                .font(.body)
-                .foregroundStyle(LoopLabTheme.primaryText)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Button(action: onNewJam) {
-                Label("New Jam", systemImage: "plus")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 48)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.roundedRectangle(radius: 14))
-            .tint(LoopLabTheme.actionBlue)
-            .accessibilityIdentifier("home.newJam")
-            .accessibilityHint("Opens the Sound Kit to start a new jam.")
+        Button(action: onNewJam) {
+            Label("New Jam", systemImage: "plus")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.roundedRectangle(radius: 14))
+        .tint(LoopLabTheme.actionBlue)
+        .accessibilityIdentifier("home.newJam")
+        .accessibilityHint("Opens the Sound Kit to start a new jam.")
     }
 
     private var loopLibrary: some View {
@@ -129,27 +91,7 @@ struct HomeView: View {
 
                 Spacer()
 
-                if isClearingLibrary {
-                    ProgressView()
-                        .controlSize(.small)
-                        .tint(LoopLabTheme.interactiveBlue)
-                        .accessibilityLabel("Deleting saved loops")
-                } else if !viewModel.loops.isEmpty {
-                    Button {
-                        clearLibraryError = nil
-                        isShowingClearLibraryConfirmation = true
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .font(.system(size: 19, weight: .medium))
-                            .foregroundStyle(LoopLabTheme.interactiveBlue)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Library options")
-                    .accessibilityHint("Shows options for your saved loops.")
-                    .accessibilityIdentifier("home.libraryOptions")
-                } else if viewModel.isLoading {
+                if viewModel.isLoading {
                     ProgressView()
                         .controlSize(.small)
                         .tint(LoopLabTheme.interactiveBlue)
@@ -215,14 +157,6 @@ struct HomeView: View {
                         Spacer(minLength: 4)
                         retryButton(title: "Try again", controlSize: .small)
                     }
-                }
-
-                if let clearLibraryError {
-                    Text(clearLibraryError)
-                        .font(.footnote)
-                        .foregroundStyle(LoopLabTheme.primaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("home.clearLibraryError")
                 }
             }
         }

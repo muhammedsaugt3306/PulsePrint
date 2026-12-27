@@ -558,7 +558,7 @@ final class AppCoordinatorTests: XCTestCase {
         let saved = try XCTUnwrap(repository.savedRecords.first)
         XCTAssertEqual(repository.saveCount, 1)
         XCTAssertEqual(saved.id, resultID)
-        XCTAssertEqual(saved.title, "Afro Groove Loop")
+        XCTAssertEqual(saved.title, SavedLoopRecord.generatedTitle(for: resultID))
         XCTAssertEqual(saved.selectedKit, snapshot.selectedKit)
         XCTAssertEqual(saved.composition, snapshot.composition)
         XCTAssertEqual(saved.createdAt, snapshot.sessionCreatedAt)
@@ -635,7 +635,7 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertEqual(coordinator.homeViewModel.loops, [record.summary])
     }
 
-    func testDeleteAllSavedLoopsWorksOnlyFromHomeAndRefreshesLibrary() async throws {
+    func testDeleteAllSavedLoopsWorksOnlyFromSettingsAndRefreshesLibrary() async throws {
         let repository = CoordinatorLoopLibraryRepository()
         let first = makeCoordinatorSavedRecord(title: "First")
         let second = makeCoordinatorSavedRecord(title: "Second")
@@ -650,6 +650,9 @@ final class AppCoordinatorTests: XCTestCase {
         XCTAssertEqual(repository.savedRecords.count, 2)
 
         coordinator.path.removeAll()
+        let rejectedHome = await coordinator.deleteAllSavedLoops()
+        XCTAssertFalse(rejectedHome)
+        coordinator.openSettings()
         let deleted = await coordinator.deleteAllSavedLoops()
 
         XCTAssertTrue(deleted)

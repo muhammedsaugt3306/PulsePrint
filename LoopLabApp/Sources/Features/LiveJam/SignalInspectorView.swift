@@ -106,7 +106,7 @@ struct SignalInspectorView: View {
                     diagnostics.diagnostics(for: .abdomenBreathing)?.latestValue,
                     suffix: ""
                 ),
-                audioRoute: "Quality-gated abdominal trace → Bass expression",
+                audioRoute: "Quality-gated abdominal trace → Bass phrase and expression",
                 records: history.abdomenTrace
             )
 

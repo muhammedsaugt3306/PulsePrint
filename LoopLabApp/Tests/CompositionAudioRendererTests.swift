@@ -5,6 +5,55 @@ import LoopLabCore
 final class CompositionAudioRendererTests: XCTestCase {
     private let renderer = CompositionAudioRenderer()
 
+    func testDifferentAcceptedProfilesRenderDistinctOneBarWaveforms() throws {
+        let composer = AfroGrooveComposer()
+        let low = BodyDrivenMusicalProfile(pulseEnergy: 0.20, breathingEnergy: 0.20,
+            chestPosition: 0.25, chestMotion: 0.15, fingerprintSeed: 0x101,
+            abdomenPosition: 0.20, abdomenMotion: 0.15)
+        let high = BodyDrivenMusicalProfile(pulseEnergy: 0.85, breathingEnergy: 0.82,
+            chestPosition: 0.82, chestMotion: 0.90, fingerprintSeed: 0xF17,
+            abdomenPosition: 0.72, abdomenMotion: 0.85)
+        func audio(_ profile: BodyDrivenMusicalProfile, dense: Bool) throws -> RenderedCompositionAudio {
+            let full = composer.compose(.init(seed: profile.fingerprintSeed, bars: 8,
+                influence: .init(grooveDensity: dense ? .driving : .sparse,
+                                 breathingExpression: profile.breathingEnergy),
+                bodyProfile: profile, bassArrangement: dense ? .run : .hold))
+            return try renderer.render(full.rebasedBar(at: 2), sampleRate: 8_000)
+        }
+        let a = try audio(low, dense: false)
+        let b = try audio(high, dense: true)
+        XCTAssertEqual(a.frameCount, b.frameCount)
+        for track in InstrumentTrack.allCases {
+            let x = try XCTUnwrap(a.tracks.first { $0.track == track }).samples
+            let y = try XCTUnwrap(b.tracks.first { $0.track == track }).samples
+            let cross = zip(x, y).reduce(0.0) { $0 + Double($1.0) * Double($1.1) }
+            let norm = sqrt(x.reduce(0.0) { $0 + Double($1) * Double($1) }
+                          * y.reduce(0.0) { $0 + Double($1) * Double($1) })
+            XCTAssertGreaterThan(norm, 0)
+            XCTAssertLessThan(abs(cross) / max(norm, 1e-12), 0.95,
+                              "\(track) must change actual PCM, not only its UI label")
+        }
+    }
+
+    func testSelectiveBassRenderMatchesTheMixAndPhrasesDifferInPCM() throws {
+        let renderer = CompositionAudioRenderer()
+        let composer = AfroGrooveComposer()
+        var pcm: [[Float]] = []
+        for arrangement in BassArrangement.allCases {
+            let composition = composer.compose(.init(seed: 7, bars: 2,
+                influence: .init(grooveDensity: .steady, breathingExpression: 0.5),
+                bassArrangement: arrangement))
+            let mix = try renderer.render(composition, sampleRate: 8_000)
+            let selected = try renderer.render(composition, sampleRate: 8_000, tracks: [.bass])
+            XCTAssertEqual(selected.tracks.count, 1)
+            let samples = try XCTUnwrap(selected.tracks.first?.samples)
+            XCTAssertEqual(samples, mix.tracks.first { $0.track == .bass }?.samples)
+            pcm.append(samples)
+        }
+        XCTAssertNotEqual(pcm[0], pcm[1])
+        XCTAssertNotEqual(pcm[1], pcm[2])
+    }
+
     func testEightBarCompositionRendersTwentySecondsAcrossAllThreeTracks() throws {
         let composition = makeComposition()
         let rendered = try renderer.render(composition)

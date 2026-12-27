@@ -26,7 +26,8 @@ struct CompositionAudioRenderer: Sendable {
 
     func render(
         _ composition: Composition,
-        sampleRate: Double = Self.defaultSampleRate
+        sampleRate: Double = Self.defaultSampleRate,
+        tracks requestedTracks: Set<InstrumentTrack> = Set(InstrumentTrack.allCases)
     ) throws -> RenderedCompositionAudio {
         guard sampleRate.isFinite, (8_000...48_000).contains(sampleRate) else {
             throw CompositionAudioRenderError.invalidSampleRate
@@ -59,12 +60,13 @@ struct CompositionAudioRenderer: Sendable {
         let stepsPerBar = Composition.stepsPerBar
         let secondsPerStep = secondsPerBar / Double(stepsPerBar)
 
-        var percussion = Array(repeating: Float.zero, count: frameCount)
-        var bass = Array(repeating: Float.zero, count: frameCount)
-        var keys = Array(repeating: Float.zero, count: frameCount)
+        var percussion = Array(repeating: Float.zero, count: requestedTracks.contains(.percussion) ? frameCount : 0)
+        var bass = Array(repeating: Float.zero, count: requestedTracks.contains(.bass) ? frameCount : 0)
+        var keys = Array(repeating: Float.zero, count: requestedTracks.contains(.keys) ? frameCount : 0)
 
         for (eventIndex, event) in composition.events.enumerated() {
-            guard (0..<composition.bars).contains(event.bar),
+            guard requestedTracks.contains(event.track),
+                  (0..<composition.bars).contains(event.bar),
                   (0..<stepsPerBar).contains(event.step),
                   (0...127).contains(event.midiNote),
                   event.velocity > 0 else {
@@ -111,7 +113,7 @@ struct CompositionAudioRenderer: Sendable {
                 RenderedTrackAudio(track: .percussion, samples: percussion),
                 RenderedTrackAudio(track: .bass, samples: bass),
                 RenderedTrackAudio(track: .keys, samples: keys)
-            ]
+            ].filter { requestedTracks.contains($0.track) }
         )
     }
 

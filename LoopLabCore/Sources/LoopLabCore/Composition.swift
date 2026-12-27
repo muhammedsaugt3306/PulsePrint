@@ -131,8 +131,8 @@ public struct SoundPaletteDefinition: Equatable, Sendable, Identifiable {
             displayName: "Afro Groove",
             availability: .playable,
             percussionVoices: [.kick, .clap, .closedHat, .openHat, .shaker, .congaLow, .congaHigh],
-            bassVoices: [.bassFoundation],
-            keysVoices: [.keysLead]
+            bassVoices: [.bassFoundation, .bassSub, .bassSynth],
+            keysVoices: [.keysLead, .keysPad, .keysPluck]
         ),
         .init(
             id: .loFiRoom,
@@ -260,6 +260,19 @@ public struct BodyDrivenMusicalProfile: Equatable, Sendable {
     }
 }
 
+/// Three authored Bass phrases; each keeps the current chord progression.
+public enum BassArrangement: String, CaseIterable, Codable, Sendable, Hashable {
+    case hold, groove, run
+
+    public var title: String {
+        switch self {
+        case .hold: return "Hold"
+        case .groove: return "Groove"
+        case .run: return "Run"
+        }
+    }
+}
+
 public struct CompositionRequest: Equatable, Sendable {
     public let seed: UInt64
     public let bars: Int
@@ -267,6 +280,7 @@ public struct CompositionRequest: Equatable, Sendable {
     public let influence: MusicalInfluence
     public let commands: [JamCommandEvent]
     public let bodyProfile: BodyDrivenMusicalProfile?
+    public let bassArrangement: BassArrangement?
 
     public init(
         seed: UInt64,
@@ -274,7 +288,8 @@ public struct CompositionRequest: Equatable, Sendable {
         tempoBPM: Double = 96,
         influence: MusicalInfluence,
         commands: [JamCommandEvent] = [],
-        bodyProfile: BodyDrivenMusicalProfile? = nil
+        bodyProfile: BodyDrivenMusicalProfile? = nil,
+        bassArrangement: BassArrangement? = nil
     ) {
         precondition(tempoBPM.isFinite && tempoBPM > 0)
         self.seed = seed
@@ -283,6 +298,7 @@ public struct CompositionRequest: Equatable, Sendable {
         self.influence = influence
         self.commands = commands
         self.bodyProfile = bodyProfile
+        self.bassArrangement = bassArrangement
     }
 }
 
@@ -316,6 +332,48 @@ public struct Composition: Equatable, Sendable {
     }
 }
 
+public extension Composition {
+    /// Rebase one real bar onto its own sample timeline for look-ahead rendering.
+    func rebasedBar(at bar: Int) -> Composition {
+        precondition((0..<bars).contains(bar))
+        return Composition(
+            seed: seed, bars: 1, tempoBPM: tempoBPM,
+            meterNumerator: meterNumerator, meterDenominator: meterDenominator,
+            events: events.filter { $0.bar == bar }.map {
+                MusicalEvent(track: $0.track, bar: 0, step: $0.step,
+                             midiNote: $0.midiNote, velocity: $0.velocity,
+                             durationSteps: $0.durationSteps, voice: $0.voice)
+            },
+            automation: automation.filter { $0.bar == bar }.map {
+                MusicalAutomationEvent(track: $0.track, bar: 0, step: $0.step,
+                                       parameter: $0.parameter, value: $0.value)
+            }
+        )
+    }
+
+    /// Keep the heard bar's events, rather than substituting a later variant.
+    func replacingBar(at bar: Int, with replacement: Composition) -> Composition {
+        precondition((0..<bars).contains(bar) && replacement.bars == 1)
+        let updatedEvents = events.filter { $0.bar != bar } + replacement.events.map {
+            MusicalEvent(track: $0.track, bar: bar, step: $0.step,
+                         midiNote: $0.midiNote, velocity: $0.velocity,
+                         durationSteps: $0.durationSteps, voice: $0.voice)
+        }
+        let updatedAutomation = automation.filter { $0.bar != bar } + replacement.automation.map {
+            MusicalAutomationEvent(track: $0.track, bar: bar, step: $0.step,
+                                   parameter: $0.parameter, value: $0.value)
+        }
+        return Composition(seed: seed, bars: bars, tempoBPM: tempoBPM,
+                           meterNumerator: meterNumerator, meterDenominator: meterDenominator,
+                           events: updatedEvents.sorted(by: MusicalEvent.canonicalOrder),
+                           automation: updatedAutomation.sorted { a, b in
+                               if a.bar != b.bar { return a.bar < b.bar }
+                               if a.step != b.step { return a.step < b.step }
+                               return a.track.rawValue < b.track.rawValue
+                           })
+    }
+}
+
 /// First-pass authored Afro Groove grammar. The seed selects only among authored
 /// alternatives; it never produces arbitrary pitches or unconstrained rhythms.
 public struct AfroGrooveComposer: Sendable {
@@ -344,7 +402,8 @@ public struct AfroGrooveComposer: Sendable {
                 bar: bar,
                 density: density,
                 variant: patternVariant,
-                bodyProfile: request.bodyProfile
+                bodyProfile: request.bodyProfile,
+                arrangement: request.bassArrangement
             )
             events += keysEvents(
                 bar: bar,
@@ -394,6 +453,17 @@ public struct AfroGrooveComposer: Sendable {
             }
         }
 
+        // Live pulse density must differ in more than the hat layer.
+        // Keep the downbeat, breathe in Light, add a syncopated pickup in Full.
+        switch density {
+        case .sparse:
+            kickSteps = Array(kickSteps.prefix(2))
+        case .steady:
+            break
+        case .driving:
+            kickSteps.append(phraseBar.isMultiple(of: 2) ? 12 : 15)
+        }
+
         if let bodyProfile {
             // In sensing mode the accepted pulse changes the actual kick
             // syncopation, not just the number of hats. Small physiological
@@ -409,7 +479,9 @@ public struct AfroGrooveComposer: Sendable {
             }
         }
 
-        let clapSteps = phraseBar == 3 ? [4, 12, 15] : [4, 12]
+        var clapSteps = [4, 12] // preserve the backbeat
+        if phraseBar == 3 && density != .sparse { clapSteps.append(15) }
+        if phraseBar == 1 && density == .driving { clapSteps.append(15) }
         let hatSteps: [Int]
         switch density {
         case .sparse:
@@ -422,6 +494,18 @@ public struct AfroGrooveComposer: Sendable {
             hatSteps = phraseBar == 3
                 ? [1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15]
                 : [2, 3, 4, 6, 7, 10, 11, 12, 14, 15]
+        }
+
+        // Full includes actual open hats; a Spark keeps its four-hit fill.
+        let openHatSteps: [Int]
+        if spark {
+            openHatSteps = [12, 13, 14, 15]
+        } else {
+            switch density {
+            case .sparse: openHatSteps = []
+            case .steady: openHatSteps = phraseBar == 3 ? [14] : []
+            case .driving: openHatSteps = phraseBar.isMultiple(of: 2) ? [6, 14] : [7, 15]
+            }
         }
 
         let bodyKickVelocity = bodyProfile.map { profile in
@@ -440,10 +524,10 @@ public struct AfroGrooveComposer: Sendable {
         for step in clapSteps {
             result.append(.init(
                 track: .percussion, bar: bar, step: step, midiNote: 39,
-                velocity: 88, voice: .clap
+                velocity: step == 15 ? 66 : (density == .driving ? 96 : 88), voice: .clap
             ))
         }
-        for step in hatSteps {
+        for step in hatSteps where !openHatSteps.contains(step) {
             result.append(.init(
                 track: .percussion, bar: bar, step: step, midiNote: 42,
                 velocity: bodyHatVelocity, voice: .closedHat
@@ -482,13 +566,11 @@ public struct AfroGrooveComposer: Sendable {
             ))
         }
 
-        if spark {
-            for step in [12, 13, 14, 15] {
-                result.append(.init(
-                    track: .percussion, bar: bar, step: step, midiNote: 46,
-                    velocity: 76, voice: .openHat
-                ))
-            }
+        for step in openHatSteps {
+            result.append(.init(
+                track: .percussion, bar: bar, step: step, midiNote: 46,
+                velocity: spark ? 76 : 64, voice: .openHat
+            ))
         }
         return result
     }
@@ -497,7 +579,8 @@ public struct AfroGrooveComposer: Sendable {
         bar: Int,
         density: GrooveDensity,
         variant: Int,
-        bodyProfile: BodyDrivenMusicalProfile?
+        bodyProfile: BodyDrivenMusicalProfile?,
+        arrangement: BassArrangement?
     ) -> [MusicalEvent] {
         // A-minor-centred prototype progression: Am7, Fmaj7, Cmaj7, G6.
         let roots = [45, 41, 48, 43]
@@ -510,16 +593,23 @@ public struct AfroGrooveComposer: Sendable {
         case 2: steps = [0, 8, 14]
         default: steps = [0, 7, 12]
         }
-        if density == .driving {
-            steps += [6, 14]
+        if let arrangement {
+            switch arrangement {
+            case .hold:
+                steps = phraseBar == 3 ? [0, 12] : [0, 8]
+            case .groove:
+                if variant.isMultiple(of: 2) == false { steps.append(15) }
+            case .run:
+                steps = phraseBar.isMultiple(of: 2)
+                    ? [0, 3, 7, 10, 14] : [0, 5, 8, 11, 15]
+            }
+        } else {
+            // Preserve legacy behavior for callers without an explicit phrase.
+            if density == .driving { steps += [6, 14] }
+            if density == .sparse { steps = phraseBar == 3 ? [0, 12] : [0] }
+            if variant == 1 && density != .sparse { steps.append(15) }
         }
-        if density == .sparse {
-            steps = phraseBar == 3 ? [0, 12] : [0]
-        }
-        if variant == 1 && density != .sparse {
-            steps.append(15)
-        }
-        if let bodyProfile {
+        if let bodyProfile, arrangement != .hold {
             let shift = Int((bodyProfile.pulseEnergy * 2).rounded())
             if shift > 0 {
                 steps = steps.map { step in step == 0 ? 0 : (step + shift) % Composition.stepsPerBar }
@@ -541,10 +631,35 @@ public struct AfroGrooveComposer: Sendable {
         let bodyDuration = bodyProfile.map {
             $0.abdomenPosition > 0.66 ? 3 : ($0.abdomenPosition < 0.28 ? 1 : 2)
         } ?? 2
-        return Array(Set(steps)).sorted().map { step in
-            .init(
-                track: .bass, bar: bar, step: step, midiNote: root,
-                velocity: bodyVelocity, durationSteps: bodyDuration, voice: .bassFoundation
+        return Array(Set(steps)).sorted().enumerated().map { index, step in
+            // Roots/fifths/octaves are chord-safe across the entire progression.
+            let note: Int
+            let duration: Int
+            let velocity: Int
+            switch arrangement {
+            case .some(.hold):
+                note = root
+                duration = 6
+                velocity = max(bodyVelocity - 8, 50)
+            case .some(.groove):
+                note = step >= 12 && phraseBar.isMultiple(of: 2) == false ? root + 7 : root
+                duration = bodyDuration
+                velocity = bodyVelocity
+            case .some(.run):
+                note = index == 0 ? root : (index.isMultiple(of: 3) ? root + 12 : root + 7)
+                duration = 1
+                velocity = index.isMultiple(of: 2) ? bodyVelocity : max(bodyVelocity - 10, 50)
+            case .none:
+                note = root
+                duration = bodyDuration
+                velocity = bodyVelocity
+            }
+            return .init(
+                track: .bass, bar: bar, step: step, midiNote: note,
+                velocity: velocity, durationSteps: arrangement == nil ? duration : min(duration, Composition.stepsPerBar - step), voice: bodyProfile.map { profile in
+                    profile.abdomenMotion > 0.55 ? .bassSynth
+                        : (profile.abdomenPosition < 0.32 ? .bassSub : .bassFoundation)
+                } ?? .bassFoundation
             )
         }
     }
@@ -584,7 +699,7 @@ public struct AfroGrooveComposer: Sendable {
             phraseA = motifs[motifIndex].map { $0 + registerShift }
             phraseB = motifs[responseIndex].reversed().map { $0 + registerShift }
             let liftRoot = phraseA[0]
-            liftPhrase = [liftRoot, phraseA[1], phraseA[2], phraseA[3], phraseA[3] + 5, phraseA[2]]
+            liftPhrase = [liftRoot, phraseA[1], phraseA[2], phraseA[3], liftRoot + 12, phraseA[2]]
         } else {
             phraseA = variant == 0 ? [69, 74, 72, 76] : [72, 76, 74, 79]
             phraseB = variant == 0 ? [76, 72, 74, 69] : [79, 74, 76, 72]
@@ -625,7 +740,11 @@ public struct AfroGrooveComposer: Sendable {
             duration = 3
         default:
             steps = [0, 3, 6, 8, 11, 14]
-            if variant == 0 {
+            if bodyProfile != nil {
+                // Let the fuller arrangement retain the user's accepted motif
+                // and register rather than replacing it with a generic phrase.
+                notes = [phrase[0], phrase[1], phrase[2], phrase[3], phrase[0] + 12, phrase[2]]
+            } else if variant == 0 {
                 notes = bar.isMultiple(of: 2)
                     ? [69, 72, 74, 76, 79, 81]
                     : [76, 79, 81, 79, 76, 74]
@@ -653,7 +772,10 @@ public struct AfroGrooveComposer: Sendable {
                 midiNote: min(max(note, 0), 127),
                 velocity: shapedVelocity,
                 durationSteps: shapedDuration,
-                voice: .keysLead
+                voice: bodyProfile.map { profile in
+                    profile.chestMotion > 0.55 || profile.breathingEnergy > 0.70 ? .keysPluck
+                        : (profile.breathingEnergy < 0.30 ? .keysPad : .keysLead)
+                } ?? .keysLead
             )
         }
     }

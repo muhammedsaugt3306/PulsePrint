@@ -307,7 +307,10 @@ final class AppCoordinator {
 
         let record = SavedLoopRecord(
             id: result.id,
-            title: "\(result.selectedKit.rawValue) Loop",
+            title: SavedLoopRecord.generatedTitle(
+                for: result.id,
+                avoiding: Set(homeViewModel.loops.map(\.title))
+            ),
             selectedKit: result.selectedKit,
             composition: result.composition,
             createdAt: result.sessionCreatedAt,
@@ -439,7 +442,7 @@ final class AppCoordinator {
 
     @discardableResult
     func deleteAllSavedLoops() async -> Bool {
-        guard path.isEmpty else {
+        guard path == [.settings] else {
             return false
         }
 

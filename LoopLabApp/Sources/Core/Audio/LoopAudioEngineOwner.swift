@@ -25,13 +25,30 @@ final class LoopAudioEngineOwner: LoopAudioPlayback, LoopFullAudioPlayback {
     func prepareLiveJam(
         _ composition: Composition,
         percussionVariants: [GrooveDensity: Composition],
-        keysVariants: [KeysArrangement: Composition]
+        keysVariants: [KeysArrangement: Composition],
+        bassVariants: [BassArrangement: Composition]
     ) async throws {
         try await service.prepareLiveJam(
             composition,
             percussionVariants: percussionVariants,
-            keysVariants: keysVariants
+            keysVariants: keysVariants,
+            bassVariants: bassVariants
         )
+    }
+
+    var supportsAdaptiveLiveJam: Bool { true }
+
+    func prepareAdaptiveLiveJam(_ composition: Composition) async throws {
+        try await service.prepareAdaptiveLiveJam(composition)
+    }
+
+    func enqueueAdaptiveBar(_ bar: Composition, absoluteBar: Int64) async -> Bool {
+        guard let engine else { return false }
+        return await engine.enqueueAdaptiveBar(bar, absoluteBar: absoluteBar)
+    }
+
+    func scheduledAdaptiveBar(at absoluteBar: Int64) -> Composition? {
+        engine?.scheduledAdaptiveBar(at: absoluteBar)
     }
 
     func playPreview(
@@ -74,6 +91,10 @@ final class LoopAudioEngineOwner: LoopAudioPlayback, LoopFullAudioPlayback {
 
     func setKeysArrangement(_ arrangement: KeysArrangement) {
         engine?.setKeysArrangement(arrangement)
+    }
+
+    func setBassArrangement(_ arrangement: BassArrangement) {
+        engine?.setBassArrangement(arrangement)
     }
 
     func setKeysFilterOpenness(_ openness: Double) {
