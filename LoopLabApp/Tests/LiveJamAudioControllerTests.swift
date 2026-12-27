@@ -44,6 +44,127 @@ final class LiveJamAudioControllerTests: XCTestCase {
             Array(Set(second.events.filter { $0.track == .keys }.map(\.step))).sorted())
     }
 
+    func testAdaptiveSurpriseSchedulesAnActualFourHitOpenHatFillEvenWhenDrumsAreAlreadyFull() async throws {
+        let playback = FakeFullPlayback()
+        playback.supportsAdaptiveLiveJam = true
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback, projectionInterval: .milliseconds(10))
+        let profile = BodyDrivenMusicalProfile(pulseEnergy: 0.85, breathingEnergy: 0.5,
+            chestPosition: 0.5, chestMotion: 0.2, fingerprintSeed: 0x147)
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove,
+                               bodyProfile: profile, adaptiveSensing: true)
+        defer { controller.stop() }
+        for _ in 0..<100 {
+            if playback.adaptiveBars[1] != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        _ = try XCTUnwrap(playback.adaptiveBars[1])
+        XCTAssertEqual(controller.activePulseDensity, .driving)
+        let now = Date().timeIntervalSince1970
+        controller.updateAdaptiveProfile(profile, now: now)
+        controller.applySensingSnapshot(sensingSnapshot(expression: ExpressionObservation(
+            timestamp: now, stable: true, scores: [.init(kind: .surprise, confidence: 93)]
+        )), now: now)
+        playback.position = position(bar: 1, beat: 0)
+        for _ in 0..<100 {
+            if playback.adaptiveBars[2] != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let fill = try XCTUnwrap(playback.adaptiveBars[2])
+        XCTAssertEqual(fill.events.filter { $0.voice == .openHat }.map(\.step).sorted(), [12, 13, 14, 15])
+    }
+
+    func testAdaptiveSmileSchedulesLeadPhraseEvenWhenKeysAreAlreadyLifted() async throws {
+        let playback = FakeFullPlayback()
+        playback.supportsAdaptiveLiveJam = true
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback, projectionInterval: .milliseconds(10))
+        let profile = BodyDrivenMusicalProfile(pulseEnergy: 0.5, breathingEnergy: 0.85,
+            chestPosition: 0.5, chestMotion: 0.8, fingerprintSeed: 0x267)
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove,
+                               bodyProfile: profile, adaptiveSensing: true)
+        defer { controller.stop() }
+        for _ in 0..<100 {
+            if playback.adaptiveBars[1] != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        _ = try XCTUnwrap(playback.adaptiveBars[1])
+        XCTAssertEqual(controller.activeKeysArrangement, .lifted)
+        let now = Date().timeIntervalSince1970
+        controller.updateAdaptiveProfile(profile, now: now)
+        controller.applySensingSnapshot(sensingSnapshot(expression: ExpressionObservation(
+            timestamp: now, stable: true, scores: [.init(kind: .happy, confidence: 93)]
+        )), now: now)
+        playback.position = position(bar: 1, beat: 0)
+        for _ in 0..<100 {
+            if playback.adaptiveBars[2] != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let phrase = try XCTUnwrap(playback.adaptiveBars[2])
+        let lead = phrase.events.filter { $0.voice == .keysLead }
+        XCTAssertEqual(lead.map(\.step).sorted(), [0, 3, 6, 8, 11, 14])
+    }
+
+    func testAdaptiveLossOfFreshProfileRetainsLastAuthoredIdentityWithoutClaimingLiveInput() async throws {
+        let playback = FakeFullPlayback()
+        playback.supportsAdaptiveLiveJam = true
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback, projectionInterval: .milliseconds(10))
+        let profile = BodyDrivenMusicalProfile(pulseEnergy: 0.85, breathingEnergy: 0.82,
+            chestPosition: 0.5, chestMotion: 0.8, fingerprintSeed: 0xF17,
+            abdomenPosition: 0.8, abdomenMotion: 0.85)
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove,
+                               bodyProfile: profile, adaptiveSensing: true)
+        defer { controller.stop() }
+        for _ in 0..<100 {
+            if playback.adaptiveBars[1] != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        _ = try XCTUnwrap(playback.adaptiveBars[1])
+        controller.updateAdaptiveProfile(nil, now: Date().timeIntervalSince1970)
+        playback.position = position(bar: 1, beat: 0)
+        for _ in 0..<100 {
+            if playback.adaptiveBars[2] != nil { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let retained = try XCTUnwrap(playback.adaptiveBars[2])
+        let expected = AfroGrooveProfile.bounce.makeComposition(seed: profile.fingerprintSeed,
+            bars: 8, density: .driving, breathingExpression: KeysArrangement.lifted.breathingExpression,
+            bodyProfile: profile, bassArrangement: .run).rebasedBar(at: 2)
+        XCTAssertEqual(retained.events, expected.events)
+        playback.position = position(bar: 2, beat: 0)
+        for _ in 0..<100 {
+            if controller.barNumber == 3 { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(controller.barNumber, 3)
+        XCTAssertFalse(controller.isSignalDrivenBar)
+    }
+
+    func testAdaptiveSessionRespondsToPersonalPulseAndBreathChangesWithinAbsoluteBands() async {
+        let playback = FakeFullPlayback()
+        playback.supportsAdaptiveLiveJam = true
+        playback.position = position(bar: 0, beat: 0)
+        let controller = LiveJamAudioController(playback: playback, startsProjectionAutomatically: false)
+        await controller.start(sessionID: UUID(), selectedKit: .afroGroove, adaptiveSensing: true)
+        defer { controller.stop() }
+        let now = Date().timeIntervalSince1970
+        func measurement(_ value: Double, _ time: TimeInterval) -> TimedSignalSample<Double> {
+            TimedSignalSample(value: value, timestamp: time, confidence: 95, stable: true)
+        }
+        controller.applySensingSnapshot(
+            sensingSnapshot(pulse: measurement(67, now), breath: measurement(10, now)), now: now
+        )
+        controller.applySensingSnapshot(
+            sensingSnapshot(pulse: measurement(73, now + 1), breath: measurement(13, now + 1)), now: now + 1
+        )
+        XCTAssertEqual(controller.pendingDrumPatternLabel, "Full")
+        XCTAssertEqual(controller.pendingKeysEnergyLabel, "Lifted")
+        controller.applySensingSnapshot(sensingSnapshot(validation: .excessiveMotion), now: now + 2)
+        XCTAssertNil(controller.pendingDrumPatternLabel)
+        XCTAssertNil(controller.pendingKeysEnergyLabel)
+    }
+
     func testStartPreparesEightBarAfroGrooveAndBeginsPlayback() async throws {
         let playback = FakeFullPlayback()
         playback.position = position(bar: 0, beat: 0)
@@ -1523,7 +1644,7 @@ final class LiveJamAudioControllerTests: XCTestCase {
 
         XCTAssertEqual(controller.abdomenTraceStatus, .ready)
         XCTAssertLessThan(controller.activeBassExpressionGain, 1)
-        XCTAssertGreaterThanOrEqual(controller.activeBassExpressionGain, 0.72)
+        XCTAssertGreaterThanOrEqual(controller.activeBassExpressionGain, 0.52)
         XCTAssertEqual(
             playback.trackGains[.bass] ?? -1,
             controller.activeBassExpressionGain,

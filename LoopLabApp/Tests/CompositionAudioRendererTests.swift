@@ -35,6 +35,54 @@ final class CompositionAudioRendererTests: XCTestCase {
         }
     }
 
+    func testEachAcceptedSignalIndependentlyChangesAudiblePCM() throws {
+        // Fixed kit, tempo, seed, bar and all unrelated sensor inputs.
+        // These are controlled fixtures, not a physical-camera recording.
+        func audio(pulse: Double = 0.5, breath: Double = 0.42,
+                   chest: Double = 0.2, chestMotion: Double = 0.2,
+                   abdomen: Double = 0.5, density: GrooveDensity = .steady,
+                   bass: BassArrangement = .groove,
+                   command: ExpressionCommand? = nil, variation: Int = 0) throws -> RenderedCompositionAudio {
+            let profile = BodyDrivenMusicalProfile(pulseEnergy: pulse, breathingEnergy: breath,
+                chestPosition: chest, chestMotion: chestMotion, fingerprintSeed: 77,
+                abdomenPosition: abdomen, abdomenMotion: abdomen)
+            let commands = command.map { [JamCommandEvent(command: $0, bar: 2, variation: variation)] } ?? []
+            let full = AfroGrooveComposer().compose(.init(seed: 77, bars: 8,
+                influence: .init(grooveDensity: density, breathingExpression: 0.5),
+                commands: commands, bodyProfile: profile, bassArrangement: bass))
+            return try renderer.render(full.rebasedBar(at: 2), sampleRate: 8_000)
+        }
+        func assertAudibleDifference(_ a: RenderedCompositionAudio, _ b: RenderedCompositionAudio,
+                                     track: InstrumentTrack, name: String) throws {
+            let x = try XCTUnwrap(a.tracks.first { $0.track == track }).samples
+            let y = try XCTUnwrap(b.tracks.first { $0.track == track }).samples
+            XCTAssertEqual(x.count, y.count)
+            XCTAssertGreaterThan(rootMeanSquare(x), 0.001)
+            XCTAssertGreaterThan(rootMeanSquare(y), 0.001)
+            let difference = sqrt(zip(x, y).reduce(0.0) {
+                let d = Double($1.0) - Double($1.1)
+                return $0 + d * d
+            } / Double(x.count))
+            XCTAssertGreaterThan(difference / max(rootMeanSquare(x), rootMeanSquare(y)), 0.12, name)
+        }
+        let baseline = try audio()
+        try assertAudibleDifference(baseline, audio(pulse: 0.85, density: .driving),
+                                    track: .percussion, name: "Pulse")
+        // Both breaths retain the same selected arrangement; the actual
+        // notes and articulation must nevertheless respond to the rate.
+        try assertAudibleDifference(baseline, audio(breath: 0.62), track: .keys, name: "Breath")
+        try assertAudibleDifference(baseline, audio(chest: 0.8, chestMotion: 0.8),
+                                    track: .keys, name: "Chest")
+        try assertAudibleDifference(baseline, audio(abdomen: 0.8, bass: .run),
+                                    track: .bass, name: "Abdomen")
+        let smile = try audio(command: .lift)
+        try assertAudibleDifference(baseline, smile, track: .keys, name: "Smile")
+        try assertAudibleDifference(smile, audio(command: .lift, variation: 1),
+                                    track: .keys, name: "New smile")
+        try assertAudibleDifference(baseline, audio(command: .spark),
+                                    track: .percussion, name: "Surprise")
+    }
+
     func testSelectiveBassRenderMatchesTheMixAndPhrasesDifferInPCM() throws {
         let renderer = CompositionAudioRenderer()
         let composer = AfroGrooveComposer()

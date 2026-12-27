@@ -648,7 +648,12 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         for equalizer in keysEqualizers {
             let band = equalizer.bands[0]
             band.filterType = .lowPass
-            band.frequency = Float(900 + bounded * 4_100)
+            // Preserve the original neutral tone at 0.5, but make either
+            // direction substantially more audible for consented live movement.
+            let cutoff = bounded < 0.5
+                ? 650 * pow(2_950.0 / 650, bounded * 2)
+                : 2_950 * pow(8_000.0 / 2_950, (bounded - 0.5) * 2)
+            band.frequency = Float(cutoff)
             band.bandwidth = 0.7
             band.bypass = false
         }

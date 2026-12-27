@@ -1,13 +1,16 @@
 import SwiftUI
+import UIKit
 import LoopLabCore
 
 struct LiveJamView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage(LoopLabInteractionPreferences.hapticsEnabledKey)
     private var hapticsEnabled = true
     @State private var signalNow = Date().timeIntervalSince1970
+    @State private var signalHistory: SensingSignalHistorySnapshot?
 #if DEBUG
     @State private var showingSignalInspector = false
 #endif
@@ -52,10 +55,16 @@ struct LiveJamView: View {
             LiveJamInstrumentEditorSheet(
                 audioController: audioController,
                 track: track,
-                paletteID: activeSession?.selectedKit?.paletteID ?? .afroGroove
+                paletteID: activeSession?.selectedKit?.paletteID ?? .afroGroove,
+                sensingService: sensingService, mode: mode
             )
         }
 #if DEBUG
+        .toolbar {
+            if mode == .sensing {
+                ToolbarItem(placement: .topBarTrailing) { signalInspectorButton }
+            }
+        }
         .sheet(isPresented: $showingSignalInspector) {
             NavigationStack {
                 SignalInspectorView(sensingService: sensingService)
@@ -79,8 +88,10 @@ struct LiveJamView: View {
                 let now = Date().timeIntervalSince1970
                 signalNow = now
                 let snapshot = sensingService.latestSnapshot()
+                let history = sensingService.signalHistorySnapshot()
+                signalHistory = history
                 audioController.updateAdaptiveProfile(BodySessionMusicProfiler().makeProfile(
-                    snapshot: snapshot, history: sensingService.signalHistorySnapshot(), now: now
+                    snapshot: snapshot, history: history, now: now
                 ).flatMap { hasFreshMusicalInput ? $0 : nil }, now: now)
                 let chestSamples = sensingService.chestTraceSamples(
                     after: audioController.lastProcessedChestTraceTimestamp
@@ -195,18 +206,30 @@ struct LiveJamView: View {
     ) -> some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    introduction
+                VStack(alignment: .leading, spacing: 13) {
                     sessionSummary(selectedKit, profile: profile)
-                    performanceSignalStage
-                    latestMove
-                    instrumentStage
-                    compactRecovery
+                    if horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize && mode == .sensing {
+                        HStack(alignment: .top, spacing: 28) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                performanceSignalStage
+                                latestMove
+                                compactRecovery
+                            }
+                            .frame(maxWidth: 340, alignment: .leading)
+                            instrumentStage
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    } else {
+                        performanceSignalStage
+                        latestMove
+                        instrumentStage
+                        compactRecovery
+                    }
                 }
-                .frame(maxWidth: 560, alignment: .leading)
-                .padding(.horizontal, 24)
-                .padding(.top, 14)
-                .padding(.bottom, 24)
+                .frame(maxWidth: horizontalSizeClass == .regular ? 940 : 560, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, 9)
+                .padding(.bottom, 16)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .background(AccessibleSemanticColors.background(for: colorScheme))
             }
@@ -214,22 +237,13 @@ struct LiveJamView: View {
             .background(AccessibleSemanticColors.background(for: colorScheme))
             .scrollIndicators(.hidden)
             .accessibilityIdentifier("liveJam.scroll")
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+
+            // Reserve actual layout space for transport so enlarged content
+            // cannot extend behind the footer on compact screens.
             playbackControls
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AccessibleSemanticColors.background(for: colorScheme))
-    }
-
-    @ViewBuilder
-    private var introduction: some View {
-        if canFinish {
-            HStack {
-                Spacer(minLength: 0)
-                finishAction
-            }
-        }
     }
 
     private var finishAction: some View {
@@ -237,20 +251,17 @@ struct LiveJamView: View {
             mediumImpactFeedbackToken += 1
             onFinish()
         } label: {
-            Text("Finish")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Color.white)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background(
-                    LoopLabTheme.actionBlue,
-                    in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                )
+            Text("Finish jam")
+                .font(.headline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 4)
         }
-        .buttonStyle(LoopLabPressButtonStyle())
-        .contentShape(Rectangle())
+        .buttonStyle(LiveJamTransportButtonStyle())
         .accessibilityIdentifier("liveJam.finish")
-        .accessibilityHint("Ends this jam and opens its temporary result.")
+        .accessibilityHint("Ends this jam and opens the result to save or share.")
     }
 
     private var canFinish: Bool {
@@ -268,45 +279,38 @@ struct LiveJamView: View {
         _ selectedKit: SoundKit,
         profile: AfroGrooveProfile
     ) -> some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 7) {
-                selectedKitLabel(selectedKit, profile: profile)
-                barPositionLabel
-                playbackStatusBadge
-                sensingStatusBadge
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            VStack(alignment: .leading, spacing: 8) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        selectedKitLabel(selectedKit, profile: profile)
-                        Spacer(minLength: 8)
-                        barPositionLabel
-                    }
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        selectedKitLabel(selectedKit, profile: profile)
-                        barPositionLabel
-                    }
+        VStack(alignment: .leading, spacing: 5) {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 5) {
+                    selectedKitLabel(selectedKit, profile: profile)
+                    barPositionLabel
                 }
-
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) {
+            } else {
+                HStack(alignment: .top, spacing: 10) {
+                    selectedKitLabel(selectedKit, profile: profile)
+                        .layoutPriority(1)
+                    Spacer(minLength: 4)
+                    barPositionLabel
+                }
+            }
+            // Live signals already identify the running sensing session. Keep
+            // status text when it matters (touch-only, waiting, or paused).
+            if mode != .sensing || !hasFreshMusicalInput || audioController.state != .playing || dynamicTypeSize.isAccessibilitySize {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
                         playbackStatusBadge
-                        Spacer(minLength: 8)
-                        sensingStatusBadge
+                        if mode != .sensing { sensingStatusBadge }
                     }
-
-                    VStack(alignment: .leading, spacing: 5) {
+                } else {
+                    HStack(spacing: 7) {
                         playbackStatusBadge
-                        sensingStatusBadge
+                        Spacer(minLength: 4)
+                        if mode != .sensing { sensingStatusBadge }
                     }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func selectedKitLabel(
@@ -314,20 +318,24 @@ struct LiveJamView: View {
         profile: AfroGrooveProfile
     ) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("\(selectedKit.rawValue) · \(profile.title)")
-                .font(.headline.weight(.semibold))
+            Text(selectedKit.rawValue)
+                .font(.title2.weight(.bold))
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("liveJam.selectedKit")
+            Text("\(profile.title) · \(Int((audioController.activeComposition?.tempoBPM ?? profile.tempoBPM).rounded())) BPM")
+                .font(.subheadline)
+                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("liveJam.profileTempo")
         }
         .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(selectedKit.rawValue), \(profile.title), \(profile.subtitle)")
     }
 
     @ViewBuilder
     private var barPositionLabel: some View {
         if let barNumber = audioController.barNumber {
-            Text("BAR \(barNumber) / \(audioController.totalBars)")
+            Text("Bar \(barNumber) / \(audioController.totalBars)")
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(LoopLabTheme.interactiveBlue)
@@ -340,133 +348,67 @@ struct LiveJamView: View {
     @ViewBuilder
     private var instrumentStage: some View {
         if audioController.activeComposition != nil {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline) {
-                    sectionLabel("PLAYING NOW", identifier: "liveJam.grooveHeading")
-                    Spacer(minLength: 8)
-
-                    if let beatNumber = audioController.beatNumber {
-                        Text("BEAT \(beatNumber) / 4")
-                            .font(.caption.weight(.semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(LoopLabTheme.interactiveBlue)
-                            .accessibilityIdentifier("liveJam.beatPosition")
+            VStack(alignment: .leading, spacing: 0) {
+                Divider().padding(.bottom, 10)
+                Group {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 4) {
+                            sectionLabel("Instruments", identifier: "liveJam.grooveHeading")
+                            beatPositionLabel
+                        }
+                    } else {
+                        HStack(alignment: .firstTextBaseline) {
+                            sectionLabel("Instruments", identifier: "liveJam.grooveHeading")
+                            Spacer(minLength: 6)
+                            beatPositionLabel
+                        }
                     }
                 }
+                .padding(.bottom, 6)
 
-                LiveJamTrackLane(
-                    track: .percussion,
-                    title: "Drums",
-                    systemImage: "circle.grid.3x3.fill",
-                    variationLabel: audioController.drumPatternLabel,
-                    pendingVariationLabel: mode == .sensing
-                        ? audioController.pendingDrumPatternLabel
-                        : nil,
-                    controlSourceLabel: nil,
-                    events: audioController.patternEvents(for: .percussion),
-                    currentStep: audioController.transportPosition?.stepIndex,
-                    barNumber: audioController.barNumber,
-                    totalBars: audioController.totalBars,
-                    state: audioController.state,
-                    isMuted: audioController.isTrackMuted(.percussion),
-                    isSoloed: audioController.isTrackSoloed(.percussion),
-                    isSilencedBySolo: audioController.soloedTrack != nil
-                        && !audioController.isTrackSoloed(.percussion),
-                    isSignalInfluenced: mode == .sensing
-                        && (audioController.lastChangeSource == .pulse
-                            || audioController.lastChangeSource == .expression)
-                        && audioController.signalAffectedTrack == .percussion,
-                    reactionToken: (audioController.lastChangeSource == .pulse
-                        || audioController.lastChangeSource == .expression)
-                        && audioController.signalAffectedTrack == .percussion
-                        ? audioController.reactionSequence
-                        : 0,
-                    onToggleSolo: {
-                        selectionFeedbackToken += 1
-                        audioController.toggleSolo(.percussion)
-                    },
-                    onToggleMute: {
-                        selectionFeedbackToken += 1
-                        audioController.toggleMute(.percussion)
-                    },
-                    onOpenEditor: { focusedTrack = .percussion }
-                )
-
-                LiveJamTrackLane(
-                    track: .bass,
-                    title: "Bass",
-                    systemImage: "waveform",
-                    variationLabel: audioController.bassPhraseLabel,
-                    pendingVariationLabel: mode == .sensing
-                        ? audioController.pendingBassPhraseLabel
-                        : nil,
-                    controlSourceLabel: nil,
-                    events: audioController.patternEvents(for: .bass),
-                    currentStep: audioController.transportPosition?.stepIndex,
-                    barNumber: audioController.barNumber,
-                    totalBars: audioController.totalBars,
-                    state: audioController.state,
-                    isMuted: audioController.isTrackMuted(.bass),
-                    isSoloed: audioController.isTrackSoloed(.bass),
-                    isSilencedBySolo: audioController.soloedTrack != nil
-                        && !audioController.isTrackSoloed(.bass),
-                    isSignalInfluenced: mode == .sensing
-                        && audioController.lastChangeSource == .abdomen
-                        && audioController.signalAffectedTrack == .bass,
-                    reactionToken: audioController.lastChangeSource == .abdomen
-                        ? audioController.reactionSequence
-                        : 0,
-                    onToggleSolo: {
-                        selectionFeedbackToken += 1
-                        audioController.toggleSolo(.bass)
-                    },
-                    onToggleMute: {
-                        selectionFeedbackToken += 1
-                        audioController.toggleMute(.bass)
-                    },
-                    onOpenEditor: { focusedTrack = .bass }
-                )
-
-                LiveJamTrackLane(
-                    track: .keys,
-                    title: "Keys",
-                    systemImage: "pianokeys",
-                    variationLabel: audioController.keysEnergyLabel,
-                    pendingVariationLabel: mode == .sensing
-                        ? audioController.pendingKeysEnergyLabel
-                        : nil,
-                    controlSourceLabel: nil,
-                    events: audioController.patternEvents(for: .keys),
-                    currentStep: audioController.transportPosition?.stepIndex,
-                    barNumber: audioController.barNumber,
-                    totalBars: audioController.totalBars,
-                    state: audioController.state,
-                    isMuted: audioController.isTrackMuted(.keys),
-                    isSoloed: audioController.isTrackSoloed(.keys),
-                    isSilencedBySolo: audioController.soloedTrack != nil
-                        && !audioController.isTrackSoloed(.keys),
-                    isSignalInfluenced: mode == .sensing
-                        && (audioController.lastChangeSource == .breath
-                            || audioController.lastChangeSource == .chest
-                            || audioController.lastChangeSource == .expression)
-                        && audioController.signalAffectedTrack == .keys,
-                    reactionToken: (audioController.lastChangeSource == .breath
-                        || audioController.lastChangeSource == .chest
-                        || audioController.lastChangeSource == .expression)
-                        && audioController.signalAffectedTrack == .keys
-                        ? audioController.reactionSequence
-                        : 0,
-                    onToggleSolo: {
-                        selectionFeedbackToken += 1
-                        audioController.toggleSolo(.keys)
-                    },
-                    onToggleMute: {
-                        selectionFeedbackToken += 1
-                        audioController.toggleMute(.keys)
-                    },
-                    onOpenEditor: { focusedTrack = .keys }
-                )
+                instrumentRow(.percussion, title: "Drums", icon: "drum",
+                              variation: audioController.drumPatternLabel,
+                              pending: audioController.pendingDrumPatternLabel)
+                Divider().padding(.vertical, 3)
+                instrumentRow(.bass, title: "Bass", icon: "guitars",
+                              variation: audioController.bassPhraseLabel,
+                              pending: audioController.pendingBassPhraseLabel)
+                Divider().padding(.vertical, 3)
+                instrumentRow(.keys, title: "Keys", icon: "pianokeys",
+                              variation: audioController.keysEnergyLabel,
+                              pending: audioController.pendingKeysEnergyLabel)
             }
+        }
+    }
+
+    private func instrumentRow(
+        _ track: InstrumentTrack, title: String, icon: String,
+        variation: String, pending: String?
+    ) -> some View {
+        LiveJamTrackLane(
+            track: track, title: title, systemImage: icon,
+            variationLabel: variation, pendingVariationLabel: pending,
+            events: audioController.patternEvents(for: track),
+            currentStep: audioController.transportPosition?.stepIndex,
+            state: audioController.state,
+            isMuted: audioController.isTrackMuted(track),
+            isSoloed: audioController.isTrackSoloed(track),
+            isSilencedBySolo: audioController.soloedTrack != nil && !audioController.isTrackSoloed(track),
+            isSignalInfluenced: mode == .sensing && reactionSourceIsFresh
+                && audioController.signalAffectedTrack == track,
+            onOpenEditor: { focusedTrack = track }
+        )
+    }
+
+    @ViewBuilder
+    private var beatPositionLabel: some View {
+        if let beatNumber = audioController.beatNumber {
+            Text("Beat \(beatNumber) / 4")
+                .font(.caption.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("liveJam.beatPosition")
         }
     }
 
@@ -474,29 +416,126 @@ struct LiveJamView: View {
     private var performanceSignalStage: some View {
         if mode == .sensing {
             VStack(alignment: .leading, spacing: 7) {
-#if DEBUG
-                HStack(alignment: .center, spacing: 8) {
-                    sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
-                        .layoutPriority(1)
-                    Spacer(minLength: 8)
-                    signalInspectorButton
+                if dynamicTypeSize.isAccessibilitySize {
+                    // Give the heading and connection status first reading
+                    // order; keep the camera with the same signal stage.
+                    signalHeading
+                    cameraFraming
+                    signalMeasurements
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .center, spacing: 15) {
+                            cameraFraming
+                                .frame(width: 145)
+                            signalReadouts
+                                .frame(minWidth: 155)
+                        }
+                        VStack(alignment: .leading, spacing: 10) {
+                            cameraFraming
+                            signalReadouts
+                        }
+                    }
                 }
-#else
-                sectionLabel("LIVE INPUTS", identifier: "liveJam.connectionHeading")
-#endif
-                ConsentedCameraPreview(service: sensingService, height: 148)
-                Text(audioController.isSignalDrivenBar ? "Signal-shaped bar" : (hasFreshMusicalInput ? "Signals ready · shaping next bar" : "Local groove · waiting for valid signals"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(hasFreshMusicalInput ? LoopLabTheme.interactiveBlue
-                                     : AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                    .accessibilityIdentifier("liveJam.sensingMode")
-                LiveJamSignalStrip(
-                    pulseValue: pulseChipValue,
-                    breathValue: breathingChipValue,
-                    chestValue: chestMovementChipValue,
-                    abdomenValue: abdomenMovementChipValue
-                )
+                if sensingService.phase == .running,
+                   sensingService.signalSnapshot.validation?.code != .ok {
+                    Text(validationGuidanceText)
+                        .font(.footnote)
+                        .foregroundStyle(LoopLabTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("liveJam.sensingGuidance")
+                }
             }
+        }
+    }
+
+    private var cameraFraming: some View {
+        let ready = sensingService.phase == .running && hasFreshMusicalInput
+        return ZStack {
+            ConsentedCameraPreview(service: sensingService, height: 133, circular: true)
+                .frame(width: 133)
+            // Static framing segments encode quality, never fabricated pulse.
+            ForEach(0..<6, id: \.self) { index in
+                Circle()
+                    .trim(from: 0, to: 0.146)
+                    .stroke(
+                        ready && index == 0 ? Color.green
+                            : (sensingService.phase == .running ? LoopLabTheme.interactiveBlue : LoopLabTheme.secondaryText.opacity(0.45)),
+                        style: StrokeStyle(lineWidth: 3, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(Double(index) * 60 - 90))
+                    .frame(width: 143, height: 143)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(width: 145, height: 145)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var signalReadouts: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            signalHeading
+            signalMeasurements
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var signalHeading: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .center, spacing: 5) {
+                Circle()
+                    .fill(hasFreshMusicalInput ? Color.green : LoopLabTheme.secondaryText)
+                    .frame(width: 8, height: 8)
+                    .accessibilityHidden(true)
+                Text("Live signals")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .background(AccessibleSemanticColors.background(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("liveJam.connectionHeading")
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+            }
+            if !hasFreshMusicalInput || dynamicTypeSize.isAccessibilitySize {
+                Text(sensingStatusText)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .background(AccessibleSemanticColors.background(for: colorScheme))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("liveJam.cameraStatus")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var signalMeasurements: some View {
+        LiveJamSignalStrip(
+            pulseValue: pulseChipValue,
+            breathValue: breathingChipValue,
+            chestValue: chestMovementChipValue,
+            abdomenValue: abdomenMovementChipValue,
+            expressionValue: expressionChipValue,
+            chestTrace: signalHistory?.chestTrace ?? [],
+            abdomenTrace: signalHistory?.abdomenTrace ?? [],
+            now: signalNow
+        )
+    }
+
+    private var expressionChipValue: String {
+        let now = Date().timeIntervalSince1970
+        guard sensingService.phase == .running,
+              sensingService.signalSnapshot.validation?.blocks(.expressions) == false,
+              let expression = sensingService.latestSnapshot().expression,
+              expression.stable,
+              now >= expression.timestamp,
+              now - expression.timestamp <= 2,
+              let score = expression.topScore, score.confidence >= 75 else {
+            return "Waiting"
+        }
+        switch score.kind {
+        case .happy: return "Smile"
+        case .surprise: return "Surprise"
+        case .neutral: return "Neutral"
+        default: return "Other"
         }
     }
 
@@ -657,52 +696,60 @@ struct LiveJamView: View {
         }
     }
 
+    /// A previous source is highlighted only while its own channel remains
+    /// usable. Another valid metric cannot make a lost channel appear live.
+    private var reactionSourceIsFresh: Bool {
+        switch audioController.lastChangeSource {
+        case .pulse: return pulseChipValue.hasSuffix("BPM")
+        case .breath: return breathingChipValue.hasSuffix("/ min")
+        case .chest: return chestMovementChipValue == "Live"
+        case .abdomen: return abdomenMovementChipValue == "Live"
+        case .expression: return expressionChipValue != "Waiting" && sensingService.phase == .running
+        case .touch, nil: return false
+        }
+    }
+
+    private var reactionText: String? {
+        guard let message = audioController.lastSignalEffectMessage else { return nil }
+        switch audioController.lastChangeSource {
+        case .pulse where reactionSourceIsFresh:
+            return "Pulse → Drums \(audioController.drumPatternLabel.lowercased())"
+        case .breath where reactionSourceIsFresh:
+            return "Breath → Keys \(audioController.keysEnergyLabel.lowercased())"
+        case .chest where reactionSourceIsFresh:
+            return "Chest → Keys tone"
+        case .abdomen where reactionSourceIsFresh:
+            return "Abdomen → Bass \(audioController.bassPhraseLabel.lowercased())"
+        case .expression where reactionSourceIsFresh:
+            if audioController.lastExpressionCommand == .spark { return "Surprise → Drum fill" }
+            if audioController.lastExpressionCommand == .lift { return "Smile → Keys lifted" }
+            return message
+        case .touch, nil:
+            return message
+        default:
+            return nil
+        }
+    }
+
     @ViewBuilder
     private var latestMove: some View {
-        if let message = audioController.lastSignalEffectMessage {
-            HStack(alignment: .center, spacing: 10) {
-                Image(systemName: latestMoveSystemImage)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+        if let reactionText {
+            HStack(alignment: .center, spacing: 8) {
+                Image(systemName: audioController.lastChangeSource == .touch ? "hand.tap.fill" : "music.note")
+                    .font(.body.weight(.semibold))
                     .accessibilityHidden(true)
-
-                Text(message)
+                Text(reactionText)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                     .fixedSize(horizontal: false, vertical: true)
-
                 Spacer(minLength: 0)
             }
+            .foregroundStyle(LoopLabTheme.interactiveBlue)
             .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(.vertical, 9)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                LoopLabTheme.brandTint,
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-            )
+            .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 10))
             .accessibilityIdentifier("liveJam.signalEffect")
-            .accessibilityLabel("\(latestMoveEyebrow). \(message)")
-        }
-    }
-
-    private var latestMoveSystemImage: String {
-        switch audioController.lastChangeSource {
-        case .touch: return "hand.tap.fill"
-        case .chest, .abdomen: return "waveform.path.ecg"
-        case .expression: return "sparkles"
-        case .pulse, .breath, nil: return "bolt.heart.fill"
-        }
-    }
-
-    private var latestMoveEyebrow: String {
-        switch audioController.lastChangeSource {
-        case .pulse: return "PULSE → DRUMS"
-        case .breath: return "BREATH → KEYS"
-        case .chest: return "CHEST → KEYS TONE"
-        case .abdomen: return "ABDOMEN → BASS"
-        case .expression: return "EXPRESSION → MUSIC"
-        case .touch: return "TOUCH MOVE"
-        case nil: return "MUSIC MOVE"
+            .accessibilityLabel(reactionText)
         }
     }
 
@@ -713,15 +760,6 @@ struct LiveJamView: View {
                 .font(.footnote)
                 .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
                 .accessibilityIdentifier("liveJam.audioMessage")
-        }
-
-        if mode == .sensing, sensingService.phase == .running,
-           sensingService.signalSnapshot.validation?.code != .ok {
-            Label(validationGuidanceText, systemImage: "viewfinder")
-                .font(.footnote)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("liveJam.sensingGuidance")
         }
 
         if mode == .sensing,
@@ -771,10 +809,13 @@ struct LiveJamView: View {
     }
 
     private var hasFreshMusicalInput: Bool {
+        guard mode == .sensing, sensingService.phase == .running else { return false }
         let snapshot = sensingService.signalSnapshot
         let pulseLive = snapshot.validation?.blocks(.pulseRate) == false
+            && snapshot.pulseRate?.value.isFinite == true
             && snapshot.pulseRate?.isUsable(at: signalNow, maximumAge: 3, minimumConfidence: 40) == true
         let breathLive = snapshot.validation?.blocks(.breathingRate) == false
+            && snapshot.breathingRate?.value.isFinite == true
             && snapshot.breathingRate?.isUsable(at: signalNow, maximumAge: 3, minimumConfidence: 40) == true
         let chestLive = snapshot.validation?.blocks(.chestBreathing) == false
             && audioController.chestTraceStatus == .ready
@@ -786,7 +827,7 @@ struct LiveJamView: View {
             && audioController.lastProcessedAbdomenTraceTimestamp.map {
                 signalNow >= $0 && signalNow - $0 <= 1.5
             } == true
-        return pulseLive || breathLive || chestLive || abdomenLive
+        return pulseLive || breathLive || chestLive || abdomenLive || expressionChipValue != "Waiting"
     }
 
     private var validationGuidanceText: String {
@@ -824,8 +865,7 @@ struct LiveJamView: View {
 
     private func sectionLabel(_ text: String, identifier: String) -> some View {
         Text(text)
-            .font(.caption.weight(.semibold))
-            .tracking(dynamicTypeSize.isAccessibilitySize ? 0 : 1.1)
+            .font(.headline.weight(.semibold))
             .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
             .background(AccessibleSemanticColors.background(for: colorScheme))
             .fixedSize(horizontal: false, vertical: true)
@@ -836,6 +876,32 @@ struct LiveJamView: View {
     @ViewBuilder
     private var playbackControls: some View {
         VStack(spacing: 0) {
+            if canFinish {
+                Group {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        // Do not negotiate a compressed two-column label at AX sizes.
+                        VStack(spacing: 6) {
+                            playPauseAction
+                            finishAction
+                        }
+                    } else {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 10) {
+                                playPauseAction
+                                finishAction
+                            }
+                            VStack(spacing: 8) {
+                                playPauseAction
+                                finishAction
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 8)
+                .frame(maxWidth: 608)
+                .frame(maxWidth: .infinity)
+            } else {
             switch audioController.state {
             case .playing:
                 transportButton(
@@ -873,14 +939,45 @@ struct LiveJamView: View {
                 Text("Starting groove…")
                     .font(.headline)
                     .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .padding(.horizontal, 24)
                     .padding(.vertical, 12)
             case .idle:
                 EmptyView()
             }
+            }
         }
         .background(AccessibleSemanticColors.background(for: colorScheme))
+    }
+
+    private var playPauseAction: some View {
+        let paused = audioController.state == .paused
+        return Button {
+            lightImpactFeedbackToken += 1
+            if paused { Task { await audioController.resume() } }
+            else { audioController.pause() }
+        } label: {
+            if dynamicTypeSize.isAccessibilitySize {
+                Label(paused ? "Resume" : "Pause", systemImage: paused ? "play.fill" : "pause.fill")
+                    .font(.body.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .padding(.vertical, 5)
+                    .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 14))
+            } else {
+                Image(systemName: paused ? "play.fill" : "pause.fill")
+                    .font(.title3.weight(.semibold))
+                    .frame(width: 52, height: 52)
+                    .overlay { Circle().strokeBorder(LoopLabTheme.interactiveBlue, lineWidth: 1.5) }
+            }
+        }
+        .foregroundStyle(LoopLabTheme.interactiveBlue)
+        .buttonStyle(LoopLabPressButtonStyle())
+        .accessibilityLabel(paused ? "Resume groove" : "Pause groove")
+        .accessibilityIdentifier(paused ? "liveJam.resume" : "liveJam.pause")
     }
 
     private func transportButton(
@@ -894,6 +991,8 @@ struct LiveJamView: View {
         } label: {
             Text(title)
                 .font(.headline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 50)
         }
@@ -926,275 +1025,124 @@ struct LiveJamView: View {
 
 private struct LiveJamTrackLane: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let track: InstrumentTrack
     let title: String
     let systemImage: String
     let variationLabel: String
     let pendingVariationLabel: String?
-    let controlSourceLabel: String?
     let events: [MusicalEvent]
     let currentStep: Int?
-    let barNumber: Int?
-    let totalBars: Int
     let state: LiveJamAudioController.State
     let isMuted: Bool
     let isSoloed: Bool
     let isSilencedBySolo: Bool
     let isSignalInfluenced: Bool
-    let reactionToken: Int
-    let onToggleSolo: () -> Void
-    let onToggleMute: () -> Void
     let onOpenEditor: () -> Void
 
-    private var activeStepSet: Set<Int> {
-        Set(events.map(\.step))
+    private var audible: Bool { !isMuted && !isSilencedBySolo }
+    private var status: String {
+        if isMuted { return "Muted" }
+        if isSilencedBySolo { return "Silenced by solo" }
+        if isSoloed { return "Soloed" }
+        return variationLabel
     }
-
-    private var stateDescription: String {
-        switch state {
-        case .playing: return "Playing"
-        case .paused: return "Paused"
-        case .preparing: return "Preparing"
-        case .interrupted: return "Interrupted"
-        case .failed: return "Needs attention"
-        case .idle: return "Stopped"
+    private var accessibilityState: String {
+        var parts = [variationLabel, "\(Set(events.map(\.step)).count) active steps in this bar"]
+        if status != variationLabel { parts.append(status) }
+        if let pendingVariationLabel, pendingVariationLabel != variationLabel {
+            parts.append("Upcoming: \(pendingVariationLabel)")
         }
-    }
-
-    private var laneAccessibilityValue: String {
-        var parts: [String] = [
-            "\(activeStepSet.count) active steps in this bar",
-            isMuted
-                ? "Muted"
-                : (isSoloed
-                    ? "Soloed"
-                    : (isSilencedBySolo ? "Silenced by solo" : stateDescription))
-        ]
-        if let controlSourceLabel {
-            parts.append(controlSourceLabel.replacingOccurrences(of: " CONTROL", with: " controls this lane"))
-        }
-        if let pendingVariationLabel {
-            parts.append("Next bar \(pendingVariationLabel)")
-        }
-        if let barNumber {
-            parts.append("Bar \(barNumber) of \(totalBars)")
-        }
-        if let currentStep {
-            parts.append("Step \(currentStep + 1) of \(Composition.stepsPerBar)")
-        }
-        if isSignalInfluenced {
-            parts.append("Live body input changed this track")
-        }
+        if isSignalInfluenced && audible { parts.append("Live signal changed this track") }
         return parts.joined(separator: ". ")
     }
 
-    private var mixingControlsEnabled: Bool {
-        state == .playing || state == .paused
-    }
-
-    private var trackIdentity: some View {
+    var body: some View {
         Button(action: onOpenEditor) {
-            HStack(alignment: .center, spacing: 9) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(LoopLabTheme.interactiveBlue)
-                    .frame(width: 36, height: 36)
-                    .background(
-                        isSignalInfluenced ? LoopLabTheme.actionBlue.opacity(0.12) : LoopLabTheme.brandTint,
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    )
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .font(.headline)
-                        .foregroundStyle(
-                            isMuted || isSilencedBySolo
-                                ? LoopLabTheme.secondaryText
-                                : LoopLabTheme.primaryText
-                        )
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    HStack(spacing: 7) {
-                        Text(variationLabel.uppercased())
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(isSignalInfluenced ? Color.white : LoopLabTheme.interactiveBlue)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(
-                                isSignalInfluenced ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint,
-                                in: Capsule()
-                            )
-
-                        if let pendingVariationLabel {
-                            Text("Next bar → \(pendingVariationLabel)")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(LoopLabTheme.interactiveBlue)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 7) {
+                        HStack { identity; Spacer(minLength: 3); chevron }
+                        rhythmRail
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: 9) {
+                        identity
+                            .frame(minWidth: 101, alignment: .leading)
+                        rhythmRail
+                        chevron
                     }
                 }
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(LoopLabTheme.secondaryText)
-                    .accessibilityHidden(true)
             }
+            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(
+                isSignalInfluenced && audible ? LoopLabTheme.brandTint : Color.clear,
+                in: RoundedRectangle(cornerRadius: 10)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.98))
         .accessibilityLabel("Open \(title) instrument controls")
-        .accessibilityHint("Shows the individual sound voices and pattern controls.")
+        .accessibilityValue(accessibilityState)
+        .accessibilityHint("Shows individual sound voices, arrangement, Mute and Solo.")
         .accessibilityIdentifier("liveJam.editor.\(track.rawValue)")
     }
 
-    private var trackControls: some View {
-        HStack(spacing: 2) {
-            Button {
-                onToggleSolo()
-            } label: {
-                Image(systemName: isSoloed ? "headphones.circle.fill" : "headphones")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(isSoloed ? LoopLabTheme.actionBlue : LoopLabTheme.interactiveBlue)
-                    .frame(width: 44, height: 44)
-                    .background(
-                        isSoloed ? LoopLabTheme.brandTint : Color.clear,
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    )
-                    .contentShape(Rectangle())
+    private var identity: some View {
+        HStack(alignment: .center, spacing: 7) {
+            Image(systemName: UIImage(systemName: systemImage) != nil ? systemImage : "circle.grid.3x3")
+                .font(.system(size: 21, weight: .medium))
+                .foregroundStyle(LoopLabTheme.interactiveBlue)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(audible ? LoopLabTheme.primaryText : LoopLabTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(status)
+                    .font(.caption)
+                    .foregroundStyle(LoopLabTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.96))
-            .disabled(!mixingControlsEnabled)
-            .accessibilityLabel(isSoloed ? "Unsolo \(title)" : "Solo \(title)")
-            .accessibilityValue(isSoloed ? "Soloed" : "Not soloed")
-            .accessibilityAddTraits(isSoloed ? .isSelected : [])
-            .accessibilityIdentifier("liveJam.solo.\(track.rawValue)")
-
-            Button {
-                onToggleMute()
-            } label: {
-                Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(isMuted ? LoopLabTheme.secondaryText : LoopLabTheme.interactiveBlue)
-                    .frame(width: 44, height: 44)
-                    .background(
-                        isMuted ? LoopLabTheme.brandTint : Color.clear,
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    )
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(LoopLabPressButtonStyle(pressedScale: 0.96))
-            .disabled(!mixingControlsEnabled)
-            .accessibilityLabel(isMuted ? "Unmute \(title)" : "Mute \(title)")
-            .accessibilityValue(isMuted ? "Muted" : "Not muted")
-            .accessibilityIdentifier("liveJam.mute.\(track.rawValue)")
         }
+        .layoutPriority(1)
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 2) {
-                    trackIdentity
-                    trackControls
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-            } else {
-                HStack(alignment: .center, spacing: 10) {
-                    trackIdentity
-                    Spacer(minLength: 8)
-                    trackControls
-                }
-            }
-
-            rhythmRail
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(title) pattern")
-                .accessibilityValue(laneAccessibilityValue)
-                .accessibilityIdentifier("liveJam.track.\(track.rawValue)")
-        }
-        .padding(.vertical, 3)
-
+    private var chevron: some View {
+        Image(systemName: "chevron.right")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(LoopLabTheme.secondaryText)
+            .accessibilityHidden(true)
     }
 
     private var rhythmRail: some View {
-        HStack(spacing: 7) {
+        HStack(spacing: 4) {
             ForEach(0..<4, id: \.self) { beat in
-                HStack(alignment: .bottom, spacing: 3) {
+                HStack(spacing: 2) {
                     ForEach(0..<4, id: \.self) { localStep in
                         let step = beat * 4 + localStep
-                        let event = events.first(where: { $0.step == step })
-                        let isPlayhead = state == .playing && currentStep == step && event != nil && !isMuted && !isSilencedBySolo
-                        eventCell(event: event, isPlayhead: isPlayhead)
+                        let hit = events.contains { $0.step == step } && audible
+                        let sounding = hit && state == .playing && currentStep == step
+                        Capsule()
+                            .fill(hit ? LoopLabTheme.interactiveBlue : LoopLabTheme.secondaryText.opacity(0.17))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: sounding ? 22 : (hit ? 17 : 14))
+                            .opacity(sounding ? 1 : (hit ? 0.8 : 1))
                     }
                 }
                 .frame(maxWidth: .infinity)
+                if beat != 3 {
+                    Rectangle()
+                        .fill(LoopLabTheme.secondaryText.opacity(0.20))
+                        .frame(width: 1, height: 22)
+                }
             }
         }
-        .frame(minHeight: 30)
-    }
-
-    @ViewBuilder
-    private func eventCell(
-        event: MusicalEvent?,
-        isPlayhead: Bool
-    ) -> some View {
-        let isAudibleEvent = event != nil && !isMuted && !isSilencedBySolo
-        let baseColor = isAudibleEvent
-            ? LoopLabTheme.interactiveBlue.opacity(0.74)
-            : LoopLabTheme.secondarySurface
-        let playheadColor = isAudibleEvent ? LoopLabTheme.actionBlue : LoopLabTheme.brandTint
-
-        switch track {
-        case .percussion:
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(isPlayhead ? playheadColor : baseColor)
-                .frame(maxWidth: .infinity)
-                .frame(height: isPlayhead ? 22 : (isAudibleEvent ? 16 : 9))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .stroke(isPlayhead ? LoopLabTheme.actionBlue : Color.clear, lineWidth: 2)
-                }
-                .accessibilityHidden(true)
-
-        case .bass:
-            Capsule()
-                .fill(isPlayhead ? playheadColor : baseColor)
-                .frame(maxWidth: .infinity)
-                .frame(height: isPlayhead ? 12 : (isAudibleEvent ? 8 : 5))
-                .frame(height: 28, alignment: .bottom)
-                .overlay(alignment: .top) {
-                    if isPlayhead {
-                        Circle()
-                            .fill(LoopLabTheme.actionBlue)
-                            .frame(width: 5, height: 5)
-                    }
-                }
-                .accessibilityHidden(true)
-
-        case .keys:
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(isPlayhead ? playheadColor : baseColor)
-                .frame(maxWidth: .infinity)
-                .frame(height: keyBarHeight(for: event, isPlayhead: isPlayhead))
-                .frame(height: 30, alignment: .bottom)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .stroke(isPlayhead ? LoopLabTheme.actionBlue : Color.clear, lineWidth: 1.5)
-                }
-                .accessibilityHidden(true)
-        }
-    }
-
-    private func keyBarHeight(for event: MusicalEvent?, isPlayhead: Bool) -> CGFloat {
-        guard let event else {
-            return isPlayhead ? 10 : 5
-        }
-        let normalized = min(max(CGFloat(event.midiNote - 48) / 36, 0), 1)
-        let musicalHeight = 10 + normalized * 15
-        return isPlayhead ? min(musicalHeight + 4, 30) : musicalHeight
+        .frame(height: 24)
+        .accessibilityHidden(true)
     }
 }
 

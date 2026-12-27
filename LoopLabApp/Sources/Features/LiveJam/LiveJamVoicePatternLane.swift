@@ -5,53 +5,46 @@ struct LiveJamVoicePatternLane: View {
     let voice: InstrumentVoice
     let events: [MusicalEvent]
     let currentStep: Int?
+    let isAudible: Bool
 
-    private var activeSteps: Set<Int> {
-        Set(events.map(\.step))
-    }
+    private var activeSteps: Set<Int> { Set(events.map(\.step)) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(voice.displayName)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(LoopLabTheme.primaryText)
-                Spacer(minLength: 4)
-                Text("\(events.count) hits")
-                    .font(.caption)
-                    .monospacedDigit()
-                    .foregroundStyle(LoopLabTheme.secondaryText)
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(voice.displayName)
+                .font(.headline)
+                .foregroundStyle(LoopLabTheme.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
 
-            HStack(spacing: 4) {
-                ForEach(0..<Composition.stepsPerBar, id: \.self) { step in
-                    let isActive = activeSteps.contains(step)
-                    let isPlayhead = currentStep == step
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(isActive ? LoopLabTheme.interactiveBlue : LoopLabTheme.secondarySurface)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: isPlayhead ? 18 : (isActive ? 13 : 7))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                .stroke(isPlayhead ? LoopLabTheme.actionBlue : Color.clear, lineWidth: 1.5)
+            HStack(spacing: 7) {
+                ForEach(0..<4, id: \.self) { beat in
+                    HStack(spacing: 4) {
+                        ForEach(0..<4, id: \.self) { localStep in
+                            let step = beat * 4 + localStep
+                            let hit = activeSteps.contains(step) && isAudible
+                            let sounding = currentStep == step && hit
+                            Capsule()
+                                .fill(hit ? LoopLabTheme.interactiveBlue : LoopLabTheme.secondaryText.opacity(0.17))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: sounding ? 24 : (hit ? 20 : 17))
+                                .opacity(sounding ? 1 : (hit ? 0.8 : 1))
                         }
-                        .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity)
+                    if beat != 3 {
+                        Rectangle()
+                            .fill(LoopLabTheme.secondaryText.opacity(0.20))
+                            .frame(width: 1, height: 25)
+                    }
                 }
             }
-            .frame(minHeight: 22)
+            .frame(height: 26)
+            .accessibilityHidden(true)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 3)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(voice.displayName) pattern")
-        .accessibilityValue(accessibilityValue)
+        .accessibilityValue("\(activeSteps.count) hits in current bar" + (isAudible ? "" : ", muted"))
         .accessibilityIdentifier("liveJam.voice.\(voice.rawValue)")
-    }
-
-    private var accessibilityValue: String {
-        var parts = ["\(events.count) hits in current bar"]
-        if let currentStep {
-            parts.append("Playhead at step \(currentStep + 1) of \(Composition.stepsPerBar)")
-        }
-        return parts.joined(separator: ". ")
     }
 }

@@ -218,9 +218,12 @@ public struct MusicalAutomationEvent: Equatable, Codable, Sendable {
 public struct JamCommandEvent: Equatable, Sendable {
     public let command: ExpressionCommand
     public let bar: Int
-    public init(command: ExpressionCommand, bar: Int) {
+    /// An authored gesture-response variation, not an expression confidence score.
+    public let variation: Int
+    public init(command: ExpressionCommand, bar: Int, variation: Int = 0) {
         self.command = command
         self.bar = bar
+        self.variation = max(variation, 0) % 3
     }
 }
 
@@ -390,7 +393,8 @@ public struct AfroGrooveComposer: Sendable {
         var automation: [MusicalAutomationEvent] = []
 
         for bar in 0..<request.bars {
-            let commands = commandsByBar[bar, default: []].map(\.command)
+            let barCommands = commandsByBar[bar, default: []]
+            let commands = barCommands.map(\.command)
             events += percussionEvents(
                 bar: bar,
                 density: density,
@@ -408,6 +412,7 @@ public struct AfroGrooveComposer: Sendable {
             events += keysEvents(
                 bar: bar,
                 lift: commands.contains(.lift),
+                liftVariation: barCommands.first { $0.command == .lift }?.variation ?? 0,
                 variant: patternVariant,
                 breathingExpression: breath,
                 bodyProfile: request.bodyProfile
@@ -667,6 +672,7 @@ public struct AfroGrooveComposer: Sendable {
     private func keysEvents(
         bar: Int,
         lift: Bool,
+        liftVariation: Int,
         variant: Int,
         breathingExpression: Double,
         bodyProfile: BodyDrivenMusicalProfile?
@@ -707,13 +713,21 @@ public struct AfroGrooveComposer: Sendable {
         }
 
         if lift {
-            return zip([0, 3, 6, 8, 11, 14], liftPhrase).map { step, note in
+            // Each freshly rearmed smile answers with a different contour in
+            // the same harmonic vocabulary. A held smile does not retrigger.
+            let notes: [Int]
+            switch liftVariation {
+            case 1: notes = [liftPhrase[0], liftPhrase[2], liftPhrase[1], liftPhrase[3], liftPhrase[4], liftPhrase[1]]
+            case 2: notes = [liftPhrase[0], liftPhrase[3], liftPhrase[2], liftPhrase[1], liftPhrase[4], liftPhrase[3]]
+            default: notes = liftPhrase
+            }
+            return zip([0, 3, 6, 8, 11, 14], notes).map { step, note in
                 .init(
                     track: .keys,
                     bar: bar,
                     step: step,
-                    midiNote: note,
-                    velocity: 82,
+                    midiNote: min(max(note, 0), 127),
+                    velocity: bodyProfile.map { 74 + Int(($0.breathingEnergy * 20).rounded()) } ?? 82,
                     durationSteps: 2,
                     voice: .keysLead
                 )
@@ -758,7 +772,8 @@ public struct AfroGrooveComposer: Sendable {
         }
 
         let shapedVelocity = bodyProfile.map { profile in
-            min(max(velocity + Int((profile.chestMotion - 0.5) * 24), 42), 104)
+            min(max(velocity + Int((profile.chestMotion - 0.5) * 24)
+                + Int(((profile.breathingEnergy - 0.5) * 32).rounded()), 42), 110)
         } ?? velocity
         let shapedDuration = bodyProfile.map { profile in
             profile.chestPosition > 0.7 ? max(duration - 1, 1) : duration

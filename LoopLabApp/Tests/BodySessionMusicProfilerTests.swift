@@ -102,6 +102,20 @@ final class BodySessionMusicProfilerTests: XCTestCase {
         XCTAssertNotEqual(first.abdomenMotion, second.abdomenMotion)
     }
 
+    func testConfidenceDoesNotControlMusicalIdentityForSameAcceptedExpression() throws {
+        let profiler = BodySessionMusicProfiler()
+        func profile(_ confidence: Double) throws -> BodyDrivenMusicalProfile {
+            let scores = [ExpressionScore(kind: .happy, confidence: confidence)]
+            return try XCTUnwrap(profiler.makeProfile(
+                snapshot: signalSnapshot(pulse: 72, breath: 12,
+                    expression: .init(timestamp: 99.8, stable: true, scores: scores)),
+                history: historySnapshot(pulse: [70, 71, 72], breath: [11, 12, 12],
+                    chest: [], expression: scores), now: 100
+            ))
+        }
+        XCTAssertEqual(try profile(76), try profile(98))
+    }
+
     func testNoAcceptedBodySignalDoesNotInventAProfile() {
         let history = SensingSignalHistorySnapshot(
             pulseRate: [],

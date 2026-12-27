@@ -71,7 +71,8 @@ enum AfroGrooveProfile: String, CaseIterable, Equatable, Sendable, Identifiable 
         density: GrooveDensity? = nil,
         breathingExpression: Double = 0.5,
         bodyProfile: BodyDrivenMusicalProfile? = nil,
-        bassArrangement: BassArrangement? = nil
+        bassArrangement: BassArrangement? = nil,
+        commands: [JamCommandEvent] = []
     ) -> Composition {
         makeResolvedComposition(
             seed: seed ^ seedSalt,
@@ -79,7 +80,8 @@ enum AfroGrooveProfile: String, CaseIterable, Equatable, Sendable, Identifiable 
             density: density ?? startingDensity,
             breathingExpression: breathingExpression,
             bodyProfile: bodyProfile,
-            bassArrangement: bassArrangement
+            bassArrangement: bassArrangement,
+            commands: commands
         )
     }
 
@@ -91,7 +93,8 @@ enum AfroGrooveProfile: String, CaseIterable, Equatable, Sendable, Identifiable 
         density: GrooveDensity,
         breathingExpression: Double,
         bodyProfile: BodyDrivenMusicalProfile?,
-        bassArrangement: BassArrangement? = nil
+        bassArrangement: BassArrangement? = nil,
+        commands: [JamCommandEvent] = []
     ) -> Composition {
         let source = AfroGrooveComposer().compose(
             CompositionRequest(
@@ -102,6 +105,7 @@ enum AfroGrooveProfile: String, CaseIterable, Equatable, Sendable, Identifiable 
                     grooveDensity: density,
                     breathingExpression: breathingExpression
                 ),
+                commands: commands,
                 bodyProfile: bodyProfile,
                 bassArrangement: bassArrangement
             )

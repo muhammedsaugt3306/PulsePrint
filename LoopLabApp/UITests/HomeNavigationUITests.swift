@@ -934,35 +934,13 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["liveJam.barPosition"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["liveJam.beatPosition"].waitForExistence(timeout: 5))
 
-        for identifier in [
-            "liveJam.track.percussion",
-            "liveJam.track.bass",
-            "liveJam.track.keys"
-        ] {
-            XCTAssertTrue(
-                app.otherElements[identifier].waitForExistence(timeout: 5),
-                "Live Jam must expose the real authored instrument lane: \(identifier)"
-            )
-        }
-
-        for identifier in [
-            "liveJam.mute.percussion",
-            "liveJam.mute.bass",
-            "liveJam.mute.keys"
-        ] {
-            let button = app.buttons[identifier]
+        for track in ["percussion", "bass", "keys"] {
+            let button = app.buttons["liveJam.editor.\(track)"]
             XCTAssertTrue(button.waitForExistence(timeout: 5))
             assertMinimumHitTarget(button)
-        }
-
-        for identifier in [
-            "liveJam.solo.percussion",
-            "liveJam.solo.bass",
-            "liveJam.solo.keys"
-        ] {
-            let button = app.buttons[identifier]
-            XCTAssertTrue(button.waitForExistence(timeout: 5))
-            assertMinimumHitTarget(button)
+            XCTAssertTrue((button.value as? String ?? "").contains("active steps in this bar"))
+            XCTAssertFalse(app.buttons["liveJam.mute.\(track)"].exists)
+            XCTAssertFalse(app.buttons["liveJam.solo.\(track)"].exists)
         }
 
         XCTAssertFalse(app.staticTexts["Pattern"].exists)
@@ -990,7 +968,7 @@ final class HomeNavigationUITests: XCTestCase {
 
         let editorScroll = app.scrollViews["liveJam.editor.scroll"]
         XCTAssertTrue(editorScroll.waitForExistence(timeout: 5))
-        editorScroll.swipeUp()
+        if !app.buttons["liveJam.pattern.sparse"].isHittable { editorScroll.swipeDown() }
 
         for identifier in [
             "liveJam.pattern.sparse",
@@ -1009,6 +987,11 @@ final class HomeNavigationUITests: XCTestCase {
             : fullPattern
         patternToChange.tap()
         XCTAssertTrue(waitForAccessibilityValue("Selected", on: patternToChange, timeout: 3))
+        for identifier in ["liveJam.mute.percussion", "liveJam.solo.percussion"] {
+            XCTAssertTrue(app.buttons[identifier].isHittable)
+            assertMinimumHitTarget(app.buttons[identifier])
+        }
+        captureScreenshot(of: app, named: "LiveJam-Drums-sheet")
         app.buttons["liveJam.editor.done"].tap()
 
         let bassEditor = app.buttons["liveJam.editor.bass"]
@@ -1020,7 +1003,7 @@ final class HomeNavigationUITests: XCTestCase {
         let runBass = app.buttons["liveJam.bassPhrase.run"]
         let holdBass = app.buttons["liveJam.bassPhrase.hold"]
         XCTAssertTrue(grooveBass.waitForExistence(timeout: 5))
-        if !runBass.isHittable { app.scrollViews["liveJam.editor.scroll"].swipeUp() }
+        if !runBass.isHittable { app.scrollViews["liveJam.editor.scroll"].swipeDown() }
         for phrase in [holdBass, grooveBass, runBass] {
             XCTAssertTrue(phrase.exists)
             assertMinimumHitTarget(phrase)
@@ -1030,23 +1013,8 @@ final class HomeNavigationUITests: XCTestCase {
         captureScreenshot(of: app, named: "LiveJam-Bass-phrase")
         holdBass.tap()
         XCTAssertTrue(waitForAccessibilityValue("Selected", on: holdBass, timeout: 3))
-        app.buttons["liveJam.editor.done"].tap()
-
-        let keysEditor = app.buttons["liveJam.editor.keys"]
-        XCTAssertTrue(keysEditor.waitForExistence(timeout: 5))
-        keysEditor.tap()
-        XCTAssertTrue(
-            app.descendants(matching: .any)["liveJam.voice.keysLead"].waitForExistence(timeout: 5)
-        )
-        let liftedKeys = app.buttons["liveJam.phrase.lifted"]
-        XCTAssertTrue(liftedKeys.waitForExistence(timeout: 5))
-        assertMinimumHitTarget(liftedKeys)
-        liftedKeys.tap()
-        XCTAssertTrue(waitForAccessibilityValue("Selected", on: liftedKeys, timeout: 3))
-        app.buttons["liveJam.editor.done"].tap()
-
-        captureScreenshot(of: app, named: "LiveJam-playing")
-
+        assertMinimumHitTarget(app.buttons["liveJam.solo.bass"])
+        assertMinimumHitTarget(app.buttons["liveJam.mute.bass"])
         let bassSolo = app.buttons["liveJam.solo.bass"]
         XCTAssertEqual(bassSolo.label, "Solo Bass")
         bassSolo.tap()
@@ -1060,6 +1028,28 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertEqual(bassMute.label, "Unmute Bass")
         bassMute.tap()
         XCTAssertEqual(bassMute.label, "Mute Bass")
+
+        app.buttons["liveJam.editor.done"].tap()
+
+        let keysEditor = app.buttons["liveJam.editor.keys"]
+        XCTAssertTrue(keysEditor.waitForExistence(timeout: 5))
+        keysEditor.tap()
+        XCTAssertTrue(
+            app.descendants(matching: .any)["liveJam.voice.keysLead"].waitForExistence(timeout: 5)
+        )
+        let liftedKeys = app.buttons["liveJam.phrase.lifted"]
+        XCTAssertTrue(liftedKeys.waitForExistence(timeout: 5))
+        assertMinimumHitTarget(liftedKeys)
+        liftedKeys.tap()
+        XCTAssertTrue(waitForAccessibilityValue("Selected", on: liftedKeys, timeout: 3))
+        for identifier in ["liveJam.mute.keys", "liveJam.solo.keys"] {
+            XCTAssertTrue(app.buttons[identifier].isHittable)
+            assertMinimumHitTarget(app.buttons[identifier])
+        }
+        captureScreenshot(of: app, named: "LiveJam-Keys-sheet")
+        app.buttons["liveJam.editor.done"].tap()
+
+        captureScreenshot(of: app, named: "LiveJam-playing")
 
         let pauseButton = app.buttons["liveJam.pause"]
         XCTAssertTrue(pauseButton.waitForExistence(timeout: 5))
@@ -1248,7 +1238,8 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Live Jam"].waitForExistence(timeout: 5))
         let selectedKit = app.staticTexts["liveJam.selectedKit"]
         XCTAssertTrue(selectedKit.waitForExistence(timeout: 5))
-        XCTAssertEqual(selectedKit.label, "Afro Groove · Bounce")
+        XCTAssertEqual(selectedKit.label, "Afro Groove")
+        XCTAssertEqual(app.staticTexts["liveJam.profileTempo"].label, "Bounce · 96 BPM")
         let audioStatus = app.staticTexts["liveJam.audioStatus"]
         XCTAssertTrue(audioStatus.waitForExistence(timeout: 5))
         XCTAssertTrue(
@@ -1286,9 +1277,17 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(chestSignal.label.contains("Signal target: Keys tone"))
         XCTAssertTrue(abdomenSignal.label.contains("Not connected"))
         XCTAssertTrue(abdomenSignal.label.contains("Signal target: Bass"))
+        let expressionSignal = app.descendants(matching: .any)["liveJam.expressionSignal"]
+        XCTAssertTrue(expressionSignal.exists)
+        XCTAssertTrue(expressionSignal.label.contains("Waiting"))
         let finishButton = app.buttons["liveJam.finish"]
         XCTAssertTrue(finishButton.waitForExistence(timeout: 5))
         assertMinimumHitTarget(finishButton)
+        XCTAssertTrue(finishButton.isHittable)
+        XCTAssertGreaterThan(finishButton.frame.midY, app.frame.midY)
+        XCTAssertTrue(app.descendants(matching: .any)["sensing.cameraPreview"].exists)
+        // This is a navigation fixture, not a genuine SmartSpectra camera run.
+        captureScreenshot(of: app, named: "LiveJam-approved-layout-no-camera-fixture")
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(
@@ -1391,6 +1390,18 @@ final class HomeNavigationUITests: XCTestCase {
         )
         XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.cameraStatus"].exists)
+        let finishButton = app.buttons["liveJam.finish"]
+        XCTAssertTrue(finishButton.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(
+            scrollView.frame.maxY, finishButton.frame.minY + 1,
+            "Transport must not overlap the scroll viewport."
+        )
+        let headingAtLaunch = app.staticTexts["liveJam.connectionHeading"]
+        XCTAssertTrue(headingAtLaunch.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            waitForElementFullyVisible(headingAtLaunch, in: scrollView, timeout: 5),
+            "Live signals heading should be fully visible at AX3 before the audit. frame=\(headingAtLaunch.frame) scroll=\(scrollView.frame)"
+        )
         print("LIVEJAM_A11Y_GEOMETRY|appearance=light|title=\(title.frame)|scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "LiveJam-accessibility-xxxl")
 
@@ -1438,6 +1449,18 @@ final class HomeNavigationUITests: XCTestCase {
         )
         XCTAssertTrue(app.staticTexts["liveJam.audioStatus"].exists)
         XCTAssertTrue(app.staticTexts["liveJam.cameraStatus"].exists)
+        let finishButton = app.buttons["liveJam.finish"]
+        XCTAssertTrue(finishButton.waitForExistence(timeout: 5))
+        XCTAssertLessThanOrEqual(
+            scrollView.frame.maxY, finishButton.frame.minY + 1,
+            "Transport must not overlap the scroll viewport."
+        )
+        let headingAtLaunch = app.staticTexts["liveJam.connectionHeading"]
+        XCTAssertTrue(headingAtLaunch.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            waitForElementFullyVisible(headingAtLaunch, in: scrollView, timeout: 5),
+            "Live signals heading should be fully visible at AX3 before the audit. frame=\(headingAtLaunch.frame) scroll=\(scrollView.frame)"
+        )
         print("LIVEJAM_A11Y_GEOMETRY|appearance=dark|title=\(title.frame)|scroll=\(scrollView.frame)")
         captureScreenshot(of: app, named: "LiveJam-accessibility-xxxl-dark")
 

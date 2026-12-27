@@ -74,8 +74,7 @@ struct BodySessionMusicProfiler: Sendable {
         let chestMotion = chest?.motion ?? 0.0
         let abdomenPosition = abdomen?.position ?? 0.5
         let abdomenMotion = abdomen?.motion ?? 0.0
-        let expressionClass = expression?.kindPosition ?? 0.5
-        let expressionConfidence = expression?.confidence ?? 0.0
+        let expressionClass = expression ?? 0.5
         let presenceMask = (pulse == nil ? 0 : 1)
             + (breath == nil ? 0 : 2)
             + (chest == nil ? 0 : 4)
@@ -90,7 +89,6 @@ struct BodySessionMusicProfiler: Sendable {
             abdomenPosition,
             abdomenMotion,
             expressionClass,
-            expressionConfidence,
             Double(presenceMask) / 31.0
         ])
 
@@ -188,7 +186,7 @@ struct BodySessionMusicProfiler: Sendable {
         history: [SensingSampleRecord<[ExpressionScore]>],
         now: TimeInterval,
         blocked: Bool
-    ) -> (kindPosition: Double, confidence: Double)? {
+    ) -> Double? {
         guard !blocked else { return nil }
 
         let recent = history.reversed().first { record in
@@ -213,16 +211,15 @@ struct BodySessionMusicProfiler: Sendable {
 
         guard let top = scores
             .filter({ $0.confidence.isFinite && (0...100).contains($0.confidence) })
-            .max(by: { $0.confidence < $1.confidence }) else {
+            .max(by: { $0.confidence < $1.confidence }),
+              top.confidence >= 75 else {
             return nil
         }
+        // Classification confidence is a validity gate, not facial intensity.
         let kinds = ExpressionKind.allCases
         guard let index = kinds.firstIndex(of: top.kind) else { return nil }
         let denominator = Double(max(kinds.count - 1, 1))
-        return (
-            kindPosition: Double(index) / denominator,
-            confidence: min(max(top.confidence / 100, 0), 1)
-        )
+        return Double(index) / denominator
     }
 
     private func normalize(_ value: Double, lower: Double, upper: Double) -> Double {

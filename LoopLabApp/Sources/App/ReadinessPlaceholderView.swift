@@ -652,26 +652,38 @@ private struct ReadinessPrimaryButtonStyle: ButtonStyle {
 struct ConsentedCameraPreview: View {
     let service: SmartSpectraSensingService
     let height: CGFloat
+    var circular = false
 
     var body: some View {
         GeometryReader { geometry in
             ZStack {
                 Color.black.opacity(0.86)
-                if let frame = service.livePreviewImage {
-                    Image(uiImage: frame)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: geometry.size.width, height: geometry.size.height)
+                if service.phase == .running {
+                    TimelineView(.periodic(from: .now, by: 0.15)) { _ in
+                        if let frame = service.livePreviewImage {
+                            Image(uiImage: frame)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: geometry.size.width, height: geometry.size.height)
+                        } else {
+                            Image(systemName: "person.crop.circle")
+                                .font(.title)
+                                .foregroundStyle(.white)
+                                .accessibilityHidden(true)
+                        }
+                    }
                 } else {
                     VStack(spacing: 8) {
                         Image(systemName: "person.crop.rectangle")
                             .font(.system(size: 32, weight: .light))
-                        Text(service.phase == .running ? "Waiting for camera frame" : "Camera inactive")
-                            .font(.caption.weight(.medium))
+                        if !circular {
+                            Text(service.phase == .running ? "Waiting for camera frame" : "Camera inactive")
+                                .font(.caption.weight(.medium))
+                        }
                     }
                     .foregroundStyle(.white)
                 }
-                if service.phase == .running {
+                if service.phase == .running && !circular {
                     RoundedRectangle(cornerRadius: 20)
                         .strokeBorder(.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
                         .frame(width: geometry.size.width * 0.57, height: geometry.size.height * 0.78)
@@ -682,7 +694,17 @@ struct ConsentedCameraPreview: View {
             .clipped()
         }
         .frame(height: height)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .clipShape(RoundedRectangle(cornerRadius: circular ? height / 2 : 16))
+        .overlay {
+            if circular {
+                Circle()
+                    .strokeBorder(
+                        service.signalSnapshot.validation?.code == .ok ? LoopLabTheme.actionBlue : LoopLabTheme.secondaryText,
+                        lineWidth: 2
+                    )
+                    .accessibilityHidden(true)
+            }
+        }
         .accessibilityLabel("Live camera framing preview")
         .accessibilityIdentifier("sensing.cameraPreview")
     }
