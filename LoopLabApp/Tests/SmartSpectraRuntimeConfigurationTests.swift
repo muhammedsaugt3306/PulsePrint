@@ -3,6 +3,52 @@ import XCTest
 @testable import LoopLab
 
 final class SmartSpectraRuntimeConfigurationTests: XCTestCase {
+    func testLocalCredentialNormalizationRejectsWhitespaceAndControlCharacters() {
+        XCTAssertEqual(LocalPresageCredentialInput.normalized("  fixture-key  "), "fixture-key")
+        XCTAssertNil(LocalPresageCredentialInput.normalized("  "))
+        XCTAssertNil(LocalPresageCredentialInput.normalized("fixture key"))
+        XCTAssertNil(LocalPresageCredentialInput.normalized("fixture\nkey"))
+        XCTAssertNil(LocalPresageCredentialInput.normalized(String(repeating: "x", count: 8193)))
+    }
+
+    func testLocalCredentialIsUsedWithoutOAuthAndEnvironmentTakesPrecedence() throws {
+        let bundleURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("LoopLabCredential-\(UUID().uuidString).bundle")
+        try FileManager.default.createDirectory(at: bundleURL, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: bundleURL) }
+        let info: [String: Any] = [
+            "CFBundleIdentifier": "com.looplab.credentialfixture",
+            "CFBundleName": "LocalCredentialFixture",
+            "CFBundlePackageType": "BNDL"
+        ]
+        try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
+            .write(to: bundleURL.appendingPathComponent("Info.plist"))
+        let bundle = try XCTUnwrap(Bundle(url: bundleURL))
+        XCTAssertEqual(SmartSpectraRuntimeConfiguration.resolve(
+            bundle: bundle, environment: [:], localAPIKey: "fixture-key"
+        ).authentication, .apiKey("fixture-key"))
+        XCTAssertEqual(SmartSpectraRuntimeConfiguration.resolve(
+            bundle: bundle,
+            environment: ["LOOPLAB_SMARTSPECTRA_API_KEY": "fixture-env-key"],
+            localAPIKey: "fixture-key"
+        ).authentication, .apiKey("fixture-env-key"))
+    }
+
+    #if DEBUG
+    func testCredentialStoreSupportsReplaceAndRemove() throws {
+        let store = TestOnlyPresageCredentialStore()
+        XCTAssertNil(try store.load())
+        try store.save("first-fixture")
+        XCTAssertEqual(try store.load(), "first-fixture")
+        XCTAssertThrowsError(try store.save("bad key"))
+        XCTAssertEqual(try store.load(), "first-fixture")
+        try store.save("second-fixture")
+        XCTAssertEqual(try store.load(), "second-fixture")
+        try store.remove()
+        XCTAssertNil(try store.load())
+    }
+    #endif
+
     func testResolveLoadsOAuthPlistFromApplicationBundle() throws {
         let bundleURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("LoopLabOAuth-\(UUID().uuidString).bundle")

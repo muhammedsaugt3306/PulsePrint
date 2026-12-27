@@ -3,6 +3,12 @@ import SwiftUI
 struct SettingsPrivacyView: View {
     let hasSavedLoops: Bool
     let onDeleteAllLoops: () async -> Bool
+    let hasLocalCredential: () -> Bool
+    let onSaveCredential: (String) -> Bool
+    let onRemoveCredential: () -> Bool
+    @State private var keySaved = false
+    @State private var showsCredentialEntry = false
+    @State private var credentialError = false
     @State private var isConfirmingDelete = false
     @State private var isDeleting = false
     @State private var deletionError = false
@@ -60,11 +66,41 @@ struct SettingsPrivacyView: View {
                 Text("Library")
             }
 
+            Section("SmartSpectra") {
+                LabeledContent("API key", value: keySaved ? "Saved on device" : "Not set")
+                    .accessibilityIdentifier("settings.presageStatus")
+                Button(keySaved ? "Replace API key" : "Add API key") {
+                    credentialError = false
+                    showsCredentialEntry = true
+                }
+                .frame(minHeight: 44, alignment: .leading)
+                .accessibilityIdentifier("settings.presageEdit")
+                if keySaved {
+                    Button("Remove API key", role: .destructive) {
+                        credentialError = !onRemoveCredential()
+                        keySaved = hasLocalCredential()
+                    }
+                    .frame(minHeight: 44, alignment: .leading)
+                    .accessibilityIdentifier("settings.presageRemove")
+                }
+                if credentialError {
+                    Text("Could not remove the key. Finish any active jam and try again.")
+                        .font(.footnote)
+                        .foregroundStyle(.primary)
+                }
+            }
+
             Section {
                 Text("Presage authentication and service traffic may still occur while sensing is active.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+        }
+        .onAppear { keySaved = hasLocalCredential() }
+        .sheet(isPresented: $showsCredentialEntry, onDismiss: {
+            keySaved = hasLocalCredential()
+        }) {
+            PresageCredentialEntryView(actionTitle: "Save key", onSave: onSaveCredential)
         }
         .alert("Delete all loops?", isPresented: $isConfirmingDelete) {
             Button("Delete all loops", role: .destructive) {

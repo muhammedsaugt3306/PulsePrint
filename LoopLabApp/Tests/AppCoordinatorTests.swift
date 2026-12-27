@@ -4,6 +4,31 @@ import LoopLabCore
 
 @MainActor
 final class AppCoordinatorTests: XCTestCase {
+    #if DEBUG
+    func testLocalCredentialLifecycleNeverRequestsCameraByItself() throws {
+        let store = TestOnlyPresageCredentialStore()
+        let camera = CoordinatorCameraPermission(state: .notDetermined)
+        let coordinator = AppCoordinator(
+            cameraPermissionService: camera,
+            sensingAuthenticationProvider: {
+                (try? store.load()).map(SmartSpectraAuthentication.apiKey) ?? .missingCredential
+            },
+            localPresageCredentials: store
+        )
+        XCTAssertTrue(coordinator.shouldPromptForPresageCredential())
+        XCTAssertFalse(coordinator.hasLocalPresageCredential)
+        XCTAssertFalse(coordinator.saveLocalPresageCredential("bad key"))
+        XCTAssertTrue(coordinator.saveLocalPresageCredential("fixture-key"))
+        XCTAssertTrue(coordinator.hasLocalPresageCredential)
+        XCTAssertFalse(coordinator.shouldPromptForPresageCredential())
+        XCTAssertTrue(coordinator.removeLocalPresageCredential())
+        XCTAssertFalse(coordinator.hasLocalPresageCredential)
+        XCTAssertTrue(coordinator.shouldPromptForPresageCredential())
+        XCTAssertEqual(camera.requestCount, 0)
+        XCTAssertFalse(coordinator.sensingService.isCaptureActive)
+    }
+    #endif
+
     func testOpeningControlGuideDoesNotResolveAuthenticationOrStartCamera() {
         var authenticationResolutionCount = 0
         let camera = CoordinatorCameraPermission(state: .notDetermined)

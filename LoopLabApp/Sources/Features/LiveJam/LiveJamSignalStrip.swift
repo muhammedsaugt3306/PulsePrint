@@ -2,7 +2,13 @@ import SwiftUI
 
 /// The approved compact readout. Numeric labels and traces use accepted SDK
 /// values only: no interpolated sensor values, placeholder waves or animations.
-struct LiveJamSignalStrip: View {
+struct LiveJamSignalStrip: View, Equatable {
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.pulseValue == rhs.pulseValue && lhs.breathValue == rhs.breathValue
+            && lhs.chestValue == rhs.chestValue && lhs.abdomenValue == rhs.abdomenValue
+            && lhs.expressionValue == rhs.expressionValue && lhs.chestTrace == rhs.chestTrace
+            && lhs.abdomenTrace == rhs.abdomenTrace && Int(lhs.now) == Int(rhs.now)
+    }
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let pulseValue: String
@@ -39,10 +45,11 @@ struct LiveJamSignalStrip: View {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 label("Expression")
                 Spacer(minLength: 0)
-                Text(expressionValue == "Waiting" ? "—" : expressionValue)
+                Text(expressionValue)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(LoopLabTheme.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .minimumScaleFactor(0.8)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Expression. \(expressionValue). Signal target: Keys / drums")
@@ -53,13 +60,13 @@ struct LiveJamSignalStrip: View {
 
     private var pulse: some View {
         measurement("Pulse", value: pulseValue, visibleValue: pulseValue.hasSuffix("BPM")
-                    ? pulseValue.replacingOccurrences(of: "BPM", with: "bpm") : "—",
+                    ? pulseValue.replacingOccurrences(of: "BPM", with: "bpm") : displayStatus(pulseValue),
                     target: "Drums", id: "liveJam.pulseSignal")
     }
 
     private var breath: some View {
         measurement("Breath", value: breathValue, visibleValue: breathValue.hasSuffix("/ min")
-                    ? breathValue.replacingOccurrences(of: "/ min", with: "/min") : "—",
+                    ? breathValue.replacingOccurrences(of: "/ min", with: "/min") : displayStatus(breathValue),
                     target: "Keys phrase", id: "liveJam.breathSignal")
     }
 
@@ -71,7 +78,8 @@ struct LiveJamSignalStrip: View {
                 .font(.headline.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(LoopLabTheme.primaryText)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(0.72)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name). \(value). Signal target: \(target)")
@@ -84,19 +92,34 @@ struct LiveJamSignalStrip: View {
         return HStack(alignment: .center, spacing: 7) {
             label(name)
             Spacer(minLength: 4)
-            if points.count >= 2 {
-                LiveJamTraceWaveform(points: points)
-                    .frame(minWidth: 35, idealWidth: 68, maxWidth: 94, minHeight: 16, maxHeight: 16)
-                    .accessibilityHidden(true)
-            } else {
-                Text(value == "Live" ? "Live" : "—")
+            ZStack(alignment: .trailing) {
+                Text("Waiting")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(LoopLabTheme.primaryText)
+                    .hidden()
+                    .accessibilityHidden(true)
+                if points.count >= 2 {
+                    LiveJamTraceWaveform(points: points)
+                        .frame(width: 60, height: 16)
+                        .accessibilityHidden(true)
+                } else {
+                    Text(value == "Live" ? "Live" : displayStatus(value))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(LoopLabTheme.primaryText)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                }
             }
+
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name). \(value). Signal target: \(target)")
         .accessibilityIdentifier(id)
+    }
+
+    private func displayStatus(_ value: String) -> String {
+        if value == "Not connected" || value == "Unavailable" || value == "Movement unavailable" {
+            return "Offline"
+        }
+        return "Waiting"
     }
 
     private func label(_ name: String) -> some View {

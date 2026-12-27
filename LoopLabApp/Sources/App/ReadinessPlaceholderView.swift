@@ -4,6 +4,7 @@ import UIKit
 struct ReadinessView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
     @State private var showsPrivacyDetails = false
 
@@ -18,7 +19,7 @@ struct ReadinessView: View {
     let onContinue: () -> Void
     let onContinueWithoutSensing: () -> Void
 
-    private enum Stage {
+    private enum Stage: Equatable {
         case choose
         case connecting
         case position
@@ -49,6 +50,7 @@ struct ReadinessView: View {
             break
         }
 
+        if sensingService.phase == .failed { return .recovery }
         if case .failed = readinessStore.state.sensing {
             return .recovery
         }
@@ -167,10 +169,8 @@ struct ReadinessView: View {
             chooseSensing
         case .connecting:
             connectingSensing
-        case .position:
-            positioning
-        case .ready:
-            readyState
+        case .position, .ready:
+            connectedSensing
         case .recovery:
             recoveryState
         }
@@ -200,7 +200,7 @@ struct ReadinessView: View {
             .buttonStyle(ReadinessPrimaryButtonStyle())
             .disabled(readinessStore.state.isStarting)
             .accessibilityIdentifier("readiness.enableSensing")
-            .accessibilityHint("Requests camera permission if needed, then starts live sensing for this jam.")
+            .accessibilityHint("Connects SmartSpectra if needed, then requests camera permission.")
 
             Button {
                 showsPrivacyDetails = true
@@ -259,44 +259,38 @@ struct ReadinessView: View {
         }
     }
 
-    private var positioning: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ConsentedCameraPreview(service: sensingService, height: 205)
-            measurementReadiness
-            Label(
-                sensingService.signalSnapshot.validation.map { validationGuidanceText(for: $0.code) }
-                    ?? "Keep your face and upper chest in view.",
-                systemImage: "viewfinder"
-            )
-            .font(.subheadline.weight(.semibold))
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("readiness.validationGuidance")
-            Text("Waiting for accepted signals. You can start with the local groove while they settle.")
-                .font(.footnote)
-                .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-                .accessibilityIdentifier("readiness.signalWarmupNotice")
-            Text("Camera connected")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(LoopLabTheme.interactiveBlue)
-                .accessibilityIdentifier("readiness.sensingReady")
-        }
-    }
-
-    private var readyState: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if !readinessStore.state.usesUITestFixture {
-                ConsentedCameraPreview(service: sensingService, height: 205)
-                measurementReadiness
-            }
-            Label("Ready to jam", systemImage: "checkmark.circle.fill")
-                .font(.headline)
-                .foregroundStyle(LoopLabTheme.interactiveBlue)
-                .accessibilityIdentifier("readiness.sensingReady")
+    private var connectedSensing: some View {
+        VStack(alignment: .leading, spacing: 10) {
             if readinessStore.state.usesUITestFixture {
+                Label("Ready to jam", systemImage: "checkmark.circle.fill")
+                    .font(.headline)
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    .accessibilityIdentifier("readiness.sensingReady")
                 Text("UI TEST FIXTURE — no camera or SmartSpectra session is running.")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .accessibilityIdentifier("readiness.fixtureNotice")
+            } else {
+                // The same preview stays mounted when a measurement is accepted.
+                ConsentedCameraPreview(service: sensingService, height: 235)
+                measurementReadiness
+                Label(stage == .ready ? "Ready to jam" :
+                        (sensingService.signalSnapshot.validation.map { validationGuidanceText(for: $0.code) }
+                         ?? "Keep your face and upper chest in view."),
+                      systemImage: stage == .ready ? "checkmark.circle.fill" : "viewfinder")
+                    .font(.subheadline.weight(.semibold))
+                    .modifier(StableSignalGuidance())
+                    .accessibilityIdentifier("readiness.validationGuidance")
+                Text(stage == .ready ? "Live measurements are shaping your jam." :
+                        "Measuring signals. You can start while they settle.")
+                    .font(.footnote)
+                    .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
+                    .modifier(StableSignalGuidance())
+                    .accessibilityIdentifier("readiness.signalWarmupNotice")
+                Text("Camera connected")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(LoopLabTheme.interactiveBlue)
+                    .accessibilityIdentifier("readiness.sensingReady")
             }
         }
     }
@@ -315,21 +309,24 @@ struct ReadinessView: View {
             return "\(Int(sample.value.rounded())) / min"
         }
         return HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 3) {
-                Label("Pulse", systemImage: "heart.fill").font(.caption)
-                Text(pulse ?? "Measuring").font(.headline.monospacedDigit())
-            }
-            Spacer(minLength: 0)
-            VStack(alignment: .leading, spacing: 3) {
-                Label("Breathing", systemImage: "wind").font(.caption)
-                Text(breathing ?? "Measuring").font(.headline.monospacedDigit())
-            }
-            Spacer(minLength: 0)
+            measurementCell("Pulse", icon: "heart.fill", value: pulse)
+            measurementCell("Breathing", icon: "wind", value: breathing)
         }
         .foregroundStyle(AccessibleSemanticColors.label(for: colorScheme))
         .padding(12)
         .background(LoopLabTheme.brandTint, in: RoundedRectangle(cornerRadius: 12))
         .accessibilityIdentifier("readiness.measurements")
+    }
+
+    private func measurementCell(_ title: String, icon: String, value: String?) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Label(title, systemImage: icon).font(.caption)
+            Text(value ?? "Measuring")
+                .font(.headline.monospacedDigit())
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(0.75)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -486,10 +483,8 @@ struct ReadinessView: View {
             return sensingService.phase == .retrying
                 ? "Retrying camera connection"
                 : "Starting camera"
-        case .position:
-            return "Position yourself"
-        case .ready:
-            return "Camera ready"
+        case .position, .ready:
+            return readinessStore.state.usesUITestFixture ? "Camera ready" : "Position yourself"
         case .recovery:
             return "Camera needs attention"
         }
@@ -503,10 +498,8 @@ struct ReadinessView: View {
             return sensingService.phase == .retrying
                 ? "The service failed temporarily, so Loop Lab is retrying automatically."
                 : "Connecting your private live session."
-        case .position:
+        case .position, .ready:
             return "Face the camera in even light."
-        case .ready:
-            return "A live measurement is ready to shape the groove."
         case .recovery:
             return "Fix sensing or keep playing without it."
         }
@@ -528,15 +521,18 @@ struct ReadinessView: View {
             return "This device can’t use camera sensing right now."
         }
 
+        if let failure = sensingService.lastFailure, failure.code == .processingFailed {
+            return failure.message
+        }
         guard case .failed(let code) = readinessStore.state.sensing else {
             return "Try again, or continue without camera."
         }
 
         switch code {
         case .missingCredential:
-            return "This build is not configured for SmartSpectra sensing."
+            return "Add your Presage API key to enable live sensing."
         case .authenticationFailed:
-            return "SmartSpectra could not authenticate."
+            return "SmartSpectra could not authenticate. Check or replace your key, or keep playing without camera."
         case .configurationFailed:
             return "SmartSpectra OAuth setup needs attention. Check the Presage app registration and configuration file."
         case .creditExhausted:
@@ -658,35 +654,17 @@ struct ConsentedCameraPreview: View {
         GeometryReader { geometry in
             ZStack {
                 Color.black.opacity(0.86)
-                if service.phase == .running {
-                    TimelineView(.periodic(from: .now, by: 0.15)) { _ in
-                        if let frame = service.livePreviewImage {
-                            Image(uiImage: frame)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: geometry.size.width, height: geometry.size.height)
-                        } else {
-                            Image(systemName: "person.crop.circle")
-                                .font(.title)
-                                .foregroundStyle(.white)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                } else {
-                    VStack(spacing: 8) {
-                        Image(systemName: "person.crop.rectangle")
-                            .font(.system(size: 32, weight: .light))
-                        if !circular {
-                            Text(service.phase == .running ? "Waiting for camera frame" : "Camera inactive")
-                                .font(.caption.weight(.medium))
-                        }
-                    }
+                Image(systemName: "person.crop.circle")
+                    .font(.title)
                     .foregroundStyle(.white)
-                }
+                    .accessibilityHidden(true)
+                CameraPreviewSurface(service: service, active: service.phase == .running)
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+                    .accessibilityHidden(true)
                 if service.phase == .running && !circular {
                     RoundedRectangle(cornerRadius: 20)
                         .strokeBorder(.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
-                        .frame(width: geometry.size.width * 0.57, height: geometry.size.height * 0.78)
+                        .frame(width: geometry.size.width * 0.72, height: geometry.size.height * 0.78)
                         .accessibilityHidden(true)
                 }
             }
@@ -705,7 +683,81 @@ struct ConsentedCameraPreview: View {
                     .accessibilityHidden(true)
             }
         }
-        .accessibilityLabel("Live camera framing preview")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Camera framing preview")
+        .accessibilityValue(service.phase == .running ? "Camera active" : "Camera not active")
         .accessibilityIdentifier("sensing.cameraPreview")
+    }
+}
+
+
+// Native image surface: camera frames never become SwiftUI layout state.
+// Poll only the SDK's existing output, not the camera or measurement cadence.
+private struct CameraPreviewSurface: UIViewRepresentable {
+    let service: SmartSpectraSensingService
+    let active: Bool
+
+    @MainActor final class Coordinator {
+        var task: Task<Void, Never>?
+
+        func update(active: Bool, view: UIImageView, service: SmartSpectraSensingService) {
+            guard active else {
+                task?.cancel()
+                task = nil
+                view.image = nil
+                return
+            }
+            guard task == nil else { return }
+            task = Task { @MainActor [weak view, weak service] in
+                while !Task.isCancelled {
+                    guard let view, let service else { return }
+                    if let frame = service.livePreviewImage, view.image !== frame {
+                        view.image = frame
+                    }
+                    // Reduce display work under thermal pressure without
+                    // reducing the SDK's physiological measurement frame rate.
+                    let delay = ProcessInfo.processInfo.thermalState == .serious ? 200 : 100
+                    do { try await Task.sleep(for: .milliseconds(delay)) }
+                    catch { return }
+                }
+            }
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIImageView {
+        let view = UIImageView()
+        view.contentMode = .scaleAspectFill
+        view.clipsToBounds = true
+        view.isAccessibilityElement = false
+        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        view.setContentHuggingPriority(.defaultLow, for: .vertical)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        return view
+    }
+
+    func updateUIView(_ uiView: UIImageView, context: Context) {
+        context.coordinator.update(active: active, view: uiView, service: service)
+    }
+
+    static func dismantleUIView(_ uiView: UIImageView, coordinator: Coordinator) {
+        coordinator.task?.cancel()
+        coordinator.task = nil
+        uiView.image = nil
+    }
+}
+
+
+// Preserve guidance geometry when quality messages change; respect accessibility sizes.
+struct StableSignalGuidance: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    func body(content: Content) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            content
+        } else {
+            content.lineLimit(2, reservesSpace: true)
+        }
     }
 }

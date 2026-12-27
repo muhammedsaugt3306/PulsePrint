@@ -908,6 +908,27 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testLocalPresageActivationPromptDoesNotStartCamera() {
+        let app = XCUIApplication()
+        launchFresh(app)
+        openReadiness(in: app)
+        let enable = app.buttons["readiness.enableSensing"]
+        let scroll = app.scrollViews["readiness.scroll"]
+        let touch = app.buttons["readiness.touchOnly"]
+        XCTAssertTrue(positionForUnobstructedTap(enable, in: scroll, above: touch, attempts: 6))
+        enable.tap()
+        let field = app.secureTextFields["presage.apiKey"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["presage.saveKey"].isEnabled)
+        XCTAssertTrue(app.buttons["presage.cancel"].isHittable)
+        app.buttons["presage.cancel"].tap()
+        XCTAssertTrue(touch.waitForExistence(timeout: 5))
+        XCTAssertTrue(touch.isEnabled)
+        XCTAssertTrue(app.staticTexts["readiness.cameraNotStarted"].exists)
+        XCTAssertFalse(app.buttons["readiness.continue"].exists)
+    }
+
+    @MainActor
     func testReadinessTouchOnlyStartsTheRealLocalGroove() {
         let app = XCUIApplication()
         launchFresh(app)
@@ -1215,6 +1236,35 @@ final class HomeNavigationUITests: XCTestCase {
     }
 
     @MainActor
+    func testLiveJamSignalTransitionsKeepLayoutStable() {
+        let app = XCUIApplication()
+        launchFresh(app, fixtureMode: "readiness-ready",
+                    additionalArguments: ["-LOOPLAB_UI_TEST_SIGNAL_TRANSITIONS"])
+        openReadiness(in: app)
+        let start = app.buttons["readiness.continue"]
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        start.tap()
+        let pulse = app.descendants(matching: .any)["liveJam.pulseSignal"]
+        let breath = app.descendants(matching: .any)["liveJam.breathSignal"]
+        let heading = app.staticTexts["liveJam.grooveHeading"]
+        let finish = app.buttons["liveJam.finish"]
+        let next = app.buttons["liveJam.layoutFixtureNext"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 12))
+        XCTAssertTrue(finish.waitForExistence(timeout: 5))
+        XCTAssertTrue(next.isHittable)
+        let initialHeadingY = heading.frame.minY
+        let initialFinishY = finish.frame.minY
+        let readings = [("72 BPM", "12 / min"), ("105 BPM", "24 / min"), ("Unavailable", "Unavailable")]
+        for reading in readings {
+            next.tap()
+            XCTAssertTrue(waitForLabel("Pulse. \(reading.0). Signal target: Drums", on: pulse, timeout: 5))
+            XCTAssertTrue(waitForLabel("Breath. \(reading.1). Signal target: Keys phrase", on: breath, timeout: 5))
+            XCTAssertEqual(heading.frame.minY, initialHeadingY, accuracy: 2, "Metrics must not move instrument controls")
+            XCTAssertEqual(finish.frame.minY, initialFinishY, accuracy: 2, "Transport must stay anchored")
+        }
+    }
+
+    @MainActor
     func testReadinessReadyFixtureCanContinueThroughTestOnlyNavigation() {
         let app = XCUIApplication()
         launchFresh(app, fixtureMode: "readiness-ready")
@@ -1436,7 +1486,10 @@ final class HomeNavigationUITests: XCTestCase {
         XCTAssertTrue(scrollView.waitForExistence(timeout: 5))
         let audioStatus = app.staticTexts["liveJam.audioStatus"]
         XCTAssertTrue(audioStatus.waitForExistence(timeout: 5))
-        XCTAssertTrue(waitForLabel("Playing", on: audioStatus, timeout: 8))
+        XCTAssertTrue(
+            waitForLabel("Playing", on: audioStatus, timeout: 8),
+            "Audio must actually report Playing within eight seconds; observed label: \(audioStatus.label); recovery message: \(app.descendants(matching: .any)["liveJam.audioMessage"].exists ? app.descendants(matching: .any)["liveJam.audioMessage"].label : "none")"
+        )
 
         let title = app.navigationBars["Live Jam"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))

@@ -13,9 +13,11 @@ struct SmartSpectraRuntimeConfiguration: Equatable, Sendable {
 
     static func resolve(
         bundle: Bundle = .main,
-        environment: [String: String] = ProcessInfo.processInfo.environment
+        environment: [String: String] = ProcessInfo.processInfo.environment,
+        localAPIKey: String? = nil
     ) -> Self {
         let apiKey = normalized(environment["LOOPLAB_SMARTSPECTRA_API_KEY"])
+            ?? normalized(localAPIKey)
             ?? normalized(
                 bundle.object(forInfoDictionaryKey: "LoopLabSmartSpectraAPIKey") as? String
             )

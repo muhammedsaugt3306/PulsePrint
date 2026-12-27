@@ -38,7 +38,7 @@ Built with Swift, SwiftUI, Apple AVFAudio and Presage SmartSpectra.
 
 ## Run on iPhone
 
-Requires iOS 17 or later. Live camera sensing requires a physical iPhone and valid Presage developer credentials. Touch-only play needs no Presage credentials.
+Requires iOS 17 or later. Live camera sensing requires a physical iPhone and valid Presage developer credentials. Touch-only play needs no Presage credentials. For camera mode, enter your own Presage API key when prompted; it stays in the device Keychain and is used directly by SmartSpectra. No Python provisioning is required for this installation path.
 
 [Download Loop Lab — latest verified iPhone build](https://kurtstechservices.xyz/loop/downloads/LoopLab-iOS.ipa) · [Build from source and signing instructions](docs/JUDGE-GUIDE.md)
 

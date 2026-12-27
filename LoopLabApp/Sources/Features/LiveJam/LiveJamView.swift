@@ -10,6 +10,17 @@ struct LiveJamView: View {
     @AppStorage(LoopLabInteractionPreferences.hapticsEnabledKey)
     private var hapticsEnabled = true
     @State private var signalNow = Date().timeIntervalSince1970
+    @State private var displayedSnapshot = SensingSignalSnapshot(
+        pulseRate: nil, breathingRate: nil, chestTrace: nil,
+        abdomenTrace: nil, expression: nil, validation: nil
+    )
+#if DEBUG
+    @State private var layoutFixturePhase = 0
+    private var usesLayoutFixture: Bool {
+        ProcessInfo.processInfo.environment["LOOPLAB_UI_TEST_MODE"] == "readiness-ready"
+            && ProcessInfo.processInfo.arguments.contains("-LOOPLAB_UI_TEST_SIGNAL_TRANSITIONS")
+    }
+#endif
     @State private var signalHistory: SensingSignalHistorySnapshot?
 #if DEBUG
     @State private var showingSignalInspector = false
@@ -84,15 +95,10 @@ struct LiveJamView: View {
         }
         .task(id: "signal-freshness-\(sessionID.uuidString)") {
             guard mode == .sensing else { return }
+            var lastProfileUpdate: TimeInterval = 0
             while !Task.isCancelled {
                 let now = Date().timeIntervalSince1970
-                signalNow = now
                 let snapshot = sensingService.latestSnapshot()
-                let history = sensingService.signalHistorySnapshot()
-                signalHistory = history
-                audioController.updateAdaptiveProfile(BodySessionMusicProfiler().makeProfile(
-                    snapshot: snapshot, history: history, now: now
-                ).flatMap { hasFreshMusicalInput ? $0 : nil }, now: now)
                 let chestSamples = sensingService.chestTraceSamples(
                     after: audioController.lastProcessedChestTraceTimestamp
                 )
@@ -100,35 +106,24 @@ struct LiveJamView: View {
                     after: audioController.lastProcessedAbdomenTraceTimestamp
                 )
                 audioController.applySensingSnapshot(
-                    snapshot,
-                    chestTraceSamples: chestSamples,
-                    abdomenTraceSamples: abdomenSamples,
-                    now: now
+                    snapshot, chestTraceSamples: chestSamples,
+                    abdomenTraceSamples: abdomenSamples, now: now
                 )
-                do {
-                    try await Task.sleep(for: .seconds(1))
-                } catch {
-                    return
+                displayedSnapshot = snapshot
+                signalNow = now
+                // History projections and profile construction are bounded
+                // independently of the faster audio-input sampling.
+                if now - lastProfileUpdate >= 1 {
+                    lastProfileUpdate = now
+                    let history = sensingService.signalHistorySnapshot()
+                    signalHistory = history
+                    audioController.updateAdaptiveProfile(BodySessionMusicProfiler().makeProfile(
+                        snapshot: snapshot, history: history, now: now
+                    ).flatMap { hasFreshMusicalInput ? $0 : nil }, now: now)
                 }
+                do { try await Task.sleep(for: .milliseconds(500)) }
+                catch { return }
             }
-        }
-        .onChange(of: sensingService.signalSnapshot) { _, _ in
-            guard mode == .sensing else { return }
-            let now = Date().timeIntervalSince1970
-            signalNow = now
-            let snapshot = sensingService.latestSnapshot()
-            let chestSamples = sensingService.chestTraceSamples(
-                after: audioController.lastProcessedChestTraceTimestamp
-            )
-            let abdomenSamples = sensingService.abdomenTraceSamples(
-                after: audioController.lastProcessedAbdomenTraceTimestamp
-            )
-            audioController.applySensingSnapshot(
-                snapshot,
-                chestTraceSamples: chestSamples,
-                abdomenTraceSamples: abdomenSamples,
-                now: now
-            )
         }
         .onDisappear {
             if audioController.activeSessionID == sessionID {
@@ -295,7 +290,8 @@ struct LiveJamView: View {
             }
             // Live signals already identify the running sensing session. Keep
             // status text when it matters (touch-only, waiting, or paused).
-            if mode != .sensing || !hasFreshMusicalInput || audioController.state != .playing || dynamicTypeSize.isAccessibilitySize {
+            // Reserve a stable transport status row throughout the jam.
+            Group {
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 4) {
                         playbackStatusBadge
@@ -423,27 +419,28 @@ struct LiveJamView: View {
                     cameraFraming
                     signalMeasurements
                 } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .center, spacing: 15) {
-                            cameraFraming
-                                .frame(width: 145)
-                            signalReadouts
-                                .frame(minWidth: 155)
-                        }
-                        VStack(alignment: .leading, spacing: 10) {
-                            cameraFraming
-                            signalReadouts
-                        }
+                    HStack(alignment: .center, spacing: 12) {
+                        cameraFraming.frame(width: 125)
+                        signalReadouts.frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                if sensingService.phase == .running,
-                   sensingService.signalSnapshot.validation?.code != .ok {
-                    Text(validationGuidanceText)
-                        .font(.footnote)
-                        .foregroundStyle(LoopLabTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("liveJam.sensingGuidance")
+                Text(sensingService.phase == .running
+                     ? (displayedSnapshot.validation?.code == .ok ? "Face and chest in view" : validationGuidanceText)
+                     : (sensingService.lastFailure?.message ?? "Camera signals unavailable"))
+                    .font(.footnote)
+                    .foregroundStyle(LoopLabTheme.secondaryText)
+                    .modifier(StableSignalGuidance())
+                    .accessibilityIdentifier("liveJam.sensingGuidance")
+#if DEBUG
+                if usesLayoutFixture {
+                    Button("UI layout fixture — next state") {
+                        layoutFixturePhase = (layoutFixturePhase + 1) % 4
+                    }
+                    .font(.caption)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("liveJam.layoutFixtureNext")
                 }
+#endif
             }
         }
     }
@@ -451,8 +448,8 @@ struct LiveJamView: View {
     private var cameraFraming: some View {
         let ready = sensingService.phase == .running && hasFreshMusicalInput
         return ZStack {
-            ConsentedCameraPreview(service: sensingService, height: 133, circular: true)
-                .frame(width: 133)
+            ConsentedCameraPreview(service: sensingService, height: 115, circular: true)
+                .frame(width: 115)
             // Static framing segments encode quality, never fabricated pulse.
             ForEach(0..<6, id: \.self) { index in
                 Circle()
@@ -463,11 +460,11 @@ struct LiveJamView: View {
                         style: StrokeStyle(lineWidth: 3, lineCap: .round)
                     )
                     .rotationEffect(.degrees(Double(index) * 60 - 90))
-                    .frame(width: 143, height: 143)
+                    .frame(width: 123, height: 123)
                     .accessibilityHidden(true)
             }
         }
-        .frame(width: 145, height: 145)
+        .frame(width: 125, height: 125)
         .frame(maxWidth: .infinity)
     }
 
@@ -495,12 +492,13 @@ struct LiveJamView: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
             }
-            if !hasFreshMusicalInput || dynamicTypeSize.isAccessibilitySize {
+            Group {
                 Text(sensingStatusText)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
                     .background(AccessibleSemanticColors.background(for: colorScheme))
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .minimumScaleFactor(0.8)
                     .accessibilityIdentifier("liveJam.cameraStatus")
             }
         }
@@ -508,23 +506,34 @@ struct LiveJamView: View {
     }
 
     private var signalMeasurements: some View {
-        LiveJamSignalStrip(
-            pulseValue: pulseChipValue,
-            breathValue: breathingChipValue,
-            chestValue: chestMovementChipValue,
-            abdomenValue: abdomenMovementChipValue,
-            expressionValue: expressionChipValue,
+        var pulse = pulseChipValue
+        var breath = breathingChipValue
+        var chest = chestMovementChipValue
+        var abdomen = abdomenMovementChipValue
+        var expression = expressionChipValue
+#if DEBUG
+        if usesLayoutFixture {
+            pulse = ["Finding pulse", "72 BPM", "105 BPM", "Unavailable"][layoutFixturePhase]
+            breath = ["Finding breath", "12 / min", "24 / min", "Unavailable"][layoutFixturePhase]
+            chest = ["Movement warming up", "Live", "Live", "Unavailable"][layoutFixturePhase]
+            abdomen = chest
+            expression = ["Waiting", "Smile", "Surprise", "Waiting"][layoutFixturePhase]
+        }
+#endif
+        return LiveJamSignalStrip(
+            pulseValue: pulse, breathValue: breath, chestValue: chest,
+            abdomenValue: abdomen, expressionValue: expression,
             chestTrace: signalHistory?.chestTrace ?? [],
             abdomenTrace: signalHistory?.abdomenTrace ?? [],
             now: signalNow
-        )
+        ).equatable()
     }
 
     private var expressionChipValue: String {
-        let now = Date().timeIntervalSince1970
+        let now = signalNow
         guard sensingService.phase == .running,
-              sensingService.signalSnapshot.validation?.blocks(.expressions) == false,
-              let expression = sensingService.latestSnapshot().expression,
+              displayedSnapshot.validation?.blocks(.expressions) == false,
+              let expression = displayedSnapshot.expression,
               expression.stable,
               now >= expression.timestamp,
               now - expression.timestamp <= 2,
@@ -563,12 +572,11 @@ struct LiveJamView: View {
                 .accessibilityHidden(true)
             Text(audioStatusText)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(audioStatusText)
                 .accessibilityIdentifier("liveJam.audioStatus")
         }
         .font(.caption.weight(.semibold))
         .foregroundStyle(AccessibleSemanticColors.secondaryLabel(for: colorScheme))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Audio \(audioStatusText)")
     }
 
     private var sensingStatusBadge: some View {
@@ -606,10 +614,10 @@ struct LiveJamView: View {
         if let fallback = sensingConnectionFallback {
             return fallback
         }
-        guard sensingService.signalSnapshot.validation?.blocks(.pulseRate) == false else {
+        guard displayedSnapshot.validation?.blocks(.pulseRate) == false else {
             return "Position camera"
         }
-        guard let sample = sensingService.signalSnapshot.pulseRate,
+        guard let sample = displayedSnapshot.pulseRate,
               sample.value.isFinite,
               sample.isUsable(at: signalNow, maximumAge: 3, minimumConfidence: 40) else {
             return sensingService.shouldShowSlowSignalNotice(at: signalNow)
@@ -623,10 +631,10 @@ struct LiveJamView: View {
         if let fallback = sensingConnectionFallback {
             return fallback
         }
-        guard sensingService.signalSnapshot.validation?.blocks(.breathingRate) == false else {
+        guard displayedSnapshot.validation?.blocks(.breathingRate) == false else {
             return "Position camera"
         }
-        guard let sample = sensingService.signalSnapshot.breathingRate,
+        guard let sample = displayedSnapshot.breathingRate,
               sample.value.isFinite,
               sample.isUsable(at: signalNow, maximumAge: 3, minimumConfidence: 40) else {
             return sensingService.shouldShowSlowSignalNotice(at: signalNow)
@@ -640,10 +648,10 @@ struct LiveJamView: View {
         if let fallback = sensingConnectionFallback {
             return fallback
         }
-        guard sensingService.signalSnapshot.validation?.blocks(.chestBreathing) == false else {
+        guard displayedSnapshot.validation?.blocks(.chestBreathing) == false else {
             return "Position camera"
         }
-        guard sensingService.signalSnapshot.validation?.blocks(.breathingRate) == false else {
+        guard displayedSnapshot.validation?.blocks(.breathingRate) == false else {
             return "Breath needed"
         }
         switch audioController.chestTraceStatus {
@@ -670,10 +678,10 @@ struct LiveJamView: View {
         if let fallback = sensingConnectionFallback {
             return fallback
         }
-        guard sensingService.signalSnapshot.validation?.blocks(.abdomenBreathing) == false else {
+        guard displayedSnapshot.validation?.blocks(.abdomenBreathing) == false else {
             return "Position camera"
         }
-        guard sensingService.signalSnapshot.validation?.blocks(.breathingRate) == false else {
+        guard displayedSnapshot.validation?.blocks(.breathingRate) == false else {
             return "Breath needed"
         }
         switch audioController.abdomenTraceStatus {
@@ -733,14 +741,15 @@ struct LiveJamView: View {
 
     @ViewBuilder
     private var latestMove: some View {
-        if let reactionText {
+        if let reactionText = reactionText ?? (mode == .sensing ? "Listening for musical changes" : nil) {
             HStack(alignment: .center, spacing: 8) {
                 Image(systemName: audioController.lastChangeSource == .touch ? "hand.tap.fill" : "music.note")
                     .font(.body.weight(.semibold))
                     .accessibilityHidden(true)
                 Text(reactionText)
                     .font(.subheadline.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(LoopLabTheme.interactiveBlue)
@@ -810,7 +819,7 @@ struct LiveJamView: View {
 
     private var hasFreshMusicalInput: Bool {
         guard mode == .sensing, sensingService.phase == .running else { return false }
-        let snapshot = sensingService.signalSnapshot
+        let snapshot = displayedSnapshot
         let pulseLive = snapshot.validation?.blocks(.pulseRate) == false
             && snapshot.pulseRate?.value.isFinite == true
             && snapshot.pulseRate?.isUsable(at: signalNow, maximumAge: 3, minimumConfidence: 40) == true
@@ -831,7 +840,7 @@ struct LiveJamView: View {
     }
 
     private var validationGuidanceText: String {
-        guard let validation = sensingService.signalSnapshot.validation else {
+        guard let validation = displayedSnapshot.validation else {
             return "Hold still with your face and upper chest in frame while Loop Lab finds stable signals."
         }
 

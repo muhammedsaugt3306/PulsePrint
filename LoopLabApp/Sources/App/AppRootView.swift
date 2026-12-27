@@ -2,6 +2,36 @@ import SwiftUI
 
 struct AppRootView: View {
     @Bindable var coordinator: AppCoordinator
+    @State private var credentialRequest: CredentialRequest?
+    @State private var pendingActivation: CredentialRequest?
+
+    private enum CredentialRequest: Identifiable {
+        case readiness(UUID)
+        case liveJam(UUID)
+        var id: String {
+            switch self {
+            case .readiness(let id): return "readiness-\(id)"
+            case .liveJam(let id): return "jam-\(id)"
+            }
+        }
+    }
+
+    private func requestSensing(_ request: CredentialRequest) async -> Bool {
+        if coordinator.shouldPromptForPresageCredential() {
+            credentialRequest = request
+            return false
+        }
+        return await activateSensing(request)
+    }
+
+    private func activateSensing(_ request: CredentialRequest) async -> Bool {
+        switch request {
+        case .readiness(let id):
+            return await coordinator.enableSensing(sessionID: id)
+        case .liveJam(let id):
+            return await coordinator.restartSensingInLiveJam(sessionID: id)
+        }
+    }
 
     var body: some View {
         NavigationStack(path: $coordinator.path) {
@@ -30,7 +60,7 @@ struct AppRootView: View {
                         sensingService: coordinator.sensingService,
                         sessionID: sessionID,
                         onEnableSensing: {
-                            await coordinator.enableSensing(sessionID: sessionID)
+                            await requestSensing(.readiness(sessionID))
                         },
                         onRefreshCameraAuthorization: {
                             coordinator.refreshCameraAuthorizationState()
@@ -55,9 +85,7 @@ struct AppRootView: View {
                         allowsSensingRestart: !coordinator.readinessStore.state.usesUITestFixture,
                         onSensingStopped: coordinator.markSensingStopped,
                         onRestartSensing: {
-                            await coordinator.restartSensingInLiveJam(
-                                sessionID: sessionID
-                            )
+                            await requestSensing(.liveJam(sessionID))
                         },
                         onFinish: {
                             _ = coordinator.finishLiveJam(
@@ -111,9 +139,23 @@ struct AppRootView: View {
                 case .settings:
                     SettingsPrivacyView(
                         hasSavedLoops: !coordinator.homeViewModel.loops.isEmpty,
-                        onDeleteAllLoops: { await coordinator.deleteAllSavedLoops() }
+                        onDeleteAllLoops: { await coordinator.deleteAllSavedLoops() },
+                        hasLocalCredential: { coordinator.hasLocalPresageCredential },
+                        onSaveCredential: coordinator.saveLocalPresageCredential,
+                        onRemoveCredential: coordinator.removeLocalPresageCredential
                     )
                 }
+            }
+        }
+        .sheet(item: $credentialRequest, onDismiss: {
+            guard let request = pendingActivation else { return }
+            pendingActivation = nil
+            Task { _ = await activateSensing(request) }
+        }) { request in
+            PresageCredentialEntryView(actionTitle: "Save and enable camera") { key in
+                guard coordinator.saveLocalPresageCredential(key) else { return false }
+                pendingActivation = request
+                return true
             }
         }
     }

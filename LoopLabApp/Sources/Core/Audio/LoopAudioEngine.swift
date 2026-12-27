@@ -115,6 +115,16 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
     }
 
     func prepare(_ composition: Composition) async throws {
+        try await prepareComposition(
+            composition, tracks: Set(InstrumentTrack.allCases), publishReady: true
+        )
+    }
+
+    private func prepareComposition(
+        _ composition: Composition,
+        tracks: Set<InstrumentTrack>,
+        publishReady: Bool
+    ) async throws {
         let currentPreparationID = UUID()
         preparationID = currentPreparationID
         sessionOperationID = UUID()
@@ -150,7 +160,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         let rendered: RenderedCompositionAudio
         do {
             rendered = try await Task.detached(priority: .userInitiated) {
-                try CompositionAudioRenderer().render(composition)
+                try CompositionAudioRenderer().render(composition, tracks: tracks)
             }.value
         } catch {
             if preparationID == currentPreparationID {
@@ -196,7 +206,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
 
             buffers = preparedBuffers
             transportConfiguration = preparedTransport
-            state = .ready
+            if publishReady { state = .ready }
         } catch {
             if preparationID == currentPreparationID {
                 state = .idle
@@ -211,7 +221,14 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         keysVariants: [KeysArrangement: Composition],
         bassVariants: [BassArrangement: Composition]
     ) async throws {
-        try await prepare(composition)
+        // The canonical slots are rendered below. Only render the original
+        // track when a caller has not provided its canonical arrangement.
+        // This avoids discarding three full-length rendered buffers on startup.
+        var fallbackTracks = Set<InstrumentTrack>()
+        if percussionVariants[.steady] == nil { fallbackTracks.insert(.percussion) }
+        if keysVariants[.open] == nil { fallbackTracks.insert(.keys) }
+        if bassVariants[.groove] == nil { fallbackTracks.insert(.bass) }
+        try await prepareComposition(composition, tracks: fallbackTracks, publishReady: false)
         let currentPreparationID = preparationID
 
         guard let transportConfiguration else {
@@ -263,6 +280,7 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         activeKeysArrangement = .open
         activeBassArrangement = .groove
         applyTrackVolumes()
+        state = .ready
     }
 
     func prepareAdaptiveLiveJam(_ composition: Composition) async throws {
@@ -505,19 +523,25 @@ final class LoopAudioEngine: LoopAudioPlayback, LoopFullAudioPlayback {
         activePreviewTrack = nil
         state = .playing
 
-        var transportStarted = false
-        for _ in 0..<12 {
-            if currentTransportPosition() != nil {
-                transportStarted = true
-                break
+        // AudioUnit rendering may wake on a later callback after a cold
+        // engine start. Confirm real transport progress rather than declaring
+        // success early or failing during a short scheduler delay.
+        let clock = ContinuousClock()
+        let startupDeadline = clock.now.advanced(by: .seconds(1))
+        while true {
+            try Task.checkCancellation()
+            guard sessionOperationID == currentSessionOperationID else {
+                throw CancellationError()
             }
-            try await Task.sleep(nanoseconds: 25_000_000)
+            if currentTransportPosition() != nil {
+                return
+            }
+            guard clock.now < startupDeadline else { break }
+            try await Task.sleep(for: .milliseconds(25))
         }
 
-        guard transportStarted else {
-            stop()
-            throw PlaybackError.transportDidNotStart
-        }
+        stop()
+        throw PlaybackError.transportDidNotStart
     }
 
     func playPreview(

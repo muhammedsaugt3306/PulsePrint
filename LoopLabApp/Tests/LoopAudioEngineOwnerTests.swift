@@ -155,6 +155,7 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
         })
         try await engine.prepareLiveJam(startup, percussionVariants: drumVariants,
                                         keysVariants: keysVariants, bassVariants: bassVariants)
+        XCTAssertEqual(engine.state, .ready)
         let renderer = CompositionAudioRenderer()
         let steady = try renderer.render(XCTUnwrap(drumVariants[.steady]), tracks: [.percussion])
         XCTAssertEqual(engine.preparedTrackSamples(for: .percussion), steady.tracks.first?.samples)
@@ -167,6 +168,22 @@ final class LoopAudioEngineOwnerTests: XCTestCase {
         XCTAssertEqual(engine.preparedTrackSamples(for: .bass), run.tracks.first?.samples)
         XCTAssertNotEqual(groove.tracks.first?.samples, run.tracks.first?.samples)
         engine.shutdown()
+    }
+
+    func testLiveJamMissingCanonicalSlotsKeepOriginalTrackSamples() async throws {
+        let engine = LoopAudioEngine()
+        let composition = AfroGrooveComposer().compose(
+            .init(seed: 19, bars: 1, tempoBPM: 96,
+                  influence: .init(grooveDensity: .steady, breathingExpression: 0.5))
+        )
+        defer { engine.shutdown() }
+        try await engine.prepareLiveJam(composition, percussionVariants: [:],
+                                        keysVariants: [:], bassVariants: [:])
+        let expected = try CompositionAudioRenderer().render(composition)
+        XCTAssertEqual(engine.state, .ready)
+        for track in expected.tracks {
+            XCTAssertEqual(engine.preparedTrackSamples(for: track.track), track.samples)
+        }
     }
 #endif
 

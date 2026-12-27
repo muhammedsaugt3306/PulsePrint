@@ -28,6 +28,7 @@ jobs:
     macos:
       xcode: "27.1.0"
     resource_class: m4pro.medium
+    parallelism: 2
     steps:
       - checkout
       - run:
@@ -94,7 +95,7 @@ jobs:
             echo "Resolved package lock:"
             cat "$lock_dir/Package.resolved"
       - run:
-          name: Run full iPhone 13 and iPhone 13 mini regression
+          name: Run complete independent iPhone regressions
           no_output_timeout: 30m
           command: |
             set +e
@@ -105,10 +106,11 @@ jobs:
               device_name="$1"
               simulator_id="$2"
               result_name="$3"
+              shift 3
               result_path="artifacts/$result_name.xcresult"
 
               rm -rf "$result_path"
-              echo "Starting full LoopLab test scheme on $device_name ($simulator_id)"
+              echo "Starting LoopLab tests: $result_name on $device_name ($simulator_id)"
 
               xcodebuild test \
                 -project LoopLabApp/LoopLab.xcodeproj \
@@ -117,6 +119,7 @@ jobs:
                 -derivedDataPath build/DerivedData \
                 -parallel-testing-enabled NO \
                 -resultBundlePath "$result_path" \
+                "$@" \
                 ARCHS=arm64 \
                 ONLY_ACTIVE_ARCH=YES \
                 CODE_SIGNING_ALLOWED=NO
@@ -127,24 +130,19 @@ jobs:
               return "$result_status"
             }
 
-            run_device_tests \
-              "iPhone 13" \
-              "$LOOPLAB_STANDARD_SIMULATOR_ID" \
-              "LoopLab-standard-iphone13"
-            standard_status=$?
-
-            run_device_tests \
-              "iPhone 13 mini" \
-              "$LOOPLAB_COMPACT_SIMULATOR_ID" \
-              "LoopLab-compact-iphone13-mini"
-            compact_status=$?
-
-            echo "Standard iPhone 13 exit: $standard_status"
-            echo "Compact iPhone 13 mini exit: $compact_status"
-
-            if [ "$standard_status" -ne 0 ] || [ "$compact_status" -ne 0 ]; then
+            # Each node runs the entire device regression. The compact AX3,
+            # camera preview, signal transition and credential consent tests
+            # are included in the full suite; don't render and run them twice.
+            if [ "${CIRCLE_NODE_TOTAL:-1}" -ne 2 ]; then
+              echo "Expected two independent iOS validation nodes."
               exit 1
             fi
+            if [ "${CIRCLE_NODE_INDEX:-0}" -eq 0 ]; then
+              run_device_tests "iPhone 13" "$LOOPLAB_STANDARD_SIMULATOR_ID" "LoopLab-standard-iphone13"
+              exit $?
+            fi
+            run_device_tests "iPhone 13 mini" "$LOOPLAB_COMPACT_SIMULATOR_ID" "LoopLab-compact-iphone13-mini"
+            exit $?
       - when:
           condition: always
           steps:
@@ -296,33 +294,11 @@ workflows:
             branches:
               only:
                 - main
-                - codex/m03-device-bootstrap-smartspectra-20261211
-                - codex/m05-gameplay-audio-ux-20261214
-                - codex/m05-signal-intelligence-20261215
-                - codex/m05.4-chest-trace-20261215
-                - codex/m05.5-instrument-voices-20261215
-                - codex/m05.6-abdomen-expression-20261221
-                - codex/production-refinement-20261226
-                - codex/audio-refinement-20261226
-                - codex/live-jam-hardening-20261226
-                - codex/live-playground-313-20261226
-                - codex/m03-central-auth-20261214
       - looplab-ios:
           filters:
             branches:
               only:
                 - main
-                - codex/m03-device-bootstrap-smartspectra-20261211
-                - codex/m05-gameplay-audio-ux-20261214
-                - codex/m05-signal-intelligence-20261215
-                - codex/m05.4-chest-trace-20261215
-                - codex/m05.5-instrument-voices-20261215
-                - codex/m05.6-abdomen-expression-20261221
-                - codex/production-refinement-20261226
-                - codex/audio-refinement-20261226
-                - codex/live-jam-hardening-20261226
-                - codex/live-playground-313-20261226
-                - codex/m03-central-auth-20261214
 
 
   looplab-device-package:
@@ -333,14 +309,3 @@ workflows:
             branches:
               only:
                 - main
-                - codex/m03-device-bootstrap-smartspectra-20261211
-                - codex/m05-gameplay-audio-ux-20261214
-                - codex/m05-signal-intelligence-20261215
-                - codex/m05.4-chest-trace-20261215
-                - codex/m05.5-instrument-voices-20261215
-                - codex/m05.6-abdomen-expression-20261221
-                - codex/production-refinement-20261226
-                - codex/audio-refinement-20261226
-                - codex/live-jam-hardening-20261226
-                - codex/live-playground-313-20261226
-                - codex/m03-central-auth-20261214

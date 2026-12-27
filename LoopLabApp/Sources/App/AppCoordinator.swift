@@ -34,6 +34,8 @@ final class AppCoordinator {
     private let cameraPermissionService: any CameraPermissionProviding
     @ObservationIgnored
     private let sensingAuthenticationProvider: () -> SmartSpectraAuthentication
+    @ObservationIgnored
+    private let localPresageCredentials: any LocalPresageCredentialStoring
 
     init(
         repository: (any LoopLibraryRepository)? = nil,
@@ -44,7 +46,8 @@ final class AppCoordinator {
         savedLoopAudioExporter: (any SavedLoopAudioExporting)? = nil,
         sensingService: SmartSpectraSensingService? = nil,
         cameraPermissionService: (any CameraPermissionProviding)? = nil,
-        sensingAuthenticationProvider: (() -> SmartSpectraAuthentication)? = nil
+        sensingAuthenticationProvider: (() -> SmartSpectraAuthentication)? = nil,
+        localPresageCredentials: (any LocalPresageCredentialStoring)? = nil
     ) {
         let libraryRepository = repository ?? EmptyLoopLibraryRepository()
         self.libraryRepository = libraryRepository
@@ -67,8 +70,12 @@ final class AppCoordinator {
         self.sensingService = sensingService ?? SmartSpectraSensingService()
         self.cameraPermissionService =
             cameraPermissionService ?? SystemCameraPermissionService()
+        let credentialStore = localPresageCredentials ?? PresageKeychainStore()
+        self.localPresageCredentials = credentialStore
         self.sensingAuthenticationProvider = sensingAuthenticationProvider ?? {
-            SmartSpectraRuntimeConfiguration.resolve().authentication
+            SmartSpectraRuntimeConfiguration.resolve(
+                localAPIKey: try? credentialStore.load()
+            ).authentication
         }
     }
 
@@ -122,6 +129,45 @@ final class AppCoordinator {
         }
 
         return await startProductionSensing()
+    }
+
+    /// Called only on explicit camera activation, never at launch or for
+    /// touch-only sessions. Valid OAuth and developer builds keep their path.
+    func shouldPromptForPresageCredential() -> Bool {
+        guard !readinessStore.state.usesUITestFixture else { return false }
+        switch sensingAuthenticationProvider() {
+        case .missingCredential: return true
+        case .apiKey:
+            return readinessStore.state.sensing == .failed(.authenticationFailed)
+        case .oauth, .configurationFailed: return false
+        }
+    }
+
+    var hasLocalPresageCredential: Bool {
+        (try? localPresageCredentials.load()) != nil
+    }
+
+    @discardableResult
+    func saveLocalPresageCredential(_ value: String) -> Bool {
+        guard !sensingService.isCaptureActive else { return false }
+        do {
+            try localPresageCredentials.save(value)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    @discardableResult
+    func removeLocalPresageCredential() -> Bool {
+        guard !sensingService.isCaptureActive else { return false }
+        do {
+            try localPresageCredentials.remove()
+            sensingService.clearRetainedCredentialIfInactive()
+            return true
+        } catch {
+            return false
+        }
     }
 
     private func startProductionSensing() async -> Bool {

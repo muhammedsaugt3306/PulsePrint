@@ -16,6 +16,7 @@ final class SmartSpectraSensingService {
     private let reliabilityPolicy: SensingReliabilityPolicy
     private var activeCaptureSessionID: UUID?
     private var startSequenceID: UUID?
+    @ObservationIgnored private var thermalMonitor: Task<Void, Never>?
     @ObservationIgnored private var snapshotAccumulator = SensingSnapshotAccumulator()
     @ObservationIgnored private var latestSignalSnapshot = SensingSignalSnapshot(
         pulseRate: nil,
@@ -112,6 +113,10 @@ final class SmartSpectraSensingService {
 
     @discardableResult
     func start(authentication: SmartSpectraAuthentication) async -> Bool {
+        guard ProcessInfo.processInfo.thermalState != .critical else {
+            record(thermalFailure)
+            return false
+        }
         switch authentication {
         case .oauth:
             // The SDK loads PresageService-Info.plist from the app bundle.
@@ -215,6 +220,7 @@ final class SmartSpectraSensingService {
 
                 lastFailure = nil
                 runningSince = Date().timeIntervalSince1970
+                monitorThermalPressure(for: sessionID)
                 return true
 
             case .failure(let failure):
@@ -373,7 +379,15 @@ final class SmartSpectraSensingService {
         return false
     }
 
+    /// Clear the SDK's in-memory key when a user removes their local key.
+    func clearRetainedCredentialIfInactive() {
+        guard activeCaptureSessionID == nil, !isCaptureActive else { return }
+        sdk.config.apiKey = ""
+    }
+
     func stop() async {
+        thermalMonitor?.cancel()
+        thermalMonitor = nil
         startSequenceID = nil
         if phase == .stopping {
             return
@@ -388,6 +402,7 @@ final class SmartSpectraSensingService {
             lastFailure = nil
             connectionAttempt = 0
             runningSince = nil
+            clearRetainedCredentialIfInactive()
             return
         }
 
@@ -414,6 +429,7 @@ final class SmartSpectraSensingService {
         lastFailure = nil
         connectionAttempt = 0
         runningSince = nil
+        clearRetainedCredentialIfInactive()
     }
 
     func refreshLifecycleFromSDK() {
@@ -425,37 +441,55 @@ final class SmartSpectraSensingService {
             return
         }
 
+        let nextPhase: SensingServicePhase
         switch sdk.processingStatus {
-        case .idle:
-            phase = .configured
-        case .starting:
-            phase = .starting
+        case .idle: nextPhase = .configured
+        case .starting: nextPhase = .starting
         case .running:
-            phase = .running
+            nextPhase = .running
             if runningSince == nil {
                 runningSince = Date().timeIntervalSince1970
             }
-        case .stopping:
-            phase = .stopping
-        case .error:
-            phase = .failed
-        @unknown default:
-            phase = .failed
+        case .stopping: nextPhase = .stopping
+        case .error: nextPhase = .failed
+        @unknown default: nextPhase = .failed
         }
+        if phase != nextPhase { phase = nextPhase }
 
         if activeCaptureSessionID != nil {
-            latestSignalSnapshot = snapshotAccumulator.snapshot(
-                validation: validationSnapshot()
-            )
+            latestSignalSnapshot = snapshotAccumulator.snapshot(validation: validationSnapshot())
             publishIfUIRelevant(latestSignalSnapshot)
         }
     }
 
+    // Reads must never reprocess SDK data or mutate observable state from
+    // SwiftUI's body. SDK observation owns ingestion.
     func latestSnapshot() -> SensingSignalSnapshot {
-        if let sessionID = activeCaptureSessionID {
-            consumeCurrentMetrics(for: sessionID)
+        latestSignalSnapshot
+    }
+
+    private var thermalFailure: SensingFailure {
+        SensingFailure(code: .processingFailed,
+                       message: "Camera paused because your device is too warm. Let it cool before restarting.",
+                       retryable: true)
+    }
+
+    private func monitorThermalPressure(for sessionID: UUID) {
+        thermalMonitor?.cancel()
+        thermalMonitor = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                guard let self, self.activeCaptureSessionID == sessionID else { return }
+                if ProcessInfo.processInfo.thermalState == .critical {
+                    // Do not cancel the currently executing task inside stop().
+                    self.thermalMonitor = nil
+                    await self.stop()
+                    self.record(self.thermalFailure)
+                    return
+                }
+                do { try await Task.sleep(for: .seconds(1)) }
+                catch { return }
+            }
         }
-        return latestSignalSnapshot
     }
 
     /// Developer diagnostics are computed on demand so sample ages advance
@@ -498,9 +532,9 @@ final class SmartSpectraSensingService {
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self, self.activeCaptureSessionID == sessionID else { return }
+                self.observeSDKState(for: sessionID)
                 self.consumeCurrentMetrics(for: sessionID)
                 self.refreshLifecycleFromSDK()
-                self.observeSDKState(for: sessionID)
             }
         }
     }
@@ -551,10 +585,7 @@ final class SmartSpectraSensingService {
             )
         }
 
-        latestSignalSnapshot = snapshotAccumulator.snapshot(
-            validation: validationSnapshot()
-        )
-        publishIfUIRelevant(latestSignalSnapshot)
+        // refreshLifecycleFromSDK publishes the updated snapshot once.
     }
 
     private func publishIfUIRelevant(_ snapshot: SensingSignalSnapshot) {
@@ -572,6 +603,8 @@ final class SmartSpectraSensingService {
 
     private func endCaptureSession(_ sessionID: UUID) {
         guard activeCaptureSessionID == sessionID else { return }
+        thermalMonitor?.cancel()
+        thermalMonitor = nil
         sdk.config.imageOutputEnabled = false
         snapshotAccumulator.endSession(sessionID)
         activeCaptureSessionID = nil

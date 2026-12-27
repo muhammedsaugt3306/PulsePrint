@@ -46,6 +46,10 @@ In [SmartSpectraSensingService.swift](LoopLabApp/Sources/Core/Sensing/SmartSpect
 
 Loop Lab does not make a broader claim that the SDK has zero network traffic: SmartSpectra authentication/service traffic (such as Presage OAuth / App Attest or SDK-required service calls) still uses external Presage infrastructure.
 
+## Presage authentication and local credentials
+
+The app prompts for a personal Presage API key only when the user explicitly chooses camera sensing and no usable credential is configured. Users can also add, replace or remove the key in Settings & Privacy. The key is stored in the iOS Keychain as a non-synchronizing, device-only item while the device is unlocked. It is not saved in UserDefaults, logs, exported loops, a Loop Lab backend or the public IPA. The SDK uses the key directly for Presage authentication. The user can remove it locally or rotate it through Presage. Touch-only play never needs a key. The separate developer provisioning helper remains optional for private development only.
+
 ## SmartSpectra telemetry
 
 Loop Lab explicitly sets `sdk.config.enableTelemetry = false` before a sensing session starts.

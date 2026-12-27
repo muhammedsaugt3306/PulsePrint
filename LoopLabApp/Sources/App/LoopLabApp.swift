@@ -13,6 +13,7 @@ struct LoopLabApp: App {
         let repository: any LoopLibraryRepository
         let readinessState: ReadinessPresentationState
         let savedLoopAudioExporter: (any SavedLoopAudioExporting)?
+        let credentialStore: any LocalPresageCredentialStoring
         let arguments = ProcessInfo.processInfo.arguments
         let environment = ProcessInfo.processInfo.environment
 
@@ -34,6 +35,7 @@ struct LoopLabApp: App {
                 arguments: arguments,
                 environment: environment
             )
+            credentialStore = TestOnlyPresageCredentialStore()
             readinessState = UITestDependencies.makeReadinessState(
                 arguments: arguments,
                 environment: environment
@@ -43,11 +45,13 @@ struct LoopLabApp: App {
                 environment: environment
             )
         } else {
+            credentialStore = PresageKeychainStore()
             repository = LocalLoopLibraryRepository.applicationSupport()
             readinessState = .integrationPending
             savedLoopAudioExporter = nil
         }
         #else
+        credentialStore = PresageKeychainStore()
         repository = LocalLoopLibraryRepository.applicationSupport()
         readinessState = .integrationPending
         savedLoopAudioExporter = nil
@@ -57,7 +61,8 @@ struct LoopLabApp: App {
             initialValue: AppCoordinator(
                 repository: repository,
                 readinessState: readinessState,
-                savedLoopAudioExporter: savedLoopAudioExporter
+                savedLoopAudioExporter: savedLoopAudioExporter,
+                localPresageCredentials: credentialStore
             )
         )
     }
